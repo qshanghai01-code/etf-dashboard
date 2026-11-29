@@ -137,6 +137,9 @@
   .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   .grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
   .grid-2 > .card { margin-bottom: 0; display: flex; flex-direction: column; }
+  /* Admin summary KPIs: use a responsive row on desktop and stack on narrow screens. */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+  .kpi-row > .kpi { min-width: 0; }
 
   .kpi {
     background: var(--card); border: 1px solid var(--line); border-radius: 15px;
@@ -610,14 +613,14 @@
           <div class="field span-2">
             <label>V4 交易引擎</label>
             <select id="stratMode" onchange="recalc(true)">
-              <option value="v4_flagship">👑 V4 标准版（效率夏普 + 15%乖离熔断）</option>
-              <option value="v4_volctrl">🛡️ V4 控回撤版（效率夏普 + 波动控仓）</option>
-              <option value="raw_ma30">📊 V4 动量基础版（原生动量 + MA30）</option>
+              <option value="v4_flagship">👑 V4 标准版</option>
+              <option value="v4_volctrl">🛡️ V4 控回撤版</option>
+              <option value="v4_basic">📊 V4 动量基础版</option>
             </select>
           </div>
 
           <div class="field span-3">
-            <label>轮动标的池 &amp; 纳指溢价熔断</label>
+            <label>候选范围与交易风险提示</label>
             <select id="poolType" onchange="onPoolChange()">
               <option value="G6">全球6强池（300/创业板/科创/红利/黄金/纳指）</option>
               <option value="G7M">全球7强池（加入 512010 医药ETF）</option>
@@ -625,7 +628,7 @@
             </select>
             <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#b45309;cursor:pointer;">
               <input type="checkbox" id="skipQdii" onchange="recalc(true)" style="width:18px;height:18px;flex-shrink:0;" />
-              若 513100 纳指溢价 &gt; 3%，自动跳过顺延第2名
+              出现异常溢价时，可要求系统跳过该标的并顺延
             </label>
           </div>
 
@@ -660,76 +663,43 @@
         <div id="memoMsg" style="font-size:12.5px; color:var(--down); margin-top:8px; display:none;">✅ 已完成！</div>
       </div>
 
-      <!-- STEP 4 -->
+      <!-- STEP 4: server-side decision details intentionally not exposed -->
       <div class="card">
         <div class="card-head">
           <div class="step-title-wrap">
             <span class="step-num" style="background:#475569;">4</span>
             <div>
-              <div class="card-title">第 4 步：V4 候选池实时打分与乖离排雷明细</div>
-              <div class="card-sub">规则：站上 MA30 且乖离率 ≤ +15%，按「效率夏普分」高低选第 1 名</div>
+              <div class="card-title">第 4 步：查看服务器生成的操作建议</div>
+              <div class="card-sub">计算过程与候选评估明细不在网页中展示</div>
             </div>
           </div>
-          <button class="btn btn-ghost btn-sm" onclick="recalc(true)">按得分重新排序</button>
+          <button class="btn btn-ghost btn-sm" onclick="recalc()">重新生成建议</button>
         </div>
-
-        <div class="desktop-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>排名</th>
-                <th>ETF 代码与名称</th>
-                <th>最新价</th>
-                <th>10日%</th>
-                <th>20日%</th>
-                <th>波动%</th>
-                <th>效率ER</th>
-                <th>MA30</th>
-                <th>MA30乖离率</th>
-                <th>V4 评分</th>
-                <th>判定说明</th>
-              </tr>
-            </thead>
-            <tbody id="etfBody"></tbody>
-          </table>
-        </div>
-
-        <div class="mobile-cards-wrap" id="etfMobileCards"></div>
+        <div class="alert alert-info">服务器根据最新市场数据与当前账户参数生成建议；页面只显示最终操作结果，不展示中间计算过程。</div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: VIP ONLY RULES, TDX FORMULA & SEPARATED HISTORICAL REFERENCE -->
+  <!-- TAB 2: VIP EXECUTION NOTES & SEPARATED HISTORICAL REFERENCE -->
   <div id="tab-tdx" class="tab-panel">
     <div id="vipTdxGate"></div>
     <div id="vipTdxContent" style="display:none;">
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">🧭 V4 算法逻辑与周五执行规范</div>
-            <div class="card-sub">VIP 会员专享策略内核解析</div>
+            <div class="card-title">🧭 周五执行规范</div>
+            <div class="card-sub">VIP 会员专享操作安排</div>
           </div>
         </div>
         <div id="vipRulesBody"></div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">🔌 V4「效率夏普 + MA30 + 15%乖离熔断」通达信源码</div>
-            <div class="card-sub">可直接导入电脑端通达信辅助核对</div>
-          </div>
-          <button class="btn btn-primary btn-sm" onclick="copyTdxFormula()">一键复制源码</button>
-        </div>
-        <pre class="code-block" id="tdxCode"></pre>
-        <div id="copyMsg" style="font-size:13px; color:var(--down); margin-top:8px; display:none;">✅ 已复制到剪贴板！</div>
-      </div>
 
       <!-- CLEARLY SEGREGATED HISTORICAL REFERENCE -->
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">📚 历史数据回测参考 <span class="pill pill-warn">仅作算法验证 · 严禁充当实盘盈利率</span></div>
+            <div class="card-title">📚 历史数据回测参考 <span class="pill pill-warn">历史模拟参考 · 不代表实盘业绩</span></div>
             <div class="card-sub">本区块仅展示 2013–2026 历史模拟测算曲线，已与首页「实盘盈利率」彻底隔离</div>
           </div>
           <div class="legend-row">
@@ -771,7 +741,7 @@
 <nav class="mobile-nav" id="mobileNav">
   <button class="mnav-btn active" data-tab="overview" onclick="switchTab('overview')"><span class="ico">📈</span><span>实盘盈利</span></button>
   <button class="mnav-btn" data-tab="calc" onclick="switchTab('calc')"><span class="ico">🎯</span><span>V4实盘</span></button>
-  <button class="mnav-btn" data-tab="tdx" onclick="switchTab('tdx')"><span class="ico">🔌</span><span>公式参考</span></button>
+  <button class="mnav-btn" data-tab="tdx" onclick="switchTab('tdx')"><span class="ico">🔌</span><span>策略参考</span></button>
   <button class="mnav-btn" data-tab="account" onclick="switchTab('account')"><span class="ico">👤</span><span>我的会员</span></button>
   <button class="mnav-btn" id="adminMobileTab" data-tab="admin" style="display:none;" onclick="switchTab('admin')"><span class="ico">🛡️</span><span>后台管理</span></button>
 </nav>
@@ -1347,9 +1317,7 @@ function clearMyLedger() {
 function renderMyLiveDashboard() {
   if (!hasVipAccess()) return;
   const ledger = loadMyLiveLedger();
-  // Merge ALL_ETF_MAP live prices into spotMap
   const spotMap = Object.assign({}, liveSpotPrices);
-  Object.keys(ALL_ETF_MAP).forEach(c => { if (ALL_ETF_MAP[c] && ALL_ETF_MAP[c].price) spotMap[c] = ALL_ETF_MAP[c].price; });
   const m = computeLivePortfolioMetrics(ledger, spotMap);
 
   const kpiBox = document.getElementById("myLiveKpis");
@@ -1449,21 +1417,12 @@ const POOL_PRESETS = {
   A7:  ["510300", "510500", "159915", "588000", "510880", "512480", "518880"]
 };
 
-let DEFAULT_ETF_MAP = {}, ALL_ETF_MAP = {}, etfRows = [], latestDecisionSummary = null;
+let latestMarketBars = {}, latestDecisionSummary = null;
 let refSeries = { v4: true, v4m: true, v4v: true, hs300: true }, refLogScale = false;
 let currentTab = "overview", adminSearchText = "", adminFilterMode = "all";
 
 function ensureVipMapsLoaded() {
-  if (!hasVipAccess()) return null;
-  const p = decodeVipBundle();
-  if (!p) return null;
-  if (Object.keys(DEFAULT_ETF_MAP).length === 0) {
-    p.latest_etfs.forEach(item => {
-      DEFAULT_ETF_MAP[item.code] = Object.assign({}, item);
-      ALL_ETF_MAP[item.code] = Object.assign({}, item);
-    });
-  }
-  return p;
+  return hasVipAccess() ? decodeVipBundle() : null;
 }
 
 function getUserStateKey() {
@@ -1471,45 +1430,21 @@ function getUserStateKey() {
   return "etf_rot_v4_state_" + (u ? u.username.toLowerCase() : "guest");
 }
 
-function initRowsFromPool(poolKey, savedRows) {
-  if (!hasVipAccess()) { etfRows = []; return; }
-  ensureVipMapsLoaded();
-  const codes = POOL_PRESETS[poolKey] || POOL_PRESETS.G6;
-  const savedMap = {};
-  if (Array.isArray(savedRows)) savedRows.forEach(r => savedMap[r.code] = r);
-  etfRows = codes.map(c => {
-    const base = ALL_ETF_MAP[c], sv = savedMap[c];
-    return {
-      code: c, name: base.name,
-      price: sv ? Number(sv.price) : base.price,
-      ret10: sv ? Number(sv.ret10) : base.ret10,
-      ret20: sv ? Number(sv.ret20) : base.ret20,
-      vol20: (sv && sv.vol20 !== undefined) ? Number(sv.vol20) : base.vol20,
-      er20:  (sv && sv.er20 !== undefined) ? Number(sv.er20) : base.er20,
-      ma30_px: (sv && sv.ma30_px !== undefined) ? Number(sv.ma30_px) : base.ma30_px
-    };
-  });
-}
-
 function loadUserTradingState() {
-  if (!hasVipAccess()) { etfRows = []; return; }
-  ensureVipMapsLoaded();
+  if (!hasVipAccess()) return;
   const saved = safeStorageGet(getUserStateKey());
-  if (saved) {
-    try {
-      const obj = JSON.parse(saved);
-      if (obj.capital) document.getElementById("capital").value = obj.capital;
-      if (obj.poolType) document.getElementById("poolType").value = obj.poolType;
-      if (obj.stratMode && ["v4_flagship","v4_volctrl","raw_ma30"].includes(obj.stratMode)) document.getElementById("stratMode").value = obj.stratMode;
-      if (obj.curHold) document.getElementById("curHold").value = obj.curHold;
-      if (obj.commRate !== undefined) document.getElementById("commRate").value = obj.commRate;
-      if (obj.minComm !== undefined) document.getElementById("minComm").value = obj.minComm;
-      if (obj.skipQdii !== undefined) document.getElementById("skipQdii").checked = !!obj.skipQdii;
-      initRowsFromPool(document.getElementById("poolType").value, obj.etfRows);
-      return;
-    } catch (e) {}
-  }
-  initRowsFromPool("G6", null);
+  if (!saved) return;
+  try {
+    const obj = JSON.parse(saved);
+    if (obj.capital) document.getElementById("capital").value = obj.capital;
+    if (obj.poolType) document.getElementById("poolType").value = obj.poolType;
+    if (obj.stratMode === "raw_ma30") obj.stratMode = "v4_basic";
+    if (obj.stratMode && ["v4_flagship","v4_volctrl","v4_basic"].includes(obj.stratMode)) document.getElementById("stratMode").value = obj.stratMode;
+    if (obj.curHold) document.getElementById("curHold").value = obj.curHold;
+    if (obj.commRate !== undefined) document.getElementById("commRate").value = obj.commRate;
+    if (obj.minComm !== undefined) document.getElementById("minComm").value = obj.minComm;
+    if (obj.skipQdii !== undefined) document.getElementById("skipQdii").checked = !!obj.skipQdii;
+  } catch (e) {}
 }
 
 function saveUserTradingState() {
@@ -1521,8 +1456,7 @@ function saveUserTradingState() {
     curHold: document.getElementById("curHold").value,
     commRate: document.getElementById("commRate").value,
     minComm: document.getElementById("minComm").value,
-    skipQdii: document.getElementById("skipQdii").checked,
-    etfRows
+    skipQdii: document.getElementById("skipQdii").checked
   }));
 }
 
@@ -1533,223 +1467,84 @@ function setStatus(htmlMsg, type = "info") {
   el.innerHTML = htmlMsg;
 }
 function setCapital(val) { document.getElementById("capital").value = val; recalc(false); }
-function onPoolChange() { initRowsFromPool(document.getElementById("poolType").value, null); recalc(true); }
+function onPoolChange() { recalc(true); }
 
 function resetDefaultData() {
   if (!hasVipAccess()) return;
-  Object.keys(DEFAULT_ETF_MAP).forEach(c => ALL_ETF_MAP[c] = Object.assign({}, DEFAULT_ETF_MAP[c]));
-  initRowsFromPool(document.getElementById("poolType").value, null);
+  latestMarketBars = {};
   recalc(true);
   document.getElementById("step1Num").className = "step-num";
-  document.getElementById("stripData").textContent = "2026-11-27 快照";
-  setStatus("📡 已恢复内置 <strong>2026-11-27 收盘快照</strong>。", "info");
+  document.getElementById("stripData").textContent = "服务器市场快照";
+  setStatus("📡 已切换回服务器保存的基准市场数据。", "info");
 }
 
-function updateField(code, field, val) {
-  const r = etfRows.find(x => x.code === code);
-  if (!r) return;
-  const num = parseFloat(val);
-  if (!isNaN(num)) { r[field] = num; recalc(false); }
-}
-
-function selectPortfolioTargets(scored, mode, safeEtfObj) {
-  const elig = scored.filter(x => x.eligible);
-  if (elig.length === 0) return [{ item: safeEtfObj, weight: 1.0, isSafe: true }];
-  const top1 = elig[0];
-  if (mode === "v4_volctrl") {
-    const scale = Math.min(1.0, Math.max(0.35, 25.0 / Math.max(top1.vol20 || 20.0, 1.0)));
-    if (scale < 0.92) return [{ item: top1, weight: scale, isSafe: false }, { item: safeEtfObj, weight: 1.0 - scale, isSafe: true }];
-  }
-  return [{ item: top1, weight: 1.0, isSafe: false }];
-}
-
-function recalc(rerenderList = true) {
+let decisionRefreshTimer = 0, decisionRequestId = 0;
+function recalc() {
   if (!hasVipAccess()) return;
   saveUserTradingState();
-  const cap = Math.max(parseFloat(document.getElementById("capital").value) || 80000, 1000);
-  const mode = document.getElementById("stratMode").value;
-  const curHold = document.getElementById("curHold").value;
-  const commRate = Math.max(parseFloat(document.getElementById("commRate").value) || 0, 0);
-  const minComm = Math.max(parseFloat(document.getElementById("minComm").value) || 0, 0);
-  const skipQdii = document.getElementById("skipQdii").checked;
-  const useBiasCap = (mode === "v4_flagship" || mode === "v4_volctrl");
-  const isRaw = (mode === "raw_ma30");
-
-  const scored = etfRows.map(r => {
-    const rawSc = (r.ret10 + r.ret20) / 2.0;
-    const v20 = Math.max(r.vol20 || 20.0, 8.0);
-    const er20 = Math.max(r.er20 || 0.0, 0.0);
-    const finalSc = isRaw ? rawSc : (rawSc / v20) * (0.5 + er20);
-    const biasPct = r.ma30_px > 0 ? ((r.price / r.ma30_px - 1.0) * 100.0) : 0.0;
-    const aboveMa30 = r.price >= r.ma30_px;
-    const biasBlocked = (useBiasCap && biasPct > 15.0);
-    const qdiiBlocked = (skipQdii && r.code === "513100");
-    let eligible = true, reason = "✅ 合格候选";
-    if (qdiiBlocked) { eligible = false; reason = "⚠️ 溢价>3%已跳过"; }
-    else if (!aboveMa30) { eligible = false; reason = "❌ 跌破MA30"; }
-    else if (biasBlocked) { eligible = false; reason = "🔥 乖离>15%防追高"; }
-    else if (rawSc <= 0) { eligible = false; reason = "❌ 动量为负"; }
-    return Object.assign({}, r, { rawSc, finalSc, biasPct, aboveMa30, biasBlocked, eligible, reason });
-  }).sort((a, b) => (a.eligible !== b.eligible ? (a.eligible ? -1 : 1) : b.finalSc - a.finalSc));
-
-  const safeObj = Object.assign({}, ALL_ETF_MAP["511010"], { biasPct: 0.0 });
-  const allocations = selectPortfolioTargets(scored, mode, safeObj);
-  const targetCodes = allocations.map(a => a.item.code);
-  const allSafe = allocations.every(a => a.isSafe);
-
-  const curName = (curHold === "NONE") ? "空仓资金" : (ALL_ETF_MAP[curHold] ? `${curHold} ${ALL_ETF_MAP[curHold].name}` : curHold);
-  document.getElementById("stripHold").textContent = curName;
-
-  const box = document.getElementById("decisionBox");
-  const isSingle = (allocations.length === 1);
-  const sameSingle = (isSingle && curHold === targetCodes[0]);
-  box.className = "decision-wrap" + (sameSingle ? " hold" : allSafe ? " safe" : "");
-
-  let headline = "", memoTxt = "", flowHtml = "";
-  const plannedBuys = [];
-
-  if (sameSingle) {
-    const t = allocations[0].item;
-    headline = `😌 本周不用交易！继续持有【${t.code} ${t.name}】`;
-    document.getElementById("stripAction").textContent = `😌 不动 · 继续持 ${t.code}`;
-    document.getElementById("stripAction").className = "strip-val down";
-    memoTxt = `[V4 ETF轮动] 继续持有 ${t.code} ${t.name}，本周无需交易。`;
-    flowHtml = `
-      <div class="exec-card keep">
-        <span class="exec-tag tag-keep">继续躺平 · 0 手续费</span>
-        <div class="exec-etf">${t.code} ${t.name}</div>
-        <div class="kv"><span>排名状态</span><strong class="up">第 1 名继续领跑（乖离 ${t.biasPct >= 0 ? "+" : ""}${t.biasPct.toFixed(1)}%）</strong></div>
-        <div class="kv"><span>现价 / MA30</span><strong>¥${t.price.toFixed(3)} / ¥${t.ma30_px.toFixed(3)}</strong></div>
-        <div class="kv"><span>操作说明</span><strong>保持不动，等下周五再来即可</strong></div>
-      </div>`;
-  } else {
-    const tListText = allocations.map(a => `【${a.item.code} ${a.item.name} ${(a.weight*100).toFixed(0)}%】`).join(" + ");
-    headline = allSafe
-      ? `🛡️ 全部标的走弱或过热 → 切入【511010 国债ETF】避险吃息`
-      : (curHold === "NONE" ? `🚀 本周新开仓配置 ${tListText}` : `🔄 本周执行换仓：卖出【${curName}】→ 配置 ${tListText}`);
-    document.getElementById("stripAction").textContent = allocations.map(a => `${a.item.code} ${(a.weight*100).toFixed(0)}%`).join("+");
-    document.getElementById("stripAction").className = "strip-val up";
-
-    const memoLines = [`[V4 ETF轮动 ${todayIsoBj()}]`];
-    if (curHold !== "NONE" && !targetCodes.includes(curHold)) {
-      memoLines.push(`14:50 先卖出全部: ${curName}`);
-      flowHtml += `
-        <div class="exec-card sell">
-          <span class="exec-tag tag-sell">3A · 14:50 先卖出旧仓</span>
-          <div class="exec-etf">${curName}</div>
-          <div class="kv"><span>卖出份额</span><strong>全部可用份额（清仓）</strong></div>
-          <div class="kv"><span>资金到账</span><strong class="down">卖出当秒可用，立即可买新仓</strong></div>
-          <div class="kv"><span>委托建议</span><strong>点买一/买二价快速成交（免印花税）</strong></div>
-        </div>`;
+  const requestId = ++decisionRequestId;
+  clearTimeout(decisionRefreshTimer);
+  decisionRefreshTimer = setTimeout(async () => {
+    const box = document.getElementById("decisionBox");
+    if (box && !latestDecisionSummary) box.innerHTML = `<div class="alert alert-info">正在向服务器获取操作建议…</div>`;
+    const requestBody = {
+      capital: document.getElementById("capital").value,
+      mode: document.getElementById("stratMode").value,
+      currentHold: document.getElementById("curHold").value,
+      poolType: document.getElementById("poolType").value,
+      commRate: document.getElementById("commRate").value,
+      minComm: document.getElementById("minComm").value,
+      skipQdii: document.getElementById("skipQdii").checked,
+      date: todayIsoBj(),
+      marketBars: latestMarketBars
+    };
+    try {
+      const result = await apiRequest("/api/decision", { method: "POST", body: JSON.stringify(requestBody) });
+      if (requestId !== decisionRequestId) return;
+      renderServerDecision(result.decision);
+    } catch (err) {
+      if (requestId !== decisionRequestId) return;
+      latestDecisionSummary = null;
+      document.getElementById("stripAction").textContent = "等待服务器建议";
+      if (box) box.innerHTML = `<div class="alert alert-warn">暂时无法取得操作建议：${escapeHtml(err.message || "服务器请求失败")}。请稍后重试或刷新行情。</div>`;
     }
-    allocations.forEach((alloc) => {
-      const t = alloc.item, w = alloc.weight, px = Math.max(t.price, 0.01);
-      const budget = cap * 0.996 * w;
-      const lots = Math.floor(budget / (px * 100));
-      const shares = lots * 100, amt = shares * px;
-      const estFee = Math.max(amt * commRate, shares > 0 ? minComm : 0);
-      const min5Thresh = commRate > 0 ? (minComm / commRate) : 0;
-      const kept = (curHold === t.code);
-      if (shares > 0 && !kept) plannedBuys.push({ code: t.code, name: t.name, price: px, shares, fee: estFee });
-      memoLines.push(`${kept ? "调整保留" : "14:51 买入"}: ${t.code} ${t.name} (${(w*100).toFixed(0)}%) | ¥${(px+0.002).toFixed(3)} | ${shares}股 (约¥${amt.toFixed(0)})`);
-      flowHtml += `
-        <div class="exec-card ${kept ? 'keep' : 'buy'}">
-          <span class="exec-tag ${kept ? 'tag-keep' : 'tag-buy'}">${alloc.isSafe ? '避险底仓配置' : kept ? '保留主仓' : (curHold === 'NONE' ? '3A · 14:50 买入' : '3B · 14:51 买入')} · ${(w*100).toFixed(0)}%仓位</span>
-          <div class="exec-etf">${t.code} ${t.name}</div>
-          <div class="kv"><span>建议挂单价（+2厘防滑点）</span><strong>¥${(px + 0.002).toFixed(3)}（现 ¥${px.toFixed(3)}）</strong></div>
-          <div class="kv"><span>买入股数（100股整数倍）</span><strong class="up" style="font-size:17px;">${shares.toLocaleString()} 股</strong></div>
-          <div class="kv"><span>预估金额 / 仓位比例</span><strong>¥${amt.toLocaleString("zh-CN",{maximumFractionDigits:0})} (${(w*100).toFixed(0)}%)</strong></div>
-          <div class="kv"><span>预估佣金（无印花税）</span><strong>¥${estFee.toFixed(2)} ${minComm>0 && amt>0 && amt<min5Thresh ? '⚠️低于免5阈值' : shares===0 ? '⚠️不足1手改留现金' : '✅ 无5元磨损'}</strong></div>
-          ${t.code === "511010" && lots === 0 ? `<div style="margin-top:6px;font-size:12px;color:var(--warn);font-weight:700;">💡 511010 约¥14,130/手，不足1手可留现金或买 511880 银华日利（约¥100/股）！</div>` : ""}
-          ${t.code === "513100" ? `<div style="margin-top:6px;font-size:12px;color:var(--warn);font-weight:700;">⚠️ 买前核对场内溢价率：若 &gt; 3% 请勾上第2步“跳过513100”顺延买第2名！</div>` : ""}
-        </div>`;
-    });
-    memoTxt = memoLines.join("\n");
+  }, 180);
+}
+
+function renderServerDecision(decision) {
+  if (!decision) return;
+  latestDecisionSummary = decision.summary || null;
+  const box = document.getElementById("decisionBox");
+  const stripHold = document.getElementById("stripHold"), stripAction = document.getElementById("stripAction");
+  if (stripHold) stripHold.textContent = decision.currentName || "-";
+  if (stripAction) {
+    stripAction.textContent = decision.actionLabel || "-";
+    stripAction.className = "strip-val " + (decision.tone === "hold" ? "down" : "up");
   }
-
-  latestDecisionSummary = {
-    action: sameSingle ? "HOLD" : "SWITCH",
-    sellCode: (curHold !== "NONE" && !targetCodes.includes(curHold)) ? curHold : null,
-    sellPrice: (curHold !== "NONE" && ALL_ETF_MAP[curHold]) ? ALL_ETF_MAP[curHold].price : 0,
-    plannedBuys, toCode: targetCodes[0],
-    toNames: allocations.map(a => `${a.item.code} ${a.item.name} ${(a.weight*100).toFixed(0)}%`).join(" + "),
-    cap, memoTxt, commRate, minComm
-  };
-
-  const modeLabel = mode === "v4_flagship" ? "V4 标准版" : mode === "v4_volctrl" ? "V4 控回撤版" : "V4 动量基础版";
-  box.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--primary);">运行引擎：${modeLabel} · 资金 ¥${cap.toLocaleString()}</div><div class="decision-headline">${headline}</div><div class="exec-flow">${flowHtml}</div>`;
-
-  if (rerenderList) {
-    document.getElementById("etfBody").innerHTML = scored.map((r, i) => {
-      const isWin = targetCodes.includes(r.code);
-      const scStr = isRaw ? (r.finalSc >= 0 ? "+" : "") + r.finalSc.toFixed(2) + "%" : r.finalSc.toFixed(3);
-      const biasBadge = r.biasBlocked ? `<span class="pill pill-warn">+${r.biasPct.toFixed(1)}% 🔥超买</span>` : r.aboveMa30 ? `<span class="pill pill-ok">+${r.biasPct.toFixed(1)}% ✅</span>` : `<span class="pill pill-no">${r.biasPct.toFixed(1)}% ❌</span>`;
-      return `
-        <tr style="${isWin ? 'background:#eff6ff;' : ''}">
-          <td><strong>#${i + 1}</strong></td>
-          <td><strong>${r.code}</strong> ${r.name} ${isWin ? '<span class="pill pill-top">入选</span>' : ''}</td>
-          <td><input class="num-input" type="number" step="0.001" value="${r.price}" oninput="updateField('${r.code}','price',this.value)"></td>
-          <td><input class="num-input" type="number" step="0.01" value="${r.ret10}" oninput="updateField('${r.code}','ret10',this.value)"></td>
-          <td><input class="num-input" type="number" step="0.01" value="${r.ret20}" oninput="updateField('${r.code}','ret20',this.value)"></td>
-          <td><input class="num-input" type="number" step="0.1" value="${r.vol20}" oninput="updateField('${r.code}','vol20',this.value)"></td>
-          <td><input class="num-input" type="number" step="0.01" value="${r.er20}" oninput="updateField('${r.code}','er20',this.value)"></td>
-          <td><input class="num-input" type="number" step="0.001" value="${r.ma30_px}" oninput="updateField('${r.code}','ma30_px',this.value)"></td>
-          <td>${biasBadge}</td>
-          <td><strong class="${r.finalSc >= 0 ? 'up' : 'down'}">${scStr}</strong></td>
-          <td><span class="pill ${isWin ? 'pill-top' : r.eligible ? 'pill-ok' : r.biasBlocked ? 'pill-warn' : 'pill-no'}">${isWin ? '🏆 本周目标' : r.reason}</span></td>
-        </tr>`;
-    }).join("");
-
-    document.getElementById("etfMobileCards").innerHTML = scored.map((r, i) => {
-      const isWin = targetCodes.includes(r.code);
-      const scStr = isRaw ? (r.finalSc >= 0 ? "+" : "") + r.finalSc.toFixed(2) + "%" : r.finalSc.toFixed(3);
-      return `
-        <div class="etf-mcard ${isWin ? 'win' : ''}" data-code="${r.code}">
-          <div class="etf-mcard-top">
-            <div><strong>#${i + 1} ${r.code}</strong> ${r.name}</div>
-            <div style="display:flex;gap:5px;align-items:center;">
-              <strong class="mscore ${r.finalSc >= 0 ? 'up' : 'down'}" style="font-size:15px;">${scStr}</strong>
-              <span class="mpill pill ${isWin ? 'pill-top' : r.eligible ? 'pill-ok' : r.biasBlocked ? 'pill-warn' : 'pill-no'}">${isWin ? '🏆 目标' : r.biasBlocked ? '🔥乖离>15%' : r.aboveMa30 ? `乖离+${r.biasPct.toFixed(1)}%` : '破MA30'}</span>
-            </div>
-          </div>
-          <div class="etf-mcard-grid">
-            <div class="mcell"><label>现价</label><input type="number" step="0.001" value="${r.price}" oninput="updateField('${r.code}','price',this.value)"></div>
-            <div class="mcell"><label>10日%</label><input type="number" step="0.01" value="${r.ret10}" oninput="updateField('${r.code}','ret10',this.value)"></div>
-            <div class="mcell"><label>20日%</label><input type="number" step="0.01" value="${r.ret20}" oninput="updateField('${r.code}','ret20',this.value)"></div>
-            <div class="mcell"><label>波动%</label><input type="number" step="0.1" value="${r.vol20}" oninput="updateField('${r.code}','vol20',this.value)"></div>
-            <div class="mcell"><label>效率ER</label><input type="number" step="0.01" value="${r.er20}" oninput="updateField('${r.code}','er20',this.value)"></div>
-            <div class="mcell"><label>MA30线</label><input type="number" step="0.001" value="${r.ma30_px}" oninput="updateField('${r.code}','ma30_px',this.value)"></div>
-          </div>
-        </div>`;
-    }).join("");
-  } else {
-    const map = {}; scored.forEach(s => map[s.code] = s);
-    document.querySelectorAll("#etfBody tr").forEach(tr => {
-      const code = tr.querySelector("td:nth-child(2) strong").textContent;
-      const r = map[code]; if (!r) return;
-      const isWin = targetCodes.includes(code), scStr = isRaw ? (r.finalSc >= 0 ? "+" : "") + r.finalSc.toFixed(2) + "%" : r.finalSc.toFixed(3);
-      tr.style.background = isWin ? "#eff6ff" : "";
-      tr.cells[8].innerHTML = r.biasBlocked ? `<span class="pill pill-warn">+${r.biasPct.toFixed(1)}% 🔥超买</span>` : r.aboveMa30 ? `<span class="pill pill-ok">+${r.biasPct.toFixed(1)}% ✅</span>` : `<span class="pill pill-no">${r.biasPct.toFixed(1)}% ❌</span>`;
-      tr.cells[9].innerHTML = `<strong class="${r.finalSc >= 0 ? 'up' : 'down'}">${scStr}</strong>`;
-      tr.cells[10].innerHTML = `<span class="pill ${isWin ? 'pill-top' : r.eligible ? 'pill-ok' : r.biasBlocked ? 'pill-warn' : 'pill-no'}">${isWin ? '🏆 本周目标' : r.reason}</span>`;
-    });
-    document.querySelectorAll("#etfMobileCards .etf-mcard").forEach(card => {
-      const code = card.getAttribute("data-code"), r = map[code]; if (!r) return;
-      const isWin = targetCodes.includes(code), scStr = isRaw ? (r.finalSc >= 0 ? "+" : "") + r.finalSc.toFixed(2) + "%" : r.finalSc.toFixed(3);
-      card.className = "etf-mcard" + (isWin ? " win" : "");
-      card.querySelector(".mscore").textContent = scStr;
-      card.querySelector(".mscore").className = "mscore " + (r.finalSc >= 0 ? "up" : "down");
-      const mp = card.querySelector(".mpill");
-      mp.className = "mpill pill " + (isWin ? "pill-top" : r.eligible ? "pill-ok" : r.biasBlocked ? "pill-warn" : "pill-no");
-      mp.textContent = isWin ? "🏆 目标" : r.biasBlocked ? "🔥乖离>15%" : r.aboveMa30 ? `乖离+${r.biasPct.toFixed(1)}%` : "破MA30";
-    });
+  if (!box) return;
+  box.className = "decision-wrap" + (decision.tone === "hold" ? " hold" : decision.tone === "safe" ? " safe" : "");
+  const kv = (label, value, cls = "") => `<div class="kv"><span>${escapeHtml(label)}</span><strong class="${cls}">${escapeHtml(String(value))}</strong></div>`;
+  let cards = "";
+  if (decision.hold) {
+    const h = decision.hold;
+    cards += `<div class="exec-card keep"><span class="exec-tag tag-keep">继续持有</span><div class="exec-etf">${escapeHtml(h.code)} ${escapeHtml(h.name)}</div>${kv("操作建议", "本周保持当前持仓")}${kv("参考现价", `¥${Number(h.price || 0).toFixed(3)}`)}${kv("后续安排", "下个检查日再查看服务器建议")}</div>`;
   }
+  if (decision.sell) {
+    const s = decision.sell;
+    cards += `<div class="exec-card sell"><span class="exec-tag tag-sell">14:50 处理原持仓</span><div class="exec-etf">${escapeHtml(s.code)} ${escapeHtml(s.name)}</div>${kv("建议操作", "卖出当前可用持仓")}${kv("参考现价", `¥${Number(s.price || 0).toFixed(3)}`)}${kv("资金状态", "以券商实际到账与可用情况为准")}</div>`;
+  }
+  for (const b of (decision.buys || [])) {
+    const klass = b.kept ? "keep" : "buy", tagClass = b.kept ? "tag-keep" : "tag-buy";
+    const tag = b.isSafe ? "防守配置" : b.kept ? "保留当前标的" : "建议配置";
+    const feeNote = b.isSmallLot ? "建议金额不足整手，请自行核对" : b.lowCommission ? "佣金按当前参数估算" : "估算值，以券商为准";
+    cards += `<div class="exec-card ${klass}"><span class="exec-tag ${tagClass}">${tag} · ${(Number(b.weight) * 100).toFixed(0)}%配置</span><div class="exec-etf">${escapeHtml(b.code)} ${escapeHtml(b.name)}</div>${kv("参考现价 / 委托参考", `¥${Number(b.price).toFixed(3)} / ¥${Number(b.limitPrice).toFixed(3)}`)}${kv("建议股数", `${Number(b.shares).toLocaleString()} 股`, "up")}${kv("估算金额 / 配置比例", `¥${Number(b.amount).toLocaleString("zh-CN", { maximumFractionDigits: 0 })} (${(Number(b.weight) * 100).toFixed(0)}%)`)}${kv("估算佣金", `¥${Number(b.fee).toFixed(2)} · ${feeNote}`)}</div>`;
+  }
+  box.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--primary);">服务器建议 · ${escapeHtml(decision.modeLabel)} · 资金 ¥${Number(decision.capital).toLocaleString()}</div><div class="decision-headline">${escapeHtml(decision.headline || "操作建议已更新")}</div><div class="exec-flow">${cards}</div>`;
 }
 
 function recordDecisionToLedger(ledger, summary) {
   const dt = todayIsoBj();
   const spotMap = Object.assign({}, liveSpotPrices);
-  Object.keys(ALL_ETF_MAP).forEach(c => { if (ALL_ETF_MAP[c] && ALL_ETF_MAP[c].price) spotMap[c] = ALL_ETF_MAP[c].price; });
   const curMetrics = computeLivePortfolioMetrics(ledger, spotMap);
 
   if (summary.sellCode) {
@@ -1809,13 +1604,6 @@ function copyOrderMemo() {
     const m = document.getElementById("memoMsg"); m.textContent = "✅ 今日下单指令已复制到剪贴板！"; m.style.display = "block"; setTimeout(() => m.style.display = "none", 2500);
   });
 }
-function copyTdxFormula() {
-  if (!hasVipAccess()) return;
-  copyTextSafe(document.getElementById("tdxCode").textContent, () => {
-    const m = document.getElementById("copyMsg"); m.style.display = "block"; setTimeout(() => m.style.display = "none", 2500);
-  });
-}
-
 // =========================================================================
 // 9. LIVE MARKET API (TENCENT + EASTMONEY)
 // =========================================================================
@@ -1900,26 +1688,6 @@ async function fetchLiveSpotMap() {
   return map;
 }
 
-function computeIndicatorsFromBars(bars) {
-  const n = bars.length, cNow = bars[n - 1].close, c10 = bars[n - 11].close, c20 = bars[n - 21].close;
-  const ma30 = bars.slice(-30).reduce((s, b) => s + b.close, 0) / 30;
-  const rets = []; let pathSum = 0;
-  for (let i = n - 20; i < n; i++) {
-    rets.push(bars[i].close / bars[i - 1].close - 1.0);
-    pathSum += Math.abs(bars[i].close - bars[i - 1].close);
-  }
-  const meanR = rets.reduce((a, b) => a + b, 0) / rets.length;
-  const variance = rets.reduce((a, b) => a + (b - meanR) * (b - meanR), 0) / Math.max(rets.length - 1, 1);
-  return {
-    date: bars[n - 1].date, price: Number(cNow.toFixed(3)),
-    ret10: Number(((cNow / c10 - 1) * 100).toFixed(2)),
-    ret20: Number(((cNow / c20 - 1) * 100).toFixed(2)),
-    vol20: Number((Math.sqrt(variance) * Math.sqrt(252) * 100.0).toFixed(2)),
-    er20: Number((pathSum > 1e-12 ? Math.abs(cNow - c20) / pathSum : 0.0).toFixed(3)),
-    ma30_px: Number(ma30.toFixed(3))
-  };
-}
-
 async function fetchLiveMarketData(silentOnFail = false) {
   if (!hasVipAccess()) return;
   const btn = document.getElementById("btnLiveFetch");
@@ -1931,6 +1699,7 @@ async function fetchLiveMarketData(silentOnFail = false) {
       fetchLiveSpotMap()
     ]);
     let latestDate = "", latestTimeStr = "", usedSrc = "", spotOk = 0;
+    latestMarketBars = {};
     klineResults.forEach(({ code, res }) => {
       const bars = res.bars.slice(); usedSrc = res.src;
       const spot = spotMap[code];
@@ -1942,11 +1711,9 @@ async function fetchLiveMarketData(silentOnFail = false) {
         if (spot.date > lastDt) bars.push({ date: spot.date, close: spot.price });
         else if (spot.date === lastDt) bars[bars.length - 1].close = spot.price;
       }
-      const metrics = computeIndicatorsFromBars(bars);
-      latestDate = metrics.date > latestDate ? metrics.date : latestDate;
-      if (ALL_ETF_MAP[code]) Object.assign(ALL_ETF_MAP[code], metrics);
-      const row = etfRows.find(r => r.code === code);
-      if (row) Object.assign(row, metrics);
+      latestMarketBars[code] = bars.map(b => ({ date: String(b.date), close: Number(b.close) }));
+      const latest = bars[bars.length - 1];
+      if (latest && latest.date > latestDate) latestDate = latest.date;
     });
     recalc(true);
     renderMyLiveDashboard();
@@ -2117,7 +1884,7 @@ async function handleRedeemSubmit() {
 async function handleLogout() {
   try { await apiRequest("/api/logout", { method: "POST", body: "{}" }); } catch (e) {}
   setSessionToken(null); setCurrentUser(null); decodedVipPayload = null;
-  DEFAULT_ETF_MAP = {}; ALL_ETF_MAP = {}; etfRows = []; latestDecisionSummary = null;
+  latestMarketBars = {}; latestDecisionSummary = null;
   if (currentTab === "admin") currentTab = "overview";
   refreshEntireApp(); switchTab("overview");
 }
@@ -2143,7 +1910,7 @@ function renderTopUserBarAndTabs() {
   document.getElementById("adminMobileTab").style.display = isAdm ? "flex" : "none";
   document.getElementById("mobileNav").classList.toggle("admin-mode", isAdm);
   const teaser = document.getElementById("vipTeaserBanner");
-  if (!isVip) teaser.innerHTML = renderLockedBoxHtml("解锁「V4 实盘操作台」与「策略公式」");
+  if (!isVip) teaser.innerHTML = renderLockedBoxHtml("解锁「V4 实盘操作台」与「策略参考内容」");
   else teaser.innerHTML = `<div class="alert alert-ok" style="margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;"><div>👑 <strong>VIP 权限有效</strong>（${escapeHtml(u.username)} · ${escapeHtml(getVipStatusInfo(u).expText)}）</div><button class="btn btn-primary btn-sm" onclick="switchTab('calc')">🚀 进入 V4 操作台 →</button></div>`;
 }
 function renderVipProtectedAreas() {
@@ -2154,9 +1921,9 @@ function renderVipProtectedAreas() {
   if (pubSyncBtn) pubSyncBtn.style.display = isAdminUser() ? "inline-flex" : "none";
   if (!isVip) {
     calcGate.innerHTML = renderLockedBoxHtml("V4 实盘四步操作台"); calcGate.style.display = "block"; calcContent.style.display = "none";
-    document.getElementById("decisionBox").innerHTML = ""; document.getElementById("etfBody").innerHTML = ""; document.getElementById("etfMobileCards").innerHTML = "";
-    document.getElementById("vipRulesBody").innerHTML = ""; document.getElementById("tdxCode").textContent = "";
-    tdxGate.innerHTML = renderLockedBoxHtml("V4 算法细节、通达信源码与历史参考"); tdxGate.style.display = "block"; tdxContent.style.display = "none";
+    document.getElementById("decisionBox").innerHTML = "";
+    document.getElementById("vipRulesBody").innerHTML = "";
+    tdxGate.innerHTML = renderLockedBoxHtml("V4 实盘操作说明与历史参考"); tdxGate.style.display = "block"; tdxContent.style.display = "none";
     return;
   }
   const p = ensureVipMapsLoaded();
@@ -2167,7 +1934,6 @@ function renderVipProtectedAreas() {
   calcGate.style.display = "none"; calcContent.style.display = "block";
   tdxGate.style.display = "none"; tdxContent.style.display = "block";
   document.getElementById("vipRulesBody").innerHTML = p.rules_html || "";
-  document.getElementById("tdxCode").textContent = p.tdx_formula || "";
   loadUserTradingState(); recalc(true); renderMyLiveDashboard(); renderBacktestRefChart();
 }
 function renderAccountPanel() {
@@ -2189,19 +1955,92 @@ function renderAdminPanel() {
   const ledger = loadPublicLiveLedger();
   const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
   const eventRows = ledger.events.slice().reverse().map(ev => `<tr><td>${escapeHtml(ev.date || "")}</td><td>${escapeHtml(ev.type || "")}</td><td>${escapeHtml(ev.code ? `${ev.code} ${ev.name || ""}` : `¥${Number(ev.amount || 0).toLocaleString()}`)}</td><td>${ev.price ? `¥${Number(ev.price).toFixed(3)}` : "-"}</td><td>${ev.shares ? Number(ev.shares).toLocaleString() : "-"}</td><td>¥${Number(ev.fee || 0).toFixed(2)}</td><td><button class="btn btn-danger btn-sm" onclick="adminDeletePublicLiveEvent('${escapeHtml(ev.id)}')">删除</button></td></tr>`).join("");
-  box.innerHTML = `<div class="card" style="margin-bottom:14px;"><h3 style="margin:0 0 8px;">🔐 会员资格（D1 服务器管理）</h3><p style="font-size:13px;color:var(--ink-2);">账号和 VIP 到期时间保存在 Cloudflare D1；页面本地数据不能开通会员。请在 Cloudflare Dashboard → D1 → etf-membership → Console 执行 SQL。</p><div class="controls-3"><div class="field"><label>用户名</label><input id="grantVipUsername" maxlength="20" placeholder="已注册用户名" /></div><div class="field"><label>增加有效天数</label><input id="grantVipDays" type="number" min="1" max="3650" value="30" /></div></div><button class="btn btn-gold btn-sm" onclick="copyAdminVipGrantSql()">复制开通 VIP SQL</button><div class="field" style="margin-top:10px;"><label>撤销资格 SQL（手动改用户名后执行）</label><code>UPDATE users SET vip_expires_at=0 WHERE username_norm=lower('USERNAME');</code></div><p style="font-size:11px;color:var(--muted);">首次设置管理员：先注册自己的账号，再在 D1 Console 执行 <code>UPDATE users SET role='admin', vip_expires_at=4102444800000 WHERE username_norm=lower('你的用户名');</code></p></div>
+  box.innerHTML = `<div class="card" style="margin-bottom:14px;"><div class="card-head"><div><div class="card-title">👥 用户与 VIP 管理</div><div class="card-sub">用户数据由 Worker 管理接口读取；密码摘要与登录会话不会显示。</div></div><button class="btn btn-ghost btn-sm" onclick="loadAdminUsers(1)">刷新列表</button></div><div id="adminUsersFeedback"></div><div style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><div class="field" style="flex:1;min-width:220px;"><label for="adminUserSearch">按用户名搜索</label><input type="text" id="adminUserSearch" maxlength="20" placeholder="输入用户名" oninput="scheduleAdminUserSearch()" /></div><div class="field" style="width:170px;"><label for="adminVipDays">增加 VIP 天数</label><input type="number" id="adminVipDays" min="1" max="3650" value="30" /></div></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>用户名</th><th>账号类型</th><th>注册日期</th><th>会员状态</th><th>VIP 到期</th><th>操作</th></tr></thead><tbody id="adminUsersBody"><tr><td colspan="6" style="color:var(--muted);">正在读取用户列表…</td></tr></tbody></table></div><div class="mobile-cards-wrap" id="adminUsersMobile"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;"><span id="adminUsersPageInfo" style="font-size:12px;color:var(--muted);">正在读取…</span><div style="display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" id="adminUsersPrev" onclick="adminUsersPrevPage()" disabled>上一页</button><button class="btn btn-ghost btn-sm" id="adminUsersNext" onclick="adminUsersNextPage()" disabled>下一页</button></div></div><p style="font-size:11px;color:var(--muted);margin:12px 0 0;">管理员账号为永久权限，不能通过此列表修改 VIP。新管理员角色仍需由数据库所有者手动设定。</p></div>
   <div class="card"><div class="card-head"><div><div class="card-title">📊 公开实盘流水</div><div class="card-sub">此账本仍保存在浏览器本地；它不是 D1 同步或审计数据。</div></div><button class="btn btn-danger btn-sm" onclick="adminResetPublicLive()">重置账本</button></div><div class="kpi-row" style="margin-bottom:12px;"><div class="kpi"><div class="kpi-label">累计收益率</div><div class="kpi-val">${m.hasTrades?`${m.liveTwrPct>=0?'+':''}${m.liveTwrPct.toFixed(2)}%`:"0.00%"}</div></div><div class="kpi amber"><div class="kpi-label">总资产</div><div class="kpi-val">¥${Math.round(m.totalEquity).toLocaleString()}</div></div></div><div class="controls-3" style="margin-bottom:12px;"><div class="field"><label>流水类型</label><select id="pubEvType" onchange="onPubEvTypeChange()"><option value="BUY">实盘买入 ETF</option><option value="SELL">实盘卖出 ETF</option><option value="DEPOSIT">追加本金</option><option value="WITHDRAW">转出资金</option><option value="INIT">设置初始本金</option></select></div><div class="field"><label>成交日期</label><input type="date" id="pubEvDate" value="${todayIsoBj()}" /></div><div class="field" id="pubEvCodeWrap"><label>ETF 代码</label><select id="pubEvCode">${Object.entries(ETF_NAMES).map(([c,n])=>`<option value="${c}">${c} ${escapeHtml(n)}</option>`).join("")}</select></div><div class="field" id="pubEvPxWrap"><label>实际成交价（元）</label><input type="number" id="pubEvPrice" step="0.001" placeholder="如 1.447" /></div><div class="field" id="pubEvShWrap"><label>实际成交股数</label><input type="number" id="pubEvShares" step="100" placeholder="如 55000" /></div><div class="field"><label>手续费（元）</label><input type="number" id="pubEvFee" step="0.5" value="5" /></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="adminSubmitPublicLiveEvent()">记入流水</button><button class="btn btn-ghost btn-sm" onclick="adminExportPublicLiveJson()">导出 JSON</button></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>标的/金额</th><th>价格</th><th>股数</th><th>费用</th><th>操作</th></tr></thead><tbody>${eventRows || `<tr><td colspan="7" style="color:var(--muted);">暂无公开实盘流水（起始本金 ¥${Number(ledger.initialCapital).toLocaleString()}）</td></tr>`}</tbody></table></div></div>`;
+  adminUserPage = 1;
+  loadAdminUsers(1);
 }
-function copyAdminVipGrantSql() {
+let adminUserPage = 1, adminUserTotal = 0, adminUsersRequestId = 0, adminSearchTimer = 0;
+async function loadAdminUsers(page = adminUserPage) {
   if (!isAdminUser()) return;
-  const username = (document.getElementById("grantVipUsername").value || "").trim();
-  const days = Math.max(1, Math.min(3650, parseInt(document.getElementById("grantVipDays").value, 10) || 30));
-  if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) { alert("用户名格式应为 3–20 位字母、数字或下划线。"); return; }
-  const sql = `UPDATE users SET vip_expires_at = MAX(vip_expires_at, CAST(unixepoch('now') AS INTEGER) * 1000) + ${days} * 86400000 WHERE username_norm = lower('${username}');`;
-  copyTextSafe(sql, () => alert("VIP 开通 SQL 已复制。请粘贴到 Cloudflare D1 Console 执行；页面不会直接修改数据库。"));
+  adminUserPage = Math.max(1, Number(page) || 1);
+  const body = document.getElementById("adminUsersBody");
+  if (body) body.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">正在读取用户列表…</td></tr>`;
+  const requestId = ++adminUsersRequestId;
+  const search = (document.getElementById("adminUserSearch")?.value || "").trim();
+  try {
+    const result = await apiRequest(`/api/admin/users?page=${adminUserPage}&limit=20&search=${encodeURIComponent(search)}`, { method: "GET" });
+    if (requestId !== adminUsersRequestId) return;
+    adminUserTotal = Number(result.total || 0);
+    renderAdminUsers(result.users || [], result.page || adminUserPage, Number(result.limit || 20), adminUserTotal);
+  } catch (e) {
+    if (requestId !== adminUsersRequestId) return;
+    const msg = document.getElementById("adminUsersFeedback");
+    if (msg) msg.innerHTML = `<div class="alert alert-err">${escapeHtml(e.message || "读取用户列表失败")}</div>`;
+    if (body) body.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">列表加载失败。</td></tr>`;
+    const mobile = document.getElementById("adminUsersMobile");
+    if (mobile) mobile.innerHTML = `<div class="alert alert-err">${escapeHtml(e.message || "读取用户列表失败")}</div>`;
+  }
 }
 
-function renderAdminMembersList() {}
+function renderAdminUsers(users, page, limit, total) {
+  const rows = users.map(user => {
+    const isAdmin = user.role === "admin";
+    const status = isAdmin ? "管理员 · 永久" : user.isVip ? "VIP 有效" : Number(user.vipExpiresAt) > 0 ? "VIP 已过期" : "普通账号";
+    const pill = isAdmin || user.isVip ? "pill-gold" : "pill-no";
+    const expiry = isAdmin ? "永久" : Number(user.vipExpiresAt) > 0 ? formatDateYmd(user.vipExpiresAt) : "未开通";
+    const actions = isAdmin ? `<span style="color:var(--muted);font-size:12px;">管理员账号不在此修改</span>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-gold btn-sm" onclick="adminGrantUserVip('${escapeHtml(user.id)}')">增加/续期</button>${user.isVip ? `<button class="btn btn-danger btn-sm" onclick="adminRevokeUserVip('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">撤销</button>` : ""}</div>`;
+    return `<tr><td><strong>${escapeHtml(user.username)}</strong></td><td>${isAdmin ? "管理员" : "注册用户"}</td><td>${escapeHtml(formatDateYmd(user.createdAt))}</td><td><span class="pill ${pill}">${escapeHtml(status)}</span></td><td>${escapeHtml(expiry)}</td><td>${actions}</td></tr>`;
+  }).join("");
+  const tableBody = document.getElementById("adminUsersBody");
+  if (tableBody) tableBody.innerHTML = rows || `<tr><td colspan="6" style="color:var(--muted);">没有找到匹配的账号。</td></tr>`;
+  const mobile = document.getElementById("adminUsersMobile");
+  if (mobile) mobile.innerHTML = users.length ? users.map(user => {
+    const isAdmin = user.role === "admin";
+    const status = isAdmin ? "管理员 · 永久" : user.isVip ? "VIP 有效" : Number(user.vipExpiresAt) > 0 ? "VIP 已过期" : "普通账号";
+    const pill = isAdmin || user.isVip ? "pill-gold" : "pill-no";
+    const expiry = isAdmin ? "永久" : Number(user.vipExpiresAt) > 0 ? formatDateYmd(user.vipExpiresAt) : "未开通";
+    const actions = isAdmin ? `<span style="font-size:12px;color:var(--muted);">管理员账号不在此修改</span>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;"><button class="btn btn-gold btn-sm" onclick="adminGrantUserVip('${escapeHtml(user.id)}')">增加/续期</button>${user.isVip ? `<button class="btn btn-danger btn-sm" onclick="adminRevokeUserVip('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">撤销</button>` : ""}</div>`;
+    return `<div class="etf-mcard"><div class="etf-mcard-top"><strong>${escapeHtml(user.username)}</strong><span class="pill ${pill}">${escapeHtml(status)}</span></div><div class="kv"><span>账号类型</span><strong>${isAdmin ? "管理员" : "注册用户"}</strong></div><div class="kv"><span>注册时间</span><strong>${escapeHtml(formatDateYmd(user.createdAt))}</strong></div><div class="kv"><span>VIP 到期</span><strong>${escapeHtml(expiry)}</strong></div>${actions}</div>`;
+  }).join("") : `<div class="alert alert-info">没有找到匹配的账号。</div>`;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const summary = document.getElementById("adminUsersPageInfo");
+  if (summary) summary.textContent = `共 ${total} 个账号 · 第 ${page} / ${totalPages} 页`;
+  const prev = document.getElementById("adminUsersPrev"), next = document.getElementById("adminUsersNext");
+  if (prev) prev.disabled = page <= 1;
+  if (next) next.disabled = page >= totalPages;
+}
+
+function scheduleAdminUserSearch() {
+  clearTimeout(adminSearchTimer);
+  adminUserPage = 1;
+  adminSearchTimer = setTimeout(() => loadAdminUsers(1), 250);
+}
+function adminUsersPrevPage() { if (adminUserPage > 1) loadAdminUsers(adminUserPage - 1); }
+function adminUsersNextPage() { if (adminUserPage * 20 < adminUserTotal) loadAdminUsers(adminUserPage + 1); }
+function setAdminUsersFeedback(text, ok = true) {
+  const box = document.getElementById("adminUsersFeedback");
+  if (box) box.innerHTML = `<div class="alert ${ok ? "alert-ok" : "alert-err"}">${escapeHtml(text)}</div>`;
+}
+async function adminGrantUserVip(userId) {
+  if (!isAdminUser()) return;
+  const days = Number.parseInt(document.getElementById("adminVipDays")?.value || "30", 10);
+  if (!Number.isInteger(days) || days < 1 || days > 3650) { setAdminUsersFeedback("续期天数须为 1–3650 的整数。", false); return; }
+  try {
+    await apiRequest(`/api/admin/users/${encodeURIComponent(userId)}/vip`, { method: "POST", body: JSON.stringify({ days }) });
+    await loadAdminUsers(adminUserPage);
+    setAdminUsersFeedback(`已成功增加 ${days} 天 VIP；若用户仍在有效期内，会从原到期日续加。`);
+  } catch (e) { setAdminUsersFeedback(e.message || "开通 VIP 失败。", false); }
+}
+async function adminRevokeUserVip(userId, username) {
+  if (!isAdminUser() || !confirm(`确定撤销 ${username} 的 VIP 资格吗？`)) return;
+  try {
+    await apiRequest(`/api/admin/users/${encodeURIComponent(userId)}/vip`, { method: "POST", body: JSON.stringify({ revoke: true }) });
+    await loadAdminUsers(adminUserPage);
+    setAdminUsersFeedback(`已撤销 ${username} 的 VIP 资格。`);
+  } catch (e) { setAdminUsersFeedback(e.message || "撤销 VIP 失败。", false); }
+}
+
 function onPubEvTypeChange() {
   const t = document.getElementById("pubEvType").value, isCash = (t === "DEPOSIT" || t === "WITHDRAW" || t === "INIT");
   document.getElementById("pubEvCodeWrap").style.display = isCash ? "none" : "block";
