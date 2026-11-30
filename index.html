@@ -1015,9 +1015,12 @@ function sha256BytesFromText(str) {
 // 2. SERVER AUTH + VIP PAYLOAD
 // =========================================================================
 // Set this to the Worker URL after deployment, e.g. https://etf-membership-api.<account>.workers.dev
-const AUTH_API_BASE = window.ETF_API_BASE || "https://api.qqshcn.dpdns.org";
+const AUTH_API_BASE = "https://api.qqshcn.dpdns.org";
 const AUTH_TOKEN_KEY = "etf_dashboard_session_token_v1";
 const PUBLIC_LIVE_KEY = "etf_rot_v4_public_live_ledger";
+const PUBLIC_LEDGER_MIGRATION_KEY = "etf_rot_v4_public_live_server_migration_v1";
+let publicLedgerCache = null, publicLedgerUpdatedAt = null, publicLedgerLoaded = false;
+let publicLedgerError = "", publicLedgerFetchPromise = null, publicLedgerMigrationNote = "", publicLedgerSessionEpoch = 0;
 let currentUser = null;
 let decodedVipPayload = null;
 
@@ -1029,7 +1032,19 @@ function randHex(len = 6) {
   return s;
 }
 function getCurrentUser() { return currentUser; }
-function setCurrentUser(user) { currentUser = user || null; }
+function resetPublicLedgerSessionView() {
+  publicLedgerSessionEpoch++;
+  publicLedgerCache = null;
+  publicLedgerUpdatedAt = null;
+  publicLedgerLoaded = false;
+  publicLedgerError = "";
+  publicLedgerFetchPromise = null;
+}
+function setCurrentUser(user) {
+  const next = user || null;
+  if ((currentUser && currentUser.role) !== (next && next.role) || (currentUser && currentUser.username) !== (next && next.username)) resetPublicLedgerSessionView();
+  currentUser = next;
+}
 function getSessionToken() { return safeStorageGet(AUTH_TOKEN_KEY); }
 function setSessionToken(token) {
   if (!token) { try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (e) {} }
@@ -1113,12 +1128,121 @@ function createEmptyLiveLedger(initCap = 80000) {
   return { initialCapital: Number(initCap) || 80000, startDate: todayIsoBj(), events: [] };
 }
 
-function loadPublicLiveLedger() {
-  const raw = safeStorageGet(PUBLIC_LIVE_KEY);
-  if (raw) { try { const o = JSON.parse(raw); if (o && Array.isArray(o.events)) return o; } catch (e) {} }
-  return createEmptyLiveLedger(80000);
+function normalizePublicLedger(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) || !Array.isArray(value.events)) return null;
+  const cap = Number(value.initialCapital);
+  return {
+    initialCapital: Number.isFinite(cap) && cap > 0 ? cap : 100000,
+    startDate: typeof value.startDate === "string" && value.startDate ? value.startDate : todayIsoBj(),
+    events: value.events
+  };
 }
-function savePublicLiveLedger(ledger) { safeStorageSet(PUBLIC_LIVE_KEY, JSON.stringify(ledger)); }
+function loadLegacyPublicLiveLedger() {
+  const raw = safeStorageGet(PUBLIC_LIVE_KEY);
+  if (!raw) return null;
+  try { return normalizePublicLedger(JSON.parse(raw)); } catch (e) { return null; }
+}
+function hasMeaningfulLegacyPublicLedger(ledger) {
+  if (!ledger) return false;
+  return ledger.events.length > 0 || Number(ledger.initialCapital) !== 80000 || (!!ledger.startDate && ledger.startDate !== todayIsoBj());
+}
+function loadPublicLiveLedger() {
+  return publicLedgerCache || createEmptyLiveLedger(100000);
+}
+function mergeLegacyPublicLedger(serverLedger, legacyLedger) {
+  const server = normalizePublicLedger(serverLedger);
+  const legacy = normalizePublicLedger(legacyLedger);
+  if (!legacy) return server || createEmptyLiveLedger(100000);
+  if (!server) return legacy;
+  const seen = new Set(server.events.map(ev => ev && ev.id).filter(Boolean));
+  const events = server.events.slice();
+  legacy.events.forEach(ev => {
+    if (!ev || typeof ev !== "object") return;
+    const id = ev.id ? String(ev.id) : "";
+    if (!id || !seen.has(id)) events.push(ev);
+    if (id) seen.add(id);
+  });
+  // Empty server ledger is the only migration case. Keep the server's published base capital/date.
+  return { initialCapital: server.initialCapital, startDate: server.startDate, events };
+}
+async function savePublicLiveLedger(ledger) {
+  if (!isAdminUser()) throw new Error("仅管理员可以保存公开账本。");
+  const normalized = normalizePublicLedger(ledger);
+  if (!normalized) throw new Error("公开账本格式无效，未保存。");
+  const requestEpoch = publicLedgerSessionEpoch;
+  const result = await apiRequest("/api/admin/public-ledger", {
+    method: "POST",
+    body: JSON.stringify({ ledger: normalized })
+  });
+  if (result && result.ok === false) throw new Error(result.error || "服务器未接受公开账本更新。");
+  if (requestEpoch === publicLedgerSessionEpoch && isAdminUser()) {
+    publicLedgerCache = normalizePublicLedger(result && result.ledger) || normalized;
+    publicLedgerUpdatedAt = Number(result && result.updatedAt) || Date.now();
+    publicLedgerLoaded = true;
+    publicLedgerError = "";
+  }
+  return result;
+}
+async function fetchPublicLiveLedger(force = false, silent = true) {
+  if (publicLedgerFetchPromise) return publicLedgerFetchPromise;
+  if (publicLedgerLoaded && !force) return publicLedgerCache;
+  const requestEpoch = publicLedgerSessionEpoch;
+  const requestPromise = (async () => {
+    publicLedgerError = "";
+    try {
+      // apiRequest attaches the currently stored session token when present; the Worker decides
+      // whether this caller sees the full ledger (admin) or only records older than seven days.
+      const result = await apiRequest("/api/public-ledger", { method: "GET" });
+      if (requestEpoch !== publicLedgerSessionEpoch) return null;
+      if (!result || result.ok !== true) throw new Error((result && result.error) || "公开账本接口返回无效数据。");
+      const serverLedger = result.ledger === null ? null : normalizePublicLedger(result.ledger);
+      if (result.ledger !== null && !serverLedger) throw new Error("服务器返回的公开账本格式无效。");
+      const serverIsEmpty = !serverLedger || serverLedger.events.length === 0;
+      publicLedgerCache = serverLedger || createEmptyLiveLedger(100000);
+      publicLedgerUpdatedAt = Number(result.updatedAt) || null;
+
+      // One-time, admin-only migration: only import old browser data when the server has no events.
+      // Never migrate over server records, and never delete the browser copy.
+      if (isAdminUser() && !safeStorageGet(PUBLIC_LEDGER_MIGRATION_KEY)) {
+        const legacy = loadLegacyPublicLiveLedger();
+        if (serverIsEmpty && hasMeaningfulLegacyPublicLedger(legacy)) {
+          const merged = mergeLegacyPublicLedger(serverLedger, legacy);
+          try {
+            await savePublicLiveLedger(merged);
+            if (requestEpoch !== publicLedgerSessionEpoch) return null;
+            const added = Math.max(0, merged.events.length - (serverLedger ? serverLedger.events.length : 0));
+            publicLedgerMigrationNote = `旧版浏览器中的公开账本已同步到服务器，共迁移 ${added} 条成交记录；原记录仍保留。`;
+            safeStorageSet(PUBLIC_LEDGER_MIGRATION_KEY, "migrated");
+          } catch (migrationError) {
+            if (requestEpoch !== publicLedgerSessionEpoch) return null;
+            // Keep the server view available and the old browser data intact; a later admin refresh can retry.
+            publicLedgerMigrationNote = `旧版公开账本迁移未完成：${migrationError.message || "请求失败"}。原有记录未删除。`;
+          }
+        } else {
+          const status = serverIsEmpty ? "checked-no-legacy-records" : "server-already-has-records";
+          safeStorageSet(PUBLIC_LEDGER_MIGRATION_KEY, status);
+        }
+      }
+      publicLedgerLoaded = true;
+      publicLedgerError = "";
+      renderPublicLiveOverview();
+      if (currentTab === "admin" && isAdminUser()) renderAdminPanel();
+      return publicLedgerCache;
+    } catch (err) {
+      if (requestEpoch !== publicLedgerSessionEpoch) return null;
+      publicLedgerError = err && err.message ? err.message : "公开账本暂时无法读取。";
+      publicLedgerLoaded = false;
+      if (!silent) alert(`公开账本同步失败：${publicLedgerError}`);
+      renderPublicLiveOverview();
+      if (currentTab === "admin" && isAdminUser()) renderAdminPanel();
+      return null;
+    } finally {
+      if (requestEpoch === publicLedgerSessionEpoch && publicLedgerFetchPromise === requestPromise) publicLedgerFetchPromise = null;
+    }
+  })();
+  publicLedgerFetchPromise = requestPromise;
+  return requestPromise;
+}
 
 function getMyLedgerKey() {
   const u = getCurrentUser();
@@ -1364,11 +1488,11 @@ function fmtSignedMoney(v) {
 }
 
 function renderPublicLiveOverview() {
-  const ledger = loadPublicLiveLedger();
-  const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
   const kpiBox = document.getElementById("publicLiveKpis");
   const chartSec = document.getElementById("publicLiveChartSection");
   const ledgerView = document.getElementById("publicLiveLedgerView");
+  const ledger = loadPublicLiveLedger();
+  const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
 
   const twrStr = m.hasTrades ? `${m.liveTwrPct >= 0 ? "+" : ""}${m.liveTwrPct.toFixed(2)}%` : "—";
   const pnlStr = m.hasTrades ? fmtSignedMoney(m.totalPnl) : "—";
@@ -2274,8 +2398,9 @@ function onPubEvTypeChange() {
   document.getElementById("pubEvPxWrap").style.display = isCash ? "none" : "block";
   document.getElementById("pubEvShWrap").querySelector("label").textContent = isCash ? "金额（元）" : "实际成交股数";
 }
-function adminSubmitPublicLiveEvent() {
+async function adminSubmitPublicLiveEvent() {
   if (!isAdminUser()) return;
+  if (!publicLedgerLoaded || publicLedgerError) { alert("请先成功读取服务器公开账本，再进行修改。"); return; }
   const t = document.getElementById("pubEvType").value, dt = document.getElementById("pubEvDate").value || todayIsoBj();
   const code = document.getElementById("pubEvCode").value, px = parseFloat(document.getElementById("pubEvPrice").value) || 0;
   const sh = parseFloat(document.getElementById("pubEvShares").value) || 0, fee = Math.max(parseFloat(document.getElementById("pubEvFee").value) || 0, 0);
@@ -2283,18 +2408,25 @@ function adminSubmitPublicLiveEvent() {
   if (t === "INIT") { if (sh <= 0) { alert("请输入初始本金"); return; } ledger.initialCapital = sh; ledger.startDate = dt; }
   else if (t === "DEPOSIT" || t === "WITHDRAW") { if (sh <= 0) { alert("请输入金额"); return; } ledger.events.push({ id: randHex(8), ts: Date.now(), date: dt, type: t, amount: sh, fee: 0 }); }
   else { if (px <= 0 || sh <= 0) { alert("请输入实际成交价和股数"); return; } ledger.events.push({ id: randHex(8), ts: Date.now(), date: dt, type: t, code, name: ETF_NAMES[code] || code, price: px, shares: sh, fee }); }
-  savePublicLiveLedger(ledger);
-  renderPublicLiveOverview();
-  renderAdminPanel();
+  try {
+    await savePublicLiveLedger(ledger);
+    publicLedgerMigrationNote = "公开账本已保存到服务器。";
+    renderPublicLiveOverview(); renderAdminPanel();
+  } catch (e) { alert(`服务器保存公开账本失败：${e.message || "请求失败"}`); }
 }
-function adminDeletePublicLiveEvent(id) {
+async function adminDeletePublicLiveEvent(id) {
   if (!isAdminUser()) return;
-  const ledger = loadPublicLiveLedger(); ledger.events = ledger.events.filter(e => e.id !== id);
-  savePublicLiveLedger(ledger); renderPublicLiveOverview(); renderAdminPanel();
+  if (!publicLedgerLoaded || publicLedgerError) { alert("请先成功读取服务器公开账本，再进行修改。"); return; }
+  const ledger = JSON.parse(JSON.stringify(loadPublicLiveLedger())); ledger.events = ledger.events.filter(e => e.id !== id);
+  try { await savePublicLiveLedger(ledger); renderPublicLiveOverview(); renderAdminPanel(); }
+  catch (e) { alert(`服务器删除公开账本记录失败：${e.message || "请求失败"}`); }
 }
-function adminResetPublicLive() {
-  if (!isAdminUser() || !confirm("确定重置公开实盘账本吗？")) return;
-  savePublicLiveLedger(createEmptyLiveLedger(80000)); renderPublicLiveOverview(); renderAdminPanel();
+async function adminResetPublicLive() {
+  if (!isAdminUser()) return;
+  if (!publicLedgerLoaded || publicLedgerError) { alert("请先成功读取服务器公开账本，再进行重置。"); return; }
+  if (!confirm("确定重置公开实盘账本吗？")) return;
+  try { await savePublicLiveLedger(createEmptyLiveLedger(80000)); renderPublicLiveOverview(); renderAdminPanel(); }
+  catch (e) { alert(`服务器重置公开账本失败：${e.message || "请求失败"}`); }
 }
 function adminExportPublicLiveJson() {
   if (!isAdminUser()) return;
@@ -2357,6 +2489,7 @@ function refreshEntireApp() {
   renderCalendarBanners();
   renderTopUserBarAndTabs();
   renderPublicLiveOverview();
+  fetchPublicLiveLedger(true, true);
   renderVipProtectedAreas();
   if (currentTab === "account") renderAccountPanel();
   if (currentTab === "admin") renderAdminPanel();
