@@ -133,40 +133,6 @@
   .page-intro strong { display:block; font-size:16px; color:var(--ink); }
   .page-intro p { margin:3px 0 0; color:var(--muted); font-size:12.5px; }
   .page-intro-actions { display:flex; gap:8px; flex-wrap:wrap; flex-shrink:0; }
-  .overview-conclusion-card { border:1px solid #bfdbfe; background:linear-gradient(120deg,#f4f8ff,#fff 72%); }
-  .overview-conclusion-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
-  .overview-eyebrow { color:#1d4ed8; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
-  .overview-conclusion-head h2 { margin:2px 0 0; font-size:18px; line-height:1.3; }
-  .overview-conclusion-content { display:flex; align-items:center; justify-content:space-between; gap:16px; }
-  .overview-conclusion-text { min-width:0; font-size:15px; font-weight:750; color:var(--ink); }
-  .overview-conclusion-detail { margin-top:5px; color:var(--muted); font-size:12px; font-weight:500; }
-  .overview-conclusion-content .btn { flex:0 0 auto; }
-  .public-performance { margin:0 0 16px; }
-  .public-performance-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 2px 8px; color:var(--ink-2); font-size:12px; }
-  .public-performance-heading strong { font-size:14px; color:var(--ink); }
-  .public-live-kpis { margin-bottom:10px; }
-  .public-live-chart { background:#fff; border:1px solid var(--line); border-radius:15px; padding:12px; box-shadow:var(--shadow); }
-  .public-empty-row { display:flex; align-items:center; min-height:44px; padding:10px 14px; border:1px solid #cbd5e1; border-radius:12px; background:#f8fafc; color:#475569; font-size:12.5px; }
-  .public-ledger-details { margin-top:12px; padding:11px 14px; background:#fff; border:1px solid var(--line); border-radius:12px; }
-  .public-ledger-details summary { cursor:pointer; color:var(--ink-2); font-size:12px; font-weight:800; }
-  .plan-conclusion { order:2; border-color:#bfdbfe; }
-  #vipCalcContent { display:flex; flex-direction:column; gap:0; }
-  #vipCalcContent > .page-intro { order:1; }
-  #vipCalcContent > #calcStep3 { order:2; }
-  #vipCalcContent > #calcStep2 { order:3; }
-  #vipCalcContent > #calcStep1 { order:4; }
-  #vipCalcContent > #calcStep4 { display:none; }
-  #vipCalcContent > .workflow-guide, #vipCalcContent > .status-strip { display:none; }
-  .controls-step2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .controls-step2 .span-2, .controls-step2 .span-3 { grid-column:span 1; }
-  .controls-step2 .field:nth-child(3) { grid-column:1 / -1; }
-  .market-status-row { display:flex; align-items:center; gap:10px; margin-top:2px; padding:8px 0; color:var(--muted); font-size:11.5px; }
-  .market-status-row #dataSourceStatus { flex:1; min-width:0; padding:0; border:0; background:transparent; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .market-status-row .btn { flex:0 0 auto; }
-  .market-status-label { flex:0 0 auto; font-weight:800; color:var(--ink-2); }
-  .visually-hidden { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
-  .central-disclaimer { max-width:1168px; margin:18px auto 30px; padding:13px 16px; border:1px solid var(--line); border-radius:12px; background:#f8fafc; color:var(--muted); font-size:11.5px; line-height:1.55; }
-  .central-disclaimer strong { color:var(--ink-2); }
   .overview-next { display:flex; align-items:center; justify-content:space-between; gap:20px; border-color:#bfdbfe; background:linear-gradient(115deg,#fff 0%,#f4f8ff 100%); }
   .overview-next-copy { min-width:0; }
   .overview-next-kicker { display:inline-flex; color:#1d4ed8; background:#dbeafe; border-radius:999px; padding:3px 9px; font-size:11px; font-weight:800; margin-bottom:6px; }
@@ -207,7 +173,7 @@
   .grid-2 > .card > .card-head { flex-shrink: 0; }
   .grid-2 > .card > :last-child { margin-bottom: 0; }
   .card .card-foot-actions { margin-top: auto; padding-top: 14px; }
-  /* 管理员维护的全站共享参考成交记录属于审计型操作，使用警示样式 */
+  /* 管理员「公开实盘流水」是危险/审计型操作，用左侧警示边与浅色底与普通卡片区分 */
   .admin-danger-zone { border-left: 4px solid #f59e0b; background: #fffdf7; }
   .admin-danger-zone .card-title { color: #92400e; }
   /* 会员中心：左右两张卡等高、按钮区贴底对齐 */
@@ -283,9 +249,7 @@
   .btn-ghost:hover { background: #e2e8f0; }
 
   .controls-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-  .controls-step2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-  .controls-step2 > .span-2, .controls-step2 > .span-3 { grid-column: span 1; }
-  .controls-step2 > .field:nth-child(3) { grid-column: 1 / -1; }
+  .controls-step2 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; align-items: start; }
   .span-2 { grid-column: span 2; }
   .span-3 { grid-column: span 3; }
   .controls-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -456,8 +420,8 @@
     .controls-3 { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 768px) {
-    body { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
-    html { scroll-padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+    body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+    html { scroll-padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
     .topbar { padding: calc(12px + env(safe-area-inset-top)) 12px 14px; }
     .topbar-flex { gap: 10px; }
     .brand-row { gap: 5px; margin-bottom: 4px; }
@@ -481,8 +445,7 @@
       border-top: 1px solid #cbd5e1;
       padding: 7px 4px calc(9px + env(safe-area-inset-bottom));
     }
-    .mobile-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .mobile-nav.admin-mode { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .mobile-nav.admin-mode { grid-template-columns: repeat(5, 1fr); }
     .mobile-nav.is-hidden { transform:translateY(calc(100% + 10px)); opacity:0; visibility:hidden; pointer-events:none; }
     @media (prefers-reduced-motion: reduce) { .mobile-nav { transition:none; } }
     .mnav-btn {
@@ -527,7 +490,7 @@
     .kpi-val.kpi-multi { font-size: 17px; }
     .kpi-sub { font-size: 11px; margin-top: 4px; line-height: 1.4; }
     .card-head { padding-bottom: 10px; margin-bottom: 12px; }
-    /* 我的实盘成交记录：KPI 先于曲线与成交明细展示 */
+    /* 个人账本：KPI 已是 2×2 紧凑布局，保持在曲线之前；曲线与流水紧随其后 */
     #myPersonalLedger { display: flex; flex-direction: column; align-items: stretch; }
     #myPersonalLedger > .card-head { order: 0; }
     #myPersonalLedger > #myLiveKpis { order: 1; }
@@ -560,351 +523,6 @@
     .brand-copy h1 { font-size: 22px; }
     .brand-copy .subtitle { font-size: 12.5px; }
   }
-
-  /* 鼎盈金融终端视觉层：保留全部原有 DOM 与交互，仅统一视觉语言 */
-  :root {
-    --bg:#f3f5fa; --card:#fff; --ink:#182238; --ink-2:#34415a; --muted:#6e7890;
-    --line:#e2e6ef; --line-soft:#edf0f6; --primary:#7354c8; --primary-dark:#5638a7;
-    --primary-soft:#f3efff; --radius:17px; --shadow:0 8px 24px rgba(23,32,55,.055);
-  }
-  html { scroll-behavior:smooth; }
-  body {
-    background:radial-gradient(ellipse at 82% 0%,rgba(130,105,207,.10),transparent 34%),linear-gradient(180deg,#f7f8fc 0%,#f0f3f8 100%);
-    color:var(--ink); letter-spacing:.005em;
-  }
-  .topbar {
-    position:relative; isolation:isolate; overflow:hidden;
-    background:linear-gradient(112deg,#121a2b 0%,#18233a 58%,#252044 100%);
-    border-bottom-color:rgba(196,181,253,.16); box-shadow:0 12px 32px rgba(18,26,43,.2);
-  }
-  .topbar::after { content:""; position:absolute; z-index:-1; width:420px; height:220px; right:6%; top:-130px; border-radius:50%; background:radial-gradient(ellipse,rgba(132,97,210,.2),transparent 68%); pointer-events:none; }
-  .topbar-inner,.topbar-flex { position:relative; }
-  .brand-logo { filter:drop-shadow(0 4px 12px rgba(137,108,220,.38)); }
-  .brand-copy h1 { letter-spacing:.045em; text-shadow:0 2px 14px rgba(170,145,255,.18); }
-  .brand-pill { backdrop-filter:blur(8px); }
-  .user-bar { border-color:rgba(213,204,255,.2); background:rgba(255,255,255,.075); }
-  .tabs-wrap { margin-top:16px; }
-  .tabs { gap:5px; padding:5px; border:1px solid #e4e7ef; border-radius:15px; background:rgba(255,255,255,.78); box-shadow:0 4px 16px rgba(28,37,61,.045); }
-  .tab-btn { color:#536079; border-radius:11px; transition:background .18s,color .18s,transform .18s; }
-  .tab-btn:hover { color:var(--primary); background:#f6f3ff; }
-  .tab-btn.active { color:#fff; background:linear-gradient(135deg,#7657ca,#5e43ae); box-shadow:0 4px 12px rgba(96,68,174,.24); }
-  .tab-btn.admin-tab,.tab-btn.admin-tab.active { color:#fff; background:linear-gradient(135deg,#24405c,#17273d); }
-  .container { margin-top:20px; }
-  .card,.page-intro,.public-live-chart {
-    border:1px solid rgba(218,224,235,.92); border-radius:var(--radius); background:rgba(255,255,255,.96);
-    box-shadow:var(--shadow); transition:box-shadow .2s,border-color .2s,transform .2s;
-  }
-  .card { padding:20px 22px; margin-bottom:16px; }
-  .card:hover { border-color:#d8d2ea; box-shadow:0 11px 28px rgba(23,32,55,.075); }
-  .card-head { margin-bottom:16px; padding-bottom:13px; border-bottom-color:#edf0f5; }
-  .card-title { color:#1c2740; letter-spacing:-.012em; }
-  .card-sub,.page-intro p { color:#778198; line-height:1.55; }
-  .page-intro { padding:16px 19px; margin-bottom:14px; }
-  .page-intro strong { color:#202b43; letter-spacing:-.015em; }
-  .overview-conclusion-card { position:relative; overflow:hidden; border:1px solid #ded5fa; background:linear-gradient(112deg,#fff 0%,#fbfaff 62%,#f3efff 100%); }
-  .overview-conclusion-card::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:linear-gradient(180deg,#9476df,#6445b7); }
-  .overview-eyebrow { color:#7152bd; letter-spacing:.1em; }
-  .overview-conclusion-head h2 { color:#1d2942; font-size:20px; letter-spacing:-.02em; }
-  .overview-conclusion-content { min-height:48px; }
-  .public-performance-heading { margin-top:4px; }
-  .public-performance-heading strong { color:#202b43; }
-  .public-ledger-delay-note {
-    display:flex; align-items:center; gap:8px; min-height:40px; margin:0 0 10px; padding:9px 13px;
-    border:1px solid #ded6f5; border-radius:12px; color:#58468a;
-    background:linear-gradient(100deg,#f3efff,#faf9ff); font-size:12px; font-weight:750; line-height:1.45;
-  }
-  .public-ledger-delay-note::before { content:"◷"; display:grid; place-items:center; width:22px; height:22px; flex:0 0 22px; border-radius:50%; color:#fff; background:#7659c6; font-size:14px; }
-  .public-empty-row { border-color:#e2e6ef; border-radius:12px; background:rgba(255,255,255,.82); color:#69758d; }
-  .public-live-chart { padding:15px; }
-  .kpi { border-color:#e7eaf1; border-radius:15px; box-shadow:0 4px 16px rgba(24,34,56,.045); }
-  .kpi::after { height:3px; background:linear-gradient(90deg,#8d72d7,#6c50bb); }
-  .kpi-label { color:#748099; letter-spacing:.015em; }
-  .kpi-val { color:#202b43; letter-spacing:-.035em; }
-  .btn,.top-btn,.chip-btn,.tab-btn,.mnav-btn { -webkit-font-smoothing:antialiased; }
-  .btn { border-radius:11px; font-weight:750; letter-spacing:.005em; transition:transform .16s,box-shadow .16s,background .16s,border-color .16s; }
-  .btn:hover { transform:translateY(-1px); }
-  .btn:active { transform:translateY(0); }
-  .btn-primary { background:linear-gradient(135deg,#795bd0,#6245b4); box-shadow:0 5px 14px rgba(105,76,188,.22); }
-  .btn-primary:hover { background:linear-gradient(135deg,#6849bd,#503496); box-shadow:0 7px 17px rgba(105,76,188,.28); }
-  .btn-ghost { border-color:#dce1eb; background:#fff; color:#39455e; }
-  .btn-ghost:hover { background:#f7f5fd; border-color:#d2c8ec; color:#5e43a7; }
-  .btn-success { background:linear-gradient(135deg,#14866e,#08745e); }
-  .btn-gold { background:linear-gradient(135deg,#e9ad37,#d18b17); }
-  .chip-btn { border-color:#e0e4ed; background:#fff; color:#4b5871; }
-  .chip-btn:hover { border-color:#d2c8ec; background:#f7f5fd; color:#6045a9; }
-  .field label { color:#59657c; font-size:12px; letter-spacing:.01em; }
-  .field input[type="number"],.field input[type="text"],.field input[type="password"],.field input[type="date"],.field select {
-    border:1px solid #d9dfeb; border-radius:11px; background:#fcfcfe; color:#202b43; transition:border-color .16s,box-shadow .16s,background .16s;
-  }
-  .field input:focus,.field select:focus { border-color:#8d73d1; background:#fff; box-shadow:0 0 0 3px rgba(115,84,200,.13); }
-  .quick-caps { border-color:#eaecf3; background:#f8f9fc; }
-  .advanced-settings { border-color:#e5e7ef; border-radius:13px; background:#f8f9fc; }
-  .decision-wrap { border-width:1px; border-color:#d8cff1; box-shadow:inset 0 1px rgba(255,255,255,.8); }
-  .exec-card { border-radius:14px; box-shadow:0 4px 14px rgba(24,34,56,.045); }
-  .vip-gate-card { background:radial-gradient(circle at 88% 8%,rgba(145,114,220,.26),transparent 38%),linear-gradient(135deg,#121a2b 0%,#1a2942 58%,#342859 100%); box-shadow:0 15px 34px rgba(18,26,43,.22); }
-  .alert { border-radius:12px; line-height:1.55; }
-  .alert-info { background:#f4f1fc; border-color:#e0d8f4; color:#51427b; }
-  .calendar-banner { border-radius:14px; }
-  .central-disclaimer { border-color:#e1e5ee; border-radius:14px; background:rgba(255,255,255,.72); }
-  .mobile-nav { box-shadow:0 -8px 28px rgba(24,34,56,.09); }
-  .chart-wrap { border-radius:12px; }
-  :focus-visible { outline:3px solid rgba(130,103,204,.45); outline-offset:2px; }
-  @media (max-width:768px) {
-    body { background:linear-gradient(180deg,#f6f7fb,#eef2f8); }
-    .container { margin-top:13px; padding:0 13px; }
-    .card { padding:16px; margin-bottom:13px; border-radius:15px; }
-    .page-intro { gap:8px; padding:13px 14px; border-radius:14px; }
-    .overview-conclusion-card { padding:16px 15px 16px 18px; }
-    .overview-conclusion-head h2 { font-size:18px; }
-    .overview-conclusion-content { align-items:flex-start; gap:10px; }
-    .overview-conclusion-content .btn { white-space:nowrap; }
-    .public-ledger-delay-note { align-items:flex-start; font-size:11.5px; padding:9px 10px; }
-    .public-live-chart { padding:11px; }
-    .mnav-btn { min-height:46px; border-radius:11px; }
-    .mnav-btn.active { color:#6447b2; background:#f2effa; }
-    .mobile-nav { padding-top:7px; border-top-color:#e0e3ec; }
-    .btn { min-height:43px; }
-    .btn-sm { min-height:32px; }
-    .tab-btn:hover,.card:hover { transform:none; }
-  }
-  .overview-conclusion-stack { display:flex; flex-direction:column; gap:13px; }
-  .weekly-action-card {
-    border:1px solid #ded6f3; border-radius:14px; padding:14px 16px;
-    background:linear-gradient(115deg,#faf8ff 0%,#fff 78%); box-shadow:inset 0 1px rgba(255,255,255,.9);
-  }
-  .weekly-action-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }
-  .weekly-action-head > div { display:flex; flex-direction:column; gap:2px; }
-  .weekly-action-kicker { color:#7861b5; font-size:10px; font-weight:850; letter-spacing:.1em; text-transform:uppercase; }
-  .weekly-action-head strong { color:#1d2942; font-size:17px; letter-spacing:-.02em; }
-  .weekly-action-time { flex:0 0 auto; border-radius:999px; padding:6px 10px; color:#5c439e; background:#eee8fb; font-size:12px; font-weight:850; }
-  .weekly-action-list { display:grid; gap:7px; }
-  .weekly-action-row { display:grid; grid-template-columns:24px minmax(0,1fr); gap:9px; align-items:start; padding:8px 0; border-top:1px solid #eeeaf6; }
-  .weekly-action-index { display:grid; place-items:center; width:22px; height:22px; border-radius:7px; color:#fff; background:#7659c6; font-size:11px; font-weight:850; }
-  .weekly-action-copy { display:grid; gap:3px; min-width:0; }
-  .weekly-action-copy strong { color:#27324a; font-size:13px; line-height:1.4; }
-  .weekly-action-copy > span:last-child { color:#69758d; font-size:12px; line-height:1.45; }
-  .weekly-action-kind { display:inline-flex; margin-right:7px; padding:2px 6px; border-radius:6px; font-size:10px; vertical-align:1px; }
-  .weekly-action-kind.buy { color:#4c3c83; background:#ece6fa; }
-  .weekly-action-kind.sell { color:#8a4a3c; background:#f9e8e2; }
-  .weekly-no-action { display:grid; gap:5px; border-top:1px solid #eeeaf6; padding:11px 0 2px; }
-  .weekly-no-action strong { color:#286650; font-size:14px; }
-  .weekly-no-action span { color:#69758d; font-size:12px; }
-  .weekly-no-action .weekly-next-check { color:#58468a; font-weight:700; }
-  .weekly-action-footnote { margin-top:9px; padding-top:8px; border-top:1px solid #eeeaf6; color:#828ba0; font-size:10.5px; line-height:1.5; }
-  #decisionBox .weekly-action-card { margin:12px 0 14px; }
-  @media (max-width:768px) {
-    .weekly-action-card { padding:12px 12px; border-radius:13px; }
-    .weekly-action-head { align-items:flex-start; }
-    .weekly-action-head strong { font-size:16px; }
-    .weekly-action-time { padding:5px 8px; font-size:11px; }
-    .weekly-action-copy strong { font-size:12.5px; }
-    .weekly-action-footnote { font-size:10px; }
-  }
-
-  /* Professional trading terminal layer: compact hierarchy, disciplined data grids */
-  :root {
-    --bg:#e9edf4; --ink:#18243a; --ink-2:#34445f; --muted:#71809a;
-    --line:#d5dce7; --line-soft:#e7ebf2; --primary:#7152c5; --primary-dark:#56399f;
-    --primary-soft:#f1edfa; --radius:11px; --shadow:0 3px 12px rgba(18,31,52,.055);
-    --up:#cf303b; --up-soft:#fff0f1; --down:#11805d; --down-soft:#eaf6f1;
-  }
-  body { background:#e9edf4; color:#18243a; font-size:13px; }
-  .topbar { background:#121a2b; box-shadow:0 7px 20px rgba(12,22,39,.24); }
-  .topbar::after { width:340px; height:180px; top:-100px; background:radial-gradient(ellipse,rgba(123,91,195,.2),transparent 70%); }
-  .brand-copy .subtitle { color:#a7b3c8; }
-  .brand-pill { padding:3px 8px; font-size:10px; }
-  .tabs-wrap { margin-top:10px; }
-  .tabs { background:#dfe4ed; border:1px solid #d5dce7; border-radius:10px; box-shadow:none; padding:4px; gap:3px; }
-  .tab-btn { min-height:34px; padding:7px 11px; border-radius:7px; font-size:12.5px; }
-  .tab-btn.active { background:#18243a; color:#fff; box-shadow:0 2px 5px rgba(18,36,58,.18); }
-  .tab-btn:hover { background:#eef0f6; }
-  .tab-btn.active:hover { background:#25344f; color:#fff; }
-  .tab-btn.admin-tab,.tab-btn.admin-tab.active { background:#263852; color:#e9eff8; }
-  .container { max-width:1240px; margin-top:12px; }
-  .card,.page-intro,.public-live-chart { border-radius:11px; box-shadow:0 2px 9px rgba(18,31,52,.045); }
-  .card { padding:15px 17px; margin-bottom:11px; }
-  .card:hover { border-color:#cbd4e1; box-shadow:0 4px 12px rgba(18,31,52,.065); }
-  .card-head { gap:8px; margin-bottom:10px; padding-bottom:9px; }
-  .card-title { font-size:14px; font-weight:800; letter-spacing:0; }
-  .card-sub,.page-intro p { font-size:11.5px; line-height:1.4; }
-  .page-intro { padding:11px 14px; margin-bottom:10px; border-radius:10px; }
-  .page-intro strong { font-size:14px; }
-  .overview-conclusion-card { background:#fff; border-color:#cbd5e2; }
-  .overview-conclusion-card::before { width:4px; background:linear-gradient(180deg,#9273dc,#6547b5); }
-  .overview-conclusion-head { margin-bottom:7px; }
-  .overview-conclusion-head h2 { font-size:17px; }
-  .overview-conclusion-content { min-height:36px; }
-  .overview-conclusion-text { font-size:14px; }
-  .overview-conclusion-detail { font-size:11px; }
-  .overview-conclusion-stack { gap:9px; }
-  .public-performance { margin-bottom:12px; }
-  .public-performance-heading { margin:3px 1px 6px; font-size:11px; }
-  .public-performance-heading strong { font-size:13px; }
-  .public-ledger-delay-note { min-height:34px; margin-bottom:7px; padding:6px 10px; border-radius:8px; font-size:11px; }
-  .public-ledger-delay-note::before { width:18px; height:18px; flex-basis:18px; font-size:12px; }
-  .public-empty-row { min-height:36px; padding:7px 10px; border-radius:8px; font-size:11.5px; }
-  .public-live-chart { padding:11px; }
-  .kpi-row,.grid-4,.grid-2 { gap:8px; }
-  .kpi { padding:11px 13px; border-radius:9px; box-shadow:none; }
-  .kpi::after { height:2px; }
-  .kpi-label { font-size:10.5px; }
-  .kpi-val { font-size:23px; color:#18243a; }
-  .kpi-sub { margin-top:3px; font-size:10.5px; }
-  .up { color:#cf303b !important; }
-  .down { color:#11805d !important; }
-  .btn { min-height:36px; padding:8px 13px; border-radius:8px; font-size:12.5px; }
-  .btn-sm { min-height:29px; padding:5px 9px; border-radius:7px; font-size:11px; }
-  .btn-primary { background:#6b4fbd; box-shadow:0 2px 7px rgba(93,67,166,.22); }
-  .btn-primary:hover { background:#56399f; }
-  .btn-ghost { border-radius:8px; }
-  .top-btn { min-height:29px; padding:5px 10px; border-radius:7px; }
-  .field label { margin-bottom:4px; font-size:11px; }
-  .field input[type="number"],.field input[type="text"],.field input[type="password"],.field input[type="date"],.field select {
-    min-height:38px; padding:8px 10px; border-radius:8px; font-size:13px; font-weight:600;
-  }
-  .quick-caps { padding:5px; margin-top:6px; gap:4px; border-radius:8px; }
-  .chip-btn { min-height:27px; padding:4px 8px; border-radius:6px; font-size:11px; }
-  .workflow-step { border-color:#d8dfe9; }
-  .advanced-settings { padding:8px 10px; border-radius:9px; }
-  .decision-wrap { padding:12px; border-radius:9px; background:#f8f9fc; }
-  .decision-headline { margin:6px 0 8px; font-size:16px; }
-  .exec-flow { gap:8px; }
-  .exec-card { padding:10px 12px; border-width:1px; border-radius:9px; }
-  .exec-card.sell { border-color:#cfe7dc; background:#f3faf6; }
-  .exec-card.buy { border-color:#f0cfd2; background:#fff7f7; }
-  .exec-card.keep { border-color:#d5dce7; background:#f5f7fa; }
-  .exec-etf { font-size:14px; }
-  .kv { padding:5px 0; }
-  .vip-gate-card { border-radius:12px; padding:20px; }
-  .alert { padding:9px 11px; font-size:12px; }
-  .pill { padding:3px 7px; font-size:10px; border-radius:5px; }
-  .desktop-table-wrap { border:1px solid #dbe1ea; border-radius:8px; background:#fff; }
-  table { border-collapse:separate; border-spacing:0; font-size:11.5px; }
-  table th { position:sticky; top:0; z-index:1; background:#1a2740; color:#edf2fa; border-bottom:1px solid #1a2740; padding:8px 9px; font-size:10px; font-weight:800; letter-spacing:.035em; white-space:nowrap; }
-  table td { padding:7px 9px; border-bottom:1px solid #e8ecf2; color:#33415a; font-size:11.5px; font-variant-numeric:tabular-nums; }
-  table tr:last-child td { border-bottom:0; }
-  table tbody tr:nth-child(even) { background:#f7f9fc; }
-  table tbody tr:hover { background:#f1eff9; }
-  .left-tbl th,.left-tbl td { border-right:1px solid rgba(215,222,233,.55); }
-  .left-tbl th:last-child,.left-tbl td:last-child { border-right:0; }
-  .desktop-table-wrap { scrollbar-color:#aab4c4 #eef1f5; scrollbar-width:thin; }
-  .mono-code { font-variant-numeric:tabular-nums; }
-  .kpi-val,.strip-val,.kv strong,.exec-etf,.weekly-action-time,.weekly-action-head strong,.mono-code,input[type="number"],
-  .admin-danger-zone .left-tbl td:nth-child(1),.admin-danger-zone .left-tbl td:nth-child(4),.admin-danger-zone .left-tbl td:nth-child(5),.admin-danger-zone .left-tbl td:nth-child(6),
-  #tab-ledger .left-tbl td:nth-child(1),#tab-ledger .left-tbl td:nth-child(3),#adminUsersBody td:nth-child(3),#adminUsersBody td:nth-child(5) {
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-    font-variant-numeric:tabular-nums lining-nums;
-  }
-  .weekly-action-card { overflow:hidden; padding:0; border:1px solid #cfd6e2; border-radius:9px; background:#fff; box-shadow:none; }
-  .weekly-action-head { margin:0; padding:9px 12px; color:#fff; background:#17243a; }
-  .weekly-action-head strong { color:#fff; font-size:15px; }
-  .weekly-action-kicker { color:#bdabea; font-size:9px; }
-  .weekly-action-time { color:#fff; background:#6850b3; border:1px solid rgba(255,255,255,.17); font-size:11px; }
-  .weekly-action-list,.weekly-no-action { padding-left:12px; padding-right:12px; }
-  .weekly-action-row { padding:7px 0; border-color:#e8ecf2; }
-  .weekly-action-index { border-radius:5px; background:#4c5b73; }
-  .weekly-action-kind.buy { color:#a52b35; background:#ffebed; }
-  .weekly-action-kind.sell { color:#13714f; background:#e6f4ed; }
-  .weekly-action-kind.check,.weekly-action-kind.ledger { color:#4d5a70; background:#e9edf3; }
-  .weekly-action-index { width:25px; height:25px; font-size:9px; }
-  .weekly-ledger-cta { display:inline-flex; margin:5px 0 0; vertical-align:middle; }
-  .weekly-no-action strong { color:#13714f; }
-  .weekly-action-footnote { margin:7px 12px 0; padding:6px 0 9px; border-color:#e8ecf2; font-size:9.5px; }
-  #decisionBox .weekly-action-card { margin:9px 0 11px; }
-  .public-ledger-details { border-radius:8px; padding:8px 10px; }
-  .chart-scroll-hint { font-variant-numeric:tabular-nums; }
-  .central-disclaimer { padding:10px 12px; margin-top:12px; font-size:10px; }
-  .mobile-nav { background:#121a2b; border-top-color:#27334a; box-shadow:0 -5px 18px rgba(12,22,39,.2); }
-  .mnav-btn { color:#aab5ca; }
-  .mnav-btn.active { color:#fff; background:#302650; }
-  :focus-visible { outline-color:rgba(126,98,200,.65); }
-  @media (max-width:980px) {
-    .container { max-width:100%; }
-    .card { padding:14px; }
-  }
-  @media (max-width:768px) {
-    .container { margin-top:10px; padding:0 10px; }
-    .card { padding:13px; margin-bottom:9px; }
-    .card-head { margin-bottom:8px; padding-bottom:7px; }
-    .page-intro { padding:10px 12px; margin-bottom:9px; }
-    .overview-conclusion-card { padding:13px 12px 13px 16px; }
-    .overview-conclusion-content { align-items:flex-start; }
-    .overview-conclusion-content .btn { width:auto; flex:0 0 auto; min-height:32px; padding:6px 9px; font-size:10px; }
-    .grid-4 { gap:6px; }
-    .kpi { padding:9px 9px; }
-    .kpi-val { font-size:18px; }
-    .kpi-sub { font-size:9.5px; }
-    .weekly-action-head { padding:8px 10px; }
-    .weekly-action-list,.weekly-no-action { padding-left:10px; padding-right:10px; }
-    .weekly-action-footnote { margin-left:10px; margin-right:10px; }
-    .mobile-nav.admin-mode .mnav-btn { font-size:9px; }
-  }
-  @media (max-width:380px) {
-    .brand-copy { gap:6px; }
-    .brand-copy .subtitle { font-size:12px; }
-    .overview-conclusion-head h2 { font-size:16px; }
-    .weekly-action-head strong { font-size:14px; }
-    .weekly-action-time { padding:4px 6px; font-size:10px; }
-    .kpi-val { font-size:16px; }
-  }
-  .decision-phase-label,.weekly-preview-label {
-    display:inline-flex; align-items:center; width:max-content; max-width:100%; padding:3px 7px; border:1px solid transparent;
-    border-radius:5px; font-size:10px; font-weight:850; line-height:1.35; white-space:normal;
-  }
-  .decision-phase-label.is-preview,.weekly-preview-label.is-preview { color:#795400; background:#fff3d4; border-color:#ead7a8; }
-  .decision-phase-label.is-final,.weekly-preview-label.is-final { color:#126346; background:#e7f4ed; border-color:#c4e1d0; }
-  .overview-conclusion-text .decision-phase-label { margin-bottom:5px; }
-  .overview-conclusion-main { color:#18243a; font-weight:850; line-height:1.4; }
-  .weekly-current-preview { padding:8px 12px 6px; border-bottom:1px solid #e2e7ef; background:#f7f9fc; }
-  .weekly-preview-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; }
-  .weekly-preview-heading strong { color:#3a4962; font-size:10px; letter-spacing:.035em; text-transform:uppercase; }
-  .weekly-preview-entry { padding:5px 0; border-top:1px solid #e7ebf2; }
-  .weekly-preview-label { margin-bottom:4px; }
-  .weekly-preview-row { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:2px 8px; align-items:center; }
-  .weekly-preview-row strong { min-width:0; color:#1d2b42; font-size:12px; }
-  .weekly-preview-row > span:last-child { grid-column:2; color:#66758d; font-size:10.5px; line-height:1.4; font-variant-numeric:tabular-nums; }
-  .weekly-action-time { max-width:55%; white-space:normal; text-align:right; line-height:1.35; }
-  .btn:disabled { opacity:.52; cursor:not-allowed; transform:none!important; box-shadow:none!important; }
-  .weekly-action-list { padding-top:2px; }
-  .weekly-action-copy strong { line-height:1.5; }
-  .weekly-action-copy > span:last-child { line-height:1.55; }
-  .exec-tag { max-width:100%; white-space:normal; line-height:1.45; }
-  @media (max-width:768px) {
-    .weekly-current-preview { padding:7px 10px 5px; }
-    .weekly-preview-row strong { font-size:11.5px; }
-    .weekly-preview-row > span:last-child { font-size:10px; }
-    .weekly-action-time { max-width:56%; font-size:9.5px; }
-    .decision-phase-label { font-size:9px; }
-  }
-  @media (prefers-reduced-motion:reduce) {
-    html { scroll-behavior:auto; }
-    *,*::before,*::after { transition-duration:.01ms!important; animation-duration:.01ms!important; }
-  }
-
-/* 鼎盈 dark decision terminal refresh */
-:root{--bg:#080d18;--card:#111a2b;--ink:#eef2ff;--ink-2:#c2cbe0;--muted:#8794ad;--line:#26334a;--line-soft:#1d2940;--primary:#9b7af4;--primary-dark:#7556d2;--primary-soft:#211c38;--up:#f06c7a;--up-soft:#351d2a;--down:#34c99a;--down-soft:#102e2b;--warn:#f2bb65;--warn-soft:#332a1d;--shadow:0 12px 30px rgba(0,0,0,.22)}
-html,body{background:#080d18;color:var(--ink)} body{background:radial-gradient(ellipse at 70% 0%,rgba(116,78,193,.13),transparent 35%),#080d18}
-.topbar{background:#0b1120;border-bottom:1px solid #27324a;box-shadow:none;padding-bottom:14px}
-.topbar::after{background:radial-gradient(ellipse,rgba(132,97,210,.12),transparent 68%)}
-.topbar-inner{max-width:none}.brand-copy h1{color:#f6f4ff}.subtitle{color:#9aa6bf}.brand-pill{border-color:#303750;color:#c8cde0;background:#151d30}.brand-pill.gold{color:#d3b4ff}.brand-pill.live{color:#77d9b0}
-.top-menu-row{display:flex;align-items:center;gap:22px;margin:14px 0 0 84px;color:#aab5ca;font-size:11px}.top-menu-row>span{white-space:nowrap}.top-menu-row .top-health{margin-left:auto;color:#82d8b4}.top-health i,.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#38cf9b;box-shadow:0 0 10px #38cf9b;margin-right:6px}.top-alert{padding:4px 9px;border:1px solid #41395c;border-radius:99px;color:#d6c2ff!important;background:#201b32}
-.user-bar{background:#131c2d;border-color:#2a3650;color:#dfe6f6}
-.app-shell{display:grid;grid-template-columns:224px minmax(0,1fr);align-items:start;gap:20px;max-width:1600px;margin:0 auto;padding:0 22px}.tabs-wrap{position:sticky;top:14px;grid-column:1;grid-row:1;margin:18px 0 0;padding:14px 10px;min-height:calc(100vh - 34px);border:1px solid #202b40;border-radius:17px;background:#0d1423;box-shadow:0 10px 28px rgba(0,0,0,.2);z-index:5}.sidebar-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;color:#f1edff;font-size:14px;font-weight:800}.sidebar-brand small{display:block;color:#7e8ba4;font-size:8px;letter-spacing:.16em;margin-top:2px}.sidebar-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,#8b68df,#543d9d);color:#fff;font-size:11px}.nav-group-label{padding:7px 10px 4px;color:#65748e;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.tabs{display:flex;flex-direction:column;gap:4px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}.tab-btn{width:100%;text-align:left;padding:9px 12px;color:#9aa7be;border-radius:10px;font-weight:650}.tab-btn:hover{color:#e3d9ff;background:#171e31}.tab-btn.active{color:#f5efff;background:linear-gradient(100deg,#342655,#211c36);box-shadow:inset 3px 0 #a987ff}.tab-btn.admin-tab,.tab-btn.admin-tab.active{background:#18283a;color:#d9eaff}.nav-aux{display:block;width:100%;border:0;border-radius:10px;padding:11px 12px;text-align:left;color:#9aa7be;background:transparent;font:inherit;font-size:13px;cursor:pointer}.nav-aux:hover{background:#171e31;color:#e5d9ff}.sidebar-foot{position:absolute;bottom:15px;left:18px;right:18px;padding-top:12px;border-top:1px solid #222e43;color:#8794ad;font-size:10px}.sidebar-foot #sidebarDataStatus{float:right;color:#b5c0d6}.container{grid-column:2;grid-row:1;max-width:none;width:100%;padding:0;margin:20px 0 34px}.card,.page-intro,.public-live-chart,.weekly-action-card{border-color:#243149!important;background:#111a2b!important;color:var(--ink);box-shadow:var(--shadow)!important}.card{padding:19px 21px}.card-title,.page-intro strong,.overview-conclusion-head h2,.public-performance-heading strong{color:#edf1ff!important}.card-sub,.page-intro p,.kpi-label,.field-hint{color:#8d9bb5!important}.card-head{border-color:#26334a}.overview-conclusion-card{background:linear-gradient(110deg,#151b2d,#17152a)!important;border-color:#443665!important}.overview-conclusion-card::before{background:linear-gradient(#b794ff,#7153c4)}.overview-eyebrow{color:#c1a4ff}.public-ledger-delay-note{background:#201a32;border-color:#493a6d;color:#d4c4f4}.public-empty-row,.kpi,.quick-caps,.advanced-settings,.decision-wrap,.exec-card,.weekly-current-preview,.weekly-action-row,.weekly-action-footnote{background:#151f31!important;border-color:#293750!important;color:#d6dfef}.kpi-val{color:#edf2ff}.btn-ghost,.chip-btn{background:#182236!important;border-color:#303d56!important;color:#cad4e7!important}.btn-ghost:hover,.chip-btn:hover{background:#25213a!important;color:#e4d9ff!important}.field input[type=number],.field input[type=text],.field input[type=password],.field input[type=date],.field select,textarea{background:#0e1727!important;border-color:#30405c!important;color:#e7edfb!important}.field label{color:#b1bdd2!important}.market-status-row{color:#aab6ca}.market-status-label{color:#d5deed}.market-status-row #dataSourceStatus{color:#9aa8c0}.alert-info{background:#211c33;border-color:#433660;color:#d2c5ed}.central-disclaimer{background:#101827;border-color:#27334a;color:#9aa8be}.central-disclaimer strong{color:#dbe4f5}.mobile-nav{background:rgba(12,18,31,.96);border-color:#27334a}.mnav-btn{color:#8896af}.mnav-btn.active{color:#c8acff}.chart-wrap{background:#0d1524;border-color:#26344c}.chart-svg text{fill:#9eacc4}svg.chart-svg{background:transparent!important}.market-anchor{margin-top:15px}.market-snapshot{color:#9ba9bf;font-size:12px}.market-data-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.market-data-tile{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #293750;border-radius:11px;background:#0d1627}.market-data-tile small,.market-data-tile span{color:#8391a9}.market-data-tile strong{font-size:19px;color:#eee8ff}.market-data-caveat{color:#8492aa;font-size:11px}.top-menu-row{font-size:10px}
-.tab-panel{min-width:0}.weekly-action-card{border-radius:14px;padding:15px}.weekly-action-kicker{color:#c4aaff}.weekly-action-head strong{color:#f0eaff}
-.data-center-list{display:grid;gap:0}.data-center-list>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #26334a;font-size:12px}.data-center-list>div:last-child{border-bottom:0}.data-center-list span{color:#8d9bb5}.data-center-list strong{color:#dfe7f6;text-align:right}
-.overview-focus-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.focus-card{min-width:0;text-align:left;display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid #293750;border-radius:13px;background:#111a2b;color:#e9eefb;cursor:pointer}.focus-card:hover{border-color:#745aa7;background:#171d30}.focus-card small{color:#8897b0;font-size:10px}.focus-card strong{color:#eee8ff;font-size:16px;line-height:1.25}.focus-card span{color:#8998b1;font-size:10px;line-height:1.4}.market-chart-legend{display:flex;gap:15px;flex-wrap:wrap;margin:7px 0 10px;color:#b9c3d7;font-size:11px}.market-chart-legend span:nth-child(2){color:#f1bd69}.market-chart-legend span:nth-child(3){color:#63c9a4}.market-close-chart{height:auto;min-height:220px}.market-macd-chart{height:150px!important}.nav-aux.active{color:#e9dcff;background:#241d37;box-shadow:inset 3px 0 #a987ff}
-.backtest-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}.backtest-kpi{padding:12px;border:1px solid #2b3850;border-radius:12px;background:#0e1727;display:flex;flex-direction:column;gap:5px}.backtest-kpi small,.backtest-kpi span{color:#8b9ab3;font-size:10px}.backtest-kpi strong{color:#e8e1ff;font-size:17px;line-height:1.3}.backtest-split-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;margin-bottom:12px}.backtest-subcard{min-width:0;padding:13px;border:1px solid #293750;border-radius:12px;background:#0e1727}.backtest-subcard>strong{font-size:12px;color:#dbe4f5}.month-heatmap{overflow-x:auto;margin-top:10px}.heat-row{display:grid;grid-template-columns:46px repeat(12,minmax(34px,1fr));gap:3px;margin-bottom:3px;min-width:500px}.heat-row>span,.heat-row>strong{display:grid;place-items:center;min-height:25px;border-radius:4px;color:#dce4f3;font-size:9px}.heat-header>span{color:#8593aa}.heat-row>strong{color:#b8c3d8}.heat-cell{background:#1a2538}.heat-cell.empty{color:#65748d}.annual-row{display:grid;grid-template-columns:34px minmax(40px,1fr) 48px minmax(40px,1fr) 48px;align-items:center;gap:6px;margin-top:7px;color:#b8c3d8;font-size:9px}.annual-row>div{height:8px;background:#182438;border-radius:9px;overflow:hidden}.annual-bar{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#9d78ec,#6349ba)}.annual-bar.bench{background:#8391a9}.annual-row b{text-align:right;font-weight:650}
-@media(max-width:900px){.backtest-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.backtest-split-grid{grid-template-columns:1fr}.overview-focus-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.focus-card{padding:11px}.focus-card strong{font-size:14px}.app-shell{display:block;padding:0}.tabs-wrap{display:none}.container{margin:13px auto 24px;padding:0 13px}.top-menu-row{display:none}.topbar{padding-bottom:15px}.brand-logo{width:48px;height:48px}.topbar-flex{align-items:center}.mobile-nav{display:flex}.market-anchor{padding:14px}}
-@media(min-width:901px){.mobile-nav{display:none}.central-disclaimer{max-width:1556px;margin:0 auto 24px}}
-
-.overview-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.overview-bottom-grid .card{margin:0}.overview-holding-list{display:grid;gap:9px}.overview-holding-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;color:#dbe4f5;font-size:11px}.overview-holding-row>div{grid-column:1/-1;height:5px;border-radius:9px;background:#202c40;overflow:hidden}.overview-holding-row i{display:block;height:100%;background:linear-gradient(90deg,#a886f4,#6d4db6)}.overview-holding-row small{color:#8795ad}.todo-line{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #253148;color:#c4cfe2;font-size:11px}.todo-line:last-child{border-bottom:0}.todo-line i{width:8px;height:8px;border-radius:50%;background:#f0b65e}.todo-line i.done{background:#37c694}.todo-line b{font-size:9px;color:#a8b6cc;font-weight:600}.my-target-compare{padding:13px!important;margin-bottom:12px!important}.my-target-compare .card-head{margin-bottom:10px}.my-target-compare table th{background:#172236}.my-target-compare table td{color:#d1dbeb}.market-macd-chart{height:150px!important}svg.chart-svg{background:transparent!important}
-@media(max-width:900px){.overview-bottom-grid{grid-template-columns:1fr}.mobile-nav:not(.admin-mode){grid-template-columns:repeat(6,minmax(0,1fr))}}
-
-.weekly-timeline-card{padding:14px 16px}.weekly-timeline-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.weekly-timeline-head>strong{color:#cbb5ff;font-size:11px;white-space:nowrap}.decision-timeline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}.timeline-day{position:relative;min-width:0;padding:9px;border:1px solid #293750;border-radius:10px;background:#0e1727}.timeline-day b,.timeline-day span,.timeline-day em{display:block}.timeline-day b{color:#d7dfef;font-size:11px}.timeline-day span{margin-top:4px;color:#8492aa;font-size:9px;line-height:1.35}.timeline-day em{margin-top:5px;color:#bfa5ff;font-size:8px;font-style:normal}.timeline-day.today{border-color:#8b6dc7;background:#1c1930}.timeline-day.signal-day{border-color:#493c68}.timeline-day.rest-day{opacity:.64}.momentum-table{overflow:auto}.momentum-row{display:grid;grid-template-columns:minmax(150px,1.7fr) 80px repeat(8,minmax(40px,1fr));gap:4px;align-items:center;min-width:620px;margin-bottom:4px}.momentum-row>span,.momentum-row>b,.momentum-row>strong{padding:5px 4px;border-radius:5px;color:#d3dced;font-size:9px;text-align:center}.momentum-row>strong{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.momentum-row>b{color:#d9caff}.momentum-head>span{color:#8492aa}.momentum-row .heat-cell{min-height:24px}
-@media(max-width:900px){.decision-timeline{grid-template-columns:repeat(4,minmax(0,1fr))}.timeline-day span{font-size:8px}.weekly-timeline-head{align-items:flex-start}.weekly-timeline-head>strong{font-size:9px}}
-
-.system-performance-card{border-color:#3d315d!important;background:linear-gradient(112deg,#141b2d,#17152b)!important}.system-performance-card .card-head{border-color:#322949}.system-performance-card .backtest-kpis{margin:5px 0 0}.system-performance-card .backtest-kpi{background:#0e1727}
-
 </style>
 </head>
 <body>
@@ -925,76 +543,101 @@ html,body{background:#080d18;color:var(--ink)} body{background:radial-gradient(e
           <span class="brand-pill live">● 建议与实盘分开</span>
           <span class="brand-pill">成交后再记账</span>
         </div>
-        <div class="top-menu-row"><span>文件</span><span>策略</span><span>行情</span><span>数据</span><span>工具</span><span>帮助</span><span class="top-health"><i></i> <span id="topQuoteStatus">数据状态：等待行情</span></span><span class="top-alert">页面内提醒 · 周五策略核验</span></div>
       </div>
       <div class="user-bar" id="userBar"></div>
     </div>
   </div>
 </div>
 
-<div class="app-shell">
 <div class="tabs-wrap">
-  <div class="sidebar-brand"><span class="sidebar-mark">DY</span><span>鼎盈终端<small>DECISION DESK</small></span></div>
-  <div class="nav-group-label">工作台</div>
   <div class="tabs" id="desktopTabs">
-    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">▦　总览</button>
-    <div class="nav-group-label">ETF 轮动</div>
-    <button class="tab-btn" data-tab="calc" onclick="switchTab('calc')">◷　决策中心 <span id="tabLock1">🔒</span></button>
-    <button class="tab-btn" data-tab="ledger" onclick="switchTab('ledger')">▤　我的持仓 <span id="tabLock3">🔒</span></button>
-    <button class="tab-btn" data-tab="tdx" onclick="switchTab('tdx')">⌁　回测分析 / 策略进化 <span id="tabLock2">🔒</span></button>
-    <div class="nav-group-label">行情 K 线</div>
-    <button class="tab-btn" data-tab="market" onclick="switchTab('market')">⌗　行情与指标</button>
-    <div class="nav-group-label">A 股选股模拟</div>
-    <button class="tab-btn" data-tab="stock" onclick="switchTab('stock')">⌕　模拟选股</button>
-    <div class="nav-group-label">数据中心 / 系统</div>
-    <button class="tab-btn" data-tab="data" onclick="switchTab('data')">▦　数据中心</button>
-    <button class="tab-btn" data-tab="account" onclick="switchTab('account')">⚙　系统设置 / 账号</button>
+    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">📊 总览</button>
+    <button class="tab-btn" data-tab="calc" onclick="switchTab('calc')">🗓️ 本周计划 <span id="tabLock1">🔒</span></button>
+    <button class="tab-btn" data-tab="tdx" onclick="switchTab('tdx')">📘 策略说明 <span id="tabLock2">🔒</span></button>
+    <button class="tab-btn" data-tab="account" onclick="switchTab('account')">👤 账号与会员</button>
     <button class="tab-btn admin-tab" id="adminDesktopTab" data-tab="admin" style="display:none;" onclick="switchTab('admin')">🛡️ 管理后台</button>
   </div>
-  <div class="sidebar-foot"><span class="status-dot"></span> 接口状态 <span id="sidebarDataStatus">待连接</span></div>
 </div>
-<main class="container">
 
-  <!-- TAB 0: OVERVIEW -->
+<div class="container">
+
+  <!-- TAB 0: PUBLIC REAL-TRADING PROFITABILITY OVERVIEW -->
   <div id="tab-overview" class="tab-panel active">
-    <section class="public-performance" aria-label="全站共享参考成交表现">
-      <div id="publicLedgerDelayNote" class="public-ledger-delay-note" role="note"></div>
-      <div id="publicNoTradesRow" class="public-empty-row" role="status">正在读取全站共享参考成交记录…</div>
-      <div id="publicPerformanceData" hidden>
-        <div class="public-performance-heading"><strong>全站共享参考成交表现</strong><span id="publicLedgerUpdatedAt">服务端记录</span></div>
-        <div id="publicLiveKpis" class="grid grid-4 public-live-kpis"></div>
-        <div id="publicLiveChartSection" class="public-live-chart"></div>
-        <details id="publicLedgerDetails" class="public-ledger-details" hidden>
-          <summary>查看全站共享参考成交明细</summary>
-          <div id="publicLiveLedgerView"></div>
-        </details>
+    <div class="page-intro">
+      <div><strong>总览：先确认数据，再看下一步</strong><p>公开账本、个人实盘和策略模拟分开统计；建议只在核对最新行情后再行动。</p></div>
+    </div>
+    <section class="overview-next card" aria-labelledby="overviewNextTitle">
+      <div class="overview-next-copy">
+        <span class="overview-next-kicker">本周操作入口</span>
+        <h2 id="overviewNextTitle">先更新行情，再核对计划</h2>
+        <p>最新行情、持仓输入和策略建议请在「本周计划」中刷新查看。数据不齐或时间不明时，先暂停；页面不会替你下单。</p>
+        <div class="overview-next-steps" aria-label="操作流程">
+          <span><b>1</b> 更新行情</span><span class="overview-step-arrow" aria-hidden="true">›</span>
+          <span><b>2</b> 核对持仓与建议</span><span class="overview-step-arrow" aria-hidden="true">›</span>
+          <span><b>3</b> 自行确认委托</span>
+        </div>
+      </div>
+      <div class="overview-next-actions">
+        <button class="btn btn-primary" onclick="switchTab('calc')">去更新行情并看计划 →</button>
+        <button class="btn btn-ghost btn-sm" onclick="openPersonalLedger()">打开我的实盘账本</button>
       </div>
     </section>
-    <section class="card system-performance-card" aria-label="决策系统历史回测表现">
-      <div class="card-head"><div><div class="card-title">决策系统表现 · 历史回测</div><div class="card-sub">模拟历史数据与实盘成交严格分开；年化、回撤、夏普和期末净值均从服务端回测序列计算。</div></div><span class="pill pill-warn">历史模拟 · 非实盘</span></div>
-      <div id="overviewSystemPerformance"><span class="card-sub">会员登录后读取服务器回测数据；无数据时不显示推算结果。</span></div>
-    </section>
-    <section class="overview-focus-grid" aria-label="交易表现与下一步重点">
-      <button class="focus-card" onclick="switchTab('ledger')"><small>我的实盘成交记录</small><strong id="focusLiveValue">—</strong><span id="focusLiveNote">真实成交后显示 · 打开本人记录</span></button>
-      <button class="focus-card" onclick="switchTab('calc')"><small>ETF 目标配置</small><strong id="focusTargetValue">等待服务器信号</strong><span id="focusTargetNote">不使用截图或示例持仓</span></button>
-      <button class="focus-card" onclick="switchTab('calc')"><small>下一步</small><strong id="focusNextValue">核对最新行情</strong><span>周五 14:40 更新 · 14:50 确认信号</span></button>
-      <button class="focus-card" onclick="switchTab('market')"><small>行情状态</small><strong id="focusMarketValue">待刷新</strong><span id="focusMarketNote">来源：行情接口 · 点击查看数据</span></button>
-    </section>
-    <section class="overview-bottom-grid">
-      <section class="card"><div class="card-head"><div><div class="card-title">持仓构成</div><div class="card-sub">按我的实盘成交记录和可用行情估值；只展示当前账号本人数据。</div></div></div><div id="overviewHoldings">登录后查看本人实盘持仓构成。</div></section>
-      <section class="card"><div class="card-head"><div><div class="card-title">待办清单</div><div class="card-sub">计划信号与实际成交分离；页面不自动下单。</div></div></div><div id="overviewTodo" class="overview-todo"></div></section>
-    </section>
-    <section class="card overview-conclusion-card" aria-labelledby="overviewConclusionTitle">
-      <div class="overview-conclusion-head">
-        <div><div class="overview-eyebrow">本周结论</div><h2 id="overviewConclusionTitle">交易计划摘要</h2></div>
-        <span id="overviewDecisionStatus" class="pill pill-top">等待最新建议</span>
+    <div id="overviewCalBanner" class="calendar-banner fri"></div>
+
+    <!-- REAL LIVE PROFITABILITY DASHBOARD (STRICTLY NO HISTORICAL BACKTEST MIXED IN) -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">📊 公开账本表现 <span class="pill pill-ok">按记录成交统计 · 不含回测</span></div>
+          <div class="card-sub">由管理员依据成交回报录入；不代表你的个人账户，也不等同于第三方审计。个人成交请到「我的实盘账本」查看。</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button class="btn btn-primary btn-sm" id="btnPublicLiveSpot" onclick="refreshPublicLiveValuation(false)">🔄 更新行情并重算</button>
+          <span id="publicSpotStatus" class="spot-status">等待同步实时盘口</span>
+        </div>
       </div>
-      <div id="overviewDecisionBody" aria-live="polite"></div>
-    </section>
 
+      <div id="publicLiveKpis" class="grid grid-4" style="margin-bottom:14px;"></div>
 
-    <div id="vipTeaserBanner" style="display:none;"></div>
-    <div id="marketOverviewAnchor" class="market-anchor card"><div class="card-head"><div><div class="card-title">行情与策略数据</div><div class="card-sub">只显示现有服务器/行情接口提供的数据；无历史 OHLC 时不绘制伪 K 线。</div></div><button class="btn btn-ghost btn-sm" onclick="switchTab('calc')">刷新实时行情</button></div><div id="marketDataSnapshot" class="market-snapshot"><span>登录会员后可刷新实时行情；行情数据将按接口返回展示。</span></div></div>
+      <div id="publicLiveChartSection"></div>
+    </div>
+
+    <!-- VIP PAYWALL TEASER -->
+    <div id="vipTeaserBanner"></div>
+
+    <!-- FRIDAY DISCIPLINE + PUBLIC LIVE SETTLED TRADES -->
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-head" style="margin-bottom:10px;">
+          <div>
+            <div class="card-title">🧾 公开成交与资金记录</div>
+            <div class="card-sub">这是公开展示账本，不是你的个人账户；个人成交请从「本周计划」进入我的账本</div>
+          </div>
+        </div>
+        <div id="publicLiveLedgerView"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:10px;">
+          <div>
+            <div class="card-title">❓ 每周什么时候查看计划？</div>
+            <div class="card-sub">用固定节奏减少临时操作；具体以交易日和数据状态为准</div>
+          </div>
+        </div>
+        <div class="rule-box">
+          <h4>1. 通常每周查看一次计划</h4>
+          <p>计划时间按本周最后一个交易日安排。平日不需要因为短时涨跌频繁改动；如遇数据异常，先暂停并核实。</p>
+        </div>
+        <div class="rule-box" style="border-left-color:#059669;">
+          <h4>2. 节假日按交易日历顺延</h4>
+          <p>若周五休市，计划日以当周最后一个开市日为准。页面日历会显示当前状态；请以交易所和券商实际交易安排为准。</p>
+        </div>
+        <div class="rule-box" style="border-left-color:#d97706;">
+          <h4>3. 计划不是委托，也不是成交</h4>
+          <p>本页面不会连接券商或自动下单。请在券商 App 自行确认价格、可用资金和委托状态；成交后再按实际回报记账。</p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- TAB 1: VIP ONLY V4 TRADING TERMINAL + PERSONAL LIVE PROFITABILITY -->
@@ -1002,20 +645,51 @@ html,body{background:#080d18;color:var(--ink)} body{background:radial-gradient(e
     <div id="vipCalcGate"></div>
     <div id="vipCalcContent" style="display:none;">
       <div class="page-intro">
-        <div><strong>决策中心</strong><p>信号以服务器最新分析为准；先核对行情与账户，再决定是否自行下单。</p></div>
+        <div><strong>本周计划：先更新，再核对，最后由你确认</strong><p>系统只提供参考计划，不会替你下单。任何一步数据不完整，都先暂停核对。</p></div>
+        <div class="page-intro-actions"><button class="btn btn-primary btn-sm" onclick="jumpToCalcStep(event,1)">从第 1 步开始</button><button class="btn btn-ghost btn-sm" onclick="openPersonalLedger()">查看我的账本</button></div>
       </div>
-      <section class="card weekly-timeline-card"><div class="weekly-timeline-head"><div><div class="card-title">本周交易节奏</div><div class="card-sub">周五 14:40 刷新并重新分析 · 14:50 确认信号 · 下一交易日盘前执行（以交易所日历为准）</div></div><strong id="decisionCountdown">倒计时读取中</strong></div><div id="decisionTimeline" class="decision-timeline"></div></section>
-      <div id="stripData" class="visually-hidden">尚未刷新</div>
-      <div id="stripHold" class="visually-hidden">空仓 / 货币基金</div>
-      <div id="stripAction" class="visually-hidden">等待行情更新</div>
+      <div id="calcCalBanner" class="calendar-banner fri"></div>
 
-      <!-- compact market freshness line -->
-      <div class="market-status-row" id="calcStep1">
-        <span id="step1Num" class="visually-hidden">1</span>
-        <span class="market-status-label">行情</span>
-        <span id="dataSourceStatus" class="market-status-text">尚未刷新；请刷新后确认数据完整与时间。</span>
-        <button class="btn btn-primary btn-sm" id="btnLiveFetch" onclick="fetchLiveMarketData(false)">刷新行情</button>
-        <button class="btn btn-ghost btn-sm" title="清除本轮外部行情" aria-label="清除本轮外部行情" onclick="resetDefaultData()">清除</button>
+      <nav class="workflow-guide" aria-label="操作步骤导航">
+        <a href="#calcStep1" onclick="jumpToCalcStep(event,1)"><span class="guide-num">1</span><span>更新行情</span></a>
+        <a href="#calcStep2" onclick="jumpToCalcStep(event,2)"><span class="guide-num">2</span><span>核对账户</span></a>
+        <a href="#calcStep3" onclick="jumpToCalcStep(event,3)"><span class="guide-num">3</span><span>查看建议</span></a>
+        <a href="#calcStep4" onclick="jumpToCalcStep(event,4)"><span class="guide-num">4</span><span>成交后记账</span></a>
+      </nav>
+
+      <div class="status-strip">
+        <div class="strip-pill">
+          <span class="strip-lbl">① 行情更新时间</span>
+          <span class="strip-val" id="stripData">尚未刷新</span>
+        </div>
+        <div class="strip-pill">
+          <span class="strip-lbl">② 当前账户持仓</span>
+          <span class="strip-val" id="stripHold">空仓 / 货币基金</span>
+        </div>
+        <div class="strip-pill">
+          <span class="strip-lbl">③ 本周建议状态</span>
+          <span class="strip-val" id="stripAction">等待行情更新</span>
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="card workflow-step" id="calcStep1">
+        <div class="card-head">
+          <div class="step-title-wrap">
+            <span class="step-num" id="step1Num">1</span>
+            <div>
+              <div class="card-title">第 1 步：更新行情并核对时间</div>
+              <div class="card-sub">查看更新时间、数据来源和覆盖数量；缺数据时先不要使用本周建议</div>
+            </div>
+          </div>
+          <div class="step-actions" style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btnLiveFetch" onclick="fetchLiveMarketData(false)">🔄 刷新行情</button>
+            <button class="btn btn-ghost btn-sm" onclick="resetDefaultData()">切回基准数据</button>
+          </div>
+        </div>
+        <div id="dataSourceStatus" class="alert alert-info">
+          📡 尚未确认本轮行情。点击「刷新行情」后核对北京时间、日线来源和覆盖数量；在确认同步成功前，请不要把任何计划当作最新结果。
+        </div>
       </div>
 
       <!-- STEP 2 -->
@@ -1024,8 +698,8 @@ html,body{background:#080d18;color:var(--ink)} body{background:radial-gradient(e
           <div class="step-title-wrap">
             <span class="step-num done">2</span>
             <div>
-              <div class="card-title">资金与持仓</div>
-              <div class="card-sub">填写账户总资产和当前主要 ETF；策略选项通常保持默认即可。</div>
+              <div class="card-title">第 2 步：核对账户总资产与当前持仓</div>
+              <div class="card-sub">把总资金、当前持仓 ETF 和费用填准确；策略选项通常保持默认即可</div>
             </div>
           </div>
         </div>
@@ -1098,42 +772,54 @@ html,body{background:#080d18;color:var(--ink)} body{background:radial-gradient(e
         </details>
       </div>
 
-      <!-- Top-ranked weekly decision -->
-      <div class="card workflow-step plan-conclusion" id="calcStep3">
+      <!-- STEP 3 -->
+      <div class="card workflow-step" id="calcStep3">
         <div class="card-head">
-          <div>
-            <div class="card-title">本周结论 · 服务器决策</div>
-            <div class="card-sub">核对建议 ETF、仓位比例和估算金额；你确认后再到券商操作。</div>
+          <div class="step-title-wrap">
+            <span class="step-num" style="background:var(--up);">3</span>
+            <div>
+              <div class="card-title">第 3 步：看本周计划并自行确认</div>
+              <div class="card-sub">先看结论，再核对标的、目标比例、估算股数和费用；页面不会自动下单</div>
+            </div>
           </div>
-          <div class="step-actions" style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="btn btn-ghost btn-sm" onclick="recalc()">重新生成</button>
-            <button class="btn btn-ghost btn-sm" id="btnCopyOrderMemo" onclick="copyOrderMemo()" disabled title="周五 14:50 最新分析完成后可复制">周五最新分析后可复制</button>
+          <div class="step-actions" style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-ghost btn-sm" onclick="recalc()">🔄 重新生成建议</button>
+            <button class="btn btn-primary btn-sm" onclick="copyOrderMemo()">📋 复制参考指令</button>
+            <button class="btn btn-gold btn-sm" id="btnSyncPublicLive" style="display:none;" onclick="openAdminPublicLedger()">📢 管理公开流水</button>
           </div>
         </div>
+
         <div id="decisionBox" class="decision-wrap"></div>
-        <div id="memoMsg" style="font-size:12.5px;color:var(--down);margin-top:8px;display:none;">✅ 已复制参考内容。</div>
+        <div id="memoMsg" style="font-size:12.5px; color:var(--down); margin-top:8px; display:none;">✅ 已完成！</div>
       </div>
-      <section class="card momentum-board"><div class="card-head"><div><div class="card-title">ETF 动量排名 · 近 8 周</div><div class="card-sub">按现有真实日线收盘价聚合周收益；仅作行情描述，不替代服务器决策。</div></div></div><div id="momentumBoard">刷新行情后生成；无实际行情时不展示排名。</div></section>
 
-    </div>
-  </div>
+      <!-- STEP 4: actual execution and actual fill recording -->
+      <div class="card workflow-step" id="calcStep4">
+        <div class="card-head">
+          <div class="step-title-wrap">
+            <span class="step-num" style="background:#475569;">4</span>
+            <div>
+              <div class="card-title">第 4 步：成交后录入实际记录</div>
+              <div class="card-sub">按券商成交回报填写真实价格、数量和手续费；未成交不要录入计划数量</div>
+            </div>
+          </div>
+          <button class="btn btn-success btn-sm" onclick="openMyTradeFormFromStep()">✍️ 录入成交</button>
+        </div>
+        <div class="step-helper"><strong>重要：</strong>本网页不会连接券商或自动下单。参考价和建议股数不是实际成交记录；请以券商成交回报为准。若未成交或只成交一部分，不要按完整建议记账。</div>
+        <div class="alert alert-info">持仓和流水只在你确认真实成交后更新。卖出、买入若分多笔成交，请逐笔按实际价格与数量记录；这样实盘盈亏统计才有意义。</div>
+      </div>
 
-  <!-- TAB 2: PERSONAL LIVE LEDGER -->
-  <div id="tab-ledger" class="tab-panel">
-    <div id="vipLedgerGate"></div>
-    <div id="vipLedgerContent" style="display:none;">
-      <div class="page-intro"><div><strong>我的实盘成交记录</strong><p>按当前登录账号单独保存，仅本人可见；只记录券商真实成交。与全站共享参考成交记录分开保存、分开计算。</p></div></div>
+      <!-- PERSONAL LIVE PROFITABILITY TRACKER -->
       <div class="card" id="myPersonalLedger">
         <div class="card-head">
           <div>
-            <div class="card-title">💼 我的实盘成交记录 <span class="pill pill-gold">只统计实际成交</span></div>
+            <div class="card-title">💼 我的实盘账本 <span class="pill pill-gold">只统计实际成交</span></div>
             <div class="card-sub">计划建议不计入收益；买卖和出入金请按真实成交回报逐笔记录。</div>
           </div>
           <button class="btn btn-ghost btn-sm" onclick="toggleMyTradeForm()">➕ 录入成交或资金变动</button>
         </div>
 
         <div id="myLiveKpis" class="grid grid-4" style="margin-bottom:12px;"></div>
-        <div id="myTargetCompare" class="card my-target-compare"><div class="card-title">目标与现状对比</div><div class="card-sub">等待最新服务器决策与我的实盘成交记录。</div></div>
         <div id="myTradeFormWrap" style="display:none; background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px;">
           <div class="controls-3">
             <div class="field">
@@ -1168,11 +854,12 @@ html,body{background:#080d18;color:var(--ink)} body{background:radial-gradient(e
           </div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-success btn-sm" onclick="submitMyLedgerEvent()">保存此条实际成交记录</button>
-            <button class="btn btn-ghost btn-sm" onclick="clearMyLedger()">清空我的实盘成交记录</button>
+            <button class="btn btn-ghost btn-sm" onclick="clearMyLedger()">清空个人账本</button>
           </div>
         </div>
         <div id="myLiveChartAndList"></div>
       </div>
+
     </div>
   </div>
 
@@ -1180,7 +867,7 @@ html,body{background:#080d18;color:var(--ink)} body{background:radial-gradient(e
   <div id="tab-tdx" class="tab-panel">
     <div id="vipTdxGate"></div>
     <div id="vipTdxContent" style="display:none;">
-      <div class="page-intro"><div><strong>策略说明：先理解流程，再看历史模拟</strong><p>历史模拟与我的实盘成交记录分区展示；图表口径和参数说明见本页。</p></div><div class="page-intro-actions"><button class="btn btn-ghost btn-sm" onclick="switchTab('calc')">返回本周计划</button></div></div>
+      <div class="page-intro"><div><strong>策略说明：先理解流程，再看历史模拟</strong><p>本页的历史曲线与实盘账本分开；模拟结果不等于真实收益，也不保证未来表现。</p></div><div class="page-intro-actions"><button class="btn btn-ghost btn-sm" onclick="switchTab('calc')">返回本周计划</button></div></div>
       <div class="card">
         <div class="card-head">
           <div>
@@ -1196,8 +883,8 @@ html,body{background:#080d18;color:var(--ink)} body{background:radial-gradient(e
       <div class="card tdx-card">
         <div class="card-head">
           <div>
-            <div class="card-title">📚 回测分析 · 历史模拟结果 <span class="pill pill-warn">模拟数据</span></div>
-            <div class="card-sub">可查看数据区间、复权口径、费用与滑点假设，并与基准对照。</div>
+            <div class="card-title">📚 历史模拟结果 <span class="pill pill-warn">不代表实盘业绩</span></div>
+            <div class="card-sub">历史数据仅供比较；请同时核对数据区间、复权、费用和滑点假设，历史表现不代表未来。</div>
           </div>
           <div class="legend-row">
             <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('v4', this.checked)"><span class="dot" style="background:#dc2626"></span>标准版</label>
@@ -1207,8 +894,6 @@ html,body{background:#080d18;color:var(--ink)} body{background:radial-gradient(e
             <button class="chip-btn" onclick="toggleRefLogScale()" id="refScaleBtn">对数坐标（当前线性）</button>
           </div>
         </div>
-        <div id="backtestMetrics" class="backtest-kpis"></div>
-        <div class="backtest-split-grid"><section class="backtest-subcard"><strong>月度收益热力图 · 标准版</strong><div id="backtestMonthHeat" class="month-heatmap"></div></section><section class="backtest-subcard"><strong>年度收益 · 模拟策略与基准</strong><div id="backtestYearChart" class="annual-bars"></div></section></div>
         <div class="chart-wrap">
           <svg id="refSvgChart" class="chart-svg" viewBox="0 0 960 320"></svg>
           <div id="refChartTip" class="tooltip-box"></div>
@@ -1231,44 +916,21 @@ html,body{background:#080d18;color:var(--ink)} body{background:radial-gradient(e
     <div id="accountPanelBody"></div>
   </div>
 
-  <div id="tab-market" class="tab-panel">
-    <div class="page-intro"><div><strong>行情 K 线</strong><p>报价仅来自现有行情接口。当前接口未返回 OHLC 历史序列，因此不生成蜡烛形态或成交量；收盘价线、均线及基于收盘价的 MACD 可用真实日线计算。</p></div><button class="btn btn-primary btn-sm" onclick="switchTab('calc');document.getElementById('btnLiveFetch')?.click();">刷新行情</button></div>
-    <section class="card"><div class="card-head"><div><div class="card-title">ETF 行情与均线 / MACD</div><div class="card-sub">历史收盘价来自现有真实行情接口；以收盘价计算 MA5/MA20 与 MACD，不合成 OHLC、成交量或蜡烛。</div></div><select id="marketChartCode" onchange="renderMarketKlinePanel()" aria-label="选择 ETF"></select></div><div id="marketTerminalQuotes" class="market-snapshot"></div><div class="market-chart-legend"><span>━ 收盘价</span><span>━ MA5</span><span>━ MA20</span><span id="marketMacdSummary">MACD 待加载</span></div><svg id="marketCloseChart" class="chart-svg market-close-chart" viewBox="0 0 960 280" role="img" aria-label="ETF 历史收盘价与移动平均线"></svg><div class="market-data-caveat">现有接口返回日线日期与收盘价，未提供真实开高低收和成交量；因此不展示 K 线蜡烛及成交量柱。下方 MACD 为标准 EMA(12,26,9) 对真实收盘价计算。</div><div class="market-chart-legend"><strong>MACD(12,26,9)</strong><span>柱：DIF − DEA × 2</span><span>紫线：DIF</span><span>金线：DEA</span></div><svg id="marketMacdChart" class="chart-svg market-macd-chart" viewBox="0 0 960 150" role="img" aria-label="真实收盘价计算的 MACD"></svg></section>
-  </div>
-  <div id="tab-stock" class="tab-panel">
-    <div class="page-intro"><div><strong>A 股选股模拟</strong><p>模块入口已预留；此版本当前服务器接口未提供 A 股选股模拟数据。</p></div></div>
-    <section class="card"><div class="card-title">暂不可用：等待真实选股接口</div><p class="card-sub">此处不会展示模拟股票、虚构收益或伪造排名。现有 ETF 决策、我的实盘成交记录与回测功能保持可用。</p></section>
-  </div>
-  <div id="tab-data" class="tab-panel">
-    <div class="page-intro"><div><strong>数据中心</strong><p>检查接口配置与当前行情、全站共享参考成交记录数据状态。</p></div></div>
-    <section class="card"><div class="card-title">连接与数据来源</div><div class="data-center-list"><div><span>决策 / 认证 API</span><strong>api.qqshcn.dpdns.org</strong></div><div><span>行情来源</span><strong id="dataCenterQuoteStatus">等待接口行情</strong></div><div><span>全站共享参考成交记录</span><strong>管理员维护 · 所有访客可查看 · 延迟 7 天</strong></div><div><span>我的实盘成交记录</span><strong>按登录账号分别保存 · 仅本人可见 · 仅真实成交</strong></div></div></section>
-  </div>
-
   <!-- TAB 4: ADMIN CONSOLE -->
   <div id="tab-admin" class="tab-panel">
     <div id="adminPanelBody"></div>
   </div>
 
-</main>
 </div>
-
-<footer class="central-disclaimer" role="contentinfo">
-  <strong>风险与免责声明</strong>
-  <p>鼎盈仅提供行情展示、历史模拟和策略决策参考，不构成投资建议、券商委托或自动交易服务。历史模拟、全站共享参考成交记录及页面估值不等同于个人真实成交或经审计业绩，也不代表未来表现或收益保证。行情可能延迟、缺失或有误；请自行判断风险，并以交易所公告、券商实时信息和实际成交回报为准。</p>
-</footer>
 
 <!-- MOBILE BOTTOM NAV -->
 <nav class="mobile-nav" id="mobileNav" aria-label="主导航">
   <button class="mnav-btn active" data-tab="overview" onclick="switchTab('overview')"><span class="ico">⌂</span><span>总览</span></button>
-  <button class="mnav-btn" data-tab="calc" onclick="switchTab('calc')"><span class="ico">🗓️</span><span>决策</span></button>
-  <button class="mnav-btn" data-tab="ledger" onclick="switchTab('ledger')"><span class="ico">💼</span><span>我的实盘<br>成交记录</span></button>
-  <button class="mnav-btn" data-tab="tdx" onclick="switchTab('tdx')"><span class="ico">📘</span><span>回测</span></button>
-  <button class="mnav-btn" data-tab="account" onclick="switchTab('account')"><span class="ico">⚙</span><span>设置</span></button>
-  <button class="mnav-btn" onclick="toggleMobileMore()"><span class="ico">•••</span><span>更多</span></button>
+  <button class="mnav-btn" data-tab="calc" onclick="switchTab('calc')"><span class="ico">🗓️</span><span>本周计划</span></button>
+  <button class="mnav-btn" data-tab="tdx" onclick="switchTab('tdx')"><span class="ico">📘</span><span>策略说明</span></button>
+  <button class="mnav-btn" data-tab="account" onclick="switchTab('account')"><span class="ico">👤</span><span>账号</span></button>
   <button class="mnav-btn" id="adminMobileTab" data-tab="admin" style="display:none;" onclick="switchTab('admin')"><span class="ico">🛡️</span><span>管理</span></button>
 </nav>
-
-<div id="mobileMoreMenu" class="mobile-more-menu" hidden><button onclick="switchTab('market');toggleMobileMore(false)">行情 K 线</button><button onclick="switchTab('stock');toggleMobileMore(false)">A 股选股模拟</button><button onclick="switchTab('data');toggleMobileMore(false)">数据中心</button><button onclick="switchTab('tdx');toggleMobileMore(false)">策略进化与回测</button><button onclick="switchTab('account');toggleMobileMore(false)">账号与会员</button></div>
 
 <!-- AUTH MODAL -->
 <div class="modal-backdrop" id="authModal" onclick="if(event.target===this) closeAuthModal()">
@@ -1352,8 +1014,8 @@ function sha256BytesFromText(str) {
 // =========================================================================
 // 2. SERVER AUTH + VIP PAYLOAD
 // =========================================================================
-// 固定使用已验证的自定义 API 域名。
-const AUTH_API_BASE = "https://api.qqshcn.dpdns.org";
+// Set this to the Worker URL after deployment, e.g. https://etf-membership-api.<account>.workers.dev
+const AUTH_API_BASE = window.ETF_API_BASE || "https://api.qqshcn.dpdns.org";
 const AUTH_TOKEN_KEY = "etf_dashboard_session_token_v1";
 const PUBLIC_LIVE_KEY = "etf_rot_v4_public_live_ledger";
 let currentUser = null;
@@ -1388,10 +1050,6 @@ function todayIsoBj() {
   const bj = new Date(utcMs + 8 * 3600000);
   return `${bj.getFullYear()}-${String(bj.getMonth() + 1).padStart(2, "0")}-${String(bj.getDate()).padStart(2, "0")}`;
 }
-function publicLedgerCutoffDate() {
-  const [year, month, day] = todayIsoBj().split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day - 7)).toISOString().slice(0, 10);
-}
 function getVipStatusInfo(user) {
   if (!user) return { active: false, label: "游客未登录", daysLeft: 0, expText: "-" };
   if (user.role === "admin") return { active: true, label: "管理员", daysLeft: 99999, expText: "永久权限" };
@@ -1401,12 +1059,11 @@ function getVipStatusInfo(user) {
 }
 
 async function apiRequest(path, options = {}) {
-  if (!AUTH_API_BASE) throw new Error("会员接口尚未配置。");
-  const { skipAuth = false, ...requestOptions } = options;
-  const headers = Object.assign(requestOptions.body === undefined ? { "Accept": "application/json" } : { "Content-Type": "application/json", "Accept": "application/json" }, requestOptions.headers || {});
+  if (!AUTH_API_BASE || AUTH_API_BASE.includes("YOUR_SUBDOMAIN")) throw new Error("会员接口尚未配置：请先部署 Worker 并填写 AUTH_API_BASE。");
+  const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
   const token = getSessionToken();
-  if (!skipAuth && token && !headers.Authorization) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(`${AUTH_API_BASE.replace(/\/$/, "")}${path}`, Object.assign({}, requestOptions, { headers, cache: "no-store" }));
+  if (token && !headers.Authorization) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(`${AUTH_API_BASE.replace(/\/$/, "")}${path}`, Object.assign({}, options, { headers, cache: "no-store" }));
   let data = {};
   try { data = await response.json(); } catch (e) {}
   if (!response.ok) {
@@ -1451,113 +1108,17 @@ const ETF_META = {
 
 let liveSpotPrices = {};
 let liveSpotStamp = "";
-let publicLedgerCache = null, publicLedgerUpdatedAt = null, publicLedgerLoaded = false;
-let publicLedgerError = "", publicLedgerFetchPromise = null, publicLedgerMigrationNote = "";
-const PUBLIC_LEDGER_MIGRATION_KEY = "etf_public_ledger_v3_migration_status";
 
 function createEmptyLiveLedger(initCap = 80000) {
   return { initialCapital: Number(initCap) || 80000, startDate: todayIsoBj(), events: [] };
 }
-function normalizePublicLedger(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value) || !Array.isArray(value.events)) return null;
-  const cap = Number(value.initialCapital);
-  return {
-    initialCapital: Number.isFinite(cap) && cap > 0 ? cap : 80000,
-    startDate: typeof value.startDate === "string" && value.startDate ? value.startDate : todayIsoBj(),
-    events: value.events
-  };
-}
-function loadLegacyPublicLiveLedger() {
-  const raw = safeStorageGet(PUBLIC_LIVE_KEY);
-  if (!raw) return null;
-  try { return normalizePublicLedger(JSON.parse(raw)); } catch (e) { return null; }
-}
+
 function loadPublicLiveLedger() {
-  return publicLedgerCache || createEmptyLiveLedger(80000);
+  const raw = safeStorageGet(PUBLIC_LIVE_KEY);
+  if (raw) { try { const o = JSON.parse(raw); if (o && Array.isArray(o.events)) return o; } catch (e) {} }
+  return createEmptyLiveLedger(80000);
 }
-function mergeLegacyPublicLedger(serverLedger, localLedger) {
-  const serverHasEvents = !!(serverLedger && serverLedger.events && serverLedger.events.length);
-  const local = normalizePublicLedger(localLedger);
-  const server = normalizePublicLedger(serverLedger) || createEmptyLiveLedger(80000);
-  if (!local) return server;
-  const seen = new Set(server.events.map(ev => ev && ev.id).filter(Boolean));
-  const mergedEvents = server.events.slice();
-  local.events.forEach(ev => {
-    if (!ev || typeof ev !== "object") return;
-    const id = ev.id ? String(ev.id) : "";
-    if (!id || !seen.has(id)) mergedEvents.push(ev);
-    if (id) seen.add(id);
-  });
-  const startDates = [server.startDate, local.startDate].filter(Boolean).sort();
-  return {
-    initialCapital: serverHasEvents ? server.initialCapital : local.initialCapital,
-    startDate: startDates[0] || todayIsoBj(),
-    events: mergedEvents
-  };
-}
-async function savePublicLiveLedger(ledger) {
-  if (!isAdminUser()) throw new Error("仅管理员可以维护全站共享参考成交记录。");
-  const normalized = normalizePublicLedger(ledger);
-  if (!normalized) throw new Error("全站共享参考成交记录格式无效，未保存。");
-  const result = await apiRequest("/api/admin/public-ledger", { method: "POST", body: JSON.stringify({ ledger: normalized }) });
-  if (result && result.ok === false) throw new Error(result.error || "服务器未接受全站共享参考成交记录更新。");
-  publicLedgerCache = normalized;
-  publicLedgerUpdatedAt = Number(result && result.updatedAt) || Date.now();
-  publicLedgerLoaded = true;
-  publicLedgerError = "";
-  return result;
-}
-async function fetchPublicLiveLedger(force = false, silent = true) {
-  if (publicLedgerFetchPromise) return publicLedgerFetchPromise;
-  if (publicLedgerLoaded && !force) return publicLedgerCache;
-  publicLedgerFetchPromise = (async () => {
-    publicLedgerError = "";
-    try {
-      const ledgerHeaders = {};
-      const currentToken = getCurrentUser() ? getSessionToken() : null;
-      if (currentToken) ledgerHeaders.Authorization = `Bearer ${currentToken}`;
-      const result = await apiRequest("/api/public-ledger", { method: "GET", headers: ledgerHeaders, skipAuth: true });
-      if (!result || result.ok !== true) throw new Error(result?.error || "全站共享参考成交记录接口返回无效数据。");
-      const serverLedger = result.ledger === null ? null : normalizePublicLedger(result.ledger);
-      if (result.ledger !== null && !serverLedger) throw new Error("服务器返回的全站共享参考成交记录格式无效。");
-      publicLedgerCache = serverLedger;
-      publicLedgerUpdatedAt = Number(result.updatedAt) || null;
-      if (isAdminUser() && !safeStorageGet(PUBLIC_LEDGER_MIGRATION_KEY)) {
-        const legacy = loadLegacyPublicLiveLedger();
-        if (legacy) {
-          const merged = mergeLegacyPublicLedger(serverLedger, legacy);
-          const serverJson = JSON.stringify(serverLedger || createEmptyLiveLedger(80000));
-          const mergedJson = JSON.stringify(merged);
-          if (mergedJson !== serverJson) {
-            await savePublicLiveLedger(merged);
-            const added = Math.max(0, merged.events.length - (serverLedger ? serverLedger.events.length : 0));
-            publicLedgerMigrationNote = `已同步旧版本记录至全站共享参考成交记录，合并保留 ${added} 条成交；原有记录未清除。`;
-          } else {
-            publicLedgerMigrationNote = "服务器已有对应记录；旧版本记录保持原样保留。";
-          }
-          safeStorageSet(PUBLIC_LEDGER_MIGRATION_KEY, "checked-local-ledger-preserved");
-        } else {
-          safeStorageSet(PUBLIC_LEDGER_MIGRATION_KEY, serverLedger ? "server-ledger-present" : "checked-no-local-ledger");
-        }
-      }
-      publicLedgerLoaded = true;
-      publicLedgerError = "";
-      renderPublicLiveOverview();
-      if (currentTab === "admin" && isAdminUser()) renderAdminPanel();
-      return publicLedgerCache;
-    } catch (err) {
-      publicLedgerError = err && err.message ? err.message : "全站共享参考成交记录暂时无法读取。";
-      publicLedgerLoaded = true;
-      if (!silent) alert(`全站共享参考成交记录同步失败：${publicLedgerError}。原有记录未改动。`);
-      renderPublicLiveOverview();
-      if (currentTab === "admin" && isAdminUser()) renderAdminPanel();
-      return null;
-    } finally {
-      publicLedgerFetchPromise = null;
-    }
-  })();
-  return publicLedgerFetchPromise;
-}
+function savePublicLiveLedger(ledger) { safeStorageSet(PUBLIC_LIVE_KEY, JSON.stringify(ledger)); }
 
 function getMyLedgerKey() {
   const u = getCurrentUser();
@@ -1803,74 +1364,89 @@ function fmtSignedMoney(v) {
 }
 
 function renderPublicLiveOverview() {
-  const emptyRow = document.getElementById("publicNoTradesRow");
-  const dataWrap = document.getElementById("publicPerformanceData");
-  const detailWrap = document.getElementById("publicLedgerDetails");
+  const ledger = loadPublicLiveLedger();
+  const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
   const kpiBox = document.getElementById("publicLiveKpis");
   const chartSec = document.getElementById("publicLiveChartSection");
   const ledgerView = document.getElementById("publicLiveLedgerView");
-  if (!emptyRow || !dataWrap) return;
-  const delayNote = document.getElementById("publicLedgerDelayNote");
-  if (delayNote) {
-    delayNote.textContent = `全站共享参考成交记录由管理员维护，所有访客可查看并延迟 7 天展示 · 截至 ${publicLedgerCutoffDate()}${isAdminUser() ? " · 管理员可见全部" : " · 当前显示延迟后的记录"}`;
-  }
 
-  if (!publicLedgerLoaded) {
-    emptyRow.hidden = false;
-    emptyRow.textContent = "正在读取全站共享参考成交记录…";
-    dataWrap.hidden = true;
-    if (detailWrap) detailWrap.hidden = true;
-    return;
-  }
-  if (publicLedgerError) {
-    emptyRow.hidden = false;
-    emptyRow.innerHTML = `全站共享参考成交记录暂时无法读取。${escapeHtml(publicLedgerError)} <button class="chip-btn" onclick="fetchPublicLiveLedger(true,false)">重试</button>`;
-    dataWrap.hidden = true;
-    if (detailWrap) detailWrap.hidden = true;
-    return;
-  }
-
-  const ledger = loadPublicLiveLedger();
-  const hasTrades = ledger.events.some(ev => ev && (ev.type === "BUY" || ev.type === "SELL"));
-  if (!hasTrades) {
-    emptyRow.hidden = false;
-    emptyRow.textContent = "全站共享参考成交记录暂无买卖记录；管理员录入成交后将在这里显示表现指标与净值曲线。";
-    dataWrap.hidden = true;
-    if (detailWrap) detailWrap.hidden = true;
-    if (ledgerView) ledgerView.innerHTML = "";
-    return;
-  }
-
-  emptyRow.hidden = true;
-  dataWrap.hidden = false;
-  if (detailWrap) detailWrap.hidden = false;
-  const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
-  const twrStr = `${m.liveTwrPct >= 0 ? "+" : ""}${m.liveTwrPct.toFixed(2)}%`;
-  const pnlStr = fmtSignedMoney(m.totalPnl);
-  const winStr = m.winRatePct !== null ? `${m.winRatePct.toFixed(1)}%` : "—";
-  const ddStr = `-${m.maxDDPct.toFixed(2)}%`;
-  const updated = publicLedgerUpdatedAt ? new Date(publicLedgerUpdatedAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false }) : "服务端记录";
-  const updatedEl = document.getElementById("publicLedgerUpdatedAt");
-  if (updatedEl) updatedEl.textContent = isAdminUser() ? `服务端更新：${updated} · 管理员可见全部` : `全站共享参考成交记录截至：${publicLedgerCutoffDate()}`;
+  const twrStr = m.hasTrades ? `${m.liveTwrPct >= 0 ? "+" : ""}${m.liveTwrPct.toFixed(2)}%` : "—";
+  const pnlStr = m.hasTrades ? fmtSignedMoney(m.totalPnl) : "—";
+  const winStr = m.winRatePct !== null ? `${m.winRatePct.toFixed(1)}%` : (m.hasTrades ? "待平仓" : "暂无数据");
+  const winSampleNote = m.closedCount > 0
+    ? `样本 n=${m.closedCount}：胜率只描述已平仓记录，不代表未来${m.closedCount < 5 ? "；样本较少，不能判断稳定性" : ""}`
+    : (m.hasTrades ? "当前尚无已平仓样本，暂不计算胜率" : "暂无成交与平仓数据");
+  const ddStr  = m.hasTrades ? `-${m.maxDDPct.toFixed(2)}%` : "—";
+  const emptyCls = v => (v === "—" ? " kpi-dash" : (v === "暂无数据" ? " kpi-empty" : ""));
 
   kpiBox.innerHTML = `
-    <div class="kpi ${m.liveTwrPct >= 0 ? 'red' : 'green'}"><div class="kpi-label">累计净值收益</div><div class="kpi-val ${m.liveTwrPct >= 0 ? 'up' : 'down'}">${twrStr}</div><div class="kpi-sub">参考净值 ${m.liveNav.toFixed(4)}</div></div>
-    <div class="kpi"><div class="kpi-label">全站共享参考累计盈亏</div><div class="kpi-val ${m.totalPnl >= 0 ? 'up' : 'down'}">${pnlStr}</div><div class="kpi-sub">资产 ¥${Math.round(m.totalEquity).toLocaleString("zh-CN")} · 净投入 ¥${Math.round(m.netInvested).toLocaleString("zh-CN")}</div></div>
-    <div class="kpi amber"><div class="kpi-label">已平仓胜率</div><div class="kpi-val${m.closedCount ? '' : ' kpi-dash'}">${winStr}</div><div class="kpi-sub">${m.closedCount ? `${m.winCount}/${m.closedCount} 笔 · 仅作历史记录` : "尚无已平仓样本"}</div></div>
-    <div class="kpi green"><div class="kpi-label">历史最大回撤</div><div class="kpi-val">${ddStr}</div><div class="kpi-sub">记录起算日期 ${escapeHtml(ledger.startDate || "-")}</div></div>`;
+    <div class="kpi ${m.hasTrades ? (m.liveTwrPct >= 0 ? 'red' : 'green') : ''}">
+      <div class="kpi-top"><span class="kpi-label">实盘累计盈利率 (净值法)</span><span class="pill pill-ok">纯实盘</span></div>
+      <div class="kpi-val${m.hasTrades ? (m.liveTwrPct >= 0 ? ' up' : ' down') : emptyCls(twrStr)}">${twrStr}</div>
+      <div class="kpi-sub">${m.hasTrades ? `当前净值 ${m.liveNav.toFixed(4)} · 实时同步盘口` : "尚无真实成交记录 · 首笔成交后开始统计"}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-label">累计实盘盈亏</span></div>
+      <div class="kpi-val${m.hasTrades ? (m.totalPnl >= 0 ? ' up' : ' down') : emptyCls(pnlStr)}">${pnlStr}</div>
+      <div class="kpi-sub">${m.hasTrades ? `总资产 ¥${Math.round(m.totalEquity).toLocaleString("zh-CN")} / 净投入 ¥${Math.round(m.netInvested).toLocaleString("zh-CN")}` : `尚未产生实盘流水 · 账本基准本金 ¥${Math.round(m.initialCapital).toLocaleString("zh-CN")}`}</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-top"><span class="kpi-label">已平仓交易胜率</span><span class="pill pill-warn">${m.closedCount > 0 ? `样本 n=${m.closedCount}` : "无平仓样本"}</span></div>
+      <div class="kpi-val${emptyCls(winStr)}">${winStr}</div>
+      <div class="kpi-sub">${m.closedCount > 0 ? `盈利 ${m.winCount} / ${m.closedCount} 笔 · ${winSampleNote}` : (m.hasTrades ? `当前流水 ${m.eventsCount} 笔 · ${winSampleNote}` : winSampleNote)}</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-top"><span class="kpi-label">实盘最大回撤 / 启动日</span></div>
+      <div class="kpi-val${emptyCls(ddStr)}">${ddStr}</div>
+      <div class="kpi-sub">${m.hasTrades ? `实盘起算日：${escapeHtml(ledger.startDate || todayIsoBj())}` : "首笔真实成交后开始统计"}</div>
+    </div>`;
 
-  chartSec.innerHTML = `<div class="public-chart-caption"><strong>全站共享参考成交记录净值曲线</strong><span>按流水与当前可用行情估值</span></div><div class="chart-wrap"><svg id="publicLiveSvg" class="chart-svg" viewBox="0 0 960 260"></svg><div id="publicLiveTip" class="tooltip-box"></div></div><div class="chart-scroll-hint">⇄ 左右滑动查看完整曲线</div>`;
-  renderLiveSvgChart("publicLiveSvg", "publicLiveTip", m.navPoints);
+  if (!m.hasTrades) {
+    chartSec.innerHTML = `
+      <div class="empty-live">
+        <div style="font-size:15.5px;font-weight:800;margin-bottom:6px;">📊 暂无可验证的公开实盘成交</div>
+        <div style="font-size:13px;color:var(--muted);max-width:680px;margin:0 auto;">
+          这里仅在录入真实券商成交回报后显示实盘表现；<strong>不以系统建议、模拟回测或未成交委托代替真实业绩</strong>。<br>
+          管理员应在后台依据券商回报逐笔录入成交价、数量与费用。完成首笔真实成交记录后，才开始展示实盘净值曲线。
+        </div>
+      </div>`;
+    ledgerView.innerHTML = `
+      <div class="rule-box" style="border-left-color:#94a3b8;background:#f8fafc;">
+        <h4>暂无已核验的实盘平仓交割</h4>
+        <p>首页仅展示真实买卖与出入金核算的实盘记录；首笔实盘买入与卖出平仓后，此处会自动列出每笔成交日期、标的与真实收益率。</p>
+      </div>
+      <div class="kv"><span>当前账户实盘起始日</span><strong>${escapeHtml(ledger.startDate || todayIsoBj())}</strong></div>
+      <div class="kv"><span>账本基准本金</span><strong>¥${Math.round(ledger.initialCapital).toLocaleString("zh-CN")}</strong></div>
+      <div class="kv"><span>个人独立实盘台账</span><strong>VIP 登录后可在第 2 页独立记账</strong></div>`;
+  } else {
+    chartSec.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <strong style="font-size:13.5px;">📈 实盘真实净值收益率曲线（已剔除出入金影响 · 移动/轻触看明细）</strong>
+        <span style="font-size:12px;color:var(--muted);">已落袋盈亏：${m.realizedPnl >= 0 ? "+" : ""}¥${Math.round(m.realizedPnl).toLocaleString()} · 在手浮盈：${m.unrealizedPnl >= 0 ? "+" : ""}¥${Math.round(m.unrealizedPnl).toLocaleString()}</span>
+      </div>
+      <div class="chart-wrap"><svg id="publicLiveSvg" class="chart-svg" viewBox="0 0 960 260"></svg><div id="publicLiveTip" class="tooltip-box"></div></div><div class="chart-scroll-hint">⇄ 左右滑动查看完整曲线</div>`;
+    renderLiveSvgChart("publicLiveSvg", "publicLiveTip", m.navPoints);
 
-  if (ledgerView) {
-    const openHtml = m.openPositions.length ? m.openPositions.map(p =>
-      `<div class="kv"><span>当前持仓 ${escapeHtml(p.code)} ${escapeHtml(p.name)}</span><strong class="${p.unrealizedPct >= 0 ? 'up' : 'down'}">${p.unrealizedPct >= 0 ? '+' : ''}${p.unrealizedPct.toFixed(2)}%</strong></div>`
-    ).join("") : `<div class="kv"><span>当前参考账户状态</span><strong>暂无在手持仓</strong></div>`;
-    const closedSlice = m.closedTrades.slice().reverse().slice(0, 20);
-    const closedRows = closedSlice.length ? closedSlice.map(t =>
-      `<tr><td>${escapeHtml(t.date)}</td><td><strong>${escapeHtml(t.code)}</strong> ${escapeHtml(t.name)}</td><td>¥${t.sellPrice.toFixed(3)}</td><td class="col-gap"><strong class="${t.pnl >= 0 ? 'up' : 'down'}">${t.retPct >= 0 ? '+' : ''}${t.retPct.toFixed(2)}%</strong></td></tr>`
-    ).join("") : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">尚无卖出记录</td></tr>`;
-    ledgerView.innerHTML = openHtml + `<div class="desktop-table-wrap" style="margin-top:8px"><table><thead><tr><th>记录日期</th><th>标的</th><th>卖出价</th><th>账面收益率</th></tr></thead><tbody>${closedRows}</tbody></table></div>`;
+    const openHtml = m.openPositions.length ? m.openPositions.map(p => {
+      const showDetail = hasVipAccess();
+      return `<div class="kv"><span>当前持仓 (${showDetail ? `${escapeHtml(p.code)} ${escapeHtml(p.name)}` : '🔒 VIP解锁可见持仓代码'})</span><strong class="${p.unrealizedPct >= 0 ? 'up' : 'down'}">${p.unrealizedPct >= 0 ? '+' : ''}${p.unrealizedPct.toFixed(2)}%</strong></div>`;
+    }).join("") : `<div class="kv"><span>当前持仓状态</span><strong>空仓现金等待周五信号</strong></div>`;
+
+    const closedSlice = m.closedTrades.slice().reverse().slice(0, 8);
+    const closedRows = closedSlice.length
+      ? closedSlice.map(t =>
+          `<tr><td>${escapeHtml(t.date)}</td><td><strong>${escapeHtml(t.code)}</strong> ${escapeHtml(t.name)}</td><td>¥${t.sellPrice.toFixed(3)}</td><td class="col-gap"><strong class="${t.pnl >= 0 ? 'up' : 'down'}">${t.retPct >= 0 ? '+' : ''}${t.retPct.toFixed(2)}%</strong></td></tr>`
+        ).join("")
+      : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">当前在手持有中，暂未平仓完结</td></tr>`;
+    const closedMob = closedSlice.length
+      ? closedSlice.map(t =>
+          `<div class="etf-mcard"><div class="etf-mcard-top"><strong>${escapeHtml(t.code)} ${escapeHtml(t.name)}</strong><strong class="${t.pnl >= 0 ? 'up' : 'down'}">${t.retPct >= 0 ? '+' : ''}${t.retPct.toFixed(2)}%</strong></div><div style="font-size:12px;color:var(--muted);">平仓日：${escapeHtml(t.date)} · 卖出价 ¥${t.sellPrice.toFixed(3)}</div></div>`
+        ).join("")
+      : `<div style="font-size:12.5px;color:var(--muted);padding:8px 0;">当前在手持有中，暂未平仓完结</div>`;
+
+    ledgerView.innerHTML = openHtml
+      + `<div class="desktop-table-wrap" style="margin-top:8px;"><table><thead><tr><th>平仓日</th><th>ETF</th><th>卖出价</th><th>实盘收益率</th></tr></thead><tbody>${closedRows}</tbody></table></div>`
+      + `<div class="mobile-cards-wrap" style="margin-top:8px;">${closedMob}</div>`;
   }
 }
 
@@ -1942,20 +1518,9 @@ function submitMyLedgerEvent() {
 }
 
 function clearMyLedger() {
-  if (!confirm("确定清空当前登录账号的我的实盘成交记录吗？此记录仅本人可见。")) return;
+  if (!confirm("确定清空当前账号的个人实盘账本吗？")) return;
   saveMyLiveLedger(createEmptyLiveLedger(parseFloat(document.getElementById("capital").value) || 80000));
   renderMyLiveDashboard();
-}
-
-function renderMyTargetComparison(metrics){
- const box=document.getElementById("myTargetCompare");if(!box)return;
- if(!latestDecision){box.innerHTML=`<div class="card-title">目标与现状对比</div><div class="card-sub">刷新行情并取得服务器决策后显示目标差额。</div>`;return;}
- const current={};(metrics.openPositions||[]).forEach(p=>current[p.code]=p.marketValue);
- const targets=[];(latestDecision.buys||[]).forEach(x=>{if(x&&!x.kept)targets.push({code:x.code,name:x.name,weight:Number(x.weight)||0,target:Number(x.amount)||0})});
- if(latestDecision.hold&&latestDecision.hold.code){const h=latestDecision.hold;targets.push({code:h.code,name:h.name,weight:Number(h.weight)||0,target:Number(h.amount)||0})}
- if(!targets.length){box.innerHTML=`<div class="card-title">目标与现状对比</div><div class="card-sub">当前服务器结论没有目标调仓；是否继续持有以最新分析为准。</div>`;return;}
- const total=metrics.totalEquity||0;
- box.innerHTML=`<div class="card-head"><div><div class="card-title">目标与现状对比</div><div class="card-sub">服务器目标估算 vs 个人实盘当前市值；差额不等同于订单金额。</div></div></div><div class="desktop-table-wrap"><table><thead><tr><th>标的</th><th>现状市值</th><th>目标估算</th><th>估算差额</th></tr></thead><tbody>${targets.map(x=>{const now=Number(current[x.code]||0),target=x.target||x.weight*total,d=target-now;return `<tr><td>${escapeHtml(x.code||"")} ${escapeHtml(x.name||"")}</td><td>¥${Math.round(now).toLocaleString("zh-CN")}</td><td>¥${Math.round(target).toLocaleString("zh-CN")}</td><td class="${d>=0?"up":"down"}">${d>=0?"买入估算":"减持估算"} ¥${Math.abs(Math.round(d)).toLocaleString("zh-CN")}</td></tr>`}).join("")}</tbody></table></div>`;
 }
 
 function renderMyLiveDashboard() {
@@ -1977,7 +1542,7 @@ function renderMyLiveDashboard() {
     <div class="kpi">
       <div class="kpi-top"><span class="kpi-label">个人累计实盘盈亏</span></div>
       <div class="kpi-val${m.hasTrades ? (m.totalPnl >= 0 ? ' up' : ' down') : ' kpi-dash'}">${m.hasTrades ? fmtSignedMoney(m.totalPnl) : "—"}</div>
-      <div class="kpi-sub">${m.hasTrades ? `总资产 ¥${Math.round(m.totalEquity).toLocaleString()} · 可用现金 ¥${Math.round(m.cash).toLocaleString()}` : `尚未产生流水 · 实盘起始本金 ¥${Math.round(m.initialCapital).toLocaleString()}`}</div>
+      <div class="kpi-sub">${m.hasTrades ? `总资产 ¥${Math.round(m.totalEquity).toLocaleString()} · 可用现金 ¥${Math.round(m.cash).toLocaleString()}` : `尚未产生流水 · 账本基准本金 ¥${Math.round(m.initialCapital).toLocaleString()}`}</div>
     </div>
     <div class="kpi amber">
       <div class="kpi-top"><span class="kpi-label">已落袋 / 在手浮盈</span></div>
@@ -1989,10 +1554,9 @@ function renderMyLiveDashboard() {
       <div class="kpi-val${m.hasTrades ? '' : ' kpi-dash'}">${m.hasTrades ? `-${m.maxDDPct.toFixed(2)}%` : "—"}</div>
       <div class="kpi-sub">${m.hasTrades ? `本金 ¥${Math.round(m.netInvested).toLocaleString()} · 共 ${m.eventsCount} 笔流水` : "录入实际流水后开始统计"}</div>
     </div>`;
-  renderMyTargetComparison(m);
 
   if (!m.hasTrades) {
-    listBox.innerHTML = `<div style="font-size:13px;color:var(--muted);">尚无我的实盘成交记录。券商成交后，请按第 4 步填写实际成交价、股数和手续费；我的实盘成交记录不会把系统参考价自动当成成交价。</div>`;
+    listBox.innerHTML = `<div style="font-size:13px;color:var(--muted);">暂无个人实盘成交记录。券商成交后，请按第 4 步填写实际成交价、股数和手续费；本账本不会把系统参考价自动当成成交价。</div>`;
     return;
   }
 
@@ -2040,7 +1604,7 @@ function getBeijingCalendarInfo(nowDate = new Date()) {
     if (mins < 875) return { cls: "fri", title: `📅 周五计划日（${dtStr} · 14:40 后再核对）`, desc: "建议在尾盘核对数据和计划；不要仅凭时间提示下单。" };
     return { cls: "fri", title: `✅ 周五收盘后（${dtStr}）`, desc: "如果今天有实际成交，请按券商回报录入；未成交不要记录计划数量。" };
   }
-  if (wd === 0 || wd === 6) return { cls: "wknd", title: `📅 周末复盘时段（北京时间 ${dtStr}）`, desc: "可以查看我的实盘成交记录和全站共享参考成交记录，并准备下周计划；节假日及特殊交易安排请以交易所实际日历为准。" };
+  if (wd === 0 || wd === 6) return { cls: "wknd", title: `📅 周末复盘时段（北京时间 ${dtStr}）`, desc: "可以查看账本和准备下周计划；节假日及特殊交易安排请以交易所实际日历为准。" };
   return { cls: "obs", title: `👀 今日 ${wdNames[wd]} · 计划观察日（${dtStr}）`, desc: "常规提醒按星期显示，不读取交易所临时休市安排；如遇节假日或特殊交易日，请先核对官方交易日历。" };
 }
 
@@ -2062,9 +1626,7 @@ const POOL_PRESETS = {
   A7:  ["510300", "510500", "159915", "588000", "510880", "512480", "518880"]
 };
 
-let latestMarketBars = {}, latestDecisionSummary = null, latestDecision = null;
-let decisionTimelineTimer = null;
-let latestMarketRefreshAt = 0, latestDecisionGeneratedAt = 0, decisionPhaseExpiryTimer = 0;
+let latestMarketBars = {}, latestDecisionSummary = null;
 let refSeries = { v4: true, v4m: true, v4v: true, hs300: true }, refLogScale = false;
 let currentTab = "overview", adminSearchText = "", adminFilterMode = "all";
 
@@ -2119,8 +1681,6 @@ function onPoolChange() { recalc(true); }
 function resetDefaultData() {
   if (!hasVipAccess()) return;
   latestMarketBars = {};
-  latestMarketRefreshAt = 0;
-  latestDecisionGeneratedAt = 0;
   recalc(true);
   document.getElementById("step1Num").className = "step-num";
   document.getElementById("stripData").textContent = "尚未刷新";
@@ -2135,9 +1695,6 @@ function recalc() {
     clearTimeout(decisionRefreshTimer);
     decisionRequestId++;
     latestDecisionSummary = null;
-    latestDecision = null;
-    latestDecisionGeneratedAt = 0;
-    renderOverviewDecisionCard();
     const action = document.getElementById("stripAction");
     if (action) { action.textContent = "等待行情更新"; action.className = "strip-val"; }
     const box = document.getElementById("decisionBox");
@@ -2145,10 +1702,6 @@ function recalc() {
     return;
   }
   const requestId = ++decisionRequestId;
-  latestDecisionSummary = null;
-  latestDecision = null;
-  latestDecisionGeneratedAt = 0;
-  renderOverviewDecisionCard();
   clearTimeout(decisionRefreshTimer);
   decisionRefreshTimer = setTimeout(async () => {
     const box = document.getElementById("decisionBox");
@@ -2171,143 +1724,15 @@ function recalc() {
     } catch (err) {
       if (requestId !== decisionRequestId) return;
       latestDecisionSummary = null;
-      latestDecision = null;
-      latestDecisionGeneratedAt = 0;
-      renderOverviewDecisionCard();
       document.getElementById("stripAction").textContent = "等待服务器建议";
       if (box) box.innerHTML = `<div class="alert alert-warn">暂时无法取得操作建议：${escapeHtml(err.message || "服务器请求失败")}。请稍后重试或刷新行情。</div>`;
     }
   }, 180);
 }
 
-function getNextFridayActionDate(nowDate = new Date()) {
-  const utcMs = nowDate.getTime() + nowDate.getTimezoneOffset() * 60000;
-  const bj = new Date(utcMs + 8 * 3600000);
-  const year = bj.getFullYear(), month = bj.getMonth(), day = bj.getDate();
-  const mins = bj.getHours() * 60 + bj.getMinutes();
-  let daysUntilFriday = (5 - bj.getDay() + 7) % 7;
-  // 原系统周五核对窗口延续至 15:05；窗口内仍显示本周五，不提前滚到下周。
-  if (daysUntilFriday === 0 && mins > 15 * 60 + 5) daysUntilFriday = 7;
-  const actionDate = new Date(Date.UTC(year, month, day + daysUntilFriday));
-  const date = actionDate.toISOString().slice(0, 10);
-  return { date, dayText: `周五 ${actionDate.getUTCMonth() + 1}月${actionDate.getUTCDate()}日` };
-}
-
-function isFridayLatestDecisionFinal(nowDate = new Date()) {
-  if (!latestDecision || !latestDecisionGeneratedAt || !latestMarketRefreshAt) return false;
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Shanghai", weekday: "short", year: "numeric", month: "2-digit",
-    day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-  }).formatToParts(nowDate);
-  const part = type => parts.find(item => item.type === type)?.value || "00";
-  if (part("weekday") !== "Fri") return false;
-  const year = Number(part("year")), month = Number(part("month")), day = Number(part("day"));
-  const minutes = Number(part("hour")) * 60 + Number(part("minute"));
-  if (minutes < 14 * 60 + 50 || minutes > 15 * 60 + 5) return false;
-  const friday1450 = Date.UTC(year, month - 1, day, 14, 50) - 8 * 3600000;
-  return latestMarketRefreshAt >= friday1450 && latestDecisionGeneratedAt >= friday1450 && latestDecisionGeneratedAt >= latestMarketRefreshAt;
-}
-
-function decisionPreviewLabel(nowDate = new Date()) {
-  return isFridayLatestDecisionFinal(nowDate)
-    ? "周五 14:50 最新分析结果"
-    : "当前预览 · 以周五 14:50 最新分析为准";
-}
-
-function scheduleDecisionPhaseExpiry() {
-  clearTimeout(decisionPhaseExpiryTimer);
-  if (!isFridayLatestDecisionFinal()) return;
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-  }).formatToParts(new Date());
-  const part = type => parts.find(item => item.type === type)?.value || "00";
-  const y = Number(part("year")), m = Number(part("month")), d = Number(part("day"));
-  const expiry = Date.UTC(y, m - 1, d, 15, 6) - 8 * 3600000;
-  decisionPhaseExpiryTimer = setTimeout(() => {
-    if (latestDecision) renderServerDecision(latestDecision, false);
-  }, Math.max(0, expiry - Date.now() + 25));
-}
-
-function buildWeeklyActionChecklistHtml(decision, nowDate = new Date()) {
-  let signalDay = getNextFridayActionDate(nowDate);
-  const bj = new Intl.DateTimeFormat("en-US", {timeZone:"Asia/Shanghai",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(nowDate);
-  const part = t => bj.find(x=>x.type===t)?.value || "00";
-  const mondayPreview = part("weekday")==="Mon" && (Number(part("hour"))*60+Number(part("minute")))<=600;
-  const final = isFridayLatestDecisionFinal(nowDate);
-  const phaseLabel = decisionPreviewLabel(nowDate);
-  const sells = decision && decision.sell ? [decision.sell] : [];
-  const buys = (decision && Array.isArray(decision.buys) ? decision.buys : []).filter(item => item && !item.kept);
-  const hasTrades = sells.length > 0 || buys.length > 0;
-  const rows = [];
-  const add = (kind, title, detail) => rows.push(`<div class="weekly-action-row"><span class="weekly-action-index">${String(rows.length+1).padStart(2,"0")}</span><div class="weekly-action-copy"><strong><span class="weekly-action-kind ${kind}">${kind === "sell" ? "卖出" : kind === "buy" ? "买入" : kind === "ledger" ? "记账" : "核对"}</span>${title}</strong><span>${detail}</span></div></div>`);
-  add("check", mondayPreview ? "周五信号回顾 · 14:40 刷新、14:50 最终分析" : `${signalDay.dayText} 14:40 · 刷新行情并重新分析`, mondayPreview ? "周一看到的服务器决策默认视为预览。查看上周五信号来源，并在本次交易前重新刷新行情、确认数据完整；若分析变化，以最新结果为准。" : "刷新行情，确认数据完整；查看服务器分析。此时标的、股数与仓位仍属预览，不是订单。若接口数据缺失或延迟，暂停操作。");
-  if(!mondayPreview) add("check", `${signalDay.dayText} 14:50 · 获取本周最终信号`, "再次取得最新行情并由服务器重新分析；按最新结果核对标的、数量、仓位和委托参考价。只有页面明确显示周五最新分析结果才可作为计划依据。");
-  const previewRows=[];
-  sells.forEach(x=>previewRows.push(`<div class="weekly-preview-entry"><span class="weekly-preview-label ${final?"is-final":"is-preview"}">${phaseLabel}</span><div class="weekly-preview-row"><span class="weekly-action-kind sell">卖出${final?"":"预览"}</span><strong>${escapeHtml(x.code||"")} ${escapeHtml(x.name||"")}</strong><span>${mondayPreview?"周一页面仅为预览，执行前必须重新刷新并确认最新结果。":"周五信号待下一交易日盘前复核；按券商可卖数量与实时盘口确认。"}</span></div></div>`));
-  buys.forEach(x=>previewRows.push(`<div class="weekly-preview-entry"><span class="weekly-preview-label ${final?"is-final":"is-preview"}">${phaseLabel}</span><div class="weekly-preview-row"><span class="weekly-action-kind buy">买入${final?"":"预览"}</span><strong>${escapeHtml(x.code||"")} ${escapeHtml(x.name||"")}</strong><span>${Number(x.shares||0)>0?Number(x.shares).toLocaleString("zh-CN")+" 股":"股数待确认"} · 仓位 ${(Number(x.weight||0)*100).toFixed(0)}% · 以最新服务器结果和券商可用资金为准</span></div></div>`));
-  const positions=previewRows.length?`<div class="weekly-current-preview"><div class="weekly-preview-heading"><strong>服务器当前分析</strong><span class="weekly-preview-label ${final?"is-final":"is-preview"}">${phaseLabel}</span></div>${previewRows.join("")}</div>`:`<div class="weekly-no-action"><strong>${final?"本周无需操作，继续持有":"当前结论为预览"}</strong><span>${decision&&decision.hold?`持有：${escapeHtml(decision.hold.code||"")} ${escapeHtml(decision.hold.name||"")}`:"暂未发现需调整的持仓"}</span><span class="weekly-next-check">周五最终分析确认后，再于下周一盘前复核。</span></div>`;
-  if(hasTrades){
-    add("check", mondayPreview ? "今日 9:15–9:25 · 盘前复核并执行" : "下一交易日 9:15–9:25 · 盘前复核并执行", "周一展示的信号默认是预览。再次确认最新决策仍适用、交易日及行情正常；先卖出原持仓，确认成交/可用资金后再买入目标 ETF。若信号变化、停牌或价格异常，暂停并重新分析。");
-    if(sells.length) add("sell", `按最新结果卖出 ${sells.map(x=>escapeHtml(x.code||"")).join("、")}`, "按券商实际可卖股数和盘口提交限价委托；不把建议数量当作成交回报。");
-    if(buys.length) add("buy", `按最新结果买入 ${buys.map(x=>escapeHtml(x.code||"")).join("、")}`, "仅在卖出资金可用且重新核对目标、股数、限价与可用资金后下单。页面不会自动委托。");
-    add("ledger", "成交后 · 按券商真实回报记账", `只录入实际成交日期、价格、股数及手续费；未成交不记，部分成交只记实际成交部分。<button class="btn btn-ghost btn-sm weekly-ledger-cta" onclick="openMyTradeFormFromStep()">成交后去记账</button>`);
-  } else add("check", "下周一盘前 · 复核后继续持有", "若周五最新信号仍为持有且周一盘前无异常，继续持有；否则刷新数据并以最新服务器分析为准。");
-  const note=hasTrades?"节奏统一：周五 14:40 刷新并分析，14:50 确认最终信号；下一交易日（通常周一）9:15–9:25 复核后按先卖后买执行。周一页面默认显示预览，必须按当日最新分析复核后自行下单。":"周五 14:40 刷新、14:50 确认；下一交易日盘前复核。页面只提供参考，不会自动下单。";
-  return `<section class="weekly-action-card" aria-label="本周行动步骤"><div class="weekly-action-head"><div><span class="weekly-action-kicker">每周交易节奏</span><strong>周五信号 → 下一交易日执行</strong></div><span class="weekly-action-time">${phaseLabel}</span></div>${positions}<div class="weekly-action-list">${rows.join("")}</div><div class="weekly-action-footnote">${note}</div></section>`;
-}
-
-function updateCopyOrderMemoButton() {
-  const button = document.getElementById("btnCopyOrderMemo");
-  if (!button) return;
-  const ready = isFridayLatestDecisionFinal();
-  button.disabled = !ready;
-  button.textContent = ready ? "复制周五最新参考" : "周五最新分析后可复制";
-  button.title = ready ? "复制本周五 14:50 最新分析结果；提交前仍须核对券商盘口" : "当前结果是预览，周五 14:50 最新分析完成后才可复制";
-}
-
-function renderOverviewDecisionCard() {
-  const body = document.getElementById("overviewDecisionBody");
-  const status = document.getElementById("overviewDecisionStatus");
-  if (!body || !status) return;
-  updateCopyOrderMemoButton();
-  const user = getCurrentUser();
-  if (!user) {
-    status.textContent = "未登录";
-    body.innerHTML = `<div class="overview-conclusion-content"><div class="overview-conclusion-text">🔒 登录后查看本周服务器建议<div class="overview-conclusion-detail">当前不会在总览页展示买入标的或持仓建议。</div></div><button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">登录查看</button></div>`;
-    return;
-  }
-  if (!hasVipAccess(user)) {
-    status.textContent = "需要 VIP";
-    body.innerHTML = `<div class="overview-conclusion-content"><div class="overview-conclusion-text">本周计划为会员功能<div class="overview-conclusion-detail">登录状态已确认；会员资格由服务器核验。</div></div><button class="btn btn-primary btn-sm" onclick="switchTab('account')">查看会员状态</button></div>`;
-    return;
-  }
-  if (!latestDecision) {
-    status.textContent = "等待最新行情";
-    body.innerHTML = `<div class="overview-conclusion-content"><div class="overview-conclusion-text">尚无本轮有效结论<div class="overview-conclusion-detail">请进入本周计划刷新行情；行情不完整或未更新时，不沿用旧建议。</div></div><button class="btn btn-primary btn-sm" onclick="switchTab('calc')">去更新行情</button></div>`;
-    return;
-  }
-  const isFinal = isFridayLatestDecisionFinal();
-  status.textContent = isFinal ? "周五最新分析" : "当前预览";
-  const decision = latestDecision;
-  const buys = (decision.buys || []).filter(x => x && !x.kept);
-  const mainBuy = buys[0] || (decision.buys || [])[0];
-  const targetLine = mainBuy ? `建议配置：${escapeHtml(mainBuy.code)} ${escapeHtml(mainBuy.name)} · ${(Number(mainBuy.weight || 0) * 100).toFixed(0)}%` : decision.hold ? `持有：${escapeHtml(decision.hold.code)} ${escapeHtml(decision.hold.name)}` : "以本周计划中的服务器结论为准";
-  const headline = escapeHtml(decision.headline || decision.actionLabel || "本周建议已生成");
-  const phase = decisionPreviewLabel();
-  body.innerHTML = `<div class="overview-conclusion-stack"><div class="overview-conclusion-content"><div class="overview-conclusion-text"><span class="decision-phase-label ${isFinal ? "is-final" : "is-preview"}">${phase}</span><div class="overview-conclusion-main">${headline}</div><div class="overview-conclusion-detail">${targetLine}${decision.sell ? ` · 计划卖出：${escapeHtml(decision.sell.code)} ${escapeHtml(decision.sell.name)}` : ""}</div></div><button class="btn btn-primary btn-sm" onclick="switchTab('calc')">查看完整计划</button></div>${buildWeeklyActionChecklistHtml(decision)}</div>`;
-}
-
-function renderServerDecision(decision, recordFreshServerAnalysis = true) {
+function renderServerDecision(decision) {
   if (!decision) return;
-  latestDecision = decision;
-  if (recordFreshServerAnalysis) latestDecisionGeneratedAt = Date.now();
   latestDecisionSummary = decision.summary || null;
-  renderOverviewDecisionCard();
-  renderOverviewSystemPerformance();
-  renderOverviewFocusCards();
-  renderOverviewHoldingsAndTodo();
-  if (hasVipAccess()) renderMyLiveDashboard();
   const box = document.getElementById("decisionBox");
   const stripHold = document.getElementById("stripHold"), stripAction = document.getElementById("stripAction");
   if (stripHold) stripHold.textContent = decision.currentName || "-";
@@ -2317,31 +1742,27 @@ function renderServerDecision(decision, recordFreshServerAnalysis = true) {
   }
   if (!box) return;
   box.className = "decision-wrap" + (decision.tone === "hold" ? " hold" : decision.tone === "safe" ? " safe" : "");
-  const phaseLabel = decisionPreviewLabel();
-  const phaseTag = `<span class="decision-phase-label ${isFridayLatestDecisionFinal() ? "is-final" : "is-preview"}">${phaseLabel}</span>`;
   const kv = (label, value, cls = "") => `<div class="kv"><span>${escapeHtml(label)}</span><strong class="${cls}">${escapeHtml(String(value))}</strong></div>`;
   let cards = "";
   if (decision.hold) {
     const h = decision.hold;
-    cards += `<div class="exec-card keep"><span class="exec-tag tag-keep">继续持有 · ${phaseLabel}</span><div class="exec-etf">${escapeHtml(h.code)} ${escapeHtml(h.name)}</div>${kv("操作建议", "本周保持当前持仓")}${kv("参考现价", `¥${Number(h.price || 0).toFixed(3)}`)}${kv("后续安排", "下个检查日再查看服务器建议")}</div>`;
+    cards += `<div class="exec-card keep"><span class="exec-tag tag-keep">继续持有</span><div class="exec-etf">${escapeHtml(h.code)} ${escapeHtml(h.name)}</div>${kv("操作建议", "本周保持当前持仓")}${kv("参考现价", `¥${Number(h.price || 0).toFixed(3)}`)}${kv("后续安排", "下个检查日再查看服务器建议")}</div>`;
   }
   if (decision.sell) {
     const s = decision.sell;
-    cards += `<div class="exec-card sell"><span class="exec-tag tag-sell">14:50 处理原持仓 · ${phaseLabel}</span><div class="exec-etf">${escapeHtml(s.code)} ${escapeHtml(s.name)}</div>${kv("建议操作", "卖出当前可用持仓")}${kv("参考现价", `¥${Number(s.price || 0).toFixed(3)}`)}${kv("资金状态", "以券商实际到账与可用情况为准")}</div>`;
+    cards += `<div class="exec-card sell"><span class="exec-tag tag-sell">14:50 处理原持仓</span><div class="exec-etf">${escapeHtml(s.code)} ${escapeHtml(s.name)}</div>${kv("建议操作", "卖出当前可用持仓")}${kv("参考现价", `¥${Number(s.price || 0).toFixed(3)}`)}${kv("资金状态", "以券商实际到账与可用情况为准")}</div>`;
   }
   for (const b of (decision.buys || [])) {
     const klass = b.kept ? "keep" : "buy", tagClass = b.kept ? "tag-keep" : "tag-buy";
     const tag = b.isSafe ? "防守配置" : b.kept ? "保留当前标的" : "建议配置";
     const feeNote = b.isSmallLot ? "建议金额不足整手，请自行核对" : b.lowCommission ? "佣金按当前参数估算" : "估算值，以券商为准";
-    cards += `<div class="exec-card ${klass}"><span class="exec-tag ${tagClass}">${tag} · ${(Number(b.weight) * 100).toFixed(0)}%配置 · ${phaseLabel}</span><div class="exec-etf">${escapeHtml(b.code)} ${escapeHtml(b.name)}</div>${kv("参考现价 / 委托参考", `¥${Number(b.price).toFixed(3)} / ¥${Number(b.limitPrice).toFixed(3)}`)}${kv("建议股数", `${Number(b.shares).toLocaleString()} 股`, "up")}${kv("估算金额 / 配置比例", `¥${Number(b.amount).toLocaleString("zh-CN", { maximumFractionDigits: 0 })} (${(Number(b.weight) * 100).toFixed(0)}%)`)}${kv("估算佣金", `¥${Number(b.fee).toFixed(2)} · ${feeNote}`)}</div>`;
+    cards += `<div class="exec-card ${klass}"><span class="exec-tag ${tagClass}">${tag} · ${(Number(b.weight) * 100).toFixed(0)}%配置</span><div class="exec-etf">${escapeHtml(b.code)} ${escapeHtml(b.name)}</div>${kv("参考现价 / 委托参考", `¥${Number(b.price).toFixed(3)} / ¥${Number(b.limitPrice).toFixed(3)}`)}${kv("建议股数", `${Number(b.shares).toLocaleString()} 股`, "up")}${kv("估算金额 / 配置比例", `¥${Number(b.amount).toLocaleString("zh-CN", { maximumFractionDigits: 0 })} (${(Number(b.weight) * 100).toFixed(0)}%)`)}${kv("估算佣金", `¥${Number(b.fee).toFixed(2)} · ${feeNote}`)}</div>`;
   }
-  box.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--primary);">服务器当前分析 · ${escapeHtml(decision.modeLabel)} · 资金 ¥${Number(decision.capital).toLocaleString()}</div>${phaseTag}<div class="decision-headline">${escapeHtml(decision.headline || "操作建议已更新")}</div>${buildWeeklyActionChecklistHtml(decision)}<div class="exec-flow">${cards}</div>`;
-  scheduleDecisionPhaseExpiry();
+  box.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--primary);">服务器建议 · ${escapeHtml(decision.modeLabel)} · 资金 ¥${Number(decision.capital).toLocaleString()}</div><div class="decision-headline">${escapeHtml(decision.headline || "操作建议已更新")}</div><div class="exec-flow">${cards}</div>`;
 }
 
 function openMyTradeFormFromStep() {
   if (!hasVipAccess()) return;
-  switchTab("ledger");
   const form = document.getElementById("myTradeFormWrap");
   if (form && form.style.display === "none") toggleMyTradeForm();
   const ledger = document.getElementById("myPersonalLedger");
@@ -2368,15 +1789,8 @@ function fallbackCopyTxt(txt) {
 }
 function copyOrderMemo() {
   if (!hasVipAccess() || !latestDecisionSummary) return;
-  if (!isFridayLatestDecisionFinal()) {
-    const m = document.getElementById("memoMsg");
-    if (m) { m.textContent = "当前是预览，不能复制为下单参考；请周五 14:50 刷新行情并重新分析。"; m.style.display = "block"; }
-    return;
-  }
-  const actionDay = getNextFridayActionDate();
-  const memo = `周五最新分析结果 · ${actionDay.dayText} 14:50（北京时间）\n${latestDecisionSummary.memoTxt || "请以页面最新分析结果为准。"}`;
-  copyTextSafe(memo, () => {
-    const m = document.getElementById("memoMsg"); m.textContent = "✅ 已复制周五最新分析参考；提交前请再核对券商盘口。"; m.style.display = "block"; setTimeout(() => m.style.display = "none", 3500);
+  copyTextSafe(latestDecisionSummary.memoTxt, () => {
+    const m = document.getElementById("memoMsg"); m.textContent = "✅ 今日下单指令已复制到剪贴板！"; m.style.display = "block"; setTimeout(() => m.style.display = "none", 2500);
   });
 }
 // =========================================================================
@@ -2477,14 +1891,9 @@ async function fetchLiveMarketData(silentOnFail = false) {
   liveSpotPrices = {};
   liveSpotStamp = "";
   latestMarketBars = {};
-  renderMarketDataSnapshot(); renderMarketTerminalQuotes(); renderMarketKlinePanel(); renderOverviewFocusCards(); renderMomentumBoard();
-  latestMarketRefreshAt = 0;
-  latestDecisionGeneratedAt = 0;
   clearTimeout(decisionRefreshTimer);
   decisionRequestId++;
   latestDecisionSummary = null;
-  latestDecision = null;
-  renderOverviewDecisionCard();
   const decisionBox = document.getElementById("decisionBox");
   if (decisionBox) decisionBox.innerHTML = `<div class="alert alert-info">行情正在刷新；刷新完成前不沿用旧建议。</div>`;
   try {
@@ -2513,46 +1922,27 @@ async function fetchLiveMarketData(silentOnFail = false) {
     });
     renderMyLiveDashboard();
     renderPublicLiveOverview();
-    renderMarketDataSnapshot();
-    renderMarketTerminalQuotes();
-    renderMarketKlinePanel();
-    renderOverviewFocusCards();
-    renderOverviewHoldingsAndTodo();
-    renderMomentumBoard();
     const sourceSummary = Object.entries(sourceCounts).map(([name, count]) => `${name} ${count}/${codes.length}只`).join("；");
     if (spotOk === codes.length) {
-      const allSpotQuotesToday = codes.every(code => spotMap[code] && spotMap[code].date === todayIsoBj());
-      latestMarketRefreshAt = allSpotQuotesToday ? Date.now() : 0;
-      document.getElementById("step1Num").className = allSpotQuotesToday ? "step-num done" : "step-num warn";
+      document.getElementById("step1Num").className = "step-num done";
       document.getElementById("stripData").textContent = latestTimeStr || latestDate;
-      setStatus(
-        allSpotQuotesToday
-          ? `✅ <strong>行情已同步</strong> 北京时间：<strong>${latestTimeStr || latestDate}</strong>（日线：${sourceSummary}；实时盘口：${spotOk}/${codes.length}只）`
-          : `⚠️ 行情接口有返回，但实时盘口日期为 <strong>${latestTimeStr.slice(0,10) || latestDate}</strong>，不是北京时间今天；服务器结果只作预览，不要据此下单。`,
-        allSpotQuotesToday ? "ok" : "warn"
-      );
+      setStatus(`✅ <strong>行情已同步</strong> 北京时间：<strong>${latestTimeStr || latestDate}</strong>（日线：${sourceSummary}；实时盘口：${spotOk}/${codes.length}只）`, "ok");
       recalc(true);
     } else {
       latestMarketBars = {};
-      renderMarketKlinePanel(); renderMomentumBoard();
       latestDecisionSummary = null;
-      latestDecision = null;
-      renderOverviewDecisionCard();
       decisionRequestId++;
       document.getElementById("step1Num").className = "step-num warn";
       document.getElementById("stripData").textContent = `${latestDate}（部分缺失）`;
       document.getElementById("stripAction").textContent = "行情不完整，暂不生成";
       document.getElementById("stripAction").className = "strip-val";
       const box = document.getElementById("decisionBox");
-      if (box) box.innerHTML = `<div class="alert alert-warn">部分实时行情缺失（${spotOk}/${codes.length}）。为避免基于不完整数据给出计划，本轮暂不生成建议；我的实盘成交记录将对缺失标的按最近成交价估值。</div>`;
+      if (box) box.innerHTML = `<div class="alert alert-warn">部分实时行情缺失（${spotOk}/${codes.length}）。为避免基于不完整数据给出计划，本轮暂不生成建议；个人账本将对缺失标的按最近成交价估值。</div>`;
       setStatus(`⚠️ 日线更新至 <strong>${latestDate}</strong>（${sourceSummary}），实时盘口仅 ${spotOk}/${codes.length} 只；本轮不生成计划。`, "warn");
     }
   } catch (err) {
     latestMarketBars = {};
-    renderMarketDataSnapshot(); renderMarketTerminalQuotes(); renderMarketKlinePanel(); renderOverviewFocusCards(); renderMomentumBoard(); renderMomentumBoard();
     latestDecisionSummary = null;
-    latestDecision = null;
-    renderOverviewDecisionCard();
     renderMyLiveDashboard();
     renderPublicLiveOverview();
     const box = document.getElementById("decisionBox");
@@ -2567,71 +1957,6 @@ async function fetchLiveMarketData(silentOnFail = false) {
 // =========================================================================
 // 10. HISTORICAL REFERENCE CHART (SEGREGATED IN TAB 2 FOR VIP ONLY)
 // =========================================================================
-function renderBacktestMetrics(data) {
-  const box = document.getElementById("backtestMetrics");
-  if (!box || !data || !Array.isArray(data.dates)) return;
-  const dates = data.dates;
-  const stats = arr => {
-    const values = (arr || []).map(Number).filter(Number.isFinite);
-    if (values.length < 2) return null;
-    let peak = values[0], maxDD = 0;
-    values.forEach(v => { peak = Math.max(peak, v); maxDD = Math.max(maxDD, peak > 0 ? (peak - v) / peak : 0); });
-    const days = Math.max(1, (new Date(dates[dates.length - 1]) - new Date(dates[0])) / 86400000);
-    const cagr = (Math.pow(values[values.length - 1] / values[0], 365 / days) - 1) * 100;
-    const returns = [];
-    for (let i = 1; i < values.length; i++) if (values[i - 1] > 0) returns.push(values[i] / values[i - 1] - 1);
-    const mean = returns.reduce((a, b) => a + b, 0) / Math.max(returns.length, 1);
-    const sd = returns.length > 1 ? Math.sqrt(returns.reduce((a, b) => a + (b - mean) ** 2, 0) / (returns.length - 1)) : 0;
-    return { cagr, dd: maxDD * 100, sharpe: sd ? mean / sd * Math.sqrt(252) : null, end: values[values.length - 1], start: values[0] };
-  };
-  const main = stats(data.v4), base = stats(data.hs300);
-  if (!main) return;
-  const pct = v => `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
-  const money = v => `¥${Math.round(v).toLocaleString("zh-CN")}`;
-  const nav = x => x ? (x.end / x.start).toFixed(4) : "—";
-  box.innerHTML = [
-    `<div class="backtest-kpi"><small>标准版年化收益 · CAGR</small><strong>${pct(main.cagr)}</strong><span>按服务端历史净值序列推算</span></div>`,
-    `<div class="backtest-kpi"><small>最大回撤</small><strong>-${main.dd.toFixed(2)}%</strong><span>区间峰值回撤</span></div>`,
-    `<div class="backtest-kpi"><small>夏普比率</small><strong>${main.sharpe === null ? "—" : main.sharpe.toFixed(2)}</strong><span>日频收益年化 · 无风险利率按 0 估算</span></div>`,
-    `<div class="backtest-kpi"><small>期末净值 · 标准版 / 沪深300</small><strong>${nav(main)} / ${nav(base)}</strong><span>期末资产 ${money(main.end)} / ${base ? money(base.end) : "—"} · 模拟非实盘</span></div>`
-  ].join("");
-
-  const monthly = {};
-  dates.forEach((date, i) => {
-    const ym = String(date).slice(0, 7), value = Number((data.v4 || [])[i]);
-    if (!ym || !Number.isFinite(value)) return;
-    if (!monthly[ym]) monthly[ym] = { first: value, last: value };
-    else monthly[ym].last = value;
-  });
-  const years = [...new Set(Object.keys(monthly).map(x => x.slice(0, 4)))];
-  const heat = document.getElementById("backtestMonthHeat");
-  if (heat) {
-    const header = `<div class="heat-row heat-header"><span>年份</span>${Array.from({ length: 12 }, (_, i) => `<span>${i + 1}月</span>`).join("")}</div>`;
-    const yearRows = years.map(year => {
-      const cells = Array.from({ length: 12 }, (_, i) => {
-        const key = `${year}-${String(i + 1).padStart(2, "0")}`, item = monthly[key];
-        if (!item) return `<span class="heat-cell empty">—</span>`;
-        const ret = (item.last / item.first - 1) * 100, alpha = .14 + .52 * Math.min(1, Math.abs(ret) / 10);
-        const color = ret >= 0 ? `rgba(231,87,108,${alpha})` : `rgba(53,193,151,${alpha})`;
-        return `<span class="heat-cell" style="background:${color}" title="${key}: ${pct(ret)}">${pct(ret)}</span>`;
-      }).join("");
-      return `<div class="heat-row"><strong>${year}</strong>${cells}</div>`;
-    }).join("");
-    heat.innerHTML = header + yearRows;
-  }
-  const annual = document.getElementById("backtestYearChart");
-  if (annual) {
-    const rows = Array.isArray(data.yearly) ? data.yearly : [];
-    const maxAbs = Math.max(1, ...rows.flatMap(r => [Math.abs(Number(r.v4) || 0), Math.abs(Number(r.hs300) || 0)]));
-    annual.innerHTML = rows.map(r => {
-      const strat = Number(r.v4) || 0, bench = Number(r.hs300) || 0;
-      const sw = Math.min(100, Math.abs(strat) / maxAbs * 100), bw = Math.min(100, Math.abs(bench) / maxAbs * 100);
-      const sc = strat < 0 ? "background:#36b98e" : "", bc = bench < 0 ? "background:#36b98e" : "";
-      return `<div class="annual-row"><span>${escapeHtml(r.yr)}</span><div><i class="annual-bar strat" style="width:${sw}%;${sc}"></i></div><b>${pct(strat)}</b><div><i class="annual-bar bench" style="width:${bw}%;${bc}"></i></div><b>${pct(bench)}</b></div>`;
-    }).join("");
-  }
-}
-
 function toggleRefSeries(key, checked) { refSeries[key] = checked; renderBacktestRefChart(); }
 function toggleRefLogScale() {
   refLogScale = !refLogScale;
@@ -2653,7 +1978,6 @@ function renderBacktestRefChart() {
   const padL = 72 * Math.min(k, 1.9), padR = 20, padT = 20 + (k - 1) * 8, padB = 30 + (k - 1) * 24;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const dates = refData.dates, n = dates.length;
-  renderBacktestMetrics(refData);
   const seriesDef = [
     { key: "v4", name: "标准版", color: "#dc2626", w: 2.4 },
     { key: "v4m", name: "医药版", color: "#2563eb", w: 2.0 },
@@ -2676,7 +2000,7 @@ function renderBacktestRefChart() {
   let html = "";
   for (let k = 0; k <= 5; k++) {
     const frac = k / 5, rawVal = refLogScale ? Math.pow(10, minV + frac * (maxV - minV)) : (minV + frac * (maxV - minV)), y = padT + plotH - frac * plotH;
-    html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#29364e"/><text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="${F}">${(rawVal / 10000).toFixed(0)}万</text>`;
+    html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#f1f5f9"/><text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="${F}">${(rawVal / 10000).toFixed(0)}万</text>`;
   }
   let lastYr = "";
   for (let i = 0; i < n; i++) {
@@ -2787,8 +2111,7 @@ async function handleRedeemSubmit() {
 async function handleLogout() {
   try { await apiRequest("/api/logout", { method: "POST", body: "{}" }); } catch (e) {}
   setSessionToken(null); setCurrentUser(null); decodedVipPayload = null;
-  latestMarketBars = {}; latestDecisionSummary = null; latestDecision = null;
-  latestMarketRefreshAt = 0; latestDecisionGeneratedAt = 0;
+  latestMarketBars = {}; latestDecisionSummary = null;
   if (currentTab === "admin") currentTab = "overview";
   refreshEntireApp(); switchTab("overview");
 }
@@ -2810,7 +2133,6 @@ function renderTopUserBarAndTabs() {
   }
   document.getElementById("tabLock1").textContent = isVip ? "✅" : "🔒";
   document.getElementById("tabLock2").textContent = isVip ? "✅" : "🔒";
-  document.getElementById("tabLock3").textContent = isVip ? "✅" : "🔒";
   document.getElementById("adminDesktopTab").style.display = isAdm ? "inline-flex" : "none";
   document.getElementById("adminMobileTab").style.display = isAdm ? "flex" : "none";
   document.getElementById("mobileNav").classList.toggle("admin-mode", isAdm);
@@ -2821,7 +2143,6 @@ function renderTopUserBarAndTabs() {
 function renderVipProtectedAreas() {
   const isVip = hasVipAccess();
   const calcGate = document.getElementById("vipCalcGate"), calcContent = document.getElementById("vipCalcContent");
-  const ledgerGate = document.getElementById("vipLedgerGate"), ledgerContent = document.getElementById("vipLedgerContent");
   const tdxGate = document.getElementById("vipTdxGate"), tdxContent = document.getElementById("vipTdxContent");
   const pubSyncBtn = document.getElementById("btnSyncPublicLive");
   if (pubSyncBtn) pubSyncBtn.style.display = isAdminUser() ? "inline-flex" : "none";
@@ -2829,18 +2150,15 @@ function renderVipProtectedAreas() {
     calcGate.innerHTML = renderLockedBoxHtml("本周计划"); calcGate.style.display = "block"; calcContent.style.display = "none";
     document.getElementById("decisionBox").innerHTML = "";
     document.getElementById("vipRulesBody").innerHTML = "";
-    ledgerGate.innerHTML = renderLockedBoxHtml("我的实盘成交记录"); ledgerGate.style.display = "block"; ledgerContent.style.display = "none";
     tdxGate.innerHTML = renderLockedBoxHtml("策略说明与历史模拟"); tdxGate.style.display = "block"; tdxContent.style.display = "none";
     return;
   }
   const p = ensureVipMapsLoaded();
   if (!p) {
     calcGate.innerHTML = `<div class="alert alert-warn">VIP 配置正在加载或暂时不可用，请刷新页面重试。</div>`; calcGate.style.display = "block"; calcContent.style.display = "none";
-    ledgerGate.innerHTML = `<div class="alert alert-warn">VIP 配置正在加载或暂时不可用，请刷新页面重试。</div>`; ledgerGate.style.display = "block"; ledgerContent.style.display = "none";
     tdxGate.innerHTML = `<div class="alert alert-warn">VIP 配置正在加载或暂时不可用，请刷新页面重试。</div>`; tdxGate.style.display = "block"; tdxContent.style.display = "none"; return;
   }
-  calcGate.style.display = "none"; calcContent.style.display = "flex";
-  ledgerGate.style.display = "none"; ledgerContent.style.display = "block";
+  calcGate.style.display = "none"; calcContent.style.display = "block";
   tdxGate.style.display = "none"; tdxContent.style.display = "block";
   document.getElementById("vipRulesBody").innerHTML = p.rules_html || "";
   loadUserTradingState(); recalc(true); renderMyLiveDashboard(); renderBacktestRefChart();
@@ -2855,7 +2173,7 @@ function renderAccountPanel() {
     return;
   }
   const info = getVipStatusInfo(u), active = hasVipAccess(u);
-  box.innerHTML = `<div class="page-intro"><div><strong>账号与会员</strong><p>会员资格由服务器确认；我的实盘成交记录和交易计划仍在各自页面。</p></div><div class="page-intro-actions">${active?`<button class="btn btn-primary btn-sm" onclick="switchTab('calc')">打开本周计划</button>`:`<button class="btn btn-ghost btn-sm" onclick="switchTab('calc')">查看使用资格说明</button>`}</div></div><div class="grid grid-2"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="margin:0;">👤 我的账号</h3><span class="pill ${active?'pill-gold':'pill-no'}">${escapeHtml(info.label)}</span></div><div class="kv"><span>当前用户名</span><strong>${escapeHtml(u.username)}</strong></div><div class="kv"><span>账号类型</span><strong>${u.role === "admin" ? "管理员" : "注册用户"}</strong></div><div class="kv"><span>VIP 到期时间</span><strong>${escapeHtml(info.expText)}</strong></div><div class="kv"><span>剩余有效期</span><strong>${u.role === "admin" ? "永久" : active ? info.daysLeft + " 天" : "0 天"}</strong></div><div class="card-foot-actions" style="display:flex;flex-wrap:wrap;gap:8px;">${active?`<button class="btn btn-primary" onclick="switchTab('calc')">🚀 进入实盘操作台</button>`:""}${isAdminUser(u)?`<button class="btn btn-success" onclick="switchTab('admin')">🛡️ 管理员说明</button>`:""}<button class="btn btn-ghost" onclick="handleLogout()">退出登录</button></div></div><div class="card"><h3 style="margin:0 0 10px;">会员资格说明</h3><p style="font-size:13px;color:var(--ink-2);">${active?"服务器已确认该账号有有效 VIP 权限。":"账号已登录，但尚未开通有效 VIP。请联系网站管理员。"}</p><p style="font-size:12px;color:var(--muted);">会员有效期由服务器端 D1 数据库核验；VIP 权限由服务器核验，浏览器中的数据不能改变 VIP 权限。</p></div></div>`;
+  box.innerHTML = `<div class="page-intro"><div><strong>账号与会员</strong><p>会员资格由服务器确认；个人实盘账本和交易计划仍在各自页面。</p></div><div class="page-intro-actions">${active?`<button class="btn btn-primary btn-sm" onclick="switchTab('calc')">打开本周计划</button>`:`<button class="btn btn-ghost btn-sm" onclick="switchTab('calc')">查看使用资格说明</button>`}</div></div><div class="grid grid-2"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="margin:0;">👤 我的账号</h3><span class="pill ${active?'pill-gold':'pill-no'}">${escapeHtml(info.label)}</span></div><div class="kv"><span>当前用户名</span><strong>${escapeHtml(u.username)}</strong></div><div class="kv"><span>账号类型</span><strong>${u.role === "admin" ? "管理员" : "注册用户"}</strong></div><div class="kv"><span>VIP 到期时间</span><strong>${escapeHtml(info.expText)}</strong></div><div class="kv"><span>剩余有效期</span><strong>${u.role === "admin" ? "永久" : active ? info.daysLeft + " 天" : "0 天"}</strong></div><div class="card-foot-actions" style="display:flex;flex-wrap:wrap;gap:8px;">${active?`<button class="btn btn-primary" onclick="switchTab('calc')">🚀 进入实盘操作台</button>`:""}${isAdminUser(u)?`<button class="btn btn-success" onclick="switchTab('admin')">🛡️ 管理员说明</button>`:""}<button class="btn btn-ghost" onclick="handleLogout()">退出登录</button></div></div><div class="card"><h3 style="margin:0 0 10px;">会员资格说明</h3><p style="font-size:13px;color:var(--ink-2);">${active?"服务器已确认该账号有有效 VIP 权限。":"账号已登录，但尚未开通有效 VIP。请联系网站管理员。"}</p><p style="font-size:12px;color:var(--muted);">会员有效期由服务器端 D1 数据库核验；修改浏览器本地数据不会开通 VIP。</p></div></div>`;
 }
 function handleChangeOwnPassword() { alert("当前版本暂未提供改密接口；请勿在此页面输入密码变更信息。"); }
 function renderAdminPanel() {
@@ -2863,11 +2181,9 @@ function renderAdminPanel() {
   if (!isAdminUser()) { box.innerHTML = `<div class="alert alert-err">⛔ 仅服务器管理员可访问。</div>`; return; }
   const ledger = loadPublicLiveLedger();
   const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
-  const ledgerSyncText = publicLedgerError ? `全站共享参考成交记录读取失败：${publicLedgerError}` : publicLedgerMigrationNote || (publicLedgerLoaded ? `全站共享参考成交记录已读取${publicLedgerUpdatedAt ? ` · 更新时间 ${new Date(publicLedgerUpdatedAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false })}` : " · 暂无已保存记录"}` : "正在读取全站共享参考成交记录…");
-  const ledgerSyncHtml = `<div class="alert ${publicLedgerError ? "alert-err" : "alert-info"}" style="margin:0 0 12px;">${escapeHtml(ledgerSyncText)}</div>`;
   const eventRows = ledger.events.slice().reverse().map(ev => `<tr><td>${escapeHtml(ev.date || "")}</td><td>${escapeHtml(ev.type || "")}</td><td>${escapeHtml(ev.code ? `${ev.code} ${ev.name || ""}` : `¥${Number(ev.amount || 0).toLocaleString()}`)}</td><td>${ev.price ? `¥${Number(ev.price).toFixed(3)}` : "-"}</td><td>${ev.shares ? Number(ev.shares).toLocaleString() : "-"}</td><td>¥${Number(ev.fee || 0).toFixed(2)}</td><td><button class="btn btn-danger btn-sm" onclick="adminDeletePublicLiveEvent('${escapeHtml(ev.id)}')">删除</button></td></tr>`).join("");
   box.innerHTML = `<div class="card" style="margin-bottom:14px;"><div class="card-head"><div><div class="card-title">👥 用户与 VIP 管理</div><div class="card-sub">用户数据由 Worker 管理接口读取；密码摘要与登录会话不会显示。</div></div><button class="btn btn-ghost btn-sm" onclick="loadAdminUsers(1)">刷新列表</button></div><div id="adminUsersFeedback"></div><div style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><div class="field" style="flex:1;min-width:220px;"><label for="adminUserSearch">按用户名搜索</label><input type="text" id="adminUserSearch" maxlength="20" placeholder="输入用户名" oninput="scheduleAdminUserSearch()" /></div><div class="field" style="width:170px;"><label for="adminVipDays">增加 VIP 天数</label><input type="number" id="adminVipDays" min="1" max="3650" value="30" /></div></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>用户名</th><th>账号类型</th><th>注册日期</th><th>会员状态</th><th>VIP 到期</th><th>操作</th></tr></thead><tbody id="adminUsersBody"><tr><td colspan="6" style="color:var(--muted);">正在读取用户列表…</td></tr></tbody></table></div><div class="mobile-cards-wrap" id="adminUsersMobile"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;"><span id="adminUsersPageInfo" style="font-size:12px;color:var(--muted);">正在读取…</span><div style="display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" id="adminUsersPrev" onclick="adminUsersPrevPage()" disabled>上一页</button><button class="btn btn-ghost btn-sm" id="adminUsersNext" onclick="adminUsersNextPage()" disabled>下一页</button></div></div><p style="font-size:11px;color:var(--muted);margin:12px 0 0;">管理员账号为永久权限，不能通过此列表修改 VIP。新管理员角色仍需由数据库所有者手动设定。</p></div>
-  <div class="card admin-danger-zone"><div class="card-head"><div><div class="card-title">📊 全站共享参考成交记录</div><div class="card-sub">由管理员维护并保存在服务端；所有访客可查看，延迟 7 天展示。</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="fetchPublicLiveLedger(true,false)">重新读取全站共享参考成交记录</button><button class="btn btn-danger btn-sm" onclick="adminResetPublicLive()">重置全站共享参考成交记录</button></div></div>${ledgerSyncHtml}<div class="kpi-row" style="margin-bottom:12px;"><div class="kpi"><div class="kpi-label">累计收益率</div><div class="kpi-val">${m.hasTrades?`${m.liveTwrPct>=0?'+':''}${m.liveTwrPct.toFixed(2)}%`:"0.00%"}</div></div><div class="kpi amber"><div class="kpi-label">总资产</div><div class="kpi-val">¥${Math.round(m.totalEquity).toLocaleString()}</div></div></div><div class="controls-3" style="margin-bottom:12px;"><div class="field"><label>流水类型</label><select id="pubEvType" onchange="onPubEvTypeChange()"><option value="BUY">全站共享参考成交记录 · 买入 ETF</option><option value="SELL">全站共享参考成交记录 · 卖出 ETF</option><option value="DEPOSIT">全站共享参考成交记录 · 追加本金</option><option value="WITHDRAW">全站共享参考成交记录 · 转出资金</option><option value="INIT">设置全站共享参考成交记录起始本金</option></select></div><div class="field"><label>成交日期</label><input type="date" id="pubEvDate" value="${todayIsoBj()}" /></div><div class="field" id="pubEvCodeWrap"><label>ETF 代码</label><select id="pubEvCode">${Object.entries(ETF_NAMES).map(([c,n])=>`<option value="${c}">${c} ${escapeHtml(n)}</option>`).join("")}</select></div><div class="field" id="pubEvPxWrap"><label>成交回报价（元）</label><input type="number" id="pubEvPrice" step="0.001" placeholder="如 1.447" /></div><div class="field" id="pubEvShWrap"><label>成交回报股数</label><input type="number" id="pubEvShares" step="100" placeholder="如 55000" /></div><div class="field"><label>手续费（元）</label><input type="number" id="pubEvFee" step="0.5" value="5" /></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="adminSubmitPublicLiveEvent()">保存到服务器</button><button class="btn btn-ghost btn-sm" onclick="adminExportPublicLiveJson()">导出 JSON</button></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>标的/金额</th><th>价格</th><th>股数</th><th>费用</th><th>操作</th></tr></thead><tbody>${eventRows || `<tr><td colspan="7" style="color:var(--muted);">暂无全站共享参考成交记录（起始本金 ¥${Number(ledger.initialCapital).toLocaleString()}）</td></tr>`}</tbody></table></div></div>`;
+  <div class="card admin-danger-zone"><div class="card-head"><div><div class="card-title">📊 公开实盘流水</div><div class="card-sub">此账本仍保存在浏览器本地；它不是 D1 同步或审计数据。</div></div><button class="btn btn-danger btn-sm" onclick="adminResetPublicLive()">重置账本</button></div><div class="kpi-row" style="margin-bottom:12px;"><div class="kpi"><div class="kpi-label">累计收益率</div><div class="kpi-val">${m.hasTrades?`${m.liveTwrPct>=0?'+':''}${m.liveTwrPct.toFixed(2)}%`:"0.00%"}</div></div><div class="kpi amber"><div class="kpi-label">总资产</div><div class="kpi-val">¥${Math.round(m.totalEquity).toLocaleString()}</div></div></div><div class="controls-3" style="margin-bottom:12px;"><div class="field"><label>流水类型</label><select id="pubEvType" onchange="onPubEvTypeChange()"><option value="BUY">实盘买入 ETF</option><option value="SELL">实盘卖出 ETF</option><option value="DEPOSIT">追加本金</option><option value="WITHDRAW">转出资金</option><option value="INIT">设置初始本金</option></select></div><div class="field"><label>成交日期</label><input type="date" id="pubEvDate" value="${todayIsoBj()}" /></div><div class="field" id="pubEvCodeWrap"><label>ETF 代码</label><select id="pubEvCode">${Object.entries(ETF_NAMES).map(([c,n])=>`<option value="${c}">${c} ${escapeHtml(n)}</option>`).join("")}</select></div><div class="field" id="pubEvPxWrap"><label>实际成交价（元）</label><input type="number" id="pubEvPrice" step="0.001" placeholder="如 1.447" /></div><div class="field" id="pubEvShWrap"><label>实际成交股数</label><input type="number" id="pubEvShares" step="100" placeholder="如 55000" /></div><div class="field"><label>手续费（元）</label><input type="number" id="pubEvFee" step="0.5" value="5" /></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="adminSubmitPublicLiveEvent()">记入流水</button><button class="btn btn-ghost btn-sm" onclick="adminExportPublicLiveJson()">导出 JSON</button></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>标的/金额</th><th>价格</th><th>股数</th><th>费用</th><th>操作</th></tr></thead><tbody>${eventRows || `<tr><td colspan="7" style="color:var(--muted);">暂无公开实盘流水（起始本金 ¥${Number(ledger.initialCapital).toLocaleString()}）</td></tr>`}</tbody></table></div></div>`;
   adminUserPage = 1;
   loadAdminUsers(1);
 }
@@ -2956,40 +2272,29 @@ function onPubEvTypeChange() {
   const t = document.getElementById("pubEvType").value, isCash = (t === "DEPOSIT" || t === "WITHDRAW" || t === "INIT");
   document.getElementById("pubEvCodeWrap").style.display = isCash ? "none" : "block";
   document.getElementById("pubEvPxWrap").style.display = isCash ? "none" : "block";
-  document.getElementById("pubEvShWrap").querySelector("label").textContent = isCash ? "金额（元）" : "成交回报股数";
+  document.getElementById("pubEvShWrap").querySelector("label").textContent = isCash ? "金额（元）" : "实际成交股数";
 }
-async function adminSubmitPublicLiveEvent() {
+function adminSubmitPublicLiveEvent() {
   if (!isAdminUser()) return;
-  if (!publicLedgerLoaded || publicLedgerError) { alert("请先成功读取全站共享参考成交记录；为避免覆盖数据，当前不能保存。"); return; }
   const t = document.getElementById("pubEvType").value, dt = document.getElementById("pubEvDate").value || todayIsoBj();
   const code = document.getElementById("pubEvCode").value, px = parseFloat(document.getElementById("pubEvPrice").value) || 0;
   const sh = parseFloat(document.getElementById("pubEvShares").value) || 0, fee = Math.max(parseFloat(document.getElementById("pubEvFee").value) || 0, 0);
-  const ledger = JSON.parse(JSON.stringify(loadPublicLiveLedger()));
+  const ledger = loadPublicLiveLedger();
   if (t === "INIT") { if (sh <= 0) { alert("请输入初始本金"); return; } ledger.initialCapital = sh; ledger.startDate = dt; }
   else if (t === "DEPOSIT" || t === "WITHDRAW") { if (sh <= 0) { alert("请输入金额"); return; } ledger.events.push({ id: randHex(8), ts: Date.now(), date: dt, type: t, amount: sh, fee: 0 }); }
   else { if (px <= 0 || sh <= 0) { alert("请输入实际成交价和股数"); return; } ledger.events.push({ id: randHex(8), ts: Date.now(), date: dt, type: t, code, name: ETF_NAMES[code] || code, price: px, shares: sh, fee }); }
-  try {
-    await savePublicLiveLedger(ledger);
-    publicLedgerMigrationNote = "全站共享参考成交记录已保存到服务器，所有访客读取同一份记录。";
-    renderPublicLiveOverview(); renderAdminPanel();
-  } catch (e) { alert(`服务器保存失败，全站共享参考成交记录未更新：${e.message || "请求失败"}`); }
+  savePublicLiveLedger(ledger);
+  renderPublicLiveOverview();
+  renderAdminPanel();
 }
-async function adminDeletePublicLiveEvent(id) {
+function adminDeletePublicLiveEvent(id) {
   if (!isAdminUser()) return;
-  if (!publicLedgerLoaded || publicLedgerError) { alert("请先成功读取全站共享参考成交记录；为避免覆盖数据，当前不能修改。"); return; }
-  const ledger = JSON.parse(JSON.stringify(loadPublicLiveLedger()));
-  ledger.events = ledger.events.filter(e => e.id !== id);
-  try { await savePublicLiveLedger(ledger); renderPublicLiveOverview(); renderAdminPanel(); }
-  catch (e) { alert(`服务器删除失败，原有记录保持不变：${e.message || "请求失败"}`); }
+  const ledger = loadPublicLiveLedger(); ledger.events = ledger.events.filter(e => e.id !== id);
+  savePublicLiveLedger(ledger); renderPublicLiveOverview(); renderAdminPanel();
 }
-async function adminResetPublicLive() {
-  if (!isAdminUser() || !confirm("确定重置全站共享参考成交记录吗？此操作会影响所有访客。")) return;
-  if (!publicLedgerLoaded || publicLedgerError) { alert("请先成功读取全站共享参考成交记录；当前未执行重置。"); return; }
-  try {
-    await savePublicLiveLedger(createEmptyLiveLedger(80000));
-    publicLedgerMigrationNote = "全站共享参考成交记录已重置为空记录。";
-    renderPublicLiveOverview(); renderAdminPanel();
-  } catch (e) { alert(`服务器重置失败，原有记录保持不变：${e.message || "请求失败"}`); }
+function adminResetPublicLive() {
+  if (!isAdminUser() || !confirm("确定重置公开实盘账本吗？")) return;
+  savePublicLiveLedger(createEmptyLiveLedger(80000)); renderPublicLiveOverview(); renderAdminPanel();
 }
 function adminExportPublicLiveJson() {
   if (!isAdminUser()) return;
@@ -3024,91 +2329,12 @@ function jumpToCalcStep(event, step) {
 }
 
 function openPersonalLedger() {
-  switchTab("ledger");
+  switchTab("calc");
   if (!hasVipAccess()) return; // VIP gate explains the permission state.
   setTimeout(() => {
     const ledger = document.getElementById("myPersonalLedger");
     if (ledger) ledger.scrollIntoView({ behavior: "smooth", block: "start" });
   }, 120);
-}
-
-function renderMarketDataSnapshot(){
- const box=document.getElementById("marketDataSnapshot"); if(!box)return;
- const entries=Object.entries(liveSpotPrices||{}).filter(([code,v])=>ETF_NAMES[code]&&Number(v)>0);
- if(!entries.length){box.innerHTML=`<span>尚无可展示的实时行情。请登录会员后使用“决策中心 → 刷新行情”；不会用示例价格填充。</span>`;return;}
- box.innerHTML=`<div class="market-data-grid">${entries.map(([code,v])=>`<div class="market-data-tile"><small>${code} · ${escapeHtml(ETF_NAMES[code])}</small><strong>¥${Number(v).toFixed(3)}</strong><span>接口最新价 · ${escapeHtml(liveSpotStamp||"时间戳未提供")}</span></div>`).join("")}</div><p class="market-data-caveat">行情报价与历史收盘序列来自现有接口；未提供完整 OHLC 与成交量，故仅绘制收盘线、均线和由真实收盘价计算的 MACD，不生成蜡烛或成交量柱。</p>`;
-}
-
-function toggleMobileMore(force){const el=document.getElementById("mobileMoreMenu");if(!el)return;const show=typeof force==="boolean"?force:el.hidden;el.hidden=!show;}
-
-function renderMarketTerminalQuotes(){
- const box=document.getElementById("marketTerminalQuotes"); if(!box)return;
- const entries=Object.entries(liveSpotPrices||{}).filter(([code,v])=>ETF_NAMES[code]&&Number(v)>0);
- const status=document.getElementById("dataCenterQuoteStatus");
- const side=document.getElementById("sidebarDataStatus");
- const label=entries.length?`已载入 ${entries.length} 个报价 · ${liveSpotStamp||"时间未提供"}`:"等待接口行情";
- if(status)status.textContent=label;if(side)side.textContent=entries.length?"已更新":"待连接";
- const top=document.getElementById("topQuoteStatus");if(top)top.textContent=entries.length?`数据状态：${entries.length} 个有效报价`:"数据状态：等待行情";
- box.innerHTML=entries.length?`<div class="market-data-grid">${entries.map(([c,v])=>`<div class="market-data-tile"><small>${c} · ${escapeHtml(ETF_NAMES[c])}</small><strong>¥${Number(v).toFixed(3)}</strong><span>${escapeHtml(liveSpotStamp||"时间戳未提供")}</span></div>`).join("")}</div>`:`<span>暂无可用行情数据。请通过决策中心刷新行情。</span>`;
-}
-
-function renderOverviewSystemPerformance(){
- const box=document.getElementById("overviewSystemPerformance");if(!box)return;
- if(!hasVipAccess()){box.innerHTML=`<span class="card-sub">登录会员后查看经服务器回测序列计算的指标。全站共享参考成交表现仍在上方单独展示。</span>`;return;}
- const payload=ensureVipMapsLoaded(),data=payload&&payload.backtest_ref;
- if(!data||!Array.isArray(data.dates)||!data.dates.length){box.innerHTML=`<span class="card-sub">服务器回测序列暂不可用；不以示例数值替代。</span>`;return;}
- renderBacktestMetrics(data);
- const metrics=document.getElementById("backtestMetrics");
- box.innerHTML=(metrics&&metrics.innerHTML)?metrics.innerHTML:`<span class="card-sub">历史回测序列不足，暂不计算绩效指标。</span>`;
-}
-
-function renderOverviewHoldingsAndTodo(){
- const hold=document.getElementById("overviewHoldings"),todo=document.getElementById("overviewTodo");
- if(hold){if(!hasVipAccess())hold.innerHTML=`<span class="card-sub">登录并取得会员权限后，显示本人实盘持仓；不展示示例组合。</span>`;else{const m=computeLivePortfolioMetrics(loadMyLiveLedger(),liveSpotPrices);hold.innerHTML=m.openPositions.length?`<div class="overview-holding-list">${m.openPositions.map(p=>{const w=m.totalEquity>0?p.marketValue/m.totalEquity*100:0;return `<div class="overview-holding-row"><span>${escapeHtml(p.code)} ${escapeHtml(p.name)}</span><strong>${w.toFixed(1)}%</strong><div><i style="width:${Math.min(100,Math.max(0,w))}%"></i></div><small>市值 ¥${Math.round(p.marketValue).toLocaleString("zh-CN")}</small></div>`}).join("")}</div>`:`<span class="card-sub">我的实盘成交记录中暂无 ETF 持仓。</span>`;}}
- if(todo){const refresh=latestMarketRefreshAt>0,has=!!latestDecision,final=isFridayLatestDecisionFinal();todo.innerHTML=[`<div class="todo-line"><i class="${refresh?"done":""}"></i><span>刷新行情并检查数据完整性</span><b>${refresh?"已更新":"待处理"}</b></div>`,`<div class="todo-line"><i class="${has?"done":""}"></i><span>根据服务器最新分析确认目标与数量</span><b>${has?(final?"最新分析":"当前预览"):"待处理"}</b></div>`,`<div class="todo-line"><i></i><span>券商成交后按实际回报保存到我的实盘成交记录</span><b>成交后</b></div>`].join("");}
-}
-
-function renderOverviewFocusCards(){
- const lv=document.getElementById("focusLiveValue"), ln=document.getElementById("focusLiveNote");
- if(lv&&ln){if(hasVipAccess()){const m=computeLivePortfolioMetrics(loadMyLiveLedger(),liveSpotPrices);lv.textContent=m.hasTrades?`${m.liveTwrPct>=0?"+":""}${m.liveTwrPct.toFixed(2)}%`:`¥${Math.round(m.totalEquity).toLocaleString("zh-CN")}`;ln.textContent=m.hasTrades?`账户资产 ¥${Math.round(m.totalEquity).toLocaleString("zh-CN")} · 实盘口径`:`无实盘成交 · 基准本金 ¥${Math.round(m.initialCapital).toLocaleString("zh-CN")}`;}else{lv.textContent="会员实盘";ln.textContent="登录后查看我的实盘成交记录与盈亏，仅本人可见";}}
- const target=document.getElementById("focusTargetValue"),tn=document.getElementById("focusTargetNote");
- if(target&&tn){const buys=latestDecision&&Array.isArray(latestDecision.buys)?latestDecision.buys.filter(x=>x&&!x.kept):[];target.textContent=buys.length?buys.map(x=>`${x.code||""} ${x.name||""}`.trim()).join(" / "):latestDecision&&latestDecision.hold?`${latestDecision.hold.code||""} ${latestDecision.hold.name||""} · 持有`:"等待服务器信号";tn.textContent=buys.length?"服务器最新目标 · 数量须按最新分析确认":"当前没有可用目标配置";}
- const next=document.getElementById("focusNextValue");if(next){const wd=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",weekday:"short"}).format(new Date());next.textContent=wd==="Mon"?"盘前复核，先卖后买":(wd==="Fri"?"14:40 更新行情，14:50 确认信号":(latestDecision?"复核服务器决策":"刷新数据，等待决策"));}
- const mv=document.getElementById("focusMarketValue"),mn=document.getElementById("focusMarketNote");if(mv&&mn){const n=Object.keys(liveSpotPrices||{}).length;mv.textContent=n?`${n} 个有效报价`:"待刷新";mn.textContent=n?`行情时间 ${liveSpotStamp||"未提供"} · 非 OHLC`:"决策中心刷新行情后查看";}
-}
-
-function renderDecisionTimeline(){
- const box=document.getElementById("decisionTimeline"),count=document.getElementById("decisionCountdown");if(!box||!count)return;
- const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const get=t=>parts.find(x=>x.type===t)?.value||"00";
- const wd={Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:0}[get("weekday")]||0,year=Number(get("year")),month=Number(get("month")),day=Number(get("day")),hour=Number(get("hour")),minute=Number(get("minute")),sec=Number(get("second"));
- const nowUtc=Date.UTC(year,month-1,day,hour,minute,sec);let delta=(5-wd+7)%7;let target=Date.UTC(year,month-1,day+delta,14,40);if(target<=nowUtc)target+=7*86400000;const left=Math.max(0,target-nowUtc),days=Math.floor(left/86400000),hrs=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000);count.textContent=`距下次周五刷新 ${days?days+"天 ":""}${hrs}小时${mins}分`;
- const labels=["周一","周二","周三","周四","周五","周六","周日"],today=wd===0?6:wd-1;
- box.innerHTML=labels.map((label,i)=>`<div class="timeline-day ${i===today?"today":""} ${i===4?"signal-day":""} ${i>=5?"rest-day":""}"><b>${label}</b><span>${i===4?"14:40 刷新 · 14:50 信号":i===0?"下一交易日盘前复核":i>=5?"周末复盘":"行情与信号观察"}</span>${i===today?`<em>今天 · 北京时间 ${get("hour")}:${get("minute")}</em>`:""}</div>`).join("");
-}
-
-function renderMomentumBoard(){
- const box=document.getElementById("momentumBoard");if(!box)return;
- const weekMap={};Object.entries(latestMarketBars||{}).forEach(([code,bars])=>{if(!Array.isArray(bars))return;bars.forEach(b=>{const dt=new Date(`${b.date}T12:00:00Z`);if(Number.isNaN(dt.getTime()))return;const d=new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));const y=d.getUTCFullYear(),start=new Date(Date.UTC(y,0,1));const w=Math.ceil((((d-start)/86400000)+1)/7);const key=`${y}-W${String(w).padStart(2,"0")}`;weekMap[code]??={};weekMap[code][key]=Number(b.close);});});
- const weeks=[...new Set(Object.values(weekMap).flatMap(x=>Object.keys(x)))].sort().slice(-9);if(weeks.length<2){box.innerHTML=`<span class="card-sub">近周真实日线数据不足，暂不计算排名。</span>`;return;}
- const rows=Object.entries(weekMap).map(([code,map])=>{const values=weeks.map(w=>map[w]);const rets=[];for(let i=1;i<values.length;i++){const a=values[i-1],b=values[i];rets.push(a>0&&b>0?(b/a-1)*100:null)}const valid=rets.filter(x=>x!==null);const score=valid.length&&values[0]>0&&values[values.length-1]>0?(values[values.length-1]/values[0]-1)*100:-Infinity;return{code,name:ETF_NAMES[code]||code,rets,score}}).sort((a,b)=>b.score-a.score);
- if(!rows.length){box.innerHTML=`<span class="card-sub">没有足够的真实行情序列。</span>`;return;}
- box.innerHTML=`<div class="momentum-table"><div class="momentum-row momentum-head"><span>排名 / 标的</span><span>8周累计</span>${weeks.slice(1).map(w=>`<span>${w.slice(-3)}</span>`).join("")}</div>${rows.map((r,i)=>`<div class="momentum-row"><strong>${i+1}. ${escapeHtml(r.code)} ${escapeHtml(r.name)}</strong><b>${Number.isFinite(r.score)?`${r.score>=0?"+":""}${r.score.toFixed(2)}%`:"—"}</b>${r.rets.map(v=>v===null?`<span class="heat-cell empty">—</span>`:`<span class="heat-cell" style="background:${v>=0?"rgba(231,87,108,.25)":"rgba(53,193,151,.25)"}">${v>=0?"+":""}${v.toFixed(1)}%</span>`).join("")}</div>`).join("")}</div>`;
-}
-
-function renderMarketKlinePanel(){
- const box=document.getElementById("marketTerminalQuotes"),svg=document.getElementById("marketCloseChart");if(!svg||!box)return;
- const select=document.getElementById("marketChartCode");const codes=Object.keys(latestMarketBars||{}).filter(c=>(latestMarketBars[c]||[]).length>=2);
- if(select){const old=select.value;select.innerHTML=codes.map(c=>`<option value="${c}">${c} ${escapeHtml(ETF_NAMES[c]||"")}</option>`).join("");if(codes.includes(old))select.value=old;}
- if(!codes.length){svg.innerHTML=`<text x="480" y="135" text-anchor="middle" fill="#91a0b9" font-size="15">尚无历史收盘数据 · 请登录会员后刷新行情</text>`;const mc=document.getElementById("marketMacdChart");if(mc)mc.innerHTML=`<text x="480" y="80" text-anchor="middle" fill="#91a0b9" font-size="13">MACD 待加载</text>`;const mac=document.getElementById("marketMacdSummary");if(mac)mac.textContent="MACD 待加载";return;}
- const code=select&&select.value||codes[0],rows=latestMarketBars[code]||[];if(rows.length<2)return;
- const vals=rows.map(x=>Number(x.close)).filter(x=>x>0),n=vals.length,W=960,H=280,L=58,R=22,T=18,B=34,lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo||hi*.01)*.12,min=lo-pad,max=hi+pad;
- const X=i=>L+(W-L-R)*i/Math.max(n-1,1),Y=v=>T+(H-T-B)*(max-v)/(max-min);
- const line=(a,offset=0)=>a.map((v,i)=>`${i?"L":"M"}${X(i+offset).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
- const avg=(k)=>vals.map((_,i)=>i+1<k?null:vals.slice(i-k+1,i+1).reduce((a,b)=>a+b,0)/k);
- const ma5=avg(5),ma20=avg(20),tail=(a)=>{const i=a.findIndex(v=>v!==null);return i<0?"":line(a.slice(i));};
- const labels=[rows[0].date,rows[Math.floor((n-1)/2)].date,rows[n-1].date];
- svg.innerHTML=`<path d="${line(vals)}" fill="none" stroke="#c1a5ff" stroke-width="2.5"/>${ma5.length>=5?`<path d="${tail(ma5)}" fill="none" stroke="#f1bd69" stroke-width="1.8"/>`:""}${ma20.some(v=>v!==null)?`<path d="${tail(ma20)}" fill="none" stroke="#63c9a4" stroke-width="1.8"/>`:""}<text x="${L}" y="${H-8}" fill="#95a2b9" font-size="12">${labels[0]}</text><text x="${W-R}" y="${H-8}" text-anchor="end" fill="#95a2b9" font-size="12">${labels[2]}</text><text x="${W-R}" y="${T+12}" text-anchor="end" fill="#95a2b9" font-size="12">${code} · ${vals[n-1].toFixed(3)}</text>`;
- const ema=(a,p)=>{const k=2/(p+1),o=[];a.forEach((v,i)=>o.push(i? v*k+o[i-1]*(1-k):v));return o;};const e12=ema(vals,12),e26=ema(vals,26),dif=e12.map((v,i)=>v-e26[i]),sig=ema(dif,9),hist=dif.map((v,i)=>(v-sig[i])*2);const mac=document.getElementById("marketMacdSummary");if(mac)mac.textContent=`MACD(12,26,9): DIF ${dif[dif.length-1].toFixed(4)} · DEA ${sig[sig.length-1].toFixed(4)} · 柱 ${hist[hist.length-1].toFixed(4)}`;const msvg=document.getElementById("marketMacdChart");if(msvg){const maxAbs=Math.max(...hist.map(Math.abs),...dif.map(Math.abs),...sig.map(Math.abs),1e-8),mx=i=>58+(880*i/Math.max(n-1,1)),my=v=>73-58*v/maxAbs;let mh=`<line x1="58" y1="73" x2="938" y2="73" stroke="#43516a"/>`;hist.forEach((v,i)=>{const y=my(v),top=Math.min(y,73),hh=Math.max(1,Math.abs(73-y));mh+=`<rect x="${mx(i)-3}" y="${top}" width="6" height="${hh}" fill="${v>=0?"#e66f83":"#38bd95"}" opacity=".72"/>`;});const md=(arr)=>arr.map((v,i)=>`${i?"L":"M"}${mx(i)},${my(v)}`).join(" ");mh+=`<path d="${md(dif)}" fill="none" stroke="#b897ff" stroke-width="2"/><path d="${md(sig)}" fill="none" stroke="#f0bf68" stroke-width="1.6"/>`;msvg.innerHTML=mh;}
 }
 
 function switchTab(id) {
@@ -3119,14 +2345,9 @@ function switchTab(id) {
   if (panel) panel.classList.add("active");
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === id));
   document.querySelectorAll(".mnav-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === id));
-  document.querySelectorAll(".nav-aux").forEach(b => b.classList.remove("active"));
-  const aux=document.querySelector(`.nav-aux[onclick*="switchTab('${id}')"]`); if(aux)aux.classList.add("active");
   setMobileNavHidden(false);
   window.scrollTo({ top: 0, behavior: "smooth" });
-  if (id === "overview") { renderPublicLiveOverview(); renderOverviewSystemPerformance(); renderMarketDataSnapshot(); renderOverviewFocusCards(); renderOverviewHoldingsAndTodo(); }
-  if (id === "market") { renderMarketTerminalQuotes(); renderMarketKlinePanel(); }
-  if (id === "calc") { renderDecisionTimeline(); renderMomentumBoard(); }
-  if (id === "ledger" && hasVipAccess()) renderMyLiveDashboard();
+  if (id === "overview") renderPublicLiveOverview();
   if (id === "tdx") renderBacktestRefChart();
   if (id === "account") renderAccountPanel();
   if (id === "admin") renderAdminPanel();
@@ -3136,15 +2357,7 @@ function refreshEntireApp() {
   renderCalendarBanners();
   renderTopUserBarAndTabs();
   renderPublicLiveOverview();
-  renderMarketDataSnapshot();
-  renderMarketTerminalQuotes();
-  renderMarketKlinePanel();
-  renderOverviewFocusCards();
-  renderOverviewHoldingsAndTodo();
-  fetchPublicLiveLedger(isAdminUser(), true);
   renderVipProtectedAreas();
-  renderOverviewSystemPerformance();
-  renderOverviewDecisionCard();
   if (currentTab === "account") renderAccountPanel();
   if (currentTab === "admin") renderAdminPanel();
   if (location.protocol === "http:" || location.protocol === "https:") {
@@ -3171,6 +2384,6 @@ async function initializeAuthAndApp() {
 initMobileNavAutoHide();
 initializeAuthAndApp();
 </script>
-
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a620f459294febda',t:'MTc5NTk0ODQwOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a620f459294febda',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
