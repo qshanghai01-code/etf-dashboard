@@ -560,6 +560,297 @@
     .brand-copy h1 { font-size: 22px; }
     .brand-copy .subtitle { font-size: 12.5px; }
   }
+
+  /* 鼎盈金融终端视觉层：保留全部原有 DOM 与交互，仅统一视觉语言 */
+  :root {
+    --bg:#f3f5fa; --card:#fff; --ink:#182238; --ink-2:#34415a; --muted:#6e7890;
+    --line:#e2e6ef; --line-soft:#edf0f6; --primary:#7354c8; --primary-dark:#5638a7;
+    --primary-soft:#f3efff; --radius:17px; --shadow:0 8px 24px rgba(23,32,55,.055);
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:radial-gradient(ellipse at 82% 0%,rgba(130,105,207,.10),transparent 34%),linear-gradient(180deg,#f7f8fc 0%,#f0f3f8 100%);
+    color:var(--ink); letter-spacing:.005em;
+  }
+  .topbar {
+    position:relative; isolation:isolate; overflow:hidden;
+    background:linear-gradient(112deg,#121a2b 0%,#18233a 58%,#252044 100%);
+    border-bottom-color:rgba(196,181,253,.16); box-shadow:0 12px 32px rgba(18,26,43,.2);
+  }
+  .topbar::after { content:""; position:absolute; z-index:-1; width:420px; height:220px; right:6%; top:-130px; border-radius:50%; background:radial-gradient(ellipse,rgba(132,97,210,.2),transparent 68%); pointer-events:none; }
+  .topbar-inner,.topbar-flex { position:relative; }
+  .brand-logo { filter:drop-shadow(0 4px 12px rgba(137,108,220,.38)); }
+  .brand-copy h1 { letter-spacing:.045em; text-shadow:0 2px 14px rgba(170,145,255,.18); }
+  .brand-pill { backdrop-filter:blur(8px); }
+  .user-bar { border-color:rgba(213,204,255,.2); background:rgba(255,255,255,.075); }
+  .tabs-wrap { margin-top:16px; }
+  .tabs { gap:5px; padding:5px; border:1px solid #e4e7ef; border-radius:15px; background:rgba(255,255,255,.78); box-shadow:0 4px 16px rgba(28,37,61,.045); }
+  .tab-btn { color:#536079; border-radius:11px; transition:background .18s,color .18s,transform .18s; }
+  .tab-btn:hover { color:var(--primary); background:#f6f3ff; }
+  .tab-btn.active { color:#fff; background:linear-gradient(135deg,#7657ca,#5e43ae); box-shadow:0 4px 12px rgba(96,68,174,.24); }
+  .tab-btn.admin-tab,.tab-btn.admin-tab.active { color:#fff; background:linear-gradient(135deg,#24405c,#17273d); }
+  .container { margin-top:20px; }
+  .card,.page-intro,.public-live-chart {
+    border:1px solid rgba(218,224,235,.92); border-radius:var(--radius); background:rgba(255,255,255,.96);
+    box-shadow:var(--shadow); transition:box-shadow .2s,border-color .2s,transform .2s;
+  }
+  .card { padding:20px 22px; margin-bottom:16px; }
+  .card:hover { border-color:#d8d2ea; box-shadow:0 11px 28px rgba(23,32,55,.075); }
+  .card-head { margin-bottom:16px; padding-bottom:13px; border-bottom-color:#edf0f5; }
+  .card-title { color:#1c2740; letter-spacing:-.012em; }
+  .card-sub,.page-intro p { color:#778198; line-height:1.55; }
+  .page-intro { padding:16px 19px; margin-bottom:14px; }
+  .page-intro strong { color:#202b43; letter-spacing:-.015em; }
+  .overview-conclusion-card { position:relative; overflow:hidden; border:1px solid #ded5fa; background:linear-gradient(112deg,#fff 0%,#fbfaff 62%,#f3efff 100%); }
+  .overview-conclusion-card::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:linear-gradient(180deg,#9476df,#6445b7); }
+  .overview-eyebrow { color:#7152bd; letter-spacing:.1em; }
+  .overview-conclusion-head h2 { color:#1d2942; font-size:20px; letter-spacing:-.02em; }
+  .overview-conclusion-content { min-height:48px; }
+  .public-performance-heading { margin-top:4px; }
+  .public-performance-heading strong { color:#202b43; }
+  .public-ledger-delay-note {
+    display:flex; align-items:center; gap:8px; min-height:40px; margin:0 0 10px; padding:9px 13px;
+    border:1px solid #ded6f5; border-radius:12px; color:#58468a;
+    background:linear-gradient(100deg,#f3efff,#faf9ff); font-size:12px; font-weight:750; line-height:1.45;
+  }
+  .public-ledger-delay-note::before { content:"◷"; display:grid; place-items:center; width:22px; height:22px; flex:0 0 22px; border-radius:50%; color:#fff; background:#7659c6; font-size:14px; }
+  .public-empty-row { border-color:#e2e6ef; border-radius:12px; background:rgba(255,255,255,.82); color:#69758d; }
+  .public-live-chart { padding:15px; }
+  .kpi { border-color:#e7eaf1; border-radius:15px; box-shadow:0 4px 16px rgba(24,34,56,.045); }
+  .kpi::after { height:3px; background:linear-gradient(90deg,#8d72d7,#6c50bb); }
+  .kpi-label { color:#748099; letter-spacing:.015em; }
+  .kpi-val { color:#202b43; letter-spacing:-.035em; }
+  .btn,.top-btn,.chip-btn,.tab-btn,.mnav-btn { -webkit-font-smoothing:antialiased; }
+  .btn { border-radius:11px; font-weight:750; letter-spacing:.005em; transition:transform .16s,box-shadow .16s,background .16s,border-color .16s; }
+  .btn:hover { transform:translateY(-1px); }
+  .btn:active { transform:translateY(0); }
+  .btn-primary { background:linear-gradient(135deg,#795bd0,#6245b4); box-shadow:0 5px 14px rgba(105,76,188,.22); }
+  .btn-primary:hover { background:linear-gradient(135deg,#6849bd,#503496); box-shadow:0 7px 17px rgba(105,76,188,.28); }
+  .btn-ghost { border-color:#dce1eb; background:#fff; color:#39455e; }
+  .btn-ghost:hover { background:#f7f5fd; border-color:#d2c8ec; color:#5e43a7; }
+  .btn-success { background:linear-gradient(135deg,#14866e,#08745e); }
+  .btn-gold { background:linear-gradient(135deg,#e9ad37,#d18b17); }
+  .chip-btn { border-color:#e0e4ed; background:#fff; color:#4b5871; }
+  .chip-btn:hover { border-color:#d2c8ec; background:#f7f5fd; color:#6045a9; }
+  .field label { color:#59657c; font-size:12px; letter-spacing:.01em; }
+  .field input[type="number"],.field input[type="text"],.field input[type="password"],.field input[type="date"],.field select {
+    border:1px solid #d9dfeb; border-radius:11px; background:#fcfcfe; color:#202b43; transition:border-color .16s,box-shadow .16s,background .16s;
+  }
+  .field input:focus,.field select:focus { border-color:#8d73d1; background:#fff; box-shadow:0 0 0 3px rgba(115,84,200,.13); }
+  .quick-caps { border-color:#eaecf3; background:#f8f9fc; }
+  .advanced-settings { border-color:#e5e7ef; border-radius:13px; background:#f8f9fc; }
+  .decision-wrap { border-width:1px; border-color:#d8cff1; box-shadow:inset 0 1px rgba(255,255,255,.8); }
+  .exec-card { border-radius:14px; box-shadow:0 4px 14px rgba(24,34,56,.045); }
+  .vip-gate-card { background:radial-gradient(circle at 88% 8%,rgba(145,114,220,.26),transparent 38%),linear-gradient(135deg,#121a2b 0%,#1a2942 58%,#342859 100%); box-shadow:0 15px 34px rgba(18,26,43,.22); }
+  .alert { border-radius:12px; line-height:1.55; }
+  .alert-info { background:#f4f1fc; border-color:#e0d8f4; color:#51427b; }
+  .calendar-banner { border-radius:14px; }
+  .central-disclaimer { border-color:#e1e5ee; border-radius:14px; background:rgba(255,255,255,.72); }
+  .mobile-nav { box-shadow:0 -8px 28px rgba(24,34,56,.09); }
+  .chart-wrap { border-radius:12px; }
+  :focus-visible { outline:3px solid rgba(130,103,204,.45); outline-offset:2px; }
+  @media (max-width:768px) {
+    body { background:linear-gradient(180deg,#f6f7fb,#eef2f8); }
+    .container { margin-top:13px; padding:0 13px; }
+    .card { padding:16px; margin-bottom:13px; border-radius:15px; }
+    .page-intro { gap:8px; padding:13px 14px; border-radius:14px; }
+    .overview-conclusion-card { padding:16px 15px 16px 18px; }
+    .overview-conclusion-head h2 { font-size:18px; }
+    .overview-conclusion-content { align-items:flex-start; gap:10px; }
+    .overview-conclusion-content .btn { white-space:nowrap; }
+    .public-ledger-delay-note { align-items:flex-start; font-size:11.5px; padding:9px 10px; }
+    .public-live-chart { padding:11px; }
+    .mnav-btn { min-height:46px; border-radius:11px; }
+    .mnav-btn.active { color:#6447b2; background:#f2effa; }
+    .mobile-nav { padding-top:7px; border-top-color:#e0e3ec; }
+    .btn { min-height:43px; }
+    .btn-sm { min-height:32px; }
+    .tab-btn:hover,.card:hover { transform:none; }
+  }
+  .overview-conclusion-stack { display:flex; flex-direction:column; gap:13px; }
+  .weekly-action-card {
+    border:1px solid #ded6f3; border-radius:14px; padding:14px 16px;
+    background:linear-gradient(115deg,#faf8ff 0%,#fff 78%); box-shadow:inset 0 1px rgba(255,255,255,.9);
+  }
+  .weekly-action-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }
+  .weekly-action-head > div { display:flex; flex-direction:column; gap:2px; }
+  .weekly-action-kicker { color:#7861b5; font-size:10px; font-weight:850; letter-spacing:.1em; text-transform:uppercase; }
+  .weekly-action-head strong { color:#1d2942; font-size:17px; letter-spacing:-.02em; }
+  .weekly-action-time { flex:0 0 auto; border-radius:999px; padding:6px 10px; color:#5c439e; background:#eee8fb; font-size:12px; font-weight:850; }
+  .weekly-action-list { display:grid; gap:7px; }
+  .weekly-action-row { display:grid; grid-template-columns:24px minmax(0,1fr); gap:9px; align-items:start; padding:8px 0; border-top:1px solid #eeeaf6; }
+  .weekly-action-index { display:grid; place-items:center; width:22px; height:22px; border-radius:7px; color:#fff; background:#7659c6; font-size:11px; font-weight:850; }
+  .weekly-action-copy { display:grid; gap:3px; min-width:0; }
+  .weekly-action-copy strong { color:#27324a; font-size:13px; line-height:1.4; }
+  .weekly-action-copy > span:last-child { color:#69758d; font-size:12px; line-height:1.45; }
+  .weekly-action-kind { display:inline-flex; margin-right:7px; padding:2px 6px; border-radius:6px; font-size:10px; vertical-align:1px; }
+  .weekly-action-kind.buy { color:#4c3c83; background:#ece6fa; }
+  .weekly-action-kind.sell { color:#8a4a3c; background:#f9e8e2; }
+  .weekly-no-action { display:grid; gap:5px; border-top:1px solid #eeeaf6; padding:11px 0 2px; }
+  .weekly-no-action strong { color:#286650; font-size:14px; }
+  .weekly-no-action span { color:#69758d; font-size:12px; }
+  .weekly-no-action .weekly-next-check { color:#58468a; font-weight:700; }
+  .weekly-action-footnote { margin-top:9px; padding-top:8px; border-top:1px solid #eeeaf6; color:#828ba0; font-size:10.5px; line-height:1.5; }
+  #decisionBox .weekly-action-card { margin:12px 0 14px; }
+  @media (max-width:768px) {
+    .weekly-action-card { padding:12px 12px; border-radius:13px; }
+    .weekly-action-head { align-items:flex-start; }
+    .weekly-action-head strong { font-size:16px; }
+    .weekly-action-time { padding:5px 8px; font-size:11px; }
+    .weekly-action-copy strong { font-size:12.5px; }
+    .weekly-action-footnote { font-size:10px; }
+  }
+
+  /* Professional trading terminal layer: compact hierarchy, disciplined data grids */
+  :root {
+    --bg:#e9edf4; --ink:#18243a; --ink-2:#34445f; --muted:#71809a;
+    --line:#d5dce7; --line-soft:#e7ebf2; --primary:#7152c5; --primary-dark:#56399f;
+    --primary-soft:#f1edfa; --radius:11px; --shadow:0 3px 12px rgba(18,31,52,.055);
+    --up:#cf303b; --up-soft:#fff0f1; --down:#11805d; --down-soft:#eaf6f1;
+  }
+  body { background:#e9edf4; color:#18243a; font-size:13px; }
+  .topbar { background:#121a2b; box-shadow:0 7px 20px rgba(12,22,39,.24); }
+  .topbar::after { width:340px; height:180px; top:-100px; background:radial-gradient(ellipse,rgba(123,91,195,.2),transparent 70%); }
+  .brand-copy .subtitle { color:#a7b3c8; }
+  .brand-pill { padding:3px 8px; font-size:10px; }
+  .tabs-wrap { margin-top:10px; }
+  .tabs { background:#dfe4ed; border:1px solid #d5dce7; border-radius:10px; box-shadow:none; padding:4px; gap:3px; }
+  .tab-btn { min-height:34px; padding:7px 11px; border-radius:7px; font-size:12.5px; }
+  .tab-btn.active { background:#18243a; color:#fff; box-shadow:0 2px 5px rgba(18,36,58,.18); }
+  .tab-btn:hover { background:#eef0f6; }
+  .tab-btn.active:hover { background:#25344f; color:#fff; }
+  .tab-btn.admin-tab,.tab-btn.admin-tab.active { background:#263852; color:#e9eff8; }
+  .container { max-width:1240px; margin-top:12px; }
+  .card,.page-intro,.public-live-chart { border-radius:11px; box-shadow:0 2px 9px rgba(18,31,52,.045); }
+  .card { padding:15px 17px; margin-bottom:11px; }
+  .card:hover { border-color:#cbd4e1; box-shadow:0 4px 12px rgba(18,31,52,.065); }
+  .card-head { gap:8px; margin-bottom:10px; padding-bottom:9px; }
+  .card-title { font-size:14px; font-weight:800; letter-spacing:0; }
+  .card-sub,.page-intro p { font-size:11.5px; line-height:1.4; }
+  .page-intro { padding:11px 14px; margin-bottom:10px; border-radius:10px; }
+  .page-intro strong { font-size:14px; }
+  .overview-conclusion-card { background:#fff; border-color:#cbd5e2; }
+  .overview-conclusion-card::before { width:4px; background:linear-gradient(180deg,#9273dc,#6547b5); }
+  .overview-conclusion-head { margin-bottom:7px; }
+  .overview-conclusion-head h2 { font-size:17px; }
+  .overview-conclusion-content { min-height:36px; }
+  .overview-conclusion-text { font-size:14px; }
+  .overview-conclusion-detail { font-size:11px; }
+  .overview-conclusion-stack { gap:9px; }
+  .public-performance { margin-bottom:12px; }
+  .public-performance-heading { margin:3px 1px 6px; font-size:11px; }
+  .public-performance-heading strong { font-size:13px; }
+  .public-ledger-delay-note { min-height:34px; margin-bottom:7px; padding:6px 10px; border-radius:8px; font-size:11px; }
+  .public-ledger-delay-note::before { width:18px; height:18px; flex-basis:18px; font-size:12px; }
+  .public-empty-row { min-height:36px; padding:7px 10px; border-radius:8px; font-size:11.5px; }
+  .public-live-chart { padding:11px; }
+  .kpi-row,.grid-4,.grid-2 { gap:8px; }
+  .kpi { padding:11px 13px; border-radius:9px; box-shadow:none; }
+  .kpi::after { height:2px; }
+  .kpi-label { font-size:10.5px; }
+  .kpi-val { font-size:23px; color:#18243a; }
+  .kpi-sub { margin-top:3px; font-size:10.5px; }
+  .up { color:#cf303b !important; }
+  .down { color:#11805d !important; }
+  .btn { min-height:36px; padding:8px 13px; border-radius:8px; font-size:12.5px; }
+  .btn-sm { min-height:29px; padding:5px 9px; border-radius:7px; font-size:11px; }
+  .btn-primary { background:#6b4fbd; box-shadow:0 2px 7px rgba(93,67,166,.22); }
+  .btn-primary:hover { background:#56399f; }
+  .btn-ghost { border-radius:8px; }
+  .top-btn { min-height:29px; padding:5px 10px; border-radius:7px; }
+  .field label { margin-bottom:4px; font-size:11px; }
+  .field input[type="number"],.field input[type="text"],.field input[type="password"],.field input[type="date"],.field select {
+    min-height:38px; padding:8px 10px; border-radius:8px; font-size:13px; font-weight:600;
+  }
+  .quick-caps { padding:5px; margin-top:6px; gap:4px; border-radius:8px; }
+  .chip-btn { min-height:27px; padding:4px 8px; border-radius:6px; font-size:11px; }
+  .workflow-step { border-color:#d8dfe9; }
+  .advanced-settings { padding:8px 10px; border-radius:9px; }
+  .decision-wrap { padding:12px; border-radius:9px; background:#f8f9fc; }
+  .decision-headline { margin:6px 0 8px; font-size:16px; }
+  .exec-flow { gap:8px; }
+  .exec-card { padding:10px 12px; border-width:1px; border-radius:9px; }
+  .exec-card.sell { border-color:#cfe7dc; background:#f3faf6; }
+  .exec-card.buy { border-color:#f0cfd2; background:#fff7f7; }
+  .exec-card.keep { border-color:#d5dce7; background:#f5f7fa; }
+  .exec-etf { font-size:14px; }
+  .kv { padding:5px 0; }
+  .vip-gate-card { border-radius:12px; padding:20px; }
+  .alert { padding:9px 11px; font-size:12px; }
+  .pill { padding:3px 7px; font-size:10px; border-radius:5px; }
+  .desktop-table-wrap { border:1px solid #dbe1ea; border-radius:8px; background:#fff; }
+  table { border-collapse:separate; border-spacing:0; font-size:11.5px; }
+  table th { position:sticky; top:0; z-index:1; background:#1a2740; color:#edf2fa; border-bottom:1px solid #1a2740; padding:8px 9px; font-size:10px; font-weight:800; letter-spacing:.035em; white-space:nowrap; }
+  table td { padding:7px 9px; border-bottom:1px solid #e8ecf2; color:#33415a; font-size:11.5px; font-variant-numeric:tabular-nums; }
+  table tr:last-child td { border-bottom:0; }
+  table tbody tr:nth-child(even) { background:#f7f9fc; }
+  table tbody tr:hover { background:#f1eff9; }
+  .left-tbl th,.left-tbl td { border-right:1px solid rgba(215,222,233,.55); }
+  .left-tbl th:last-child,.left-tbl td:last-child { border-right:0; }
+  .desktop-table-wrap { scrollbar-color:#aab4c4 #eef1f5; scrollbar-width:thin; }
+  .mono-code { font-variant-numeric:tabular-nums; }
+  .kpi-val,.strip-val,.kv strong,.exec-etf,.weekly-action-time,.weekly-action-head strong,.mono-code,input[type="number"],
+  .admin-danger-zone .left-tbl td:nth-child(1),.admin-danger-zone .left-tbl td:nth-child(4),.admin-danger-zone .left-tbl td:nth-child(5),.admin-danger-zone .left-tbl td:nth-child(6),
+  #tab-ledger .left-tbl td:nth-child(1),#tab-ledger .left-tbl td:nth-child(3),#adminUsersBody td:nth-child(3),#adminUsersBody td:nth-child(5) {
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    font-variant-numeric:tabular-nums lining-nums;
+  }
+  .weekly-action-card { overflow:hidden; padding:0; border:1px solid #cfd6e2; border-radius:9px; background:#fff; box-shadow:none; }
+  .weekly-action-head { margin:0; padding:9px 12px; color:#fff; background:#17243a; }
+  .weekly-action-head strong { color:#fff; font-size:15px; }
+  .weekly-action-kicker { color:#bdabea; font-size:9px; }
+  .weekly-action-time { color:#fff; background:#6850b3; border:1px solid rgba(255,255,255,.17); font-size:11px; }
+  .weekly-action-list,.weekly-no-action { padding-left:12px; padding-right:12px; }
+  .weekly-action-row { padding:7px 0; border-color:#e8ecf2; }
+  .weekly-action-index { border-radius:5px; background:#4c5b73; }
+  .weekly-action-kind.buy { color:#a52b35; background:#ffebed; }
+  .weekly-action-kind.sell { color:#13714f; background:#e6f4ed; }
+  .weekly-action-kind.check,.weekly-action-kind.ledger { color:#4d5a70; background:#e9edf3; }
+  .weekly-action-index { width:25px; height:25px; font-size:9px; }
+  .weekly-ledger-cta { display:inline-flex; margin:5px 0 0; vertical-align:middle; }
+  .weekly-no-action strong { color:#13714f; }
+  .weekly-action-footnote { margin:7px 12px 0; padding:6px 0 9px; border-color:#e8ecf2; font-size:9.5px; }
+  #decisionBox .weekly-action-card { margin:9px 0 11px; }
+  .public-ledger-details { border-radius:8px; padding:8px 10px; }
+  .chart-scroll-hint { font-variant-numeric:tabular-nums; }
+  .central-disclaimer { padding:10px 12px; margin-top:12px; font-size:10px; }
+  .mobile-nav { background:#121a2b; border-top-color:#27334a; box-shadow:0 -5px 18px rgba(12,22,39,.2); }
+  .mnav-btn { color:#aab5ca; }
+  .mnav-btn.active { color:#fff; background:#302650; }
+  :focus-visible { outline-color:rgba(126,98,200,.65); }
+  @media (max-width:980px) {
+    .container { max-width:100%; }
+    .card { padding:14px; }
+  }
+  @media (max-width:768px) {
+    .container { margin-top:10px; padding:0 10px; }
+    .card { padding:13px; margin-bottom:9px; }
+    .card-head { margin-bottom:8px; padding-bottom:7px; }
+    .page-intro { padding:10px 12px; margin-bottom:9px; }
+    .overview-conclusion-card { padding:13px 12px 13px 16px; }
+    .overview-conclusion-content { align-items:flex-start; }
+    .overview-conclusion-content .btn { width:auto; flex:0 0 auto; min-height:32px; padding:6px 9px; font-size:10px; }
+    .grid-4 { gap:6px; }
+    .kpi { padding:9px 9px; }
+    .kpi-val { font-size:18px; }
+    .kpi-sub { font-size:9.5px; }
+    .weekly-action-head { padding:8px 10px; }
+    .weekly-action-list,.weekly-no-action { padding-left:10px; padding-right:10px; }
+    .weekly-action-footnote { margin-left:10px; margin-right:10px; }
+    .mobile-nav.admin-mode .mnav-btn { font-size:9px; }
+  }
+  @media (max-width:380px) {
+    .brand-copy { gap:6px; }
+    .brand-copy .subtitle { font-size:12px; }
+    .overview-conclusion-head h2 { font-size:16px; }
+    .weekly-action-head strong { font-size:14px; }
+    .weekly-action-time { padding:4px 6px; font-size:10px; }
+    .kpi-val { font-size:16px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    *,*::before,*::after { transition-duration:.01ms!important; animation-duration:.01ms!important; }
+  }
 </style>
 </head>
 <body>
@@ -610,6 +901,7 @@
     </section>
 
     <section class="public-performance" aria-label="公开策略参考账本战绩">
+      <div id="publicLedgerDelayNote" class="public-ledger-delay-note" role="note"></div>
       <div id="publicNoTradesRow" class="public-empty-row" role="status">正在读取公开账本…</div>
       <div id="publicPerformanceData" hidden>
         <div class="public-performance-heading"><strong>公开账本战绩</strong><span id="publicLedgerUpdatedAt">服务端记录</span></div>
@@ -995,6 +1287,10 @@ function todayIsoBj() {
   const bj = new Date(utcMs + 8 * 3600000);
   return `${bj.getFullYear()}-${String(bj.getMonth() + 1).padStart(2, "0")}-${String(bj.getDate()).padStart(2, "0")}`;
 }
+function publicLedgerCutoffDate() {
+  const [year, month, day] = todayIsoBj().split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day - 7)).toISOString().slice(0, 10);
+}
 function getVipStatusInfo(user) {
   if (!user) return { active: false, label: "游客未登录", daysLeft: 0, expText: "-" };
   if (user.role === "admin") return { active: true, label: "管理员", daysLeft: 99999, expText: "永久权限" };
@@ -1116,7 +1412,10 @@ async function fetchPublicLiveLedger(force = false, silent = true) {
   publicLedgerFetchPromise = (async () => {
     publicLedgerError = "";
     try {
-      const result = await apiRequest("/api/public-ledger", { method: "GET", skipAuth: true });
+      const ledgerHeaders = {};
+      const currentToken = getCurrentUser() ? getSessionToken() : null;
+      if (currentToken) ledgerHeaders.Authorization = `Bearer ${currentToken}`;
+      const result = await apiRequest("/api/public-ledger", { method: "GET", headers: ledgerHeaders, skipAuth: true });
       if (!result || result.ok !== true) throw new Error(result?.error || "公开账本接口返回无效数据。");
       const serverLedger = result.ledger === null ? null : normalizePublicLedger(result.ledger);
       if (result.ledger !== null && !serverLedger) throw new Error("服务器公开账本格式无效。");
@@ -1410,6 +1709,10 @@ function renderPublicLiveOverview() {
   const chartSec = document.getElementById("publicLiveChartSection");
   const ledgerView = document.getElementById("publicLiveLedgerView");
   if (!emptyRow || !dataWrap) return;
+  const delayNote = document.getElementById("publicLedgerDelayNote");
+  if (delayNote) {
+    delayNote.textContent = `公开账本延迟 7 天更新，实时决策仅会员可见 · 截至 ${publicLedgerCutoffDate()}${isAdminUser() ? " · 管理员可见全部" : " · 当前显示延迟后的记录"}`;
+  }
 
   if (!publicLedgerLoaded) {
     emptyRow.hidden = false;
@@ -1447,7 +1750,7 @@ function renderPublicLiveOverview() {
   const ddStr = `-${m.maxDDPct.toFixed(2)}%`;
   const updated = publicLedgerUpdatedAt ? new Date(publicLedgerUpdatedAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false }) : "服务端记录";
   const updatedEl = document.getElementById("publicLedgerUpdatedAt");
-  if (updatedEl) updatedEl.textContent = `服务端更新：${updated}`;
+  if (updatedEl) updatedEl.textContent = isAdminUser() ? `服务端更新：${updated} · 管理员可见全部` : `账本数据截至：${publicLedgerCutoffDate()}`;
 
   kpiBox.innerHTML = `
     <div class="kpi ${m.liveTwrPct >= 0 ? 'red' : 'green'}"><div class="kpi-label">累计净值收益</div><div class="kpi-val ${m.liveTwrPct >= 0 ? 'up' : 'down'}">${twrStr}</div><div class="kpi-sub">参考净值 ${m.liveNav.toFixed(4)}</div></div>
@@ -1757,6 +2060,81 @@ function recalc() {
   }, 180);
 }
 
+function getNextFridayActionDate(nowDate = new Date()) {
+  const utcMs = nowDate.getTime() + nowDate.getTimezoneOffset() * 60000;
+  const bj = new Date(utcMs + 8 * 3600000);
+  const year = bj.getFullYear(), month = bj.getMonth(), day = bj.getDate();
+  const mins = bj.getHours() * 60 + bj.getMinutes();
+  let daysUntilFriday = (5 - bj.getDay() + 7) % 7;
+  if (daysUntilFriday === 0 && mins >= 14 * 60 + 50) daysUntilFriday = 7;
+  const actionDate = new Date(Date.UTC(year, month, day + daysUntilFriday));
+  const date = actionDate.toISOString().slice(0, 10);
+  return { date, dayText: `周五 ${actionDate.getUTCMonth() + 1}月${actionDate.getUTCDate()}日` };
+}
+
+function buildWeeklyActionChecklistHtml(decision) {
+  const actionDay = getNextFridayActionDate();
+  const sells = decision && decision.sell ? [decision.sell] : [];
+  const buys = (decision && Array.isArray(decision.buys) ? decision.buys : []).filter(item => item && !item.kept);
+  const actionRows = [];
+  const addStep = (title, detail, kind = "check") => {
+    const number = String(actionRows.length + 1).padStart(2, "0");
+    actionRows.push(`<div class="weekly-action-row"><span class="weekly-action-index">${number}</span><div class="weekly-action-copy"><strong><span class="weekly-action-kind ${kind}">${kind === "sell" ? "卖出" : kind === "buy" ? "买入" : kind === "ledger" ? "记账" : "核对"}</span>${title}</strong><span>${detail}</span></div></div>`);
+  };
+
+  if (sells.length || buys.length) {
+    addStep(
+      `${actionDay.dayText} 14:40 · 执行前核对`,
+      "刷新行情，确认数据完整、服务器计划仍是以下清单；若标的或数量有变化，先按最新计划重新核对，不照旧单操作。"
+    );
+    sells.forEach(item => {
+      const symbol = `${escapeHtml(item.code || "")} ${escapeHtml(item.name || "")}`.trim();
+      const referenceLimit = Number(item.limitPrice || 0);
+      const referencePrice = Number(item.price || 0);
+      const priceText = referenceLimit > 0
+        ? `按服务器卖出限价参考 ¥${referenceLimit.toFixed(3)} 填单；`
+        : referencePrice > 0
+          ? `服务器提供参考现价 ¥${referencePrice.toFixed(3)}；卖出限价以券商当时盘口核对后输入，不把参考现价当成保证成交价；`
+          : "服务器未提供卖出限价；以券商当时盘口核对后输入，不自行猜价；";
+      addStep(
+        `${actionDay.dayText} 14:50 · 卖出 ${symbol}`,
+        `在券商 APP 搜索该 ETF，进入卖出页，按券商显示的可卖股数填写并用限价委托。${priceText}提交后确认委托已受理，并以成交回报核对实际成交股数和价格；未成交不视为资金已到账。`,
+        "sell"
+      );
+    });
+    buys.forEach(item => {
+      const symbol = `${escapeHtml(item.code || "")} ${escapeHtml(item.name || "")}`.trim();
+      const shares = Number(item.shares || 0);
+      const amount = Number(item.amount || 0);
+      const weight = Number(item.weight || 0) * 100;
+      const limitPrice = Number(item.limitPrice || 0);
+      const quantityText = shares > 0 ? `${shares.toLocaleString("zh-CN")} 股` : "服务器未提供股数，请刷新计划后再操作";
+      const allocationText = `${quantityText} · 配置 ${weight.toFixed(0)}% · 估算 ¥${amount.toLocaleString("zh-CN", { maximumFractionDigits: 0 })}`;
+      const orderText = limitPrice > 0
+        ? `在券商 APP 搜索该 ETF，进入买入页，选择限价委托，按服务器委托参考价 ¥${limitPrice.toFixed(3)} 和建议股数 ${quantityText} 填单；提交前核对代码、价格、数量及可用资金。`
+        : "服务器没有返回可用的委托参考价；请先刷新本周计划取得完整服务器建议，不要自行猜价下单。";
+      const confirmText = "提交后确认委托已受理；成交后核对实际成交价、股数和手续费。若未成交不记计划数量，部分成交只按实际成交回报处理。";
+      addStep(
+        `${actionDay.dayText} 14:50 · 买入 ${symbol}`,
+        `${allocationText}。${orderText} ${confirmText}`,
+        "buy"
+      );
+    });
+    addStep(
+      `${actionDay.dayText} 14:50 后 · 成交回报确认时记账`,
+      `打开“我的账本”，逐笔录入券商实际成交日期、成交价、成交股数和手续费；未成交不录入，部分成交只录入实际成交部分。<button class="btn btn-ghost btn-sm weekly-ledger-cta" onclick="openMyTradeFormFromStep()">成交后去记账</button>`,
+      "ledger"
+    );
+  }
+
+  const rows = actionRows.length
+    ? `<div class="weekly-action-list">${actionRows.join("")}</div>`
+    : `<div class="weekly-no-action"><strong>本周无需操作，继续持有</strong><span>${decision && decision.hold ? `持有：${escapeHtml(decision.hold.code || "")} ${escapeHtml(decision.hold.name || "")}` : decision && decision.currentName ? `当前持仓：${escapeHtml(decision.currentName)}` : "无需新增买卖"}</span><span class="weekly-next-check">下次核对：${actionDay.dayText} 14:40（北京时间）刷新行情并确认服务器计划。</span></div>`;
+  const timeLabel = actionRows.length ? "周五 14:40 核对 · 14:50 执行" : "本周无需下单";
+  const executionNote = sells.length && buys.length ? "先卖后买；只有在券商显示卖出资金可用后再执行买入。" : "按服务器建议与券商实际可用资金操作；页面不会自动下单。";
+  return `<section class="weekly-action-card" aria-label="本周行动步骤"><div class="weekly-action-head"><div><span class="weekly-action-kicker">本周行动步骤</span><strong>${actionDay.dayText}</strong></div><span class="weekly-action-time">${timeLabel}</span></div>${rows}<div class="weekly-action-footnote">${executionNote} 如遇休市或特殊交易安排，以交易所日历及券商信息为准。</div></section>`;
+}
+
 function renderOverviewDecisionCard() {
   const body = document.getElementById("overviewDecisionBody");
   const status = document.getElementById("overviewDecisionStatus");
@@ -1783,7 +2161,7 @@ function renderOverviewDecisionCard() {
   const mainBuy = buys[0] || (decision.buys || [])[0];
   const targetLine = mainBuy ? `建议配置：${escapeHtml(mainBuy.code)} ${escapeHtml(mainBuy.name)} · ${(Number(mainBuy.weight || 0) * 100).toFixed(0)}%` : decision.hold ? `持有：${escapeHtml(decision.hold.code)} ${escapeHtml(decision.hold.name)}` : "以本周计划中的服务器结论为准";
   const headline = escapeHtml(decision.headline || decision.actionLabel || "本周建议已生成");
-  body.innerHTML = `<div class="overview-conclusion-content"><div class="overview-conclusion-text">${headline}<div class="overview-conclusion-detail">${targetLine}${decision.sell ? ` · 计划卖出：${escapeHtml(decision.sell.code)} ${escapeHtml(decision.sell.name)}` : ""}</div></div><button class="btn btn-primary btn-sm" onclick="switchTab('calc')">查看完整计划</button></div>`;
+  body.innerHTML = `<div class="overview-conclusion-stack"><div class="overview-conclusion-content"><div class="overview-conclusion-text">${headline}<div class="overview-conclusion-detail">${targetLine}${decision.sell ? ` · 计划卖出：${escapeHtml(decision.sell.code)} ${escapeHtml(decision.sell.name)}` : ""}</div></div><button class="btn btn-primary btn-sm" onclick="switchTab('calc')">查看完整计划</button></div>${buildWeeklyActionChecklistHtml(decision)}</div>`;
 }
 
 function renderServerDecision(decision) {
@@ -1816,7 +2194,7 @@ function renderServerDecision(decision) {
     const feeNote = b.isSmallLot ? "建议金额不足整手，请自行核对" : b.lowCommission ? "佣金按当前参数估算" : "估算值，以券商为准";
     cards += `<div class="exec-card ${klass}"><span class="exec-tag ${tagClass}">${tag} · ${(Number(b.weight) * 100).toFixed(0)}%配置</span><div class="exec-etf">${escapeHtml(b.code)} ${escapeHtml(b.name)}</div>${kv("参考现价 / 委托参考", `¥${Number(b.price).toFixed(3)} / ¥${Number(b.limitPrice).toFixed(3)}`)}${kv("建议股数", `${Number(b.shares).toLocaleString()} 股`, "up")}${kv("估算金额 / 配置比例", `¥${Number(b.amount).toLocaleString("zh-CN", { maximumFractionDigits: 0 })} (${(Number(b.weight) * 100).toFixed(0)}%)`)}${kv("估算佣金", `¥${Number(b.fee).toFixed(2)} · ${feeNote}`)}</div>`;
   }
-  box.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--primary);">服务器建议 · ${escapeHtml(decision.modeLabel)} · 资金 ¥${Number(decision.capital).toLocaleString()}</div><div class="decision-headline">${escapeHtml(decision.headline || "操作建议已更新")}</div><div class="exec-flow">${cards}</div>`;
+  box.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--primary);">服务器建议 · ${escapeHtml(decision.modeLabel)} · 资金 ¥${Number(decision.capital).toLocaleString()}</div><div class="decision-headline">${escapeHtml(decision.headline || "操作建议已更新")}</div>${buildWeeklyActionChecklistHtml(decision)}<div class="exec-flow">${cards}</div>`;
 }
 
 function openMyTradeFormFromStep() {
