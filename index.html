@@ -2245,15 +2245,12 @@ function renderBacktestRefChart() {
   }
 
   const fmt = v => `<span class="${v >= 0 ? 'up' : 'down'}" style="font-weight:700;">${v >= 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
-  const firstDate = refData.dates[0], cutoffDate = refData.dates[refData.dates.length - 1];
-  const firstYear = firstDate.slice(0, 4), cutoffYear = cutoffDate.slice(0, 4);
-  const yearlyLabel = yr => yr === cutoffYear ? `${yr}（截至${cutoffDate.slice(5)}）` : yr === firstYear ? `${yr}（自${firstDate.slice(5)}）` : yr;
-  document.getElementById("refYearlyBody").innerHTML = refData.yearly.map(r => `<tr><td><strong>${yearlyLabel(String(r.yr))}</strong></td><td>${fmt(r.v4)}</td><td>${fmt(r.v4v)}</td><td>${fmt(r.v4m)}</td><td>${fmt(r.hs300)}</td></tr>`).join("");
+  document.getElementById("refYearlyBody").innerHTML = refData.yearly.map(r => `<tr><td><strong>${String(r.yr)}</strong></td><td>${fmt(r.v4)}</td><td>${fmt(r.v4v)}</td><td>${fmt(r.v4m)}</td><td>${fmt(r.hs300)}</td></tr>`).join("");
   const refMob = document.getElementById("refYearlyMobile");
   if (refMob) {
     refMob.innerHTML = refData.yearly.map(r => `
       <div class="etf-mcard">
-        <div class="etf-mcard-top"><strong>${yearlyLabel(String(r.yr))} 年历史模拟</strong>${fmt(r.v4)}</div>
+        <div class="etf-mcard-top"><strong>${String(r.yr)} 年历史模拟</strong>${fmt(r.v4)}</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;">
           <div><span style="color:var(--muted);display:block;">风险控制版</span>${fmt(r.v4v)}</div>
           <div><span style="color:var(--muted);display:block;">医药版</span>${fmt(r.v4m)}</div>
