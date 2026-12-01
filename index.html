@@ -798,8 +798,8 @@
             <div class="field">
               <label>候选范围与交易风险提示</label>
               <select id="poolType" onchange="onPoolChange()">
-                <option value="G6">G6：常用 6 类 ETF（包含纳指）</option>
-                <option value="G7M" selected>G7M：常用 ETF + 医药 ETF（当前推荐）</option>
+                <option value="G6" selected>G6：常用 6 类 ETF（包含纳指，当前推荐）</option>
+                <option value="G7M">G7M：常用 ETF + 医药 ETF</option>
                 <option value="A7">A 股 ETF + 黄金（不含纳指）</option>
               </select>
               <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#b45309;cursor:pointer;">
@@ -818,7 +818,7 @@
           </div>
         </details>
         <div id="activeEngineNotice" class="alert alert-info" style="margin-top:12px;">
-          正在使用：V4 标准评分引擎。当前配置：常规计划 + G7M ETF 池。此配置在截至 2026-11-30 的历史对比中表现领先；历史模拟不代表未来收益。
+          正在使用：V4 标准评分引擎。当前配置：常规计划 + G6 ETF 池。此配置在截至 2026-11-30 的历史对比中表现领先；历史模拟不代表未来收益。
         </div>
       </div>
 
@@ -918,7 +918,7 @@
     <div id="vipTdxGate"></div>
     <div id="vipTdxContent" style="display:none;">
       <div class="page-intro"><div><strong>策略说明：先理解流程，再看历史模拟</strong><p>本页的历史曲线与实盘账本分开；模拟结果不等于真实收益，也不保证未来表现。</p></div><div class="page-intro-actions"><button class="btn btn-ghost btn-sm" onclick="switchTab('calc')">返回本周计划</button></div></div>
-      <div class="alert alert-info" style="margin-bottom:14px;"><strong>引擎与推荐配置：</strong>当前策略算法版本为 V4。最新可用历史比较截至 2026-11-30；该轮比较中，V4 标准评分 + G7M（含医药 ETF）配置的历史 CAGR 最高（24.65%），故列为当前推荐配置。V4M 是这组“V4 标准逻辑 + G7M 池”的回测简称，不是独立算法版本。此版本首次加载时会把已有用户保存的策略/候选池统一迁移到此配置；本金、持仓、佣金等其他设置保留。历史领先不等于未来最优或收益保证。</div>
+      <div class="alert alert-info" style="margin-bottom:14px;"><strong>引擎与推荐配置：</strong>当前策略算法版本为 V4。最新可用历史比较截至 2026-11-30；该轮比较中（2021-03-31起，受588000上市时间限制），V4 标准评分 + G6（常用6类ETF）配置的历史 CAGR 最高（20.88%），高于风险控制版（G6，18.65%）与 V4M 医药版（G7M，14.28%），故列为当前推荐配置。V4M 是“V4 标准逻辑 + G7M 池”的回测简称，不是独立算法版本。此版本首次加载时会把已有用户保存的策略/候选池统一迁移到此配置；本金、持仓、佣金等其他设置保留。历史领先不等于未来最优或收益保证。</div>
       <div class="card">
         <div class="card-head">
           <div>
@@ -1821,7 +1821,7 @@ function loadUserTradingState() {
   if (!hasVipAccess()) return;
   const stateKey = getUserStateKey();
   const saved = safeStorageGet(stateKey);
-  const rolloutKey = stateKey + "_engine_rollout_v4m_20261130";
+  const rolloutKey = stateKey + "_engine_rollout_v4_g6_20261201";
   const needsEngineRollout = safeStorageGet(rolloutKey) !== "done";
   if (saved) {
     try {
@@ -1840,7 +1840,7 @@ function loadUserTradingState() {
   }
   if (needsEngineRollout) {
     document.getElementById("stratMode").value = "v4_flagship";
-    document.getElementById("poolType").value = "G7M";
+    document.getElementById("poolType").value = "G6";
     safeStorageSet(rolloutKey, "done");
   }
 }
@@ -1872,8 +1872,8 @@ function updateActiveEngineNotice() {
   const modes = { v4_flagship: "V4 标准评分（标准版）", v4_volctrl: "V4 风险控制优先变体", v4_basic: "V4 基础动量参考" };
   const pools = { G6: "G6 常用 6 类 ETF（含纳指）", G7M: "G7M 常用 ETF + 医药 ETF", A7: "A7 A 股 ETF + 黄金（不含纳指）" };
   const mode = modeEl.value, pool = poolEl.value;
-  const isRecommended = mode === "v4_flagship" && pool === "G7M";
-  el.innerHTML = `<strong>当前使用：</strong>${modes[mode] || "V4 策略"}（算法版本 V4） + ${pools[pool] || "当前候选池"}。<br><strong>回测推荐：</strong>V4 标准评分 + G7M；截至 2026-11-30 的本次历史比较中 CAGR 最高。${isRecommended ? "当前配置与回测推荐一致。" : "当前配置与回测推荐不同；如需采用推荐配置，请手动选择标准版与 G7M。"} 历史表现不代表未来收益.`;
+  const isRecommended = mode === "v4_flagship" && pool === "G6";
+  el.innerHTML = `<strong>当前使用：</strong>${modes[mode] || "V4 策略"}（算法版本 V4） + ${pools[pool] || "当前候选池"}。<br><strong>回测推荐：</strong>V4 标准评分 + G6；截至 2026-11-30 的本次历史比较中 CAGR 最高。${isRecommended ? "当前配置与回测推荐一致。" : "当前配置与回测推荐不同；如需采用推荐配置，请手动选择标准版与 G6。"} 历史表现不代表未来收益.`;
 }
 function onPoolChange() { recalc(true); }
 
