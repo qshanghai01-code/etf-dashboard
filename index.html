@@ -918,7 +918,7 @@
     <div id="vipTdxGate"></div>
     <div id="vipTdxContent" style="display:none;">
       <div class="page-intro"><div><strong>策略说明：先理解流程，再看历史模拟</strong><p>本页的历史曲线与实盘账本分开；模拟结果不等于真实收益，也不保证未来表现。</p></div><div class="page-intro-actions"><button class="btn btn-ghost btn-sm" onclick="switchTab('calc')">返回本周计划</button></div></div>
-      <div class="alert alert-info" style="margin-bottom:14px;"><strong>引擎与推荐配置：</strong>当前策略算法版本为 V4。最新可用历史比较截至 2026-11-30；该轮比较中，V4 标准评分 + G7M（含医药 ETF）配置的全区间 CAGR 最高（24.65%），2026 年内收益为 +21.02%，故列为当前推荐配置。年度表中蓝色高亮列为该推荐配置。V4M 是这组“V4 标准逻辑 + G7M 池”的回测简称，不是独立算法版本。此版本首次加载时会把已有用户保存的策略/候选池统一迁移到此配置；本金、持仓、佣金等其他设置保留。历史领先不等于未来最优或收益保证。</div>
+      <div class="alert alert-info" style="margin-bottom:14px;"><strong>引擎与推荐配置：</strong>当前策略算法版本为 V4。最新可用历史比较截至 2026-11-30；该轮比较中，V4 标准评分 + G7M（含医药 ETF）配置的历史 CAGR 最高（24.65%），故列为当前推荐配置。V4M 是这组“V4 标准逻辑 + G7M 池”的回测简称，不是独立算法版本。此版本首次加载时会把已有用户保存的策略/候选池统一迁移到此配置；本金、持仓、佣金等其他设置保留。历史领先不等于未来最优或收益保证。</div>
       <div class="card">
         <div class="card-head">
           <div>
@@ -940,7 +940,7 @@
           </div>
           <div class="legend-row">
             <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('v4', this.checked)"><span class="dot" style="background:#dc2626"></span>标准版</label>
-            <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('v4m', this.checked)"><span class="dot" style="background:#2563eb"></span>医药版（V4M 当前推荐）</label>
+            <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('v4m', this.checked)"><span class="dot" style="background:#2563eb"></span>医药版</label>
             <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('v4v', this.checked)"><span class="dot" style="background:#059669"></span>风险控制版</label>
             <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('hs300', this.checked)"><span class="dot" style="background:#94a3b8"></span>沪深300基准</label>
             <button class="chip-btn" onclick="toggleRefLogScale()" id="refScaleBtn">对数坐标（当前线性）</button>
@@ -954,7 +954,7 @@
         <div class="desktop-table-wrap" style="margin-top:14px;">
           <table class="table-fixed">
             <colgroup><col style="width:64px" /><col /><col /><col /><col /></colgroup>
-            <thead><tr><th>年份</th><th>标准版模拟</th><th>风险控制模拟</th><th>医药版模拟（V4M 当前推荐）</th><th>沪深300基准</th></tr></thead>
+            <thead><tr><th>年份</th><th>标准版模拟</th><th>风险控制模拟</th><th>医药版模拟</th><th>沪深300基准</th></tr></thead>
             <tbody id="refYearlyBody"></tbody>
           </table>
         </div>
@@ -1821,7 +1821,7 @@ function loadUserTradingState() {
   if (!hasVipAccess()) return;
   const stateKey = getUserStateKey();
   const saved = safeStorageGet(stateKey);
-  const rolloutKey = stateKey + "_engine_rollout_v4m_r2_20261130";
+  const rolloutKey = stateKey + "_engine_rollout_v4m_20261130";
   const needsEngineRollout = safeStorageGet(rolloutKey) !== "done";
   if (saved) {
     try {
@@ -2248,7 +2248,7 @@ function renderBacktestRefChart() {
   const firstDate = refData.dates[0], cutoffDate = refData.dates[refData.dates.length - 1];
   const firstYear = firstDate.slice(0, 4), cutoffYear = cutoffDate.slice(0, 4);
   const yearlyLabel = yr => yr === cutoffYear ? `${yr}（截至${cutoffDate.slice(5)}）` : yr === firstYear ? `${yr}（自${firstDate.slice(5)}）` : yr;
-  document.getElementById("refYearlyBody").innerHTML = refData.yearly.map(r => `<tr><td><strong>${yearlyLabel(String(r.yr))}</strong></td><td>${fmt(r.v4)}</td><td>${fmt(r.v4v)}</td><td style="background:rgba(37,99,235,.10);">${fmt(r.v4m)}</td><td>${fmt(r.hs300)}</td></tr>`).join("");
+  document.getElementById("refYearlyBody").innerHTML = refData.yearly.map(r => `<tr><td><strong>${yearlyLabel(String(r.yr))}</strong></td><td>${fmt(r.v4)}</td><td>${fmt(r.v4v)}</td><td>${fmt(r.v4m)}</td><td>${fmt(r.hs300)}</td></tr>`).join("");
   const refMob = document.getElementById("refYearlyMobile");
   if (refMob) {
     refMob.innerHTML = refData.yearly.map(r => `
@@ -2256,7 +2256,7 @@ function renderBacktestRefChart() {
         <div class="etf-mcard-top"><strong>${yearlyLabel(String(r.yr))} 年历史模拟</strong>${fmt(r.v4)}</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;">
           <div><span style="color:var(--muted);display:block;">风险控制版</span>${fmt(r.v4v)}</div>
-          <div><span style="color:var(--muted);display:block;">医药版（V4M 推荐）</span>${fmt(r.v4m)}</div>
+          <div><span style="color:var(--muted);display:block;">医药版</span>${fmt(r.v4m)}</div>
           <div><span style="color:var(--muted);display:block;">沪深300基准</span>${fmt(r.hs300)}</div>
         </div>
       </div>`).join("");
