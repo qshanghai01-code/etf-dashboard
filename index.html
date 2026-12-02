@@ -2331,8 +2331,23 @@ function renderLockedBoxHtml(titleText) {
     ? `<button class="btn btn-gold" onclick="openAuthModal('login')"><i class="fa-solid fa-lock" aria-hidden="true"></i> 登录</button><button class="btn btn-success" onclick="openAuthModal('register')"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> 注册账号</button>`
     : `<button class="btn btn-ghost" onclick="switchTab('account')"><i class="fa-solid fa-user" aria-hidden="true"></i> 查看会员状态</button>`;
   const status = !u ? "当前状态：未登录" : `当前账号：${escapeHtml(u.username)}（${escapeHtml(getVipStatusInfo(u).label)}）`;
-  const text = u ? "你已登录，但当前没有有效会员权限。请联系管理员确认；会员状态由服务器核验。" : "你可以先浏览公开总览。登录后查看本周计划；注册账号不会自动开通会员资格。";
-  return `<div class="vip-gate-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;"><span class="vip-tag active"><i class="fa-solid fa-crown" aria-hidden="true"></i> VIP 会员专享区</span><span style="font-size:12px;color:#cbd5e1;">${status}</span></div><h2 style="margin:0 0 6px;font-size:20px;"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${escapeHtml(titleText)}</h2><p style="margin:0;font-size:13.5px;color:#cbd5e1;">${text}</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">${btns}</div></div>`;
+  const text = u ? "你已登录，但当前没有有效会员权限。请联系管理员开通；会员状态由服务器核验。" : "你可以先浏览公开总览。登录后查看本周计划；注册账号不会自动开通会员资格。";
+  // 历史模拟数字与「策略说明」页公开展示的完全一致（2021-03-31 至 2026-12-01，标准版 vs 沪深300），
+  // 这里只是把已经公开的数据提前展示在会员墙前面，不是新的说法或新的宣传数字。
+  const teaser = `<div class="vip-gate-grid">
+    <div class="vip-blur-box">
+      <div style="font-size:12px;color:#cbd5e1;font-weight:700;">历史模拟总收益（2021-03-31 至今）</div>
+      <div style="font-size:25px;font-weight:800;color:#6ee7b7;margin-top:4px;">+233.89%</div>
+      <div style="font-size:11.5px;color:#94a3b8;margin-top:3px;">同期沪深300基准：-17.64%</div>
+    </div>
+    <div class="vip-blur-box">
+      <div style="font-size:12px;color:#cbd5e1;font-weight:700;">本周具体操作建议</div>
+      <div class="blur-mask" style="font-size:19px;font-weight:800;">●●●● ETF ●●%</div>
+      <div style="font-size:11.5px;color:#94a3b8;margin-top:6px;">开通会员后可见</div>
+    </div>
+  </div>
+  <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">历史模拟不代表实盘收益，也不保证未来表现；数据与「策略说明」页一致，可自行核对。</p>`;
+  return `<div class="vip-gate-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;"><span class="vip-tag active"><i class="fa-solid fa-crown" aria-hidden="true"></i> VIP 会员专享区</span><span style="font-size:12px;color:#cbd5e1;">${status}</span></div><h2 style="margin:0 0 6px;font-size:20px;"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${escapeHtml(titleText)}</h2><p style="margin:0;font-size:13.5px;color:#cbd5e1;">${text}</p>${teaser}<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">${btns}</div></div>`;
 }
 function renderTopUserBarAndTabs() {
   const u = getCurrentUser(), isVip = hasVipAccess(u), isAdm = isAdminUser(u), bar = document.getElementById("userBar");
