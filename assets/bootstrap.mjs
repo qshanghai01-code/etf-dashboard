@@ -1,0 +1,26 @@
+import * as Ledger from '../shared/ledger.mjs';
+import * as Catalog from '../shared/catalog.mjs';
+import * as Backtest from '../shared/backtest.mjs';
+import * as Planning from '../shared/planning.mjs';
+
+Object.assign(window, { DingyingLedger: Ledger, DingyingCatalog: Catalog, DingyingBacktest: Backtest, DingyingPlanning: Planning });
+try {
+  window.setupAccessibleUi();
+  window.initMobileNavAutoHide();
+  await window.initializeAuthAndApp();
+  document.getElementById('bootStatus').hidden = true;
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (document.getElementById('tab-tdx').classList.contains('active')) window.renderBacktestRefChart();
+      if (document.getElementById('tab-overview').classList.contains('active')) window.renderPublicLiveOverview();
+      if (document.getElementById('tab-calc').classList.contains('active') && window.hasVipAccess()) window.renderMyLiveDashboard();
+    }, 200);
+  });
+} catch (error) {
+  const box = document.getElementById('bootStatus');
+  box.textContent = '页面初始化未完成，请刷新或确认本次前端、shared 模块与 Worker 已完整部署。';
+  box.className = 'alert alert-warn';
+  console.error('Dingying initialization failed', error);
+}

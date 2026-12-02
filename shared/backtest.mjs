@@ -1,0 +1,61 @@
+import { isIsoDate, beijingDate } from './ledger.mjs';
+export const SERIES_KEYS = ['v4', 'v4m', 'v4v', 'hs300'];
+const roundPct = value => Math.round(value * 100) / 100;
+
+export function deriveYearly(dates, series) {
+  const groups = new Map();
+  dates.forEach((date, index) => groups.set(date.slice(0, 4), index));
+  let base = 0;
+  return [...groups].map(([yr, end]) => {
+    const row = { yr };
+    for (const key of SERIES_KEYS) row[key] = roundPct((series[key][end] / series[key][base] - 1) * 100);
+    base = end;
+    return row;
+  });
+}
+
+export function normalizeBacktestRef(input, { format = 'stored', verifyYearly = true } = {}) {
+  const fail = message => ({ ok: false, issues: [message], ref: null });
+  if (!input || input.systemStatus !== 'stable') return fail('只接受已审核标记为 stable 的回测版本。');
+  if (typeof input.systemVersion !== 'string' || !input.systemVersion.trim() || input.systemVersion.trim().length > 80) return fail('版本说明须为 1–80 个字符，超长说明不会被静默截断。');
+  const dates = input.dates;
+  if (!Array.isArray(dates) || dates.length < 2 || dates.length > 20000) return fail('净值序列须包含 2–20000 个日期。');
+  const today = beijingDate();
+  for (let i = 0; i < dates.length; i++) {
+    if (!isIsoDate(dates[i]) || dates[i] > today || (i && dates[i] <= dates[i - 1])) return fail('回测日期须真实有效、不晚于今天、严格递增且不重复。');
+  }
+  const source = format === 'upload' ? input.series : input;
+  if (!source || typeof source !== 'object') return fail('缺少净值序列。');
+  const series = {};
+  for (const key of SERIES_KEYS) {
+    const arr = source[key];
+    if (!Array.isArray(arr) || arr.length !== dates.length || !arr.every(v => typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 1e15)) return fail(`${key} 曲线缺失或无效；四条曲线必须与日期数量一致，净值为有限正数。`);
+    series[key] = arr.slice();
+  }
+  const yearly = deriveYearly(dates, series);
+  if (verifyYearly) {
+    if (!Array.isArray(input.yearly) || input.yearly.length !== yearly.length) return fail('年度表的年份范围与净值序列不一致。');
+    for (let i = 0; i < yearly.length; i++) {
+      const row = input.yearly[i];
+      if (!row || String(row.yr) !== yearly[i].yr) return fail('年度表年份必须有序且与净值日期对应。');
+      for (const key of SERIES_KEYS) if (typeof row[key] !== 'number' || !Number.isFinite(row[key]) || Math.abs(row[key] - yearly[i][key]) > 0.02) return fail(`${yearly[i].yr} 年 ${key} 收益与净值序列不一致，请重新计算后上传。`);
+    }
+  }
+  return { ok: true, issues: [], ref: { dates: dates.slice(), ...series, yearly, systemVersion: input.systemVersion.trim(), systemStatus: 'stable', updatedAt: Number(input.updatedAt) || null, methodology: typeof input.methodology === 'string' ? input.methodology.slice(0, 500) : '' } };
+}
+
+export function summarizeBacktest(input) {
+  const checked = normalizeBacktestRef(input);
+  if (!checked.ok) return null;
+  const ref = checked.ref, years = (Date.parse(ref.dates.at(-1)) - Date.parse(ref.dates[0])) / (365.25 * 86400000);
+  const variants = {};
+  let bestKey = null, bestReturn = -Infinity;
+  for (const key of SERIES_KEYS) {
+    const values = ref[key], ratio = values.at(-1) / values[0];
+    let peak = values[0], maxDD = 0;
+    for (const value of values) { peak = Math.max(peak, value); maxDD = Math.max(maxDD, 1 - value / peak); }
+    variants[key] = { totalReturnPct: roundPct((ratio - 1) * 100), cagrPct: years >= 1 ? roundPct((Math.pow(ratio, 1 / years) - 1) * 100) : null, maxDrawdownPct: roundPct(maxDD * 100) };
+    if (key !== 'hs300' && ratio > bestReturn) { bestReturn = ratio; bestKey = key; }
+  }
+  return { systemVersion: ref.systemVersion, startDate: ref.dates[0], endDate: ref.dates.at(-1), updatedAt: ref.updatedAt, points: ref.dates.length, bestKey, variants, methodology: ref.methodology };
+}

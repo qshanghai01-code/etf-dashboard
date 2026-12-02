@@ -576,6 +576,8 @@
   }
 
 </style>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261202r1" />
+<script src="./config.js?v=20261202r1"></script>
 </head>
 <body>
 
@@ -612,14 +614,16 @@
 </div>
 
 <div class="container">
+  <div id="bootStatus" class="alert alert-info" role="status" style="margin-bottom:14px;">正在加载页面组件…</div>
+  <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- TAB 0: PUBLIC REAL-TRADING PROFITABILITY OVERVIEW -->
   <div id="tab-overview" class="tab-panel active">
     <section class="overview-next card" aria-labelledby="overviewNextTitle">
       <div class="overview-next-copy">
         <span class="overview-next-kicker">本周操作入口</span>
-        <h2 id="overviewNextTitle">先更新行情，再核对计划</h2>
-        <p>最新行情、持仓输入和策略建议请在「本周计划」中刷新查看；公开账本、个人实盘与策略模拟分开统计，互不代表彼此。数据不齐或时间不明时，先暂停；页面不会替你下单。</p>
+        <h2 id="overviewNextTitle">每周的计划更清楚，每笔成交有记录。</h2>
+        <p>把行情核对、目标配置与成交记录放在同一个工作台。历史模拟与真实记账分开呈现；数据不完整时，先核实，不急着行动。</p>
         <div class="overview-next-steps" aria-label="操作流程">
           <span><b>1</b> 更新行情</span><span class="overview-step-arrow" aria-hidden="true">›</span>
           <span><b>2</b> 核对持仓与建议</span><span class="overview-step-arrow" aria-hidden="true">›</span>
@@ -628,7 +632,7 @@
       </div>
       <div class="overview-next-actions">
         <button class="btn btn-primary" onclick="switchTab('calc')">去更新行情并看计划 →</button>
-        <button class="btn btn-ghost btn-sm" onclick="openPersonalLedger()">打开我的实盘账本</button>
+        <button class="btn btn-ghost btn-sm" id="overviewSecondaryAction" onclick="openPersonalLedger()">打开我的实盘账本</button>
       </div>
     </section>
     <div id="overviewCalBanner" class="calendar-banner fri"></div>
@@ -637,12 +641,12 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <div class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 公开账本表现 <span class="pill pill-ok">按记录成交统计 · 不含回测</span></div>
+          <div class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 公开账本 <span class="pill pill-top" id="publicScopeBadge">正在核对公示范围</span></div>
           <div class="card-sub">由管理员依据成交回报录入；不代表你的个人账户，也不等同于第三方审计。个人成交请到「我的实盘账本」查看。</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <button class="btn btn-primary btn-sm" id="btnPublicLiveSpot" onclick="refreshPublicLiveValuation(false)"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> 更新行情并重算</button>
-          <span id="publicSpotStatus" class="spot-status">等待同步实时盘口</span>
+          <span id="publicSpotStatus" class="spot-status" role="status">等待同步记录</span>
         </div>
       </div>
 
@@ -678,8 +682,8 @@
           <p>计划时间按本周最后一个交易日安排。平日不需要因为短时涨跌频繁改动；如遇数据异常，先暂停并核实。</p>
         </div>
         <div class="rule-box" style="border-left-color:#059669;">
-          <h4>2. 节假日按交易日历顺延</h4>
-          <p>若周五休市，计划日以当周最后一个开市日为准。页面日历会显示当前状态；请以交易所和券商实际交易安排为准。</p>
+          <h4>2. 节假日先核对交易安排</h4>
+          <p>既定周计划按当周最后一个交易日安排。当前提醒仅识别星期，不自动确认休市和下一执行日；请先核对交易所与券商日历。</p>
         </div>
         <div class="rule-box" style="border-left-color:#d97706;">
           <h4>3. 计划不是委托，也不是成交</h4>
@@ -733,7 +737,7 @@
           </div>
           <div class="step-actions" style="display:flex; flex-wrap:wrap; gap:8px;">
             <button class="btn btn-primary btn-sm" id="btnLiveFetch" onclick="fetchLiveMarketData(false)"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> 刷新行情</button>
-            <button class="btn btn-ghost btn-sm" onclick="resetDefaultData()">切回基准数据</button>
+            <button class="btn btn-ghost btn-sm" onclick="resetDefaultData()">清除本轮行情</button>
           </div>
         </div>
         <div id="dataSourceStatus" class="alert alert-info">
@@ -753,10 +757,14 @@
           </div>
         </div>
 
+        <div class="preset-selector">
+          <div class="field"><label for="strategyPreset">当前方案</label><select id="strategyPreset" onchange="applyStrategyPreset(this.value)"><option value="v4m">医药增强版 · 标准评分 + G7M</option><option value="v4">标准版 · 标准评分 + G6</option><option value="v4v">风控版 · 波动率目标 + G6</option><option value="custom" disabled>自定义方案</option></select></div>
+          <p id="presetDescription">在常用 ETF 中增加医药候选，不代表只买医药，也不保证收益增强。</p>
+        </div>
         <div class="controls-step2">
           <div class="field span-2">
             <label>账户总资产（现金 + 持仓市值，元）</label>
-            <input type="number" id="capital" value="80000" min="5000" step="1000" oninput="recalc(false)" aria-describedby="capitalHint" />
+            <input type="number" id="capital" value="80000" min="1000" max="100000000" step="1000" oninput="recalc(false)" aria-describedby="capitalHint" />
             <small class="field-hint" id="capitalHint">默认 80,000 元仅为起始输入值，不代表你的真实账户资产；请改成现金与持仓市值合计。券商可用资金仍需下单前确认。</small>
             <div class="quick-caps">
               <button class="chip-btn" onclick="setCapital(30000)">3万</button>
@@ -785,9 +793,9 @@
           </div>
 
           <div class="field span-2">
-            <label>计划方式（通常保持默认）</label>
+            <label>评分引擎（通常无需修改）</label>
             <select id="stratMode" onchange="recalc(true)">
-                <option value="v4_flagship">V4 标准评分引擎（推荐）</option>
+                <option value="v4_flagship">标准评分（与医药增强版共用）</option>
                 <option value="v4_volctrl">风险控制优先版</option>
                 <option value="v4_basic">基础计划（动量参考）</option>
             </select>
@@ -801,7 +809,7 @@
               <label>候选范围与交易风险提示</label>
               <select id="poolType" onchange="onPoolChange()">
                 <option value="G6">G6：常用 6 类 ETF（包含纳指）</option>
-                <option value="G7M" selected>G7M：常用 ETF + 医药 ETF（当前推荐）</option>
+                <option value="G7M" selected>G7M：常用 ETF + 医药 ETF（默认候选范围）</option>
                 <option value="A7">A 股 ETF + 黄金（不含纳指）</option>
               </select>
               <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#b45309;cursor:pointer;">
@@ -820,7 +828,7 @@
           </div>
         </details>
         <div id="activeEngineNotice" class="alert alert-info" style="margin-top:12px;">
-          正在使用：V4 标准评分引擎。当前配置：常规计划 + G7M ETF 池。此配置在截至 2026-12-01 的历史对比中表现领先；历史模拟不代表未来收益。
+          当前方案信息将在账号与配置加载完成后显示。历史比较与当前方案分开标注。
         </div>
       </div>
 
@@ -830,13 +838,13 @@
           <div class="step-title-wrap">
             <span class="step-num" style="background:var(--up);">3</span>
             <div>
-              <div class="card-title">第 3 步：看本周计划并自行确认</div>
-              <div class="card-sub">先看结论，再核对标的、目标比例、估算股数和费用；页面不会自动下单</div>
+              <div class="card-title">第 3 步：查看当前参考并核对</div>
+              <div class="card-sub" id="planModeNote">实时观察参考 · 不是已确认的周收盘计划；页面不会自动下单</div>
             </div>
           </div>
           <div class="step-actions" style="display:flex; flex-wrap:wrap; gap:8px;">
             <button class="btn btn-ghost btn-sm" onclick="recalc()"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> 重新生成建议</button>
-            <button class="btn btn-primary btn-sm" onclick="copyOrderMemo()"><i class="fa-solid fa-clipboard" aria-hidden="true"></i> 复制参考指令</button>
+            <button class="btn btn-primary btn-sm" id="btnCopyPlan" onclick="copyOrderMemo()" disabled><i class="fa-solid fa-clipboard" aria-hidden="true"></i> 复制参考摘要</button>
             <button class="btn btn-gold btn-sm" id="btnSyncPublicLive" style="display:none;" onclick="openAdminPublicLedger()"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> 管理公开流水</button>
           </div>
         </div>
@@ -871,6 +879,9 @@
           <button class="btn btn-ghost btn-sm" onclick="toggleMyTradeForm()"><i class="fa-solid fa-plus" aria-hidden="true"></i> 录入成交或资金变动</button>
         </div>
 
+        <div class="ledger-storage-note"><span><strong>仅存本机浏览器</strong> · 不会随账号自动同步到其他设备</span><span id="myBackupStamp">尚无本机导出记录</span></div>
+        <div class="ledger-tools"><button class="btn btn-ghost btn-sm" onclick="exportMyLedger()">导出备份</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('myLedgerImport').click()">导入恢复</button><button class="btn btn-ghost btn-sm" onclick="undoMyLedger()">撤销上次保存</button><input type="file" id="myLedgerImport" accept=".json,application/json" hidden onchange="importMyLedger(this)" /></div>
+        <div id="myLedgerFeedback" role="status" aria-live="polite"></div>
         <div id="myLiveKpis" class="grid grid-4" style="margin-bottom:12px;"></div>
         <div id="myTradeFormWrap" style="display:none; background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px;">
           <div class="controls-3">
@@ -920,7 +931,7 @@
     <div id="vipTdxGate"></div>
     <div id="vipTdxContent" style="display:none;">
       <div class="page-intro"><div><strong>策略说明：先理解流程，再看历史模拟</strong><p>本页的历史曲线与实盘账本分开；模拟结果不等于真实收益，也不保证未来表现。</p></div><div class="page-intro-actions"><button class="btn btn-ghost btn-sm" onclick="switchTab('calc')">返回本周计划</button></div></div>
-      <div class="alert alert-info" style="margin-bottom:14px;"><strong>引擎与推荐配置：</strong>当前策略算法版本为 V4。最新可用历史比较截至 2026-11-30；该轮比较中（2021-03-31起，受588000上市时间限制；按真实每周五收盘换仓节奏计算，与实盘一致），V4M 医药增强版（G7M）配置的历史总收益最高（245.73%，年化 CAGR 24.46%），高于标准版（G6，233.89%，CAGR 23.69%）与风控版（G6，228.67%，CAGR 23.35%），故列为当前推荐配置。V4M 是“V4 标准逻辑 + G7M 池”的回测简称，不是独立算法版本。此版本首次加载时会把已有用户保存的策略/候选池统一迁移到此配置；本金、持仓、佣金等其他设置保留。历史领先不等于未来最优或收益保证。</div>
+      <div id="strategyVersionNotice" class="alert alert-info" style="margin-bottom:14px;" role="status">正在核对已发布的策略版本与历史数据。</div>
       <div class="card">
         <div class="card-head">
           <div>
@@ -988,9 +999,9 @@
 
 <!-- AUTH MODAL -->
 <div class="modal-backdrop" id="authModal" onclick="if(event.target===this) closeAuthModal()">
-  <div class="modal-card">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" tabindex="-1">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <strong style="font-size:17px;"><i class="fa-solid fa-lock" aria-hidden="true"></i> 会员登录 / 注册</strong>
+      <strong id="authModalTitle" style="font-size:17px;"><i class="fa-solid fa-lock" aria-hidden="true"></i> 会员登录 / 注册</strong>
       <button class="chip-btn" onclick="closeAuthModal()"><i class="fa-solid fa-xmark" aria-hidden="true"></i> 关闭</button>
     </div>
     <div class="auth-switch">
@@ -1069,17 +1080,17 @@ function sha256BytesFromText(str) {
 // 2. SERVER AUTH + VIP PAYLOAD
 // =========================================================================
 // Set this to the Worker URL after deployment, e.g. https://etf-membership-api.<account>.workers.dev
-const AUTH_API_BASE = "https://api.qqshcn.dpdns.org";
+const AUTH_API_BASE = window.DINGYING_CONFIG?.apiBase;
 const AUTH_TOKEN_KEY = "etf_dashboard_session_token_v1";
 const PUBLIC_LIVE_KEY = "etf_rot_v4_public_live_ledger";
 const PUBLIC_LEDGER_MIGRATION_KEY = "etf_rot_v4_public_live_server_migration_v1";
-let publicLedgerCache = null, publicLedgerUpdatedAt = null, publicLedgerLoaded = false;
+let publicLedgerCache = null, publicLedgerUpdatedAt = null, publicLedgerLoaded = false, publicLedgerVisibility = null;
 let publicLedgerError = "", publicLedgerFetchPromise = null, publicLedgerMigrationNote = "", publicLedgerSessionEpoch = 0;
 let currentUser = null;
 let decodedVipPayload = null;
 
 function safeStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function safeStorageSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 function randHex(len = 6) {
   const chars = "0123456789ABCDEF"; let s = "";
   for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
@@ -1090,6 +1101,7 @@ function resetPublicLedgerSessionView() {
   publicLedgerSessionEpoch++;
   publicLedgerCache = null;
   publicLedgerUpdatedAt = null;
+  publicLedgerVisibility = null;
   publicLedgerLoaded = false;
   publicLedgerError = "";
   publicLedgerFetchPromise = null;
@@ -1105,7 +1117,7 @@ function setSessionToken(token) {
   else safeStorageSet(AUTH_TOKEN_KEY, token);
 }
 function hasVipAccess(user = getCurrentUser()) {
-  return !!(user && (user.role === "admin" || user.isVip === true || Number(user.vipExpiresAt || 0) > Date.now()));
+  return !!(user && (user.role === "admin" || Number(user.vipExpiresAt || 0) > Date.now()));
 }
 function isAdminUser(user = getCurrentUser()) { return !!(user && user.role === "admin"); }
 
@@ -1115,9 +1127,7 @@ function formatDateYmd(ts) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 function todayIsoBj() {
-  const utcMs = Date.now() + new Date().getTimezoneOffset() * 60000;
-  const bj = new Date(utcMs + 8 * 3600000);
-  return `${bj.getFullYear()}-${String(bj.getMonth() + 1).padStart(2, "0")}-${String(bj.getDate()).padStart(2, "0")}`;
+  return window.DingyingLedger.beijingDate();
 }
 function getVipStatusInfo(user) {
   if (!user) return { active: false, label: "游客未登录", daysLeft: 0, expText: "-" };
@@ -1128,11 +1138,11 @@ function getVipStatusInfo(user) {
 }
 
 async function apiRequest(path, options = {}) {
-  if (!AUTH_API_BASE || AUTH_API_BASE.includes("YOUR_SUBDOMAIN")) throw new Error("会员接口尚未配置：请先部署 Worker 并填写 AUTH_API_BASE。");
+  if (typeof AUTH_API_BASE !== 'string' || AUTH_API_BASE.includes("YOUR_SUBDOMAIN")) throw new Error("会员接口配置未加载，请确认 config.js 已部署或联系管理员。");
   const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
   const token = getSessionToken();
   if (token && !headers.Authorization) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(`${AUTH_API_BASE.replace(/\/$/, "")}${path}`, Object.assign({}, options, { headers, cache: "no-store" }));
+  const response = await fetch(`${AUTH_API_BASE.replace(/\/$/, "")}${path}`, Object.assign({ signal: AbortSignal.timeout(15000) }, options, { headers, cache: "no-store" }));
   let data = {};
   try { data = await response.json(); } catch (e) {}
   if (!response.ok) {
@@ -1185,11 +1195,8 @@ function createEmptyLiveLedger(initCap = 80000) {
 function normalizePublicLedger(value) {
   if (!value || typeof value !== "object" || Array.isArray(value) || !Array.isArray(value.events)) return null;
   const cap = Number(value.initialCapital);
-  return {
-    initialCapital: Number.isFinite(cap) && cap > 0 ? cap : 100000,
-    startDate: typeof value.startDate === "string" && value.startDate ? value.startDate : todayIsoBj(),
-    events: value.events
-  };
+  if (!Number.isFinite(cap) || cap <= 0 || !window.DingyingLedger.isIsoDate(value.startDate)) return null;
+  return { initialCapital: cap, startDate: value.startDate, events: value.events };
 }
 function loadLegacyPublicLiveLedger() {
   const raw = safeStorageGet(PUBLIC_LIVE_KEY);
@@ -1223,10 +1230,12 @@ async function savePublicLiveLedger(ledger) {
   if (!isAdminUser()) throw new Error("仅管理员可以保存公开账本。");
   const normalized = normalizePublicLedger(ledger);
   if (!normalized) throw new Error("公开账本格式无效，未保存。");
+  const checked = window.DingyingLedger.validateLedger(normalized);
+  if (!checked.ok) throw new Error(checked.issues[0]);
   const requestEpoch = publicLedgerSessionEpoch;
   const result = await apiRequest("/api/admin/public-ledger", {
     method: "POST",
-    body: JSON.stringify({ ledger: normalized })
+    body: JSON.stringify({ ledger: normalized, baseUpdatedAt: publicLedgerUpdatedAt })
   });
   if (result && result.ok === false) throw new Error(result.error || "服务器未接受公开账本更新。");
   if (requestEpoch === publicLedgerSessionEpoch && isAdminUser()) {
@@ -1254,6 +1263,7 @@ async function fetchPublicLiveLedger(force = false, silent = true) {
       const serverIsEmpty = !serverLedger || serverLedger.events.length === 0;
       publicLedgerCache = serverLedger || createEmptyLiveLedger(100000);
       publicLedgerUpdatedAt = Number(result.updatedAt) || null;
+      publicLedgerVisibility = result.schemaVersion === 2 ? result.visibility : null;
 
       // One-time, admin-only migration: only import old browser data when the server has no events.
       // Never migrate over server records, and never delete the browser copy.
@@ -1304,162 +1314,29 @@ function getMyLedgerKey() {
 }
 function loadMyLiveLedger() {
   const raw = safeStorageGet(getMyLedgerKey());
-  if (raw) { try { const o = JSON.parse(raw); if (o && Array.isArray(o.events)) return o; } catch (e) {} }
+  if (raw) {
+    try { return JSON.parse(raw); } catch (e) { return { initialCapital: 0, startDate: '', events: [], unreadable: true }; }
+  }
   return createEmptyLiveLedger(80000);
 }
-function saveMyLiveLedger(ledger) { safeStorageSet(getMyLedgerKey(), JSON.stringify(ledger)); }
+function saveMyLiveLedger(ledger) {
+  if (!hasVipAccess()) throw new Error('请先登录有效会员账号。');
+  const checked = window.DingyingLedger.validateLedger(ledger);
+  if (!checked.ok) throw new Error(checked.issues[0]);
+  const key = getMyLedgerKey(), previous = safeStorageGet(key);
+  try {
+    if (previous) localStorage.setItem(key + '_undo', previous);
+    localStorage.setItem(key, JSON.stringify(checked.ledger));
+  } catch (e) { throw new Error('浏览器存储不可用或空间不足，本次未确认保存。请先导出备份，勿关闭页面。'); }
+  return checked.ledger;
+}
 
 /**
  * Pure Unitized-NAV & Weighted-Cost Real-Trading Accounting Engine.
  * Strictly computes live profitability from actual recorded transactions + real-time spot prices.
  */
-function computeLivePortfolioMetrics(ledger, spotMap = {}) {
-  const initCap = Math.max(Number(ledger && ledger.initialCapital) || 80000, 1);
-  const events = ((ledger && ledger.events) || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.ts || 0) - (b.ts || 0));
-
-  let cash = initCap;
-  let netInvested = initCap;
-  let units = initCap; // initial NAV = 1.0000
-  const positions = {}; // code -> { code, name, shares, totalCost, lastPrice }
-  let realizedPnl = 0;
-  let closedCount = 0;
-  let winCount = 0;
-  const closedTrades = [];
-  const navPoints = [];
-
-  if (events.length === 0) {
-    return {
-      hasTrades: false, initialCapital: initCap, netInvested: initCap, cash: initCap,
-      marketValue: 0, totalEquity: initCap, totalPnl: 0, realizedPnl: 0, unrealizedPnl: 0,
-      liveTwrPct: 0, simpleRoiPct: 0, liveNav: 1.0, maxDDPct: 0,
-      closedCount: 0, winCount: 0, winRatePct: null,
-      openPositions: [], closedTrades: [], navPoints: [], eventsCount: 0
-    };
-  }
-
-  navPoints.push({ date: ledger.startDate || events[0].date, nav: 1.0, equity: initCap });
-
-  const markEquityHistorical = () => {
-    let mv = 0;
-    Object.values(positions).forEach(p => {
-      if (p.shares > 0) mv += p.shares * p.lastPrice;
-    });
-    return cash + mv;
-  };
-
-  events.forEach(ev => {
-    const px = Number(ev.price || 0);
-    const sh = Number(ev.shares || 0);
-    const fee = Math.max(Number(ev.fee || 0), 0);
-    const code = String(ev.code || "");
-    const name = ev.name || ETF_NAMES[code] || code;
-
-    if (ev.type === "DEPOSIT") {
-      const amt = Math.max(Number(ev.amount || sh || 0), 0);
-      const eqBefore = markEquityHistorical();
-      const curNav = units > 0 ? (eqBefore / units) : 1.0;
-      cash += amt;
-      netInvested += amt;
-      units += curNav > 0 ? (amt / curNav) : amt;
-    } else if (ev.type === "WITHDRAW") {
-      const amt = Math.max(Number(ev.amount || sh || 0), 0);
-      const eqBefore = markEquityHistorical();
-      const curNav = units > 0 ? (eqBefore / units) : 1.0;
-      cash -= amt;
-      netInvested -= amt;
-      units = Math.max(1, units - (curNav > 0 ? (amt / curNav) : amt));
-    } else if (ev.type === "BUY" && code && px > 0 && sh > 0) {
-      const cost = px * sh + fee;
-      cash -= cost;
-      if (!positions[code]) positions[code] = { code, name, shares: 0, totalCost: 0, lastPrice: px };
-      positions[code].shares += sh;
-      positions[code].totalCost += cost;
-      positions[code].lastPrice = px;
-    } else if (ev.type === "SELL" && code && px > 0 && sh > 0) {
-      const proceeds = px * sh - fee;
-      cash += proceeds;
-      const p = positions[code];
-      let soldBasis = 0;
-      if (p && p.shares > 0) {
-        const sellRatio = Math.min(1, sh / p.shares);
-        soldBasis = p.totalCost * sellRatio;
-        p.shares = Math.max(0, p.shares - sh);
-        p.totalCost = Math.max(0, p.totalCost - soldBasis);
-        p.lastPrice = px;
-      } else {
-        const refBuy = Number(ev.refCostPrice || px);
-        soldBasis = refBuy * sh;
-      }
-      const pnl = proceeds - soldBasis;
-      const retPct = soldBasis > 0 ? (pnl / soldBasis) * 100 : 0;
-      realizedPnl += pnl;
-      closedCount++;
-      if (pnl > 0) winCount++;
-      closedTrades.push({ date: ev.date, code, name, sellPrice: px, shares: sh, proceeds, costBasis: soldBasis, pnl, retPct });
-    }
-
-    // Point-in-time valuation right after event using event prices as mark
-    let eqStep = cash;
-    Object.values(positions).forEach(p => { if (p.shares > 0) eqStep += p.shares * p.lastPrice; });
-    const navStep = units > 0 ? eqStep / units : 1.0;
-    navPoints.push({ date: ev.date, nav: navStep, equity: eqStep });
-  });
-
-  // Final Live Valuation using live real-time spotMap!
-  let marketValue = 0;
-  let openCostTotal = 0;
-  const openPositions = [];
-  Object.values(positions).forEach(p => {
-    if (p.shares > 0) {
-      const curPx = (spotMap[p.code] && spotMap[p.code] > 0) ? spotMap[p.code] : p.lastPrice;
-      const mv = p.shares * curPx;
-      const avgCost = p.totalCost / p.shares;
-      const uPnl = mv - p.totalCost;
-      const uPct = p.totalCost > 0 ? (uPnl / p.totalCost) * 100 : 0;
-      marketValue += mv;
-      openCostTotal += p.totalCost;
-      openPositions.push({ code: p.code, name: p.name, shares: p.shares, avgCost, curPrice: curPx, marketValue: mv, unrealizedPnl: uPnl, unrealizedPct: uPct });
-    }
-  });
-
-  const totalEquity = cash + marketValue;
-  const unrealizedPnl = marketValue - openCostTotal;
-  const totalPnl = totalEquity - netInvested;
-  const simpleRoiPct = netInvested > 0 ? (totalPnl / netInvested) * 100 : 0;
-  const liveNav = units > 0 ? (totalEquity / units) : 1.0;
-  const liveTwrPct = (liveNav - 1.0) * 100;
-
-  navPoints.push({ date: todayIsoBj() + "(实时)", nav: liveNav, equity: totalEquity });
-
-  let peakNav = 0, maxDD = 0;
-  navPoints.forEach(pt => {
-    if (pt.nav > peakNav) peakNav = pt.nav;
-    const dd = peakNav > 0 ? (peakNav - pt.nav) / peakNav : 0;
-    if (dd > maxDD) maxDD = dd;
-  });
-
-  return {
-    hasTrades: true,
-    initialCapital: initCap,
-    netInvested,
-    cash,
-    marketValue,
-    totalEquity,
-    totalPnl,
-    realizedPnl,
-    unrealizedPnl,
-    liveTwrPct,
-    simpleRoiPct,
-    liveNav,
-    maxDDPct: maxDD * 100,
-    closedCount,
-    winCount,
-    winRatePct: closedCount > 0 ? (winCount / closedCount) * 100 : null,
-    openPositions,
-    closedTrades,
-    navPoints,
-    eventsCount: events.length
-  };
+function computeLivePortfolioMetrics(ledger, spotMap = {}, options = {}) {
+  return window.DingyingLedger.computeLedgerMetrics(ledger, spotMap, options);
 }
 
 function renderLiveSvgChart(svgId, tipId, navPoints) {
@@ -1522,7 +1399,7 @@ function renderLiveSvgChart(svgId, tipId, navPoints) {
     const pt = navPoints[idx], ret = (pt.nav - 1.0) * 100;
     const hl = document.getElementById(`${svgId}_hl`);
     if (hl) { hl.setAttribute("x1", mapX(idx)); hl.setAttribute("x2", mapX(idx)); hl.style.display = "block"; }
-    tip.innerHTML = `<strong>${escapeHtml(pt.date)}</strong><br>实盘盈利率：<strong style="color:${ret >= 0 ? '#fca5a5' : '#6ee7b7'}">${ret >= 0 ? '+' : ''}${ret.toFixed(2)}%</strong><br>净值：${pt.nav.toFixed(4)} · 总资产 ¥${Math.round(pt.equity).toLocaleString("zh-CN")}`;
+    tip.innerHTML = `<strong>${escapeHtml(pt.date)}</strong><br>采样点净值收益：<strong style="color:${ret >= 0 ? '#fca5a5' : '#6ee7b7'}">${ret >= 0 ? '+' : ''}${ret.toFixed(2)}%</strong><br>净值：${pt.nav.toFixed(4)} · 总资产 ¥${Math.round(pt.equity).toLocaleString("zh-CN")}`;
     tip.style.display = "block";
     const px = ((mapX(idx) / W) * r.width);
     tip.style.left = Math.min(Math.max(px + 10, 6), Math.max(r.width - 205, 6)) + "px";
@@ -1542,116 +1419,11 @@ function fmtSignedMoney(v) {
 }
 
 function renderPublicLiveOverview() {
-  const kpiBox = document.getElementById("publicLiveKpis");
-  const chartSec = document.getElementById("publicLiveChartSection");
-  const ledgerView = document.getElementById("publicLiveLedgerView");
-  const ledger = loadPublicLiveLedger();
-  const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
-
-  const twrStr = m.hasTrades ? `${m.liveTwrPct >= 0 ? "+" : ""}${m.liveTwrPct.toFixed(2)}%` : "—";
-  const pnlStr = m.hasTrades ? fmtSignedMoney(m.totalPnl) : "—";
-  const winStr = m.winRatePct !== null ? `${m.winRatePct.toFixed(1)}%` : (m.hasTrades ? "待平仓" : "暂无数据");
-  const winSampleNote = m.closedCount > 0
-    ? `样本 n=${m.closedCount}：胜率只描述已平仓记录，不代表未来${m.closedCount < 5 ? "；样本较少，不能判断稳定性" : ""}`
-    : (m.hasTrades ? "当前尚无已平仓样本，暂不计算胜率" : "暂无成交与平仓数据");
-  const ddStr  = m.hasTrades ? `-${m.maxDDPct.toFixed(2)}%` : "—";
-  const emptyCls = v => (v === "—" ? " kpi-dash" : (v === "暂无数据" ? " kpi-empty" : ""));
-  // 回撤越大越该显眼警示，而不是固定展示为"安全色"；阈值仅用于视觉提示，不参与任何交易判断。
-  const ddKpiCls = !m.hasTrades ? "" : (m.maxDDPct >= 20 ? "red" : (m.maxDDPct >= 10 ? "amber" : "green"));
-
-  kpiBox.innerHTML = `
-    <div class="kpi ${m.hasTrades ? (m.liveTwrPct >= 0 ? 'red' : 'green') : ''}">
-      <div class="kpi-top"><span class="kpi-label">实盘累计盈利率 (净值法)</span><span class="pill pill-ok">纯实盘</span></div>
-      <div class="kpi-val${m.hasTrades ? (m.liveTwrPct >= 0 ? ' up' : ' down') : emptyCls(twrStr)}">${twrStr}</div>
-      <div class="kpi-sub">${m.hasTrades ? `当前净值 ${m.liveNav.toFixed(4)} · 实时同步盘口` : "尚无真实成交记录 · 首笔成交后开始统计"}</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-top"><span class="kpi-label">累计实盘盈亏</span></div>
-      <div class="kpi-val${m.hasTrades ? (m.totalPnl >= 0 ? ' up' : ' down') : emptyCls(pnlStr)}">${pnlStr}</div>
-      <div class="kpi-sub">${m.hasTrades ? `总资产 ¥${Math.round(m.totalEquity).toLocaleString("zh-CN")} / 净投入 ¥${Math.round(m.netInvested).toLocaleString("zh-CN")}` : `尚未产生实盘流水 · 账本基准本金 ¥${Math.round(m.initialCapital).toLocaleString("zh-CN")}`}</div>
-    </div>
-    <div class="kpi amber">
-      <div class="kpi-top"><span class="kpi-label">已平仓交易胜率</span><span class="pill pill-warn">${m.closedCount > 0 ? `样本 n=${m.closedCount}` : "无平仓样本"}</span></div>
-      <div class="kpi-val${emptyCls(winStr)}">${winStr}</div>
-      <div class="kpi-sub">${m.closedCount > 0 ? `盈利 ${m.winCount} / ${m.closedCount} 笔 · ${winSampleNote}` : (m.hasTrades ? `当前流水 ${m.eventsCount} 笔 · ${winSampleNote}` : winSampleNote)}</div>
-    </div>
-    <div class="kpi ${ddKpiCls}">
-      <div class="kpi-top"><span class="kpi-label">实盘最大回撤 / 启动日</span></div>
-      <div class="kpi-val${ddKpiCls === 'red' ? ' up' : (ddKpiCls === 'amber' ? ' kpi-val-warn' : '')}${emptyCls(ddStr)}">${ddStr}</div>
-      <div class="kpi-sub">${m.hasTrades ? `实盘起算日：${escapeHtml(ledger.startDate || todayIsoBj())}` : "首笔真实成交后开始统计"}</div>
-    </div>`;
-
-  if (!m.hasTrades) {
-    chartSec.innerHTML = `
-      <div class="empty-live">
-        <div style="font-size:15.5px;font-weight:800;margin-bottom:6px;"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 暂无可验证的公开实盘成交</div>
-        <div style="font-size:13px;color:var(--muted);max-width:680px;margin:0 auto;">
-          这里仅在录入真实券商成交回报后显示实盘表现；<strong>不以系统建议、模拟回测或未成交委托代替真实业绩</strong>。<br>
-          管理员应在后台依据券商回报逐笔录入成交价、数量与费用。完成首笔真实成交记录后，才开始展示实盘净值曲线。
-        </div>
-      </div>`;
-    ledgerView.innerHTML = `
-      <div class="rule-box" style="border-left-color:#64748b;background:rgba(255,255,255,0.04);">
-        <h4>暂无已核验的实盘平仓交割</h4>
-        <p>首页仅展示真实买卖与出入金核算的实盘记录；首笔实盘买入与卖出平仓后，此处会自动列出每笔成交日期、标的与真实收益率。</p>
-      </div>
-      <div class="kv"><span>当前账户实盘起始日</span><strong>${escapeHtml(ledger.startDate || todayIsoBj())}</strong></div>
-      <div class="kv"><span>账本基准本金</span><strong>¥${Math.round(ledger.initialCapital).toLocaleString("zh-CN")}</strong></div>
-      <div class="kv"><span>个人独立实盘台账</span><strong>VIP 登录后可在第 2 页独立记账</strong></div>`;
-  } else {
-    chartSec.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-        <strong style="font-size:13.5px;"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 实盘真实净值收益率曲线（已剔除出入金影响 · 移动/轻触看明细）</strong>
-        <span style="font-size:12px;color:var(--muted);">已落袋盈亏：${m.realizedPnl >= 0 ? "+" : ""}¥${Math.round(m.realizedPnl).toLocaleString()} · 在手浮盈：${m.unrealizedPnl >= 0 ? "+" : ""}¥${Math.round(m.unrealizedPnl).toLocaleString()}</span>
-      </div>
-      <div class="chart-wrap"><svg id="publicLiveSvg" class="chart-svg" viewBox="0 0 960 260"></svg><div id="publicLiveTip" class="tooltip-box"></div></div><div class="chart-scroll-hint">⇄ 左右滑动查看完整曲线</div>`;
-    renderLiveSvgChart("publicLiveSvg", "publicLiveTip", m.navPoints);
-
-    const openHtml = m.openPositions.length ? m.openPositions.map(p => {
-      const showDetail = hasVipAccess();
-      return `<div class="kv"><span>当前持仓 (${showDetail ? `${escapeHtml(p.code)} ${escapeHtml(p.name)}` : '<i class="fa-solid fa-lock" aria-hidden="true"></i> VIP解锁可见持仓代码'})</span><strong class="${p.unrealizedPct >= 0 ? 'up' : 'down'}">${p.unrealizedPct >= 0 ? '+' : ''}${p.unrealizedPct.toFixed(2)}%</strong></div>`;
-    }).join("") : `<div class="kv"><span>当前持仓状态</span><strong>空仓现金等待周五信号</strong></div>`;
-
-    const closedSlice = m.closedTrades.slice().reverse().slice(0, 8);
-    const closedRows = closedSlice.length
-      ? closedSlice.map(t =>
-          `<tr><td>${escapeHtml(t.date)}</td><td><strong>${escapeHtml(t.code)}</strong> ${escapeHtml(t.name)}</td><td>¥${t.sellPrice.toFixed(3)}</td><td class="col-gap"><strong class="${t.pnl >= 0 ? 'up' : 'down'}">${t.retPct >= 0 ? '+' : ''}${t.retPct.toFixed(2)}%</strong></td></tr>`
-        ).join("")
-      : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">当前在手持有中，暂未平仓完结</td></tr>`;
-    const closedMob = closedSlice.length
-      ? closedSlice.map(t =>
-          `<div class="etf-mcard"><div class="etf-mcard-top"><strong>${escapeHtml(t.code)} ${escapeHtml(t.name)}</strong><strong class="${t.pnl >= 0 ? 'up' : 'down'}">${t.retPct >= 0 ? '+' : ''}${t.retPct.toFixed(2)}%</strong></div><div style="font-size:12px;color:var(--muted);">平仓日：${escapeHtml(t.date)} · 卖出价 ¥${t.sellPrice.toFixed(3)}</div></div>`
-        ).join("")
-      : `<div style="font-size:12.5px;color:var(--muted);padding:8px 0;">当前在手持有中，暂未平仓完结</div>`;
-
-    ledgerView.innerHTML = openHtml
-      + `<div class="desktop-table-wrap" style="margin-top:8px;"><table><thead><tr><th>平仓日</th><th>ETF</th><th>卖出价</th><th>实盘收益率</th></tr></thead><tbody>${closedRows}</tbody></table></div>`
-      + `<div class="mobile-cards-wrap" style="margin-top:8px;">${closedMob}</div>`;
-  }
+  renderPublicOverviewV2();
 }
 
 async function refreshPublicLiveValuation(silent = false) {
-  const btn = document.getElementById("btnPublicLiveSpot");
-  const st = document.getElementById("publicSpotStatus");
-  if (btn) { btn.disabled = true; btn.textContent = "⏳ 同步盘口..."; }
-  try {
-    const spotMap = await fetchLiveSpotMap();
-    let cnt = 0;
-    Object.keys(spotMap).forEach(c => {
-      if (spotMap[c] && spotMap[c].price > 0) {
-        liveSpotPrices[c] = spotMap[c].price;
-        if (spotMap[c].timeStr > liveSpotStamp) liveSpotStamp = spotMap[c].timeStr;
-        cnt++;
-      }
-    });
-    if (st) { st.textContent = cnt > 0 ? `✅ 已同步 ${liveSpotStamp || todayIsoBj()}` : "⚠️ 使用记录成交价"; st.classList.toggle("ok", cnt > 0); }
-    renderPublicLiveOverview();
-    if (hasVipAccess()) renderMyLiveDashboard();
-  } catch (e) {
-    if (!silent && st) { st.textContent = "⚠️ 当前沙盒禁网，GitHub Pages 自动联网"; st.classList.remove("ok"); }
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = "🔄 刷新实时盘口重算盈利率"; }
-  }
+  return refreshPublicValuationV2(silent);
 }
 
 // =========================================================================
@@ -1673,119 +1445,31 @@ function onMyEvTypeChange() {
 }
 
 function submitMyLedgerEvent() {
-  if (!hasVipAccess()) return;
-  const t = document.getElementById("myEvType").value;
-  const dt = document.getElementById("myEvDate").value || todayIsoBj();
-  const code = document.getElementById("myEvCode").value;
-  const px = parseFloat(document.getElementById("myEvPrice").value) || 0;
-  const sh = parseFloat(document.getElementById("myEvShares").value) || 0;
-  const fee = Math.max(parseFloat(document.getElementById("myEvFee").value) || 0, 0);
-  const ledger = loadMyLiveLedger();
-
-  if (t === "INIT") {
-    if (sh <= 0) { alert("请输入有效的初始本金"); return; }
-    ledger.initialCapital = sh;
-    ledger.startDate = dt;
-  } else if (t === "DEPOSIT" || t === "WITHDRAW") {
-    if (sh <= 0) { alert("请输入金额"); return; }
-    ledger.events.push({ id: randHex(8), ts: Date.now(), date: dt, type: t, amount: sh, fee: 0 });
-  } else {
-    if (px <= 0 || sh <= 0) { alert("请输入正确的成交价与股数"); return; }
-    ledger.events.push({ id: randHex(8), ts: Date.now(), date: dt, type: t, code, name: ETF_NAMES[code] || code, price: px, shares: sh, fee });
-  }
-  saveMyLiveLedger(ledger);
-  renderMyLiveDashboard();
+  savePersonalEventV2();
 }
 
 function clearMyLedger() {
-  if (!confirm("确定清空当前账号的个人实盘账本吗？")) return;
-  saveMyLiveLedger(createEmptyLiveLedger(parseFloat(document.getElementById("capital").value) || 80000));
-  renderMyLiveDashboard();
+  clearPersonalLedgerV2();
 }
 
 function renderMyLiveDashboard() {
-  if (!hasVipAccess()) return;
-  const ledger = loadMyLiveLedger();
-  const spotMap = Object.assign({}, liveSpotPrices);
-  const m = computeLivePortfolioMetrics(ledger, spotMap);
-
-  const kpiBox = document.getElementById("myLiveKpis");
-  const listBox = document.getElementById("myLiveChartAndList");
-  if (!kpiBox || !listBox) return;
-
-  kpiBox.innerHTML = `
-    <div class="kpi ${m.hasTrades ? (m.liveTwrPct >= 0 ? 'red' : 'green') : ''}">
-      <div class="kpi-top"><span class="kpi-label">我的实盘累计盈利率</span></div>
-      <div class="kpi-val${m.hasTrades ? (m.liveTwrPct >= 0 ? ' up' : ' down') : ' kpi-dash'}">${m.hasTrades ? `${m.liveTwrPct >= 0 ? "+" : ""}${m.liveTwrPct.toFixed(2)}%` : "—"}</div>
-      <div class="kpi-sub">${m.hasTrades ? `净值 ${m.liveNav.toFixed(4)} · 纯实盘核算` : "首笔真实成交后开始统计"}</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-top"><span class="kpi-label">个人累计实盘盈亏</span></div>
-      <div class="kpi-val${m.hasTrades ? (m.totalPnl >= 0 ? ' up' : ' down') : ' kpi-dash'}">${m.hasTrades ? fmtSignedMoney(m.totalPnl) : "—"}</div>
-      <div class="kpi-sub">${m.hasTrades ? `总资产 ¥${Math.round(m.totalEquity).toLocaleString()} · 可用现金 ¥${Math.round(m.cash).toLocaleString()}` : `尚未产生流水 · 账本基准本金 ¥${Math.round(m.initialCapital).toLocaleString()}`}</div>
-    </div>
-    <div class="kpi amber">
-      <div class="kpi-top"><span class="kpi-label">已落袋 / 在手浮盈</span></div>
-      <div class="kpi-val${m.hasTrades ? ' kpi-multi' : ' kpi-dash'}">${m.hasTrades ? `${fmtSignedMoney(m.realizedPnl)} / ${fmtSignedMoney(m.unrealizedPnl)}` : "—"}</div>
-      <div class="kpi-sub">${m.winRatePct !== null ? `胜率 ${m.winRatePct.toFixed(1)}% (${m.winCount}/${m.closedCount})` : (m.hasTrades ? "等待平仓结算胜率" : "首笔真实成交后开始统计")}</div>
-    </div>
-    <div class="kpi green">
-      <div class="kpi-top"><span class="kpi-label">实盘最大回撤</span></div>
-      <div class="kpi-val${m.hasTrades ? '' : ' kpi-dash'}">${m.hasTrades ? `-${m.maxDDPct.toFixed(2)}%` : "—"}</div>
-      <div class="kpi-sub">${m.hasTrades ? `本金 ¥${Math.round(m.netInvested).toLocaleString()} · 共 ${m.eventsCount} 笔流水` : "录入实际流水后开始统计"}</div>
-    </div>`;
-
-  if (!m.hasTrades) {
-    listBox.innerHTML = `<div style="font-size:13px;color:var(--muted);">暂无个人实盘成交记录。券商成交后，请按第 4 步填写实际成交价、股数和手续费；本账本不会把系统参考价自动当成成交价。</div>`;
-    return;
-  }
-
-  let html = `<div class="my-chart-block"><div class="my-chart-cap"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 我的实盘净值收益率曲线（已剔除出入金影响）</div><div class="chart-wrap" style="margin-bottom:10px;"><svg id="myLiveSvg" class="chart-svg" viewBox="0 0 960 230"></svg><div id="myLiveTip" class="tooltip-box"></div></div><div class="chart-scroll-hint">⇄ 左右滑动查看完整曲线</div></div>`;
-  if (m.openPositions.length) {
-    html += `<div style="margin-bottom:10px;">` + m.openPositions.map(p =>
-      `<div class="kv"><span>当前持仓：<strong>${p.code} ${p.name}</strong> (${p.shares.toLocaleString()}股 · 成本 ¥${p.avgCost.toFixed(3)})</span><strong class="${p.unrealizedPct >= 0 ? 'up' : 'down'}">现价 ¥${p.curPrice.toFixed(3)} (${p.unrealizedPct >= 0 ? '+' : ''}${p.unrealizedPct.toFixed(2)}% · ${fmtSignedMoney(p.unrealizedPnl)})</strong></div>`
-    ).join("") + `</div>`;
-  }
-  const evSlice = ledger.events.slice().reverse().slice(0, 10);
-  const evRows = evSlice.map(ev => {
-    const lbl = ev.type === "BUY" ? `<span class="pill pill-no">买入</span>` : ev.type === "SELL" ? `<span class="pill pill-ok">卖出</span>` : ev.type === "DEPOSIT" ? `<span class="pill pill-top">入金</span>` : `<span class="pill pill-warn">出金</span>`;
-    const desc = (ev.type === "DEPOSIT" || ev.type === "WITHDRAW") ? `¥${Number(ev.amount).toLocaleString()}` : `${ev.code} ${ev.name} · ¥${Number(ev.price).toFixed(3)} × ${Number(ev.shares).toLocaleString()}股`;
-    return `<tr><td>${ev.date}</td><td>${lbl}</td><td>${desc}</td><td><button class="chip-btn" onclick="deleteMyLedgerEvent('${ev.id}')">删</button></td></tr>`;
-  }).join("");
-  const evMob = evSlice.map(ev => {
-    const lbl = ev.type === "BUY" ? `<span class="pill pill-no">买入</span>` : ev.type === "SELL" ? `<span class="pill pill-ok">卖出</span>` : ev.type === "DEPOSIT" ? `<span class="pill pill-top">入金</span>` : `<span class="pill pill-warn">出金</span>`;
-    const desc = (ev.type === "DEPOSIT" || ev.type === "WITHDRAW") ? `金额 ¥${Number(ev.amount).toLocaleString()}` : `${ev.code} ${ev.name} · ¥${Number(ev.price).toFixed(3)} × ${Number(ev.shares).toLocaleString()}股`;
-    return `<div class="etf-mcard"><div class="etf-mcard-top"><span>${lbl} <strong style="margin-left:4px;">${ev.date}</strong></span><button class="chip-btn" onclick="deleteMyLedgerEvent('${ev.id}')">删除</button></div><div style="font-size:12.5px;color:var(--ink-2);">${desc}</div></div>`;
-  }).join("");
-  html += `<div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>动作</th><th>成交明细</th><th>操作</th></tr></thead><tbody>${evRows}</tbody></table></div>`;
-  html += `<div class="mobile-cards-wrap">${evMob}</div>`;
-  listBox.innerHTML = html;
-  renderLiveSvgChart("myLiveSvg", "myLiveTip", m.navPoints);
+  if (hasVipAccess()) renderPersonalLedgerV2();
 }
 
 function deleteMyLedgerEvent(id) {
-  const ledger = loadMyLiveLedger();
-  ledger.events = ledger.events.filter(e => e.id !== id);
-  saveMyLiveLedger(ledger);
-  renderMyLiveDashboard();
+  deletePersonalEventV2(id);
 }
 
 // =========================================================================
 // 7. CALENDAR BANNER (UTC+8)
 // =========================================================================
 function getBeijingCalendarInfo(nowDate = new Date()) {
-  const utcMs = nowDate.getTime() + nowDate.getTimezoneOffset() * 60000;
-  const bj = new Date(utcMs + 8 * 3600000);
-  const wd = bj.getDay(), hh = bj.getHours(), mm = bj.getMinutes(), mins = hh * 60 + mm;
-  const wdNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-  const dtStr = `${bj.getFullYear()}-${String(bj.getMonth() + 1).padStart(2, "0")}-${String(bj.getDate()).padStart(2, "0")} ${wdNames[wd]} ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
-  if (wd === 5) {
-    if (mins >= 875 && mins <= 905) return { cls: "fri", title: `<i class="fa-solid fa-bell" aria-hidden="true"></i> 周五计划核对时段（北京时间 ${dtStr}）`, desc: "先刷新行情，再核对本周计划；是否委托由你决定。这个时间提醒不是买卖指令。" };
-    if (mins < 875) return { cls: "fri", title: `<i class="fa-solid fa-calendar" aria-hidden="true"></i> 周五计划日（${dtStr} · 14:40 后再核对）`, desc: "建议在尾盘核对数据和计划；不要仅凭时间提示下单。" };
-    return { cls: "fri", title: `<i class="fa-solid fa-circle-check" aria-hidden="true"></i> 周五收盘后（${dtStr}）`, desc: "如果今天有实际成交，请按券商回报录入；未成交不要记录计划数量。" };
-  }
-  if (wd === 0 || wd === 6) return { cls: "wknd", title: `<i class="fa-solid fa-calendar" aria-hidden="true"></i> 周末复盘时段（北京时间 ${dtStr}）`, desc: "可以查看账本和准备下周计划；节假日及特殊交易安排请以交易所实际日历为准。" };
-  return { cls: "obs", title: `<i class="fa-solid fa-eye" aria-hidden="true"></i> 今日 ${wdNames[wd]} · 计划观察日（${dtStr}）`, desc: "常规提醒按星期显示，不读取交易所临时休市安排；如遇节假日或特殊交易日，请先核对官方交易日历。" };
+  const date = window.DingyingLedger.beijingDate(nowDate), wd = new Date(date + 'T00:00:00Z').getUTCDay();
+  const stamp = formatBjTime(nowDate.getTime()), names = ['周日','周一','周二','周三','周四','周五','周六'];
+  const desc = '按星期的例行提醒，尚未接入交易所休市日历。实时观察参考不等于正式周收盘计划；执行日请按既定规则与官方日历核对。';
+  if (wd === 0 || wd === 6) return { cls: 'wknd', title: `${names[wd]} · 复盘与记录（北京时间 ${stamp}）`, desc };
+  if (wd === 5) return { cls: 'fri', title: `周五 · 留意收盘数据核对（北京时间 ${stamp}）`, desc };
+  return { cls: 'obs', title: `${names[wd]} · 例行观察（北京时间 ${stamp}）`, desc };
 }
 
 function renderCalendarBanners() {
@@ -1806,7 +1490,7 @@ const POOL_PRESETS = {
   A7:  ["510300", "510500", "159915", "588000", "510880", "512480", "518880"]
 };
 
-let latestMarketBars = {}, latestDecisionSummary = null;
+let latestMarketBars = {}, latestMarketMeta = {}, latestDecisionSummary = null;
 let refSeries = { v4: true, v4m: true, v4v: true, hs300: true }, refLogScale = false;
 let currentTab = "overview", adminSearchText = "", adminFilterMode = "all";
 
@@ -1820,31 +1504,7 @@ function getUserStateKey() {
 }
 
 function loadUserTradingState() {
-  if (!hasVipAccess()) return;
-  const stateKey = getUserStateKey();
-  const saved = safeStorageGet(stateKey);
-  const rolloutKey = stateKey + "_engine_rollout_v4m_g7m_20261201b";
-  const needsEngineRollout = safeStorageGet(rolloutKey) !== "done";
-  if (saved) {
-    try {
-      const obj = JSON.parse(saved);
-      if (obj.capital) document.getElementById("capital").value = obj.capital;
-      if (!needsEngineRollout && obj.poolType) document.getElementById("poolType").value = obj.poolType;
-      if (!needsEngineRollout) {
-        if (obj.stratMode === "raw_ma30") obj.stratMode = "v4_basic";
-        if (obj.stratMode && ["v4_flagship","v4_volctrl","v4_basic"].includes(obj.stratMode)) document.getElementById("stratMode").value = obj.stratMode;
-      }
-      if (obj.curHold) document.getElementById("curHold").value = obj.curHold;
-      if (obj.commRate !== undefined) document.getElementById("commRate").value = obj.commRate;
-      if (obj.minComm !== undefined) document.getElementById("minComm").value = obj.minComm;
-      if (obj.skipQdii !== undefined) document.getElementById("skipQdii").checked = !!obj.skipQdii;
-    } catch (e) {}
-  }
-  if (needsEngineRollout) {
-    document.getElementById("stratMode").value = "v4_flagship";
-    document.getElementById("poolType").value = "G7M";
-    safeStorageSet(rolloutKey, "done");
-  }
+  restoreTradingStateV2();
 }
 
 function saveUserTradingState() {
@@ -1868,20 +1528,15 @@ function setStatus(htmlMsg, type = "info") {
 }
 function setCapital(val) { document.getElementById("capital").value = val; recalc(false); }
 function updateActiveEngineNotice() {
-  const el = document.getElementById("activeEngineNotice");
-  const modeEl = document.getElementById("stratMode"), poolEl = document.getElementById("poolType");
-  if (!el || !modeEl || !poolEl) return;
-  const modes = { v4_flagship: "V4 标准评分（标准版）", v4_volctrl: "V4 风险控制优先变体", v4_basic: "V4 基础动量参考" };
-  const pools = { G6: "G6 常用 6 类 ETF（含纳指）", G7M: "G7M 常用 ETF + 医药 ETF", A7: "A7 A 股 ETF + 黄金（不含纳指）" };
-  const mode = modeEl.value, pool = poolEl.value;
-  const isRecommended = mode === "v4_flagship" && pool === "G7M";
-  el.innerHTML = `<strong>当前使用：</strong>${modes[mode] || "V4 策略"}（算法版本 V4） + ${pools[pool] || "当前候选池"}。<br><strong>回测推荐：</strong>V4 标准评分 + G7M（医药增强版）；截至 2026-12-01 的本次历史比较中总收益最高。${isRecommended ? "当前配置与回测推荐一致。" : "当前配置与回测推荐不同；如需采用推荐配置，请手动选择标准版与 G7M。"} 历史表现不代表未来收益.`;
+  updateStrategyNoticeV2();
 }
 function onPoolChange() { recalc(true); }
 
 function resetDefaultData() {
   if (!hasVipAccess()) return;
-  latestMarketBars = {};
+  marketRequestId++; latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
+  const button = document.getElementById('btnLiveFetch'); button.disabled = false; button.textContent = '刷新行情';
+  renderMyLiveDashboard(); renderPublicLiveOverview();
   recalc(true);
   document.getElementById("step1Num").className = "step-num";
   document.getElementById("stripData").textContent = "尚未刷新";
@@ -1890,51 +1545,15 @@ function resetDefaultData() {
 
 let decisionRefreshTimer = 0, decisionRequestId = 0;
 function recalc() {
-  if (!hasVipAccess()) return;
-  saveUserTradingState();
-  updateActiveEngineNotice();
-  if (!Object.keys(latestMarketBars || {}).length) {
-    clearTimeout(decisionRefreshTimer);
-    decisionRequestId++;
-    latestDecisionSummary = null;
-    const action = document.getElementById("stripAction");
-    if (action) { action.textContent = "等待行情更新"; action.className = "strip-val"; }
-    const box = document.getElementById("decisionBox");
-    if (box) box.innerHTML = `<div class="alert alert-warn">请先完成第 1 步并确认行情刷新成功。本轮行情未就绪，不生成也不沿用旧计划。</div>`;
-    return;
-  }
-  const requestId = ++decisionRequestId;
-  clearTimeout(decisionRefreshTimer);
-  decisionRefreshTimer = setTimeout(async () => {
-    const box = document.getElementById("decisionBox");
-    if (box && !latestDecisionSummary) box.innerHTML = `<div class="alert alert-info">正在向服务器获取操作建议…</div>`;
-    const requestBody = {
-      capital: document.getElementById("capital").value,
-      mode: document.getElementById("stratMode").value,
-      currentHold: document.getElementById("curHold").value,
-      poolType: document.getElementById("poolType").value,
-      commRate: document.getElementById("commRate").value,
-      minComm: document.getElementById("minComm").value,
-      skipQdii: document.getElementById("skipQdii").checked,
-      date: todayIsoBj(),
-      marketBars: latestMarketBars
-    };
-    try {
-      const result = await apiRequest("/api/decision", { method: "POST", body: JSON.stringify(requestBody) });
-      if (requestId !== decisionRequestId) return;
-      renderServerDecision(result.decision);
-    } catch (err) {
-      if (requestId !== decisionRequestId) return;
-      latestDecisionSummary = null;
-      document.getElementById("stripAction").textContent = "等待服务器建议";
-      if (box) box.innerHTML = `<div class="alert alert-warn">暂时无法取得操作建议：${escapeHtml(err.message || "服务器请求失败")}。请稍后重试或刷新行情。</div>`;
-    }
-  }, 180);
+  queueDecisionV2();
 }
 
 function renderServerDecision(decision) {
-  if (!decision) return;
-  latestDecisionSummary = decision.summary || null;
+  if (!decision || decision.schemaVersion !== 2 || !decision.context || !Number.isFinite(decision.summary?.expiresAt)) throw new Error('服务版本不匹配，请先部署配套 Worker 再刷新页面。');
+  if (decision.summary.expiresAt <= Date.now()) throw new Error('参考结果已过期，请重新刷新行情。');
+  latestDecisionSummary = decision.summary;
+  setPlanCopyEnabled(decision.summary.copyable === true);
+  renderDecisionStatus(decision);
   const box = document.getElementById("decisionBox");
   const stripHold = document.getElementById("stripHold"), stripAction = document.getElementById("stripAction");
   if (stripHold) stripHold.textContent = decision.currentName || "-";
@@ -1948,11 +1567,11 @@ function renderServerDecision(decision) {
   let cards = "";
   if (decision.hold) {
     const h = decision.hold;
-    cards += `<div class="exec-card keep"><span class="exec-tag tag-keep">继续持有</span><div class="exec-etf">${escapeHtml(h.code)} ${escapeHtml(h.name)}</div>${kv("操作建议", "本周保持当前持仓")}${kv("参考现价", `¥${Number(h.price || 0).toFixed(3)}`)}${kv("后续安排", "下个检查日再查看服务器建议")}</div>`;
+    cards += `<div class="exec-card keep"><span class="exec-tag tag-keep">继续持有</span><div class="exec-etf">${escapeHtml(h.code)} ${escapeHtml(h.name)}</div>${kv("操作建议", "当前目标与已填持仓一致")}${kv("参考现价", `¥${Number(h.price || 0).toFixed(3)}`)}${kv("后续安排", "下个检查日再查看服务器建议")}</div>`;
   }
   if (decision.sell) {
     const s = decision.sell;
-    cards += `<div class="exec-card sell"><span class="exec-tag tag-sell">14:50 处理原持仓</span><div class="exec-etf">${escapeHtml(s.code)} ${escapeHtml(s.name)}</div>${kv("建议操作", "卖出当前可用持仓")}${kv("参考现价", `¥${Number(s.price || 0).toFixed(3)}`)}${kv("资金状态", "以券商实际到账与可用情况为准")}</div>`;
+    cards += `<div class="exec-card sell"><span class="exec-tag tag-sell">核对原持仓</span><div class="exec-etf">${escapeHtml(s.code)} ${escapeHtml(s.name)}</div>${kv("建议操作", "卖出当前可用持仓")}${kv("参考现价", `¥${Number(s.price || 0).toFixed(3)}`)}${kv("资金状态", "以券商实际到账与可用情况为准")}</div>`;
   }
   for (const b of (decision.buys || [])) {
     const klass = b.kept ? "keep" : "buy", tagClass = b.kept ? "tag-keep" : "tag-buy";
@@ -1960,7 +1579,7 @@ function renderServerDecision(decision) {
     const feeNote = b.isSmallLot ? "建议金额不足整手，请自行核对" : b.lowCommission ? "佣金按当前参数估算" : "估算值，以券商为准";
     cards += `<div class="exec-card ${klass}"><span class="exec-tag ${tagClass}">${tag} · ${(Number(b.weight) * 100).toFixed(0)}%配置</span><div class="exec-etf">${escapeHtml(b.code)} ${escapeHtml(b.name)}</div>${kv("参考现价 / 委托参考", `¥${Number(b.price).toFixed(3)} / ¥${Number(b.limitPrice).toFixed(3)}`)}${kv("建议股数", `${Number(b.shares).toLocaleString()} 股`, "up")}${kv("估算金额 / 配置比例", `¥${Number(b.amount).toLocaleString("zh-CN", { maximumFractionDigits: 0 })} (${(Number(b.weight) * 100).toFixed(0)}%)`)}${kv("估算佣金", `¥${Number(b.fee).toFixed(2)} · ${feeNote}`)}</div>`;
   }
-  box.innerHTML = `<div style="font-size:11.5px;font-weight:800;color:var(--primary);">服务器建议 · ${escapeHtml(decision.modeLabel)} · 资金 ¥${Number(decision.capital).toLocaleString()}</div><div class="decision-headline">${escapeHtml(decision.headline || "操作建议已更新")}</div><div class="exec-flow">${cards}</div>`;
+  box.innerHTML = `<div class="decision-eyebrow">${escapeHtml(decision.modeLabel)} · 实时观察参考 · 资金 ¥${Number(decision.capital).toLocaleString()}</div><div class="decision-headline">${escapeHtml(decision.headline || "参考已更新")}</div><div class="plan-timestamp">行情 ${escapeHtml(formatBjTime(decision.context.marketAsOf))} · 参考有效至 ${escapeHtml(formatBjTime(decision.context.expiresAt))}</div><div class="exec-flow">${cards}</div><details class="plan-notes" open><summary>使用前核对</summary><ul>${(decision.notes || []).map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul></details>`;
 }
 
 function openMyTradeFormFromStep() {
@@ -1990,10 +1609,7 @@ function fallbackCopyTxt(txt) {
   try { document.execCommand("copy"); } catch(e) {} document.body.removeChild(ta);
 }
 function copyOrderMemo() {
-  if (!hasVipAccess() || !latestDecisionSummary) return;
-  copyTextSafe(latestDecisionSummary.memoTxt, () => {
-    const m = document.getElementById("memoMsg"); m.textContent = "✅ 今日下单指令已复制到剪贴板！"; m.style.display = "block"; setTimeout(() => m.style.display = "none", 2500);
-  });
+  return copyPlanV2();
 }
 // =========================================================================
 // 9. LIVE MARKET API (TENCENT + EASTMONEY)
@@ -2013,10 +1629,12 @@ function jsonpRequest(url, cbParamName = "cb", timeoutMs = 8000) {
 }
 
 async function fetchSingleEtfBars(code) {
+  if (window.DINGYING_CONFIG?.preview) return apiRequest(`/__preview/bars?code=${encodeURIComponent(code)}`);
   const meta = ETF_META[code];
+  if (!meta) throw new Error(`未知标的：${code}`);
   try {
     const u = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${meta.qq},day,,,45,qfq`;
-    const r = await fetch(u, { mode: "cors" });
+    const r = await fetch(u, { mode: "cors", signal: AbortSignal.timeout(10000) });
     if (r.ok) {
       const j = await r.json(), d = j && j.data && j.data[meta.qq], bars = (d && (d.qfqday || d.day)) || [];
       if (bars.length >= 30) return { src: "腾讯前复权日线", bars: bars.map(b => ({ date: String(b[0]), close: parseFloat(b[2]) })) };
@@ -2024,19 +1642,20 @@ async function fetchSingleEtfBars(code) {
   } catch (e) {}
   const emUrl = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${meta.em}&fields1=f1,f2,f3&fields2=f51,f53&klt=101&fqt=1&end=20500101&lmt=45`;
   let emJson = null;
-  try { const r = await fetch(emUrl); if (r.ok) emJson = await r.json(); } catch (e) { emJson = await jsonpRequest(emUrl, "cb"); }
+  try { const r = await fetch(emUrl, { signal: AbortSignal.timeout(10000) }); if (r.ok) emJson = await r.json(); } catch (e) { emJson = await jsonpRequest(emUrl, "cb"); }
   const klines = (emJson && emJson.data && emJson.data.klines) || [];
   if (klines.length < 30) throw new Error(`K线不足: ${code}`);
   return { src: "东财前复权日线", bars: klines.map(l => { const p = l.split(","); return { date: p[0], close: parseFloat(p[1]) }; }) };
 }
 
 async function fetchLiveSpotMap() {
+  if (window.DINGYING_CONFIG?.preview) return apiRequest('/__preview/spot');
   const map = {};
   try {
     const secids = Object.values(ETF_META).map(x => x.em).join(",");
     const u = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&fields=f12,f2,f3,f124,f297&secids=${secids}`;
     let j = null;
-    try { const r = await fetch(u); if (r.ok) j = await r.json(); } catch (e) { j = await jsonpRequest(u, "cb"); }
+    try { const r = await fetch(u, { signal: AbortSignal.timeout(10000) }); if (r.ok) j = await r.json(); } catch (e) { j = await jsonpRequest(u, "cb"); }
     ((j && j.data && j.data.diff) || []).forEach(item => {
       const px = parseFloat(item.f2), dtInt = String(item.f297 || "");
       if (!isNaN(px) && px > 0 && dtInt.length === 8) {
@@ -2059,7 +1678,7 @@ async function fetchLiveSpotMap() {
     try {
       const qList = missing.map(c => ETF_META[c].qq).join(","), qqUrl = `https://qt.gtimg.cn/q=${qList}`;
       let rawText = "";
-      try { const r = await fetch(qqUrl); if (r.ok) rawText = new TextDecoder("gbk").decode(await r.arrayBuffer()); }
+      try { const r = await fetch(qqUrl, { signal: AbortSignal.timeout(10000) }); if (r.ok) rawText = new TextDecoder("gbk").decode(await r.arrayBuffer()); }
       catch (e) {
         await new Promise((res, rej) => {
           const s = document.createElement("script"); s.src = qqUrl;
@@ -2086,74 +1705,7 @@ async function fetchLiveSpotMap() {
 }
 
 async function fetchLiveMarketData(silentOnFail = false) {
-  if (!hasVipAccess()) return;
-  const btn = document.getElementById("btnLiveFetch");
-  const oldTxt = btn.textContent; btn.textContent = "⏳ 正在拉取实时行情..."; btn.disabled = true;
-  // Drop old quotes before a refresh; if providers fail, never keep showing an unlabeled stale price.
-  liveSpotPrices = {};
-  liveSpotStamp = "";
-  latestMarketBars = {};
-  clearTimeout(decisionRefreshTimer);
-  decisionRequestId++;
-  latestDecisionSummary = null;
-  const decisionBox = document.getElementById("decisionBox");
-  if (decisionBox) decisionBox.innerHTML = `<div class="alert alert-info">行情正在刷新；刷新完成前不沿用旧建议。</div>`;
-  try {
-    const codes = Object.keys(ETF_META);
-    const [klineResults, spotMap] = await Promise.all([
-      Promise.all(codes.map(c => fetchSingleEtfBars(c).then(res => ({ code: c, res })))),
-      fetchLiveSpotMap()
-    ]);
-    let latestDate = "", latestTimeStr = "", spotOk = 0;
-    const sourceCounts = {};
-    klineResults.forEach(({ code, res }) => {
-      const bars = res.bars.slice();
-      sourceCounts[res.src] = (sourceCounts[res.src] || 0) + 1;
-      const spot = spotMap[code];
-      if (spot && spot.price > 0) {
-        spotOk++;
-        liveSpotPrices[code] = spot.price;
-        if (spot.timeStr > latestTimeStr) { latestTimeStr = spot.timeStr; liveSpotStamp = spot.timeStr; }
-        const lastDt = bars[bars.length - 1].date;
-        if (spot.date > lastDt) bars.push({ date: spot.date, close: spot.price });
-        else if (spot.date === lastDt) bars[bars.length - 1].close = spot.price;
-      }
-      latestMarketBars[code] = bars.map(b => ({ date: String(b.date), close: Number(b.close) }));
-      const latest = bars[bars.length - 1];
-      if (latest && latest.date > latestDate) latestDate = latest.date;
-    });
-    renderMyLiveDashboard();
-    renderPublicLiveOverview();
-    const sourceSummary = Object.entries(sourceCounts).map(([name, count]) => `${name} ${count}/${codes.length}只`).join("；");
-    if (spotOk === codes.length) {
-      document.getElementById("step1Num").className = "step-num done";
-      document.getElementById("stripData").textContent = latestTimeStr || latestDate;
-      setStatus(`<i class="fa-solid fa-circle-check" aria-hidden="true"></i> <strong>行情已同步</strong> 北京时间：<strong>${latestTimeStr || latestDate}</strong>（日线：${sourceSummary}；实时盘口：${spotOk}/${codes.length}只）`, "ok");
-      recalc(true);
-    } else {
-      latestMarketBars = {};
-      latestDecisionSummary = null;
-      decisionRequestId++;
-      document.getElementById("step1Num").className = "step-num warn";
-      document.getElementById("stripData").textContent = `${latestDate}（部分缺失）`;
-      document.getElementById("stripAction").textContent = "行情不完整，暂不生成";
-      document.getElementById("stripAction").className = "strip-val";
-      const box = document.getElementById("decisionBox");
-      if (box) box.innerHTML = `<div class="alert alert-warn">部分实时行情缺失（${spotOk}/${codes.length}）。为避免基于不完整数据给出计划，本轮暂不生成建议；个人账本将对缺失标的按最近成交价估值。</div>`;
-      setStatus(`<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> 日线更新至 <strong>${latestDate}</strong>（${sourceSummary}），实时盘口仅 ${spotOk}/${codes.length} 只；本轮不生成计划。`, "warn");
-    }
-  } catch (err) {
-    latestMarketBars = {};
-    latestDecisionSummary = null;
-    renderMyLiveDashboard();
-    renderPublicLiveOverview();
-    const box = document.getElementById("decisionBox");
-    if (box) box.innerHTML = `<div class="alert alert-warn">行情刷新失败，本轮不提供新的服务器建议。请确认网络后重试；旧建议不会保留为可复制指令。</div>`;
-    document.getElementById("step1Num").className = "step-num warn";
-    if (!silentOnFail) setStatus(`<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> <strong>外部行情接口请求失败</strong>（${err.message}）。请检查网络或稍后重试。`, "warn");
-  } finally {
-    btn.textContent = oldTxt; btn.disabled = false;
-  }
+  return fetchMarketDataV2(silentOnFail);
 }
 
 // =========================================================================
@@ -2169,13 +1721,22 @@ function toggleRefLogScale() {
 function renderBacktestRefChart() {
   if (!hasVipAccess()) return;
   const p = ensureVipMapsLoaded();
-  const refData = p && p.backtest_ref;
   const svg = document.getElementById("refSvgChart");
-  if (!refData || !svg) return;
+  if (!svg) return;
+  const checkedRef = window.DingyingBacktest.normalizeBacktestRef(p && p.backtest_ref);
+  if (!checkedRef.ok) {
+    svg.innerHTML = '';
+    document.getElementById('refYearlyBody').innerHTML = '';
+    document.getElementById('refYearlyMobile').innerHTML = '';
+    document.getElementById('refSystemVersionNote').textContent = '历史数据暂不可展示：' + checkedRef.issues[0];
+    return;
+  }
+  const refData = checkedRef.ref;
+  updateActiveEngineNotice();
   const versionNote = document.getElementById("refSystemVersionNote");
   if (versionNote) {
     const cutoff = Array.isArray(refData.dates) && refData.dates.length ? refData.dates[refData.dates.length - 1] : "未知";
-    versionNote.textContent = `模拟算法：${refData.systemVersion || "V4"}；数据截止：${cutoff}。此为历史模拟，不是当前实盘策略收益。`;
+    versionNote.textContent = `历史版本：${refData.systemVersion}；区间 ${refData.dates[0]} 至 ${cutoff}。起始年可能不足全年，本年为截至该日累计值。此为历史模拟，不是实盘收益。`;
   }
   // 手机端按容器宽度整体放大字号与坐标轴留白，否则 11px 的 SVG 文字缩放后会缩成个位数像素
   const cssW = Math.max(svg.clientWidth || 960, 300);
@@ -2212,7 +1773,7 @@ function renderBacktestRefChart() {
   let lastYr = "";
   for (let i = 0; i < n; i++) {
     const yr = dates[i].slice(0, 4);
-    if (yr !== lastYr && ["2014","2016","2018","2020","2022","2024","2026"].includes(yr)) {
+    if (yr !== lastYr && Number(yr) % 2 === 0) {
       const x = mapX(i); html += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="#8a95ad" font-size="${F}">${yr}</text>`; lastYr = yr;
     }
   }
@@ -2255,7 +1816,7 @@ function renderBacktestRefChart() {
   if (refMob) {
     refMob.innerHTML = refData.yearly.map(r => `
       <div class="etf-mcard">
-        <div class="etf-mcard-top"><strong>${yearlyLabel(String(r.yr))} 年历史模拟</strong>${fmt(r.v4)}</div>
+        <div class="etf-mcard-top"><strong>${yearlyLabel(String(r.yr))} 年历史模拟</strong><span><small style="color:var(--muted);margin-right:6px;">标准版</small>${fmt(r.v4)}</span></div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;">
           <div><span style="color:var(--muted);display:block;">风控版</span>${fmt(r.v4v)}</div>
           <div><span style="color:var(--muted);display:block;">医药增强版</span>${fmt(r.v4m)}</div>
@@ -2271,8 +1832,17 @@ function renderBacktestRefChart() {
 function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
-function openAuthModal(mode = "login") { setAuthModalMode(mode); document.getElementById("modalFeedback").innerHTML = ""; document.getElementById("authModal").classList.add("open"); }
-function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
+function openAuthModal(mode = "login") {
+  lastAuthFocus = document.activeElement;
+  setAuthModalMode(mode); document.getElementById("modalFeedback").innerHTML = "";
+  document.getElementById("authModal").classList.add("open");
+  document.body.classList.add('modal-open');
+  setTimeout(() => document.getElementById(mode === 'register' ? 'regUser' : 'loginUser').focus(), 0);
+}
+function closeAuthModal() {
+  document.getElementById("authModal").classList.remove("open"); document.body.classList.remove('modal-open');
+  if (lastAuthFocus && document.contains(lastAuthFocus)) lastAuthFocus.focus();
+}
 function setAuthModalMode(mode) {
   mode = mode === "register" ? "register" : "login";
   ["login", "register"].forEach((m, i) => {
@@ -2319,73 +1889,29 @@ async function handleRedeemSubmit() {
   alert("当前版本由管理员在 Cloudflare D1 中开通会员资格，不再使用浏览器本地激活码。");
 }
 async function handleLogout() {
-  try { await apiRequest("/api/logout", { method: "POST", body: "{}" }); } catch (e) {}
+  const revoke = apiRequest("/api/logout", { method: "POST", body: "{}" });
   setSessionToken(null); setCurrentUser(null); decodedVipPayload = null;
-  latestMarketBars = {}; latestDecisionSummary = null;
+  marketRequestId++; latestMarketBars = {}; latestMarketMeta = {};
+  invalidateDecision('已退出登录。');
   if (currentTab === "admin") currentTab = "overview";
   refreshEntireApp(); switchTab("overview");
+  try { await revoke; } catch (e) { showToast('已退出此浏览器；服务器会话撤销暂未确认，请稍后核对。', true); }
 }
 function renderLockedBoxHtml(titleText) {
-  const u = getCurrentUser();
-  const btns = !u
-    ? `<button class="btn btn-gold" onclick="openAuthModal('login')"><i class="fa-solid fa-lock" aria-hidden="true"></i> 登录</button><button class="btn btn-success" onclick="openAuthModal('register')"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> 注册账号</button>`
-    : `<button class="btn btn-ghost" onclick="switchTab('account')"><i class="fa-solid fa-user" aria-hidden="true"></i> 查看会员状态</button>`;
-  const status = !u ? "当前状态：未登录" : `当前账号：${escapeHtml(u.username)}（${escapeHtml(getVipStatusInfo(u).label)}）`;
-  const text = u ? "你已登录，但当前没有有效会员权限。请联系管理员开通；会员状态由服务器核验。" : "你可以先浏览公开总览。登录后查看本周计划；注册账号不会自动开通会员资格。";
-  // 预览卡片的具体数字由 loadPublicBacktestSummaryTeaser() 异步从公开接口
-  // /api/public-backtest-summary 获取后填入——与「策略说明」页历史模拟数据同源，
-  // 会跟着后续回测数据更新自动变化，这里先渲染占位符，不写死具体数字。
-  const teaser = `<div class="vip-gate-grid vip-teaser-dynamic">
-    <div class="vip-blur-box">
-      <div class="vip-teaser-win-label" style="font-size:12px;color:#cbd5e1;font-weight:700;">历史模拟总收益</div>
-      <div class="vip-teaser-win-pct" style="font-size:25px;font-weight:800;color:#6ee7b7;margin-top:4px;">···</div>
-      <div class="vip-teaser-hs300-pct" style="font-size:11.5px;color:#94a3b8;margin-top:3px;">数据加载中…</div>
-    </div>
-    <div class="vip-blur-box">
-      <div style="font-size:12px;color:#cbd5e1;font-weight:700;">本周具体操作建议</div>
-      <div class="blur-mask" style="font-size:19px;font-weight:800;">●●●● ETF ●●%</div>
-      <div style="font-size:11.5px;color:#94a3b8;margin-top:6px;">开通会员后可见</div>
-    </div>
-  </div>
-  <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">历史模拟不代表实盘收益，也不保证未来表现；数据与「策略说明」页一致，可自行核对。</p>`;
-  return `<div class="vip-gate-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;"><span class="vip-tag active"><i class="fa-solid fa-crown" aria-hidden="true"></i> VIP 会员专享区</span><span style="font-size:12px;color:#cbd5e1;">${status}</span></div><h2 style="margin:0 0 6px;font-size:20px;"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${escapeHtml(titleText)}</h2><p style="margin:0;font-size:13.5px;color:#cbd5e1;">${text}</p>${teaser}<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">${btns}</div></div>`;
+  return buildMemberGate(titleText);
 }
 let publicBacktestSummaryCache = null, publicBacktestSummaryPromise = null;
 const BACKTEST_VARIANT_LABELS = { v4: "标准版", v4v: "风控版", v4m: "医药增强版" };
-async function loadPublicBacktestSummaryTeaser() {
-  // 只在页面上确实存在会员墙预览卡片时才发请求；VIP 用户看不到这些卡片，不会触发任何调用。
-  const boxes = document.querySelectorAll(".vip-teaser-dynamic");
-  if (!boxes.length) return;
-  try {
-    if (!publicBacktestSummaryCache) {
-      publicBacktestSummaryPromise = publicBacktestSummaryPromise || apiRequest("/api/public-backtest-summary", { method: "GET" });
-      const result = await publicBacktestSummaryPromise;
-      if (!result || result.ok !== true || !result.summary) throw new Error((result && result.error) || "公开摘要接口返回无效数据。");
-      publicBacktestSummaryCache = result.summary;
-    }
-    const summary = publicBacktestSummaryCache;
-    const bestKey = summary.bestKey;
-    const best = bestKey ? summary.variants[bestKey] : null;
-    const hs300 = summary.variants.hs300;
-    document.querySelectorAll(".vip-teaser-dynamic").forEach(box => {
-      const labelEl = box.querySelector(".vip-teaser-win-label");
-      const pctEl = box.querySelector(".vip-teaser-win-pct");
-      const hsEl = box.querySelector(".vip-teaser-hs300-pct");
-      if (best && labelEl) labelEl.textContent = `${BACKTEST_VARIANT_LABELS[bestKey] || bestKey}历史模拟总收益（${summary.startDate} 至 ${summary.endDate}）`;
-      if (best && pctEl) pctEl.textContent = `${best.totalReturnPct >= 0 ? "+" : ""}${best.totalReturnPct.toFixed(2)}%`;
-      if (hs300 && hsEl) hsEl.textContent = `同期沪深300基准：${hs300.totalReturnPct >= 0 ? "+" : ""}${hs300.totalReturnPct.toFixed(2)}%`;
-    });
-  } catch (e) {
-    document.querySelectorAll(".vip-teaser-dynamic").forEach(box => {
-      const pctEl = box.querySelector(".vip-teaser-win-pct");
-      const hsEl = box.querySelector(".vip-teaser-hs300-pct");
-      if (pctEl) pctEl.textContent = "暂不可用";
-      if (hsEl) hsEl.textContent = "请稍后重试或查看「策略说明」页";
-    });
-  }
+async function loadPublicBacktestSummaryTeaser(force = false) {
+  return loadSummaryV2(force);
 }
 function renderTopUserBarAndTabs() {
   const u = getCurrentUser(), isVip = hasVipAccess(u), isAdm = isAdminUser(u), bar = document.getElementById("userBar");
+  const secondary = document.getElementById('overviewSecondaryAction');
+  if (secondary) {
+    secondary.textContent = isVip ? '打开我的实盘账本' : '了解会员权益';
+    secondary.onclick = isVip ? openPersonalLedger : () => { switchTab('account'); document.getElementById('membershipInfo')?.scrollIntoView({ behavior: 'smooth' }); };
+  }
   if (!u) bar.innerHTML = `<span class="user-chip"><span class="vip-tag free">游客模式</span></span><button class="top-btn top-btn-white" onclick="openAuthModal('login')">登录</button><button class="top-btn top-btn-gold" onclick="openAuthModal('register')">注册</button>`;
   else {
     const info = getVipStatusInfo(u), tag = isAdm ? `<i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 管理员` : isVip ? `<i class="fa-solid fa-crown" aria-hidden="true"></i> VIP · 剩${info.daysLeft}天` : "普通账号";
@@ -2398,7 +1924,7 @@ function renderTopUserBarAndTabs() {
   document.getElementById("mobileNav").classList.toggle("admin-mode", isAdm);
   const teaser = document.getElementById("vipTeaserBanner");
   if (!isVip) teaser.innerHTML = renderLockedBoxHtml("查看会员专享的本周计划和策略说明");
-  else teaser.innerHTML = `<div class="alert alert-ok" style="margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;"><div><i class="fa-solid fa-crown" aria-hidden="true"></i> <strong>VIP 权限有效</strong>（${escapeHtml(u.username)} · ${escapeHtml(getVipStatusInfo(u).expText)}）</div><button class="btn btn-primary btn-sm" onclick="switchTab('calc')"><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> 进入 V4 操作台 →</button></div>`;
+  else teaser.innerHTML = `<div class="alert alert-ok" style="margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;"><div><i class="fa-solid fa-crown" aria-hidden="true"></i> <strong>VIP 权限有效</strong>（${escapeHtml(u.username)} · ${escapeHtml(getVipStatusInfo(u).expText)}）</div><button class="btn btn-primary btn-sm" onclick="switchTab('calc')"><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> 进入本周工作台 →</button></div>`;
 }
 function renderVipProtectedAreas() {
   const isVip = hasVipAccess();
@@ -2423,7 +1949,7 @@ function renderVipProtectedAreas() {
   document.getElementById("vipRulesBody").innerHTML = p.rules_html || "";
   loadUserTradingState(); recalc(true); renderMyLiveDashboard(); renderBacktestRefChart();
 }
-function renderAccountPanel() {
+function renderAccountPanelBase() {
   const box = document.getElementById("accountPanelBody"), u = getCurrentUser();
   if (!u) {
     box.innerHTML = `<div class="page-intro"><div><strong>账号与会员</strong><p>登录查看会员状态；注册账号不会自动开通 VIP。</p></div></div><div class="grid grid-2">
@@ -2433,17 +1959,17 @@ function renderAccountPanel() {
     return;
   }
   const info = getVipStatusInfo(u), active = hasVipAccess(u);
-  box.innerHTML = `<div class="page-intro"><div><strong>账号与会员</strong><p>会员资格由服务器确认；个人实盘账本和交易计划仍在各自页面。</p></div><div class="page-intro-actions">${active?`<button class="btn btn-primary btn-sm" onclick="switchTab('calc')">打开本周计划</button>`:`<button class="btn btn-ghost btn-sm" onclick="switchTab('calc')">查看使用资格说明</button>`}</div></div><div class="grid grid-2"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="margin:0;"><i class="fa-solid fa-user" aria-hidden="true"></i> 我的账号</h3><span class="pill ${active?'pill-gold':'pill-no'}">${escapeHtml(info.label)}</span></div><div class="kv"><span>当前用户名</span><strong>${escapeHtml(u.username)}</strong></div><div class="kv"><span>账号类型</span><strong>${u.role === "admin" ? "管理员" : "注册用户"}</strong></div><div class="kv"><span>VIP 到期时间</span><strong>${escapeHtml(info.expText)}</strong></div><div class="kv"><span>剩余有效期</span><strong>${u.role === "admin" ? "永久" : active ? info.daysLeft + " 天" : "0 天"}</strong></div><div class="card-foot-actions" style="display:flex;flex-wrap:wrap;gap:8px;">${active?`<button class="btn btn-primary" onclick="switchTab('calc')"><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> 进入实盘操作台</button>`:""}${isAdminUser(u)?`<button class="btn btn-success" onclick="switchTab('admin')"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 管理员说明</button>`:""}<button class="btn btn-ghost" onclick="handleLogout()">退出登录</button></div></div><div class="card"><h3 style="margin:0 0 10px;">会员资格说明</h3><p style="font-size:13px;color:var(--ink-2);">${active?"服务器已确认该账号有有效 VIP 权限。":"账号已登录，但尚未开通有效 VIP。请联系网站管理员。"}</p><p style="font-size:12px;color:var(--muted);">会员有效期由服务器端 D1 数据库核验；修改浏览器本地数据不会开通 VIP。</p></div></div>`;
+  box.innerHTML = `<div class="page-intro"><div><strong>账号与会员</strong><p>会员资格由服务器确认；个人实盘账本和交易计划仍在各自页面。</p></div><div class="page-intro-actions">${active?`<button class="btn btn-primary btn-sm" onclick="switchTab('calc')">打开本周计划</button>`:`<button class="btn btn-ghost btn-sm" onclick="switchTab('calc')">查看使用资格说明</button>`}</div></div><div class="grid grid-2"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="margin:0;"><i class="fa-solid fa-user" aria-hidden="true"></i> 我的账号</h3><span class="pill ${active?'pill-gold':'pill-no'}">${escapeHtml(info.label)}</span></div><div class="kv"><span>当前用户名</span><strong>${escapeHtml(u.username)}</strong></div><div class="kv"><span>账号类型</span><strong>${u.role === "admin" ? "管理员" : "注册用户"}</strong></div><div class="kv"><span>VIP 到期时间</span><strong>${escapeHtml(info.expText)}</strong></div><div class="kv"><span>剩余有效期</span><strong>${u.role === "admin" ? "永久" : active ? info.daysLeft + " 天" : "0 天"}</strong></div><div class="card-foot-actions" style="display:flex;flex-wrap:wrap;gap:8px;">${active?`<button class="btn btn-primary" onclick="switchTab('calc')"><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> 进入本周工作台</button>`:""}${isAdminUser(u)?`<button class="btn btn-success" onclick="switchTab('admin')"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 管理员说明</button>`:""}<button class="btn btn-ghost" onclick="handleLogout()">退出登录</button></div></div><div class="card"><h3 style="margin:0 0 10px;">会员资格说明</h3><p style="font-size:13px;color:var(--ink-2);">${active?"服务器已确认该账号有有效 VIP 权限。":"账号已登录，尚未开通有效 VIP。下方可查看权益和开通方式。"}</p><p style="font-size:12px;color:var(--muted);">开通或续期后，请刷新页面核对生效状态。具体期限与服务条款以管理员确认的信息为准。</p></div></div>`;
 }
 function handleChangeOwnPassword() { alert("当前版本暂未提供改密接口；请勿在此页面输入密码变更信息。"); }
-function renderAdminPanel() {
+function renderAdminPanelBase() {
   const box = document.getElementById("adminPanelBody");
   if (!isAdminUser()) { box.innerHTML = `<div class="alert alert-err"><i class="fa-solid fa-ban" aria-hidden="true"></i> 仅服务器管理员可访问。</div>`; return; }
   const ledger = loadPublicLiveLedger();
   const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
-  const eventRows = ledger.events.slice().reverse().map(ev => `<tr><td>${escapeHtml(ev.date || "")}</td><td>${escapeHtml(ev.type || "")}</td><td>${escapeHtml(ev.code ? `${ev.code} ${ev.name || ""}` : `¥${Number(ev.amount || 0).toLocaleString()}`)}</td><td>${ev.price ? `¥${Number(ev.price).toFixed(3)}` : "-"}</td><td>${ev.shares ? Number(ev.shares).toLocaleString() : "-"}</td><td>¥${Number(ev.fee || 0).toFixed(2)}</td><td><button class="btn btn-danger btn-sm" onclick="adminDeletePublicLiveEvent('${escapeHtml(ev.id)}')">删除</button></td></tr>`).join("");
+  const eventRows = (m.valid ? ledger.events : []).slice().reverse().map(ev => `<tr><td>${escapeHtml(ev.date || "")}</td><td>${escapeHtml(ev.type || "")}</td><td>${escapeHtml(ev.code ? `${ev.code} ${ev.name || ""}` : `¥${Number(ev.amount || 0).toLocaleString()}`)}</td><td>${ev.price ? `¥${Number(ev.price).toFixed(3)}` : "-"}</td><td>${ev.shares ? Number(ev.shares).toLocaleString() : "-"}</td><td>¥${Number(ev.fee || 0).toFixed(2)}</td><td><button class="btn btn-danger btn-sm" onclick="adminDeletePublicLiveEvent('${escapeHtml(ev.id)}')">删除</button></td></tr>`).join("");
   box.innerHTML = `<div class="card" style="margin-bottom:14px;"><div class="card-head"><div><div class="card-title"><i class="fa-solid fa-users" aria-hidden="true"></i> 用户与 VIP 管理</div><div class="card-sub">用户数据由 Worker 管理接口读取；密码摘要与登录会话不会显示。</div></div><button class="btn btn-ghost btn-sm" onclick="loadAdminUsers(1)">刷新列表</button></div><div id="adminUsersFeedback"></div><div style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><div class="field" style="flex:1;min-width:220px;"><label for="adminUserSearch">按用户名搜索</label><input type="text" id="adminUserSearch" maxlength="20" placeholder="输入用户名" oninput="scheduleAdminUserSearch()" /></div><div class="field" style="width:170px;"><label for="adminVipDays">增加 VIP 天数</label><input type="number" id="adminVipDays" min="1" max="3650" value="30" /></div></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>用户名</th><th>账号类型</th><th>注册日期</th><th>会员状态</th><th>VIP 到期</th><th>操作</th></tr></thead><tbody id="adminUsersBody"><tr><td colspan="6" style="color:var(--muted);">正在读取用户列表…</td></tr></tbody></table></div><div class="mobile-cards-wrap" id="adminUsersMobile"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;"><span id="adminUsersPageInfo" style="font-size:12px;color:var(--muted);">正在读取…</span><div style="display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" id="adminUsersPrev" onclick="adminUsersPrevPage()" disabled>上一页</button><button class="btn btn-ghost btn-sm" id="adminUsersNext" onclick="adminUsersNextPage()" disabled>下一页</button></div></div><p style="font-size:11px;color:var(--muted);margin:12px 0 0;">管理员账号为永久权限，不能通过此列表修改 VIP。新管理员角色仍需由数据库所有者手动设定。</p></div>
-  <div class="card admin-danger-zone"><div class="card-head"><div><div class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 公开实盘流水</div><div class="card-sub">此账本仍保存在浏览器本地；它不是 D1 同步或审计数据。</div></div><button class="btn btn-danger btn-sm" onclick="adminResetPublicLive()">重置账本</button></div><div class="kpi-row" style="margin-bottom:12px;"><div class="kpi"><div class="kpi-label">累计收益率</div><div class="kpi-val">${m.hasTrades?`${m.liveTwrPct>=0?'+':''}${m.liveTwrPct.toFixed(2)}%`:"0.00%"}</div></div><div class="kpi amber"><div class="kpi-label">总资产</div><div class="kpi-val">¥${Math.round(m.totalEquity).toLocaleString()}</div></div></div><div class="controls-3" style="margin-bottom:12px;"><div class="field"><label>流水类型</label><select id="pubEvType" onchange="onPubEvTypeChange()"><option value="BUY">实盘买入 ETF</option><option value="SELL">实盘卖出 ETF</option><option value="DEPOSIT">追加本金</option><option value="WITHDRAW">转出资金</option><option value="INIT">设置初始本金</option></select></div><div class="field"><label>成交日期</label><input type="date" id="pubEvDate" value="${todayIsoBj()}" /></div><div class="field" id="pubEvCodeWrap"><label>ETF 代码</label><select id="pubEvCode">${Object.entries(ETF_NAMES).map(([c,n])=>`<option value="${c}">${c} ${escapeHtml(n)}</option>`).join("")}</select></div><div class="field" id="pubEvPxWrap"><label>实际成交价（元）</label><input type="number" id="pubEvPrice" step="0.001" placeholder="如 1.447" /></div><div class="field" id="pubEvShWrap"><label>实际成交股数</label><input type="number" id="pubEvShares" step="100" placeholder="如 55000" /></div><div class="field"><label>手续费（元）</label><input type="number" id="pubEvFee" step="0.5" value="5" /></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="adminSubmitPublicLiveEvent()">记入流水</button><button class="btn btn-ghost btn-sm" onclick="adminExportPublicLiveJson()">导出 JSON</button></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>标的/金额</th><th>价格</th><th>股数</th><th>费用</th><th>操作</th></tr></thead><tbody>${eventRows || `<tr><td colspan="7" style="color:var(--muted);">暂无公开实盘流水（起始本金 ¥${Number(ledger.initialCapital).toLocaleString()}）</td></tr>`}</tbody></table></div></div>`;
+  <div class="card admin-danger-zone"><div class="card-head"><div><div class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 公开实盘流水</div><div class="card-sub">记录保存到服务器；其他用户延迟七天查看。录入记录不等同于第三方审计。</div></div><button class="btn btn-danger btn-sm" onclick="adminResetPublicLive()">重置账本</button></div><div class="kpi-row" style="margin-bottom:12px;"><div class="kpi"><div class="kpi-label">累计收益率</div><div class="kpi-val">${m.valid && m.hasTrades ? formatPct(m.liveTwrPct) : '—'}</div></div><div class="kpi amber"><div class="kpi-label">总资产</div><div class="kpi-val">${moneyText(m.totalEquity)}</div></div></div><div class="controls-3" style="margin-bottom:12px;"><div class="field"><label>流水类型</label><select id="pubEvType" onchange="onPubEvTypeChange()"><option value="BUY">实盘买入 ETF</option><option value="SELL">实盘卖出 ETF</option><option value="DEPOSIT">追加本金</option><option value="WITHDRAW">转出资金</option><option value="INIT">设置初始本金</option></select></div><div class="field"><label>成交日期</label><input type="date" id="pubEvDate" value="${todayIsoBj()}" /></div><div class="field" id="pubEvCodeWrap"><label>ETF 代码</label><select id="pubEvCode">${Object.entries(ETF_NAMES).map(([c,n])=>`<option value="${c}">${c} ${escapeHtml(n)}</option>`).join("")}</select></div><div class="field" id="pubEvPxWrap"><label>实际成交价（元）</label><input type="number" id="pubEvPrice" step="0.001" placeholder="如 1.447" /></div><div class="field" id="pubEvShWrap"><label>实际成交股数</label><input type="number" id="pubEvShares" step="100" placeholder="如 55000" /></div><div class="field"><label>手续费（元）</label><input type="number" id="pubEvFee" step="0.5" value="5" /></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="adminSubmitPublicLiveEvent()">记入流水</button><button class="btn btn-ghost btn-sm" onclick="adminExportPublicLiveJson()">导出 JSON</button></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>标的/金额</th><th>价格</th><th>股数</th><th>费用</th><th>操作</th></tr></thead><tbody>${eventRows || `<tr><td colspan="7" style="color:var(--muted);">暂无公开实盘流水（起始本金 ¥${Number(ledger.initialCapital).toLocaleString()}）</td></tr>`}</tbody></table></div></div>`;
   adminUserPage = 1;
   loadAdminUsers(1);
 }
@@ -2535,23 +2061,10 @@ function onPubEvTypeChange() {
   document.getElementById("pubEvShWrap").querySelector("label").textContent = isCash ? "金额（元）" : "实际成交股数";
 }
 async function adminSubmitPublicLiveEvent() {
-  if (!isAdminUser()) return;
-  if (!publicLedgerLoaded || publicLedgerError) { alert("请先成功读取服务器公开账本，再进行修改。"); return; }
-  const t = document.getElementById("pubEvType").value, dt = document.getElementById("pubEvDate").value || todayIsoBj();
-  const code = document.getElementById("pubEvCode").value, px = parseFloat(document.getElementById("pubEvPrice").value) || 0;
-  const sh = parseFloat(document.getElementById("pubEvShares").value) || 0, fee = Math.max(parseFloat(document.getElementById("pubEvFee").value) || 0, 0);
-  const ledger = loadPublicLiveLedger();
-  if (t === "INIT") { if (sh <= 0) { alert("请输入初始本金"); return; } ledger.initialCapital = sh; ledger.startDate = dt; }
-  else if (t === "DEPOSIT" || t === "WITHDRAW") { if (sh <= 0) { alert("请输入金额"); return; } ledger.events.push({ id: randHex(8), ts: Date.now(), date: dt, type: t, amount: sh, fee: 0 }); }
-  else { if (px <= 0 || sh <= 0) { alert("请输入实际成交价和股数"); return; } ledger.events.push({ id: randHex(8), ts: Date.now(), date: dt, type: t, code, name: ETF_NAMES[code] || code, price: px, shares: sh, fee }); }
-  try {
-    await savePublicLiveLedger(ledger);
-    publicLedgerMigrationNote = "公开账本已保存到服务器。";
-    renderPublicLiveOverview(); renderAdminPanel();
-  } catch (e) { alert(`服务器保存公开账本失败：${e.message || "请求失败"}`); }
+  return savePublicEventV2();
 }
 async function adminDeletePublicLiveEvent(id) {
-  if (!isAdminUser()) return;
+  if (!isAdminUser() || publicWritePending || !confirm('确认删除这条公开记录？删除会重算账本，建议先导出备份。')) return;
   if (!publicLedgerLoaded || publicLedgerError) { alert("请先成功读取服务器公开账本，再进行修改。"); return; }
   const ledger = JSON.parse(JSON.stringify(loadPublicLiveLedger())); ledger.events = ledger.events.filter(e => e.id !== id);
   try { await savePublicLiveLedger(ledger); renderPublicLiveOverview(); renderAdminPanel(); }
@@ -2614,6 +2127,7 @@ function switchTab(id) {
   if (panel) panel.classList.add("active");
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === id));
   document.querySelectorAll(".mnav-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === id));
+  document.querySelectorAll('[data-tab]').forEach(button => { if (button.getAttribute('data-tab') === id) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
   setMobileNavHidden(false);
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (id === "overview") renderPublicLiveOverview();
@@ -2643,10 +2157,14 @@ async function initializeAuthAndApp() {
     try {
       const result = await apiRequest("/api/me", { method: "GET" });
       setCurrentUser(result.user);
-      if (hasVipAccess()) await loadVipPayloadFromApi();
     } catch (e) {
       if (e.status === 401) setSessionToken(null);
       setCurrentUser(null); decodedVipPayload = null;
+      if (e.status !== 401) showToast('暂时无法核验账号，请稍后刷新；登录凭据未删除。', true);
+    }
+    if (hasVipAccess()) {
+      try { await loadVipPayloadFromApi(); }
+      catch (e) { decodedVipPayload = null; showToast('会员配置暂不可用，请稍后刷新。', true); }
     }
   }
   refreshEntireApp();
@@ -2655,9 +2173,9 @@ async function initializeAuthAndApp() {
   if (["calc", "tdx", "account", "admin"].includes(savedTab)) switchTab(savedTab);
 }
 
-initMobileNavAutoHide();
-initializeAuthAndApp();
 </script>
+<script src="./assets/interface.js?v=20261202r1"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261202r1" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>
