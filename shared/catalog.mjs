@@ -1,4 +1,4 @@
-export const RELEASE_VERSION = '2026.12.02-r1';
+export const RELEASE_VERSION = '2026.12.02-r2';
 export const DEFAULT_PRESET = 'v4m';
 export const STRATEGY_PRESETS = Object.freeze({
   v4: { id: 'v4', label: '标准版', mode: 'v4_flagship', pool: 'G6', detail: '标准评分 · 6 只候选 ETF' },

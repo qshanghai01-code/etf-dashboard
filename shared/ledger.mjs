@@ -30,6 +30,10 @@ export function validateLedger(input, { today = beijingDate(), maxEvents = 2000 
     const fee = ev.fee === undefined ? 0 : ev.fee;
     if (!finite(fee) || fee < 0 || fee > 1e6) return fail(prefix + '手续费无效。');
     const row = { id: ev.id, ts: finite(ev.ts) && ev.ts >= 0 ? ev.ts : 0, date: ev.date, type: ev.type, fee: cents(fee) / 100 };
+    if (ev.note !== undefined) {
+      if (typeof ev.note !== 'string' || ev.note.length > 200) return fail(prefix + '备注须为不超过 200 字的文字。');
+      if (ev.note.trim()) row.note = ev.note.trim();
+    }
     if (ev.type === 'BUY' || ev.type === 'SELL') {
       if (typeof ev.code !== 'string' || !/^\d{6}$/.test(ev.code)) return fail(prefix + 'ETF 代码应为 6 位数字。');
       if (!finite(ev.price) || ev.price <= 0 || ev.price > 1e6 || !Number.isSafeInteger(ev.shares) || ev.shares <= 0 || ev.shares > 1e9) return fail(prefix + '成交价应为正数，股数应为正整数。');

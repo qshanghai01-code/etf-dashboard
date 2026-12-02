@@ -576,8 +576,9 @@
   }
 
 </style>
-<link rel="stylesheet" href="./assets/upgrade.css?v=20261202r1" />
-<script src="./config.js?v=20261202r1"></script>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261202r2" />
+<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261202r2" />
+<script src="./config.js?v=20261202r2"></script>
 </head>
 <body>
 
@@ -631,14 +632,14 @@
         </div>
       </div>
       <div class="overview-next-actions">
-        <button class="btn btn-primary" onclick="switchTab('calc')">去更新行情并看计划 →</button>
+        <button class="btn btn-primary" id="overviewPrimaryAction" onclick="switchTab('calc')">去更新行情并看计划 →</button>
         <button class="btn btn-ghost btn-sm" id="overviewSecondaryAction" onclick="openPersonalLedger()">打开我的实盘账本</button>
       </div>
     </section>
     <div id="overviewCalBanner" class="calendar-banner fri"></div>
 
     <!-- REAL LIVE PROFITABILITY DASHBOARD (STRICTLY NO HISTORICAL BACKTEST MIXED IN) -->
-    <div class="card">
+    <div class="card" id="publicLedgerCard">
       <div class="card-head">
         <div>
           <div class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 公开账本 <span class="pill pill-top" id="publicScopeBadge">正在核对公示范围</span></div>
@@ -701,6 +702,9 @@
         <div><strong>本周计划：先更新，再核对，最后由你确认</strong><p>系统只提供参考计划，不会替你下单。任何一步数据不完整，都先暂停核对。</p></div>
         <div class="page-intro-actions"><button class="btn btn-primary btn-sm" onclick="jumpToCalcStep(event,1)">从第 1 步开始</button><button class="btn btn-ghost btn-sm" onclick="openPersonalLedger()">查看我的账本</button></div>
       </div>
+      <div id="preferencesRecovery" class="alert alert-warn" role="status" hidden></div>
+      <section id="planSummary" class="plan-summary card" aria-label="当前观察参考摘要" aria-live="polite"></section>
+      <div id="accountConsistencyNotice" class="account-consistency" hidden></div>
       <div id="calcCalBanner" class="calendar-banner fri"></div>
 
       <nav class="workflow-guide" aria-label="操作步骤导航">
@@ -736,7 +740,7 @@
             </div>
           </div>
           <div class="step-actions" style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn btn-primary btn-sm" id="btnLiveFetch" onclick="fetchLiveMarketData(false)"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> 刷新行情</button>
+            <button class="btn btn-primary btn-sm" id="btnLiveFetch" data-market-refresh onclick="fetchLiveMarketData(false)"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> 刷新行情</button>
             <button class="btn btn-ghost btn-sm" onclick="resetDefaultData()">清除本轮行情</button>
           </div>
         </div>
@@ -812,7 +816,7 @@
                 <option value="G7M" selected>G7M：常用 ETF + 医药 ETF（默认候选范围）</option>
                 <option value="A7">A 股 ETF + 黄金（不含纳指）</option>
               </select>
-              <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#b45309;cursor:pointer;">
+              <label id="skipQdiiLabel" style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;cursor:pointer;">
                 <input type="checkbox" id="skipQdii" onchange="recalc(true)" style="width:18px;height:18px;flex-shrink:0;" />
                 行情异常时暂不考虑纳指 ETF
               </label>
@@ -844,7 +848,7 @@
           </div>
           <div class="step-actions" style="display:flex; flex-wrap:wrap; gap:8px;">
             <button class="btn btn-ghost btn-sm" onclick="recalc()"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> 重新生成建议</button>
-            <button class="btn btn-primary btn-sm" id="btnCopyPlan" onclick="copyOrderMemo()" disabled><i class="fa-solid fa-clipboard" aria-hidden="true"></i> 复制参考摘要</button>
+            <button class="btn btn-primary btn-sm" id="btnCopyPlan" data-copy-plan onclick="copyOrderMemo()" disabled><i class="fa-solid fa-clipboard" aria-hidden="true"></i> 复制参考摘要</button>
             <button class="btn btn-gold btn-sm" id="btnSyncPublicLive" style="display:none;" onclick="openAdminPublicLedger()"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> 管理公开流水</button>
           </div>
         </div>
@@ -884,6 +888,7 @@
         <div id="myLedgerFeedback" role="status" aria-live="polite"></div>
         <div id="myLiveKpis" class="grid grid-4" style="margin-bottom:12px;"></div>
         <div id="myTradeFormWrap" style="display:none; background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px;">
+          <h3 id="myTradeFormTitle" class="ledger-editor-title">录入成交或资金变动</h3>
           <div class="controls-3">
             <div class="field">
               <label>流水类型</label>
@@ -913,12 +918,15 @@
             </div>
             <div class="field" id="myEvPxWrap"><label>成交价（元）</label><input type="number" id="myEvPrice" step="0.001" placeholder="如 1.447" /></div>
             <div class="field" id="myEvShWrap"><label>成交股数（或金额）</label><input type="number" id="myEvShares" step="100" placeholder="如 50000" /></div>
-            <div class="field"><label>手续费（元）</label><input type="number" id="myEvFee" step="0.5" value="5" /></div>
+            <div class="field"><label>手续费（元）</label><input type="number" id="myEvFee" step="0.01" min="0" value="5" /></div>
+            <div class="field ledger-note-field"><label for="myEvNote">备注（可选）</label><input type="text" id="myEvNote" maxlength="200" placeholder="用于查找和核对，不填写密码或敏感凭据" /></div>
           </div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-success btn-sm" onclick="submitMyLedgerEvent()">保存此条实际成交记录</button>
+            <button class="btn btn-success btn-sm" id="btnSaveMyEvent" onclick="submitMyLedgerEvent()">保存此条实际成交记录</button>
+            <button class="btn btn-ghost btn-sm" id="cancelLedgerEdit" onclick="cancelLedgerEdit()" hidden>取消编辑</button>
             <button class="btn btn-ghost btn-sm" onclick="clearMyLedger()">清空个人账本</button>
           </div>
+          <div id="ledgerEditReview" class="ledger-edit-review" hidden></div>
         </div>
         <div id="myLiveChartAndList"></div>
       </div>
@@ -1012,14 +1020,14 @@
     <div id="modalFormLogin">
       <div class="field" style="margin-bottom:10px;"><label>用户名</label><input type="text" id="loginUser" placeholder="3–20 位字母、数字或下划线" autocomplete="username" /></div>
       <div class="field" style="margin-bottom:14px;"><label>登录密码</label><input type="password" id="loginPass" placeholder="输入密码" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLoginSubmit()" /></div>
-      <button class="btn btn-primary" style="width:100%;" onclick="handleLoginSubmit()">立即登录</button>
+      <button class="btn btn-primary" data-auth-action="login" style="width:100%;" onclick="handleLoginSubmit()">立即登录</button>
     </div>
     <div id="modalFormReg" style="display:none;">
       <div class="field" style="margin-bottom:10px;"><label>用户名（3–20 位字母、数字或下划线）</label><input type="text" id="regUser" placeholder="例如 zhangsan88" autocomplete="username" maxlength="20" /></div>
       <div class="field" style="margin-bottom:10px;"><label>设置密码（至少 6 位）</label><input type="password" id="regPass" placeholder="至少 6 位" autocomplete="new-password" maxlength="128" /></div>
       <div class="field" style="margin-bottom:14px;"><label>确认密码</label><input type="password" id="regPass2" placeholder="再次输入密码" autocomplete="new-password" maxlength="128" onkeydown="if(event.key==='Enter') handleRegisterSubmit()" /></div>
       <p style="font-size:12px;color:var(--muted);">注册仅收集用户名和密码。注册账号不会自动开通 VIP；需由管理员开通有效会员资格。</p>
-      <button class="btn btn-success" style="width:100%;" onclick="handleRegisterSubmit()">创建账号</button>
+      <button class="btn btn-success" data-auth-action="register" style="width:100%;" onclick="handleRegisterSubmit()">创建账号</button>
     </div>
   </div>
 </div>
@@ -1149,6 +1157,7 @@ async function apiRequest(path, options = {}) {
     const err = new Error(data.error || `请求失败 (${response.status})`);
     err.status = response.status;
     err.retryAfterSeconds = data.retryAfterSeconds || 0;
+    err.code = data.code || '';
     throw err;
   }
   return data;
@@ -1445,7 +1454,7 @@ function onMyEvTypeChange() {
 }
 
 function submitMyLedgerEvent() {
-  savePersonalEventV2();
+  submitPersonalLedgerR2();
 }
 
 function clearMyLedger() {
@@ -1534,7 +1543,7 @@ function onPoolChange() { recalc(true); }
 
 function resetDefaultData() {
   if (!hasVipAccess()) return;
-  marketRequestId++; latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
+  marketRequestId++; setMarketBusy(false); latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
   const button = document.getElementById('btnLiveFetch'); button.disabled = false; button.textContent = '刷新行情';
   renderMyLiveDashboard(); renderPublicLiveOverview();
   recalc(true);
@@ -1857,33 +1866,10 @@ function showMsgIn(elId, msg, isOk) {
 }
 
 async function handleLoginSubmit(userIn = "loginUser", passIn = "loginPass", fbIn = "modalFeedback") {
-  const username = document.getElementById(userIn).value.trim();
-  const password = document.getElementById(passIn).value;
-  try {
-    const result = await apiRequest("/api/login", { method: "POST", body: JSON.stringify({ username, password }) });
-    setSessionToken(result.token); setCurrentUser(result.user);
-    decodedVipPayload = null;
-    if (hasVipAccess()) await loadVipPayloadFromApi();
-    closeAuthModal(); refreshEntireApp();
-    switchTab(hasVipAccess() ? "calc" : "account");
-  } catch (e) {
-    const suffix = e.retryAfterSeconds ? `（${Math.ceil(e.retryAfterSeconds / 60)} 分钟后重试）` : "";
-    showMsgIn(fbIn, escapeHtml(e.message) + suffix, false);
-  }
+  return loginWithFeedback(userIn,passIn,fbIn);
 }
 async function handleRegisterSubmit(uId = "regUser", pId = "regPass", p2Id = "regPass2", fbId = "modalFeedback") {
-  const username = document.getElementById(uId).value.trim();
-  const password = document.getElementById(pId).value;
-  const password2 = document.getElementById(p2Id).value;
-  if (password !== password2) { showMsgIn(fbId, "两次输入的密码不一致。", false); return; }
-  try {
-    await apiRequest("/api/register", { method: "POST", body: JSON.stringify({ username, password }) });
-    const result = await apiRequest("/api/login", { method: "POST", body: JSON.stringify({ username, password }) });
-    setSessionToken(result.token); setCurrentUser(result.user); decodedVipPayload = null;
-    closeAuthModal(); refreshEntireApp(); switchTab("account");
-  } catch (e) {
-    showMsgIn(fbId, escapeHtml(e.message), false);
-  }
+  return registerWithFeedback(uId,pId,p2Id,fbId);
 }
 async function handleRedeemSubmit() {
   alert("当前版本由管理员在 Cloudflare D1 中开通会员资格，不再使用浏览器本地激活码。");
@@ -1891,7 +1877,7 @@ async function handleRedeemSubmit() {
 async function handleLogout() {
   const revoke = apiRequest("/api/logout", { method: "POST", body: "{}" });
   setSessionToken(null); setCurrentUser(null); decodedVipPayload = null;
-  marketRequestId++; latestMarketBars = {}; latestMarketMeta = {};
+  marketRequestId++; setMarketBusy(false); latestMarketBars = {}; latestMarketMeta = {};
   invalidateDecision('已退出登录。');
   if (currentTab === "admin") currentTab = "overview";
   refreshEntireApp(); switchTab("overview");
@@ -1925,6 +1911,7 @@ function renderTopUserBarAndTabs() {
   const teaser = document.getElementById("vipTeaserBanner");
   if (!isVip) teaser.innerHTML = renderLockedBoxHtml("查看会员专享的本周计划和策略说明");
   else teaser.innerHTML = `<div class="alert alert-ok" style="margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;"><div><i class="fa-solid fa-crown" aria-hidden="true"></i> <strong>VIP 权限有效</strong>（${escapeHtml(u.username)} · ${escapeHtml(getVipStatusInfo(u).expText)}）</div><button class="btn btn-primary btn-sm" onclick="switchTab('calc')"><i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i> 进入本周工作台 →</button></div>`;
+  syncAudienceLayout();
 }
 function renderVipProtectedAreas() {
   const isVip = hasVipAccess();
@@ -1953,8 +1940,8 @@ function renderAccountPanelBase() {
   const box = document.getElementById("accountPanelBody"), u = getCurrentUser();
   if (!u) {
     box.innerHTML = `<div class="page-intro"><div><strong>账号与会员</strong><p>登录查看会员状态；注册账号不会自动开通 VIP。</p></div></div><div class="grid grid-2">
-      <div class="card"><h3 style="margin:0 0 12px;"><i class="fa-solid fa-lock" aria-hidden="true"></i> 登录已有账号</h3><div id="pageLoginFb"></div><div class="field" style="margin-bottom:10px;"><label>用户名</label><input type="text" id="pageLoginUser" maxlength="20" placeholder="3–20 位字母、数字或下划线" autocomplete="username" /></div><div class="field" style="margin-bottom:12px;"><label>密码</label><input type="password" id="pageLoginPass" maxlength="128" placeholder="输入密码" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLoginSubmit('pageLoginUser','pageLoginPass','pageLoginFb')" /></div><button class="btn btn-primary" onclick="handleLoginSubmit('pageLoginUser','pageLoginPass','pageLoginFb')">立即登录</button></div>
-      <div class="card"><h3 style="margin:0 0 12px;"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> 注册新账号</h3><div id="pageRegFb"></div><div class="field" style="margin-bottom:10px;"><label>用户名（3–20 位字母、数字或下划线）</label><input type="text" id="pageRegUser" maxlength="20" placeholder="如 lisi2026" autocomplete="username" /></div><div class="field" style="margin-bottom:10px;"><label>密码（至少 6 位）</label><input type="password" id="pageRegPass" maxlength="128" placeholder="至少6位" autocomplete="new-password" /></div><div class="field" style="margin-bottom:12px;"><label>确认密码</label><input type="password" id="pageRegPass2" maxlength="128" placeholder="再次输入" autocomplete="new-password" onkeydown="if(event.key==='Enter') handleRegisterSubmit('pageRegUser','pageRegPass','pageRegPass2','pageRegFb')" /></div><p style="font-size:12px;color:var(--muted);">仅收集用户名和密码。注册后需管理员开通 VIP 才能查看专享区。</p><button class="btn btn-success" onclick="handleRegisterSubmit('pageRegUser','pageRegPass','pageRegPass2','pageRegFb')">创建账号</button></div>
+      <div class="card"><h3 style="margin:0 0 12px;"><i class="fa-solid fa-lock" aria-hidden="true"></i> 登录已有账号</h3><div id="pageLoginFb"></div><div class="field" style="margin-bottom:10px;"><label>用户名</label><input type="text" id="pageLoginUser" maxlength="20" placeholder="3–20 位字母、数字或下划线" autocomplete="username" /></div><div class="field" style="margin-bottom:12px;"><label>密码</label><input type="password" id="pageLoginPass" maxlength="128" placeholder="输入密码" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLoginSubmit('pageLoginUser','pageLoginPass','pageLoginFb')" /></div><button class="btn btn-primary" data-auth-action="login" onclick="handleLoginSubmit('pageLoginUser','pageLoginPass','pageLoginFb')">立即登录</button></div>
+      <div class="card"><h3 style="margin:0 0 12px;"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> 注册新账号</h3><div id="pageRegFb"></div><div class="field" style="margin-bottom:10px;"><label>用户名（3–20 位字母、数字或下划线）</label><input type="text" id="pageRegUser" maxlength="20" placeholder="如 lisi2026" autocomplete="username" /></div><div class="field" style="margin-bottom:10px;"><label>密码（至少 6 位）</label><input type="password" id="pageRegPass" maxlength="128" placeholder="至少6位" autocomplete="new-password" /></div><div class="field" style="margin-bottom:12px;"><label>确认密码</label><input type="password" id="pageRegPass2" maxlength="128" placeholder="再次输入" autocomplete="new-password" onkeydown="if(event.key==='Enter') handleRegisterSubmit('pageRegUser','pageRegPass','pageRegPass2','pageRegFb')" /></div><p style="font-size:12px;color:var(--muted);">仅收集用户名和密码。注册后需管理员开通 VIP 才能查看专享区。</p><button class="btn btn-success" data-auth-action="register" onclick="handleRegisterSubmit('pageRegUser','pageRegPass','pageRegPass2','pageRegFb')">创建账号</button></div>
     </div>`;
     return;
   }
@@ -1985,6 +1972,7 @@ async function loadAdminUsers(page = adminUserPage) {
     const result = await apiRequest(`/api/admin/users?page=${adminUserPage}&limit=20&search=${encodeURIComponent(search)}`, { method: "GET" });
     if (requestId !== adminUsersRequestId) return;
     adminUserTotal = Number(result.total || 0);
+    setVipCapabilities(result.capabilities);
     renderAdminUsers(result.users || [], result.page || adminUserPage, Number(result.limit || 20), adminUserTotal);
   } catch (e) {
     if (requestId !== adminUsersRequestId) return;
@@ -1997,12 +1985,13 @@ async function loadAdminUsers(page = adminUserPage) {
 }
 
 function renderAdminUsers(users, page, limit, total) {
+  cacheAdminUsers(users);
   const rows = users.map(user => {
     const isAdmin = user.role === "admin";
     const status = isAdmin ? "管理员 · 永久" : user.isVip ? "VIP 有效" : Number(user.vipExpiresAt) > 0 ? "VIP 已过期" : "普通账号";
     const pill = isAdmin || user.isVip ? "pill-gold" : "pill-no";
     const expiry = isAdmin ? "永久" : Number(user.vipExpiresAt) > 0 ? formatDateYmd(user.vipExpiresAt) : "未开通";
-    const actions = isAdmin ? `<span style="color:var(--muted);font-size:12px;">管理员账号不在此修改</span>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-gold btn-sm" onclick="adminGrantUserVip('${escapeHtml(user.id)}')">增加/续期</button>${user.isVip ? `<button class="btn btn-danger btn-sm" onclick="adminRevokeUserVip('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">撤销</button>` : ""}</div>`;
+    const actions = isAdmin ? `<span style="color:var(--muted);font-size:12px;">管理员账号不在此修改</span>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-gold btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminGrantUserVip('${escapeHtml(user.id)}')">增加/续期</button>${user.isVip ? `<button class="btn btn-danger btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminRevokeUserVip('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">撤销</button>` : ""}</div>`;
     return `<tr><td><strong>${escapeHtml(user.username)}</strong></td><td>${isAdmin ? "管理员" : "注册用户"}</td><td>${escapeHtml(formatDateYmd(user.createdAt))}</td><td><span class="pill ${pill}">${escapeHtml(status)}</span></td><td>${escapeHtml(expiry)}</td><td>${actions}</td></tr>`;
   }).join("");
   const tableBody = document.getElementById("adminUsersBody");
@@ -2013,7 +2002,7 @@ function renderAdminUsers(users, page, limit, total) {
     const status = isAdmin ? "管理员 · 永久" : user.isVip ? "VIP 有效" : Number(user.vipExpiresAt) > 0 ? "VIP 已过期" : "普通账号";
     const pill = isAdmin || user.isVip ? "pill-gold" : "pill-no";
     const expiry = isAdmin ? "永久" : Number(user.vipExpiresAt) > 0 ? formatDateYmd(user.vipExpiresAt) : "未开通";
-    const actions = isAdmin ? `<span style="font-size:12px;color:var(--muted);">管理员账号不在此修改</span>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;"><button class="btn btn-gold btn-sm" onclick="adminGrantUserVip('${escapeHtml(user.id)}')">增加/续期</button>${user.isVip ? `<button class="btn btn-danger btn-sm" onclick="adminRevokeUserVip('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">撤销</button>` : ""}</div>`;
+    const actions = isAdmin ? `<span style="font-size:12px;color:var(--muted);">管理员账号不在此修改</span>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;"><button class="btn btn-gold btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminGrantUserVip('${escapeHtml(user.id)}')">增加/续期</button>${user.isVip ? `<button class="btn btn-danger btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminRevokeUserVip('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">撤销</button>` : ""}</div>`;
     return `<div class="etf-mcard"><div class="etf-mcard-top"><strong>${escapeHtml(user.username)}</strong><span class="pill ${pill}">${escapeHtml(status)}</span></div><div class="kv"><span>账号类型</span><strong>${isAdmin ? "管理员" : "注册用户"}</strong></div><div class="kv"><span>注册时间</span><strong>${escapeHtml(formatDateYmd(user.createdAt))}</strong></div><div class="kv"><span>VIP 到期</span><strong>${escapeHtml(expiry)}</strong></div>${actions}</div>`;
   }).join("") : `<div class="alert alert-info">没有找到匹配的账号。</div>`;
   const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -2022,6 +2011,7 @@ function renderAdminUsers(users, page, limit, total) {
   const prev = document.getElementById("adminUsersPrev"), next = document.getElementById("adminUsersNext");
   if (prev) prev.disabled = page <= 1;
   if (next) next.disabled = page >= totalPages;
+  applyVipLocks();
 }
 
 function scheduleAdminUserSearch() {
@@ -2036,22 +2026,10 @@ function setAdminUsersFeedback(text, ok = true) {
   if (box) box.innerHTML = `<div class="alert ${ok ? "alert-ok" : "alert-err"}">${escapeHtml(text)}</div>`;
 }
 async function adminGrantUserVip(userId) {
-  if (!isAdminUser()) return;
-  const days = Number.parseInt(document.getElementById("adminVipDays")?.value || "30", 10);
-  if (!Number.isInteger(days) || days < 1 || days > 3650) { setAdminUsersFeedback("续期天数须为 1–3650 的整数。", false); return; }
-  try {
-    await apiRequest(`/api/admin/users/${encodeURIComponent(userId)}/vip`, { method: "POST", body: JSON.stringify({ days }) });
-    await loadAdminUsers(adminUserPage);
-    setAdminUsersFeedback(`已成功增加 ${days} 天 VIP；若用户仍在有效期内，会从原到期日续加。`);
-  } catch (e) { setAdminUsersFeedback(e.message || "开通 VIP 失败。", false); }
+  return changeVipUserR2(userId,'extend');
 }
 async function adminRevokeUserVip(userId, username) {
-  if (!isAdminUser() || !confirm(`确定撤销 ${username} 的 VIP 资格吗？`)) return;
-  try {
-    await apiRequest(`/api/admin/users/${encodeURIComponent(userId)}/vip`, { method: "POST", body: JSON.stringify({ revoke: true }) });
-    await loadAdminUsers(adminUserPage);
-    setAdminUsersFeedback(`已撤销 ${username} 的 VIP 资格。`);
-  } catch (e) { setAdminUsersFeedback(e.message || "撤销 VIP 失败。", false); }
+  return changeVipUserR2(userId,'revoke');
 }
 
 function onPubEvTypeChange() {
@@ -2174,8 +2152,11 @@ async function initializeAuthAndApp() {
 }
 
 </script>
-<script src="./assets/interface.js?v=20261202r1"></script>
-<script type="module" src="./assets/bootstrap.mjs?v=20261202r1" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
+<script src="./assets/interface.js?v=20261202r2"></script>
+<script src="./assets/operations-r2.js?v=20261202r2"></script>
+<script src="./assets/ledger-workbench.js?v=20261202r2"></script>
+<script src="./assets/workspace-r2.js?v=20261202r2"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261202r2" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>

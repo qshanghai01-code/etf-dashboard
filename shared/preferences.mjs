@@ -1,0 +1,30 @@
+export const DEFAULT_TRADING_STATE = Object.freeze({ capital:80000, poolType:'G7M', stratMode:'v4_flagship', curHold:'NONE', commRate:0.00015, minComm:5, skipQdii:false });
+const holds = ['NONE','510300','159915','588000','510880','518880','513100','512010','510500','512480','511010'];
+
+export function parseTradingPreferences(raw) {
+  const state = { ...DEFAULT_TRADING_STATE }, issues = [];
+  if (raw === null || raw === undefined) return { state, recovered:false, issues };
+  let saved;
+  try { saved = JSON.parse(raw); } catch { return { state, recovered:true, issues:['计划设置格式损坏，已在本次会话恢复默认参数。'] }; }
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return { state, recovered:true, issues:['计划设置不是有效对象，已在本次会话恢复默认参数。'] };
+  const numeric = [['capital','总资产',1000,1e8],['commRate','佣金率',0,0.01],['minComm','最低佣金',0,1000]];
+  for (const [key,label,min,max] of numeric) {
+    if (!(key in saved)) continue;
+    const value = typeof saved[key] === 'number' || (typeof saved[key] === 'string' && saved[key].trim() !== '') ? Number(saved[key]) : NaN;
+    if (!Number.isFinite(value) || value < min || value > max) issues.push(`${label}无效，已恢复默认值。`);
+    else state[key] = value;
+  }
+  const choices = { poolType:['G6','G7M','A7'], stratMode:['v4_flagship','v4_volctrl','v4_basic'], curHold:holds };
+  const labels = { poolType:'候选范围', stratMode:'评分引擎', curHold:'主要持仓' };
+  for (const [key,allowed] of Object.entries(choices)) {
+    if (!(key in saved)) continue;
+    const value = key === 'stratMode' && saved[key] === 'raw_ma30' ? 'v4_basic' : saved[key];
+    if (allowed.includes(value)) state[key] = value;
+    else issues.push(`${labels[key]}无效，已恢复默认值。`);
+  }
+  if ('skipQdii' in saved) {
+    if (typeof saved.skipQdii === 'boolean') state.skipQdii = saved.skipQdii;
+    else issues.push('纳指排除选项无效，已恢复默认值。');
+  }
+  return { state, recovered:issues.length > 0, issues };
+}

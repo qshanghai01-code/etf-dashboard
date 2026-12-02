@@ -2,10 +2,13 @@ import * as Ledger from '../shared/ledger.mjs';
 import * as Catalog from '../shared/catalog.mjs';
 import * as Backtest from '../shared/backtest.mjs';
 import * as Planning from '../shared/planning.mjs';
+import * as Preferences from '../shared/preferences.mjs';
+import * as Workbench from '../shared/ledger-workbench.mjs';
 
-Object.assign(window, { DingyingLedger: Ledger, DingyingCatalog: Catalog, DingyingBacktest: Backtest, DingyingPlanning: Planning });
+Object.assign(window, { DingyingLedger: Ledger, DingyingCatalog: Catalog, DingyingBacktest: Backtest, DingyingPlanning: Planning, DingyingPreferences: Preferences, DingyingWorkbench: Workbench });
 try {
   window.setupAccessibleUi();
+  window.initWorkspaceR2();
   window.initMobileNavAutoHide();
   await window.initializeAuthAndApp();
   document.getElementById('bootStatus').hidden = true;
