@@ -1475,9 +1475,16 @@ function deleteMyLedgerEvent(id) {
 function getBeijingCalendarInfo(nowDate = new Date()) {
   const date = window.DingyingLedger.beijingDate(nowDate), wd = new Date(date + 'T00:00:00Z').getUTCDay();
   const stamp = formatBjTime(nowDate.getTime()), names = ['周日','周一','周二','周三','周四','周五','周六'];
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(nowDate);
+  const part = type => Number(parts.find(p => p.type === type)?.value) || 0;
+  const mins = part('hour') * 60 + part('minute');
   const desc = '按星期的例行提醒，尚未接入交易所休市日历。实时观察参考不等于正式周收盘计划；执行日请按既定规则与官方日历核对。';
   if (wd === 0 || wd === 6) return { cls: 'wknd', title: `${names[wd]} · 复盘与记录（北京时间 ${stamp}）`, desc };
-  if (wd === 5) return { cls: 'fri', title: `周五 · 留意收盘数据核对（北京时间 ${stamp}）`, desc };
+  if (wd === 5) {
+    if (mins >= 875 && mins <= 905) return { cls: 'fri', title: `周五计划核对时段（北京时间 ${stamp}）`, desc: '先刷新行情，再核对本周计划；是否委托由你决定。这个时间提醒不是买卖指令。' };
+    if (mins < 875) return { cls: 'fri', title: `周五计划日（${stamp} · 14:40 后再核对）`, desc: '建议在尾盘核对数据和计划；不要仅凭时间提示下单。' };
+    return { cls: 'fri', title: `周五收盘后（${stamp}）`, desc: '如果今天有实际成交，请按券商回报录入；未成交不要记录计划数量。' };
+  }
   return { cls: 'obs', title: `${names[wd]} · 例行观察（北京时间 ${stamp}）`, desc };
 }
 
