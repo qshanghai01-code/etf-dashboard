@@ -2332,13 +2332,14 @@ function renderLockedBoxHtml(titleText) {
     : `<button class="btn btn-ghost" onclick="switchTab('account')"><i class="fa-solid fa-user" aria-hidden="true"></i> 查看会员状态</button>`;
   const status = !u ? "当前状态：未登录" : `当前账号：${escapeHtml(u.username)}（${escapeHtml(getVipStatusInfo(u).label)}）`;
   const text = u ? "你已登录，但当前没有有效会员权限。请联系管理员开通；会员状态由服务器核验。" : "你可以先浏览公开总览。登录后查看本周计划；注册账号不会自动开通会员资格。";
-  // 历史模拟数字与「策略说明」页公开展示的完全一致（2021-03-31 至 2026-12-01，标准版 vs 沪深300），
-  // 这里只是把已经公开的数据提前展示在会员墙前面，不是新的说法或新的宣传数字。
-  const teaser = `<div class="vip-gate-grid">
+  // 预览卡片的具体数字由 loadPublicBacktestSummaryTeaser() 异步从公开接口
+  // /api/public-backtest-summary 获取后填入——与「策略说明」页历史模拟数据同源，
+  // 会跟着后续回测数据更新自动变化，这里先渲染占位符，不写死具体数字。
+  const teaser = `<div class="vip-gate-grid vip-teaser-dynamic">
     <div class="vip-blur-box">
-      <div style="font-size:12px;color:#cbd5e1;font-weight:700;">历史模拟总收益（2021-03-31 至今）</div>
-      <div style="font-size:25px;font-weight:800;color:#6ee7b7;margin-top:4px;">+233.89%</div>
-      <div style="font-size:11.5px;color:#94a3b8;margin-top:3px;">同期沪深300基准：-17.64%</div>
+      <div class="vip-teaser-win-label" style="font-size:12px;color:#cbd5e1;font-weight:700;">历史模拟总收益</div>
+      <div class="vip-teaser-win-pct" style="font-size:25px;font-weight:800;color:#6ee7b7;margin-top:4px;">···</div>
+      <div class="vip-teaser-hs300-pct" style="font-size:11.5px;color:#94a3b8;margin-top:3px;">数据加载中…</div>
     </div>
     <div class="vip-blur-box">
       <div style="font-size:12px;color:#cbd5e1;font-weight:700;">本周具体操作建议</div>
@@ -2348,6 +2349,40 @@ function renderLockedBoxHtml(titleText) {
   </div>
   <p style="margin:2px 0 0;font-size:11px;color:#94a3b8;">历史模拟不代表实盘收益，也不保证未来表现；数据与「策略说明」页一致，可自行核对。</p>`;
   return `<div class="vip-gate-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;"><span class="vip-tag active"><i class="fa-solid fa-crown" aria-hidden="true"></i> VIP 会员专享区</span><span style="font-size:12px;color:#cbd5e1;">${status}</span></div><h2 style="margin:0 0 6px;font-size:20px;"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${escapeHtml(titleText)}</h2><p style="margin:0;font-size:13.5px;color:#cbd5e1;">${text}</p>${teaser}<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">${btns}</div></div>`;
+}
+let publicBacktestSummaryCache = null, publicBacktestSummaryPromise = null;
+const BACKTEST_VARIANT_LABELS = { v4: "标准版", v4v: "风控版", v4m: "医药增强版" };
+async function loadPublicBacktestSummaryTeaser() {
+  // 只在页面上确实存在会员墙预览卡片时才发请求；VIP 用户看不到这些卡片，不会触发任何调用。
+  const boxes = document.querySelectorAll(".vip-teaser-dynamic");
+  if (!boxes.length) return;
+  try {
+    if (!publicBacktestSummaryCache) {
+      publicBacktestSummaryPromise = publicBacktestSummaryPromise || apiRequest("/api/public-backtest-summary", { method: "GET" });
+      const result = await publicBacktestSummaryPromise;
+      if (!result || result.ok !== true || !result.summary) throw new Error((result && result.error) || "公开摘要接口返回无效数据。");
+      publicBacktestSummaryCache = result.summary;
+    }
+    const summary = publicBacktestSummaryCache;
+    const bestKey = summary.bestKey;
+    const best = bestKey ? summary.variants[bestKey] : null;
+    const hs300 = summary.variants.hs300;
+    document.querySelectorAll(".vip-teaser-dynamic").forEach(box => {
+      const labelEl = box.querySelector(".vip-teaser-win-label");
+      const pctEl = box.querySelector(".vip-teaser-win-pct");
+      const hsEl = box.querySelector(".vip-teaser-hs300-pct");
+      if (best && labelEl) labelEl.textContent = `${BACKTEST_VARIANT_LABELS[bestKey] || bestKey}历史模拟总收益（${summary.startDate} 至 ${summary.endDate}）`;
+      if (best && pctEl) pctEl.textContent = `${best.totalReturnPct >= 0 ? "+" : ""}${best.totalReturnPct.toFixed(2)}%`;
+      if (hs300 && hsEl) hsEl.textContent = `同期沪深300基准：${hs300.totalReturnPct >= 0 ? "+" : ""}${hs300.totalReturnPct.toFixed(2)}%`;
+    });
+  } catch (e) {
+    document.querySelectorAll(".vip-teaser-dynamic").forEach(box => {
+      const pctEl = box.querySelector(".vip-teaser-win-pct");
+      const hsEl = box.querySelector(".vip-teaser-hs300-pct");
+      if (pctEl) pctEl.textContent = "暂不可用";
+      if (hsEl) hsEl.textContent = "请稍后重试或查看「策略说明」页";
+    });
+  }
 }
 function renderTopUserBarAndTabs() {
   const u = getCurrentUser(), isVip = hasVipAccess(u), isAdm = isAdminUser(u), bar = document.getElementById("userBar");
@@ -2593,6 +2628,7 @@ function refreshEntireApp() {
   renderPublicLiveOverview();
   fetchPublicLiveLedger(true, true);
   renderVipProtectedAreas();
+  loadPublicBacktestSummaryTeaser();
   if (currentTab === "account") renderAccountPanel();
   if (currentTab === "admin") renderAdminPanel();
   if (location.protocol === "http:" || location.protocol === "https:") {
