@@ -74,16 +74,16 @@ async function syncMyCloudLedger(silent = true) {
 
     const savedVer = getSavedCloudVersion();
     const remoteJson = JSON.stringify(remoteChecked.ledger);
-    if (!localHasData || localRaw === remoteJson || (savedVer !== null && remoteVer > savedVer)) {
+    if (savedVer !== null && savedVer === remoteVer && localRaw && localRaw !== remoteJson && localChecked.ok) {
+      // Local has newer unsynced edits based on the same cloud version (including initial capital edits)
+      await pushMyCloudLedger(localChecked.ledger, silent);
+    } else if (!localHasData || localRaw === remoteJson || (savedVer !== null && remoteVer > savedVer)) {
       if (localRaw && localRaw !== remoteJson) safeStorageSet(owner + '_undo', localRaw);
       safeStorageSet(owner, remoteJson);
       setSavedCloudVersion(remoteVer);
       updateCloudLedgerBadge(`☁️ 云端已同步 (${formatBjTime(remoteVer)})`);
       renderMyLiveDashboard();
       if (!silent) showToast('已从云端同步最新实盘账本。');
-    } else if (savedVer === remoteVer && localRaw !== remoteJson) {
-      // Local has newer unsynced edits based on the same cloud version
-      await pushMyCloudLedger(localChecked.ledger, silent);
     } else {
       setSavedCloudVersion(remoteVer);
       updateCloudLedgerBadge(`☁️ 云端已同步 (${formatBjTime(remoteVer)})`);

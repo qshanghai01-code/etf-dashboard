@@ -766,13 +766,14 @@ async function applyLedgerPositionRatio(prefix, ratio) {
   let shares = 0;
   if (type === 'BUY') {
     const availCash = Math.max(0, Number(m.cash) || 0);
+    const availCashCents = Math.round(availCash * 100);
     const budget = availCash * ratio;
-    const { commRate, minComm } = getLedgerCommissionParams();
+    const { minComm } = getLedgerCommissionParams();
     shares = Math.floor(Math.max(0, budget - minComm) / (price * 100)) * 100;
     while (shares > 0) {
       const amt = shares * price;
-      const fee = Math.max(minComm, Number((amt * commRate).toFixed(2)));
-      if (amt + fee <= availCash + 1e-6) break;
+      const fee = estimateTradeFee(amt);
+      if (Math.round(amt * 100) + Math.round(fee * 100) <= availCashCents) break;
       shares -= 100;
     }
     if (shares <= 0) {
