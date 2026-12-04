@@ -576,9 +576,9 @@
   }
 
 </style>
-<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r11" />
-<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r11" />
-<script src="./config.js?v=20261204r11"></script>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r12" />
+<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r12" />
+<script src="./config.js?v=20261204r12"></script>
 </head>
 <body>
 
@@ -2038,7 +2038,7 @@ async function adminResetPublicLive() {
   if (!isAdminUser()) return;
   if (!publicLedgerLoaded || publicLedgerError) { alert("请先成功读取服务器公开账本，再进行重置。"); return; }
   if (!confirm("确定重置公开实盘账本吗？")) return;
-  try { await savePublicLiveLedger(createEmptyLiveLedger(80000)); renderPublicLiveOverview(); renderAdminPanel(); }
+  try { await savePublicLiveLedger(createEmptyLiveLedger(100000)); renderPublicLiveOverview(); renderAdminPanel(); }
   catch (e) { alert(`服务器重置公开账本失败：${e.message || "请求失败"}`); }
 }
 function adminExportPublicLiveJson() {
@@ -2138,11 +2138,11 @@ async function initializeAuthAndApp() {
 }
 
 </script>
-<script src="./assets/interface.js?v=20261204r11"></script>
-<script src="./assets/operations-r2.js?v=20261204r11"></script>
-<script src="./assets/ledger-workbench.js?v=20261204r11"></script>
-<script src="./assets/workspace-r2.js?v=20261204r11"></script>
-<script type="module" src="./assets/bootstrap.mjs?v=20261204r11" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
+<script src="./assets/interface.js?v=20261204r12"></script>
+<script src="./assets/operations-r2.js?v=20261204r12"></script>
+<script src="./assets/ledger-workbench.js?v=20261204r12"></script>
+<script src="./assets/workspace-r2.js?v=20261204r12"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261204r12" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>

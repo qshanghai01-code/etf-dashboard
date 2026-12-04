@@ -407,7 +407,7 @@ async function refreshPublicValuationV2(silent = false) {
   const button = byId('btnPublicLiveSpot'); if (button) { button.disabled = true; button.textContent = '正在同步…'; }
   try {
     await fetchPublicLiveLedger(true, true);
-    if (isAdminUser() && publicLedgerLoaded) {
+    if (hasVipAccess() && publicLedgerLoaded) {
       liveSpotPrices = {}; liveSpotStamp = '';
       const spots = await fetchLiveSpotMap(), dates = [];
       for (const [code, quote] of Object.entries(spots)) {
@@ -419,7 +419,7 @@ async function refreshPublicValuationV2(silent = false) {
     }
     renderPublicLiveOverview();
   } catch (e) { if (!silent) showToast(`同步失败：${e.message}`, true); }
-  finally { if (button) { button.disabled = false; button.textContent = isAdminUser() ? '同步记录与行情' : '同步公开记录'; } }
+  finally { if (button) { button.disabled = false; button.textContent = hasVipAccess() ? '同步记录与行情' : '同步公开记录'; } }
 }
 
 function restoreTradingStateV2() {
