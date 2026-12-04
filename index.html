@@ -511,12 +511,16 @@
     .kpi-val.kpi-multi { font-size: 17px; }
     .kpi-sub { font-size: 11px; margin-top: 4px; line-height: 1.4; }
     .card-head { padding-bottom: 10px; margin-bottom: 12px; }
-    /* 个人账本：KPI 已是 2×2 紧凑布局，保持在曲线之前；曲线与流水紧随其后 */
+    /* 个人账本：录入表单紧跟头部操作区展开，避免手机端点录入成交后表单落在屏外 */
     #myPersonalLedger { display: flex; flex-direction: column; align-items: stretch; }
     #myPersonalLedger > .card-head { order: 0; }
-    #myPersonalLedger > #myLiveKpis { order: 1; }
-    #myPersonalLedger > #myTradeFormWrap { order: 2; }
-    #myPersonalLedger > #myLiveChartAndList { order: 3; }
+    #myPersonalLedger > #myTradeFormWrap { order: 1; }
+    #myPersonalLedger > .ledger-storage-note { order: 2; }
+    #myPersonalLedger > .ledger-tools { order: 3; }
+    #myPersonalLedger > #myLedgerCapitalBar { order: 4; }
+    #myPersonalLedger > #myLedgerFeedback { order: 5; }
+    #myPersonalLedger > #myLiveKpis { order: 6; }
+    #myPersonalLedger > #myLiveChartAndList { order: 7; }
     /* 手机端图表横向滚动提示，明示可以左右滑动 */
     .chart-wrap { position: relative; }
     .chart-scroll-hint { display: block; text-align: right; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
@@ -576,9 +580,9 @@
   }
 
 </style>
-<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r15" />
-<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r15" />
-<script src="./config.js?v=20261204r15"></script>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r16" />
+<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r16" />
+<script src="./config.js?v=20261204r16"></script>
 </head>
 <body>
 
@@ -882,7 +886,7 @@
             <div class="card-title"><i class="fa-solid fa-briefcase" aria-hidden="true"></i> 我的实盘账本 <span class="pill pill-gold">只统计实际成交</span></div>
             <div class="card-sub">计划建议不计入收益；买卖和出入金请按真实成交回报逐笔记录。</div>
           </div>
-          <button class="btn btn-ghost btn-sm" onclick="toggleMyTradeForm()"><i class="fa-solid fa-plus" aria-hidden="true"></i> 录入成交或资金变动</button>
+          <button class="btn btn-ghost btn-sm" id="btnToggleMyTradeForm" onclick="toggleMyTradeForm()"><i class="fa-solid fa-plus" aria-hidden="true"></i> 录入成交或资金变动</button>
         </div>
 
         <div class="ledger-storage-note"><span><strong>云端 + 本机双重存储</strong> · 手机与电脑自动同步</span><span id="myCloudSyncStamp">云端准备就绪</span><span id="myBackupStamp">尚无本机导出记录</span></div>
@@ -1419,15 +1423,25 @@ async function refreshPublicLiveValuation(silent = false) {
 // =========================================================================
 // 6. PERSONAL VIP LIVE PORTFOLIO DASHBOARD
 // =========================================================================
-function toggleMyTradeForm() {
+function toggleMyTradeForm(forceOpen = null) {
   const el = document.getElementById("myTradeFormWrap");
   if (!el) return;
-  const open = el.style.display === "none";
+  const currentlyHidden = getComputedStyle(el).display === "none";
+  const open = forceOpen === null ? currentlyHidden : Boolean(forceOpen);
   el.style.display = open ? "block" : "none";
+  const btn = document.getElementById("btnToggleMyTradeForm");
+  if (btn) {
+    btn.innerHTML = open
+      ? '<i class="fa-solid fa-chevron-up" aria-hidden="true"></i> 收起录入表单'
+      : '<i class="fa-solid fa-plus" aria-hidden="true"></i> 录入成交或资金变动';
+  }
   if (open && !document.getElementById("myEvDate").value) document.getElementById("myEvDate").value = todayIsoBj();
   if (open && typeof renderLedgerTradeAssist === "function") {
     ensureLedgerSpotPrices(false);
     renderLedgerTradeAssist("my", true);
+  }
+  if (open) {
+    setTimeout(() => { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
   }
 }
 function onMyEvTypeChange() {
@@ -1587,14 +1601,13 @@ function renderServerDecision(decision) {
 
 function openMyTradeFormFromStep() {
   if (!hasVipAccess()) return;
+  toggleMyTradeForm(true);
   const form = document.getElementById("myTradeFormWrap");
-  if (form && form.style.display === "none") toggleMyTradeForm();
-  const ledger = document.getElementById("myPersonalLedger");
-  if (ledger) ledger.scrollIntoView({ behavior: "smooth", block: "start" });
   setTimeout(() => {
+    if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
     const type = document.getElementById("myEvType");
     if (type) type.focus({ preventScroll: true });
-  }, 350);
+  }, 100);
 }
 
 function openAdminPublicLedger() {
@@ -2161,11 +2174,11 @@ async function initializeAuthAndApp() {
 }
 
 </script>
-<script src="./assets/interface.js?v=20261204r15"></script>
-<script src="./assets/operations-r2.js?v=20261204r15"></script>
-<script src="./assets/ledger-workbench.js?v=20261204r15"></script>
-<script src="./assets/workspace-r2.js?v=20261204r15"></script>
-<script type="module" src="./assets/bootstrap.mjs?v=20261204r15" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
+<script src="./assets/interface.js?v=20261204r16"></script>
+<script src="./assets/operations-r2.js?v=20261204r16"></script>
+<script src="./assets/ledger-workbench.js?v=20261204r16"></script>
+<script src="./assets/workspace-r2.js?v=20261204r16"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261204r16" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>
