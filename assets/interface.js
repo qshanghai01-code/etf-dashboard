@@ -70,17 +70,17 @@ function renderPublicOverviewV2() {
   const ledger = loadPublicLiveLedger();
   const quoteSource = delayed ? (publicLedgerCutoffQuotes || {}) : liveSpotPrices;
   const m = computeLivePortfolioMetrics(ledger, quoteSource, { valuationMode: delayed ? 'delayed' : 'current', cutoffQuoted, asOf });
-  if (badge) badge.textContent = delayed ? '延迟 7 天公示' : '管理员完整视图';
+  if (badge) badge.textContent = delayed ? '延迟 7 天公示（VIP 实时可见）' : (isAdminUser() ? '管理员实时视图' : 'VIP 实时视图');
   if (status) { status.textContent = delayed ? `公示截止 ${asOf}${cutoffQuoted ? ' · 含截止日收盘估值' : ''}` : liveSpotStamp ? `行情 ${liveSpotStamp}` : '暂按记录价估值'; status.classList.toggle('ok', delayed || !!liveSpotStamp); }
   if (!m.valid) { kpis.innerHTML = ''; chart.innerHTML = ledgerErrorHtml(m.issues); list.innerHTML = '<p class="muted-copy">请管理员先核对账本。</p>'; return; }
   updateEmptyPublicPresentation(m);
   const returnValue = m.hasTrades && m.returnAvailable ? formatPct(m.liveTwrPct) : m.valuationBlocked ? '待截止日估值' : m.hasTrades ? '待估值核对' : '—';
   const pnlShown = delayed ? (m.returnAvailable ? m.totalPnl : m.realizedPnl) : m.totalPnl;
-  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '按录入记录 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘，不泄露近 7 天新持仓` : m.estimated ? '部分行情缺失，含最近成交价估值' : '记录核算，不代表第三方审计', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟视图' : '记录估值' })
+  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）` : m.estimated ? '部分行情缺失，含最近成交价估值' : '跟随最佳决策自动调仓，实时估值', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
     + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
     + metricCard('卖出记录盈利占比', m.closedCount ? formatPct(m.winRatePct, false) : '待卖出记录', m.closedCount ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；小样本不代表稳定性` : '没有卖出样本，不计算胜率', { small: !m.closedCount })
-    + metricCard(delayed ? '公示截止日' : '记账采样点回撤', delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '保留七天延迟政策，不公开近期调仓' : '非逐日最大回撤，不能代替完整风险指标', { small: delayed });
-  if (!m.hasTrades) chart.innerHTML = `<div class="empty-live"><strong>暂无已满七天公示期的成交记录</strong><p>${delayed ? '近期成交仍在七天公示延迟保护期内，到期后自动按截止日收盘价展示净值与收益。这里绝不把回测当作实盘。' : '请依据券商成交回报录入，计划不自动计入账本。'}</p></div>`;
+    + metricCard(delayed ? '公示截止日' : '记账采样点回撤', delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '游客及非 VIP 延迟 7 天公示；VIP 实时可见' : '非逐日最大回撤，不能代替完整风险指标', { small: delayed });
+  if (!m.hasTrades) chart.innerHTML = `<div class="empty-live"><strong>${delayed ? '暂无已满七天公示期的成交记录' : '暂无公开实盘成交记录'}</strong><p>${delayed ? '近期成交仍在七天公示延迟保护期内，到期后自动按截止日收盘价展示净值与收益；开通 VIP 会员可实时查看最新持仓与交易记录。' : '系统将在每周调仓日收盘后自动按最佳决策完成建仓与调仓。'}</p></div>`;
   else if (!m.returnAvailable) chart.innerHTML = `<div class="valuation-note"><span class="status-dot"></span><div><strong>先保持统计口径一致</strong><p>${escapeHtml(m.returnUnavailableReason)}</p></div></div>`;
   else {
     chart.innerHTML = `<div class="my-chart-cap">记账采样点净值（截至 ${escapeHtml(asOf)}）· 非逐日曲线</div><div class="chart-wrap"><svg id="publicLiveSvg" class="chart-svg" viewBox="0 0 960 260"></svg><div id="publicLiveTip" class="tooltip-box"></div></div>`;
@@ -88,7 +88,16 @@ function renderPublicOverviewV2() {
   }
   const closed = m.closedTrades.slice().reverse().slice(0, 8);
   const closedHtml = closed.map(t => `<article class="closed-record"><div><strong>${escapeHtml(t.code)} ${escapeHtml(t.name)}</strong><small>${escapeHtml(t.date)} · ${t.fullyClosed ? '本次全部卖出' : '部分卖出'} · ${t.shares.toLocaleString()} 股</small></div><div class="${directionClass(t.pnl)}"><strong>${signedMoneyText(t.pnl)}</strong><small>${formatPct(t.retPct)} · 含录入费用</small></div></article>`).join('');
-  list.innerHTML = `<div class="scope-note">${delayed ? `仅包含 ${escapeHtml(asOf)} 及以前已公开的记录，不代表近七天内的最新持仓。` : '管理员可见完整记录；其他用户仍按七天延迟公示。'}</div>${closedHtml || '<p class="muted-copy">此范围内尚无已平仓卖出记录。</p>'}`;
+  if (!delayed) {
+    const posHtml = m.openPositions.length
+      ? `<div class="position-list" style="margin-bottom:12px;">${m.openPositions.map(p => `<article class="position-row"><div><strong>${escapeHtml(p.code)} ${escapeHtml(p.name)}</strong><small>${p.shares.toLocaleString()} 股 · 成本 ¥${p.avgCost.toFixed(3)}</small></div><div><strong class="${directionClass(p.unrealizedPnl)}">${signedMoneyText(p.unrealizedPnl)}</strong><small>${p.estimated ? '最近成交价' : '盘口价'} ¥${p.curPrice.toFixed(3)}</small></div></article>`).join('')}</div>`
+      : '';
+    const allEvs = (ledger.events || []).slice().reverse().slice(0, 30);
+    const tradeLogHtml = allEvs.length ? `<div style="margin-top:10px;">${eventListHtml(allEvs, null)}</div>` : '<p class="muted-copy">暂无交易记录。</p>';
+    list.innerHTML = `<div class="scope-note">${isAdminUser() ? '管理员' : 'VIP 会员'}专享：实时查看公开账本当前持仓与全部买卖记录（游客与注册非 VIP 会员延迟 7 天可见）。</div>${posHtml}${tradeLogHtml}`;
+  } else {
+    list.innerHTML = `<div class="scope-note">仅包含 ${escapeHtml(asOf)} 及以前已公示的记录，不代表近七天内的最新持仓；登录有效 VIP 会员可实时查看最新交易记录。</div>${closedHtml || '<p class="muted-copy">此范围内尚无已平仓卖出记录。</p>'}`;
+  }
 }
 
 function renderPersonalLedgerV2() {
