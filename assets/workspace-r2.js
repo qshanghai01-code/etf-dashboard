@@ -1,9 +1,13 @@
 // r3: first-screen context, multi-position ledger rebalance integration, and audience-specific ordering.
 let summaryDecision = null, marketFetchInFlight = false, accountDifferenceAcknowledged = '';
-let ledgerPositionModeActive = false;
+let ledgerPositionModeActive = false, ledgerPositionOwner = '';
 
 function getActiveLedgerPositionDetails() {
-  if (!ledgerPositionModeActive || !hasVipAccess()) return null;
+  const owner = getMyLedgerKey();
+  if (!ledgerPositionModeActive || !hasVipAccess() || ledgerPositionOwner !== owner) {
+    ledgerPositionModeActive = false;
+    return null;
+  }
   const ledger = loadMyLiveLedger();
   const checked = window.DingyingLedger.validateLedger(ledger);
   if (!checked.ok || !checked.ledger.events.length) {
@@ -131,6 +135,7 @@ function applyLedgerAccountAfterConfirm() {
   if (m.openPositions.length === 1) byId('curHold').value = m.openPositions[0].code;
   else if (m.openPositions.length === 0) byId('curHold').value = 'NONE';
   ledgerPositionModeActive = true;
+  ledgerPositionOwner = getMyLedgerKey();
   accountDifferenceAcknowledged = '';
   refreshAccountConsistency();
   recalc();

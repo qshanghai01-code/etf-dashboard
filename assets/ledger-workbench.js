@@ -61,7 +61,10 @@ function cancelLedgerEdit() {
 function startNewLedgerRecord() {
   if(!hasVipAccess())return;
   if(ledgerEditing&&!confirm('放弃当前未保存的编辑，改为新增记录？原记录不会改变。'))return;
-  cancelLedgerEdit();byId('myTradeFormWrap').style.display='block';byId('myTradeFormWrap').scrollIntoView({behavior:'smooth',block:'start'});byId('myEvDate').focus({preventScroll:true});
+  cancelLedgerEdit();byId('myTradeFormWrap').style.display='block';
+  if(typeof ensureLedgerSpotPrices==='function')ensureLedgerSpotPrices(false);
+  if(typeof renderLedgerTradeAssist==='function')renderLedgerTradeAssist('my',true);
+  byId('myTradeFormWrap').scrollIntoView({behavior:'smooth',block:'start'});byId('myEvDate').focus({preventScroll:true});
 }
 function beginLedgerEdit(id) {
   if(!hasVipAccess())return;
