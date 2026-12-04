@@ -4,13 +4,26 @@ import * as Backtest from '../shared/backtest.mjs';
 import * as Planning from '../shared/planning.mjs';
 import * as Preferences from '../shared/preferences.mjs';
 import * as Workbench from '../shared/ledger-workbench.mjs';
+import * as Calendar from '../shared/calendar.mjs';
 
-Object.assign(window, { DingyingLedger: Ledger, DingyingCatalog: Catalog, DingyingBacktest: Backtest, DingyingPlanning: Planning, DingyingPreferences: Preferences, DingyingWorkbench: Workbench });
+Object.assign(window, {
+  DingyingLedger: Ledger,
+  DingyingCatalog: Catalog,
+  DingyingBacktest: Backtest,
+  DingyingPlanning: Planning,
+  DingyingPreferences: Preferences,
+  DingyingWorkbench: Workbench,
+  DingyingCalendar: Calendar
+});
+
 try {
   window.setupAccessibleUi();
   window.initWorkspaceR2();
   window.initMobileNavAutoHide();
   await window.initializeAuthAndApp();
+  if (window.hasVipAccess() && typeof window.syncMyCloudLedger === 'function') {
+    window.syncMyCloudLedger(true);
+  }
   document.getElementById('bootStatus').hidden = true;
   let resizeTimer;
   window.addEventListener('resize', () => {

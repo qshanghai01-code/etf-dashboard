@@ -1,4 +1,4 @@
-// UI state and presentation. Accounting, catalogue and input checks live in shared/.
+// UI state and presentation. Accounting, catalogue, calendar, and input checks live in shared/.
 let decisionController = null, marketRequestId = 0, publicWritePending = false;
 let publicSummaryFetchedAt = 0, lastAuthFocus = null, toastTimer = 0;
 const SUMMARY_TTL_MS = 5 * 60 * 1000;
@@ -64,26 +64,29 @@ function renderPublicOverviewV2() {
     list.innerHTML = ''; return;
   }
   const delayed = publicLedgerVisibility.mode !== 'full', asOf = publicLedgerVisibility.asOf;
+  const cutoffQuoted = delayed && publicLedgerVisibility.valuationPolicy === 'cutoff-close' && !!publicLedgerCutoffQuotes;
   const ledger = loadPublicLiveLedger();
-  const m = computeLivePortfolioMetrics(ledger, delayed ? {} : liveSpotPrices, { valuationMode: delayed ? 'delayed' : 'current', asOf });
+  const quoteSource = delayed ? (publicLedgerCutoffQuotes || {}) : liveSpotPrices;
+  const m = computeLivePortfolioMetrics(ledger, quoteSource, { valuationMode: delayed ? 'delayed' : 'current', cutoffQuoted, asOf });
   if (badge) badge.textContent = delayed ? '延迟 7 天公示' : '管理员完整视图';
-  if (status) { status.textContent = delayed ? `公示截止 ${asOf}` : liveSpotStamp ? `行情 ${liveSpotStamp}` : '暂按记录价估值'; status.classList.toggle('ok', delayed || !!liveSpotStamp); }
+  if (status) { status.textContent = delayed ? `公示截止 ${asOf}${cutoffQuoted ? ' · 含截止日收盘估值' : ''}` : liveSpotStamp ? `行情 ${liveSpotStamp}` : '暂按记录价估值'; status.classList.toggle('ok', delayed || !!liveSpotStamp); }
   if (!m.valid) { kpis.innerHTML = ''; chart.innerHTML = ledgerErrorHtml(m.issues); list.innerHTML = '<p class="muted-copy">请管理员先核对账本。</p>'; return; }
   updateEmptyPublicPresentation(m);
   const returnValue = m.hasTrades && m.returnAvailable ? formatPct(m.liveTwrPct) : m.valuationBlocked ? '待截止日估值' : m.hasTrades ? '待估值核对' : '—';
-  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '按录入记录 · 净值收益率', returnValue, delayed ? `统计范围截至 ${asOf}，不代表当前账户` : m.estimated ? '部分行情缺失，含最近成交价估值' : '记录核算，不代表第三方审计', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟视图' : '记录估值' })
-    + metricCard(delayed ? '已公开卖出 · 已实现盈亏' : '累计盈亏估算', m.hasTrades ? signedMoneyText(delayed ? m.realizedPnl : m.totalPnl) : '—', delayed ? '只计截止日前已录入的卖出，不含浮盈' : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(delayed ? m.realizedPnl : m.totalPnl) })
+  const pnlShown = delayed ? (m.returnAvailable ? m.totalPnl : m.realizedPnl) : m.totalPnl;
+  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '按录入记录 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘，不泄露近 7 天新持仓` : m.estimated ? '部分行情缺失，含最近成交价估值' : '记录核算，不代表第三方审计', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟视图' : '记录估值' })
+    + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
     + metricCard('卖出记录盈利占比', m.closedCount ? formatPct(m.winRatePct, false) : '待卖出记录', m.closedCount ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；小样本不代表稳定性` : '没有卖出样本，不计算胜率', { small: !m.closedCount })
-    + metricCard(delayed ? '公示截止日' : '记账采样点回撤', delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '保留原七天延迟政策，不公开近期持仓' : '非逐日最大回撤，不能代替完整风险指标', { small: delayed });
-  if (!m.hasTrades) chart.innerHTML = `<div class="empty-live"><strong>暂无可展示的成交记录</strong><p>${delayed ? '可能尚未录入，或记录仍在七天公示延迟期内。这里不会把回测当作实盘。' : '请依据券商成交回报录入，计划不自动计入账本。'}</p></div>`;
-  else if (!m.returnAvailable) chart.innerHTML = `<div class="valuation-note"><span class="status-dot"></span><div><strong>先保持统计口径一致</strong><p>${escapeHtml(m.returnUnavailableReason)} ${delayed ? '当前仅展示已实现盈亏与已公开成交；接入历史截止日估值前，不绘制混合时点的收益曲线。' : ''}</p></div></div>`;
+    + metricCard(delayed ? '公示截止日' : '记账采样点回撤', delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '保留七天延迟政策，不公开近期调仓' : '非逐日最大回撤，不能代替完整风险指标', { small: delayed });
+  if (!m.hasTrades) chart.innerHTML = `<div class="empty-live"><strong>暂无已满七天公示期的成交记录</strong><p>${delayed ? '近期成交仍在七天公示延迟保护期内，到期后自动按截止日收盘价展示净值与收益。这里绝不把回测当作实盘。' : '请依据券商成交回报录入，计划不自动计入账本。'}</p></div>`;
+  else if (!m.returnAvailable) chart.innerHTML = `<div class="valuation-note"><span class="status-dot"></span><div><strong>先保持统计口径一致</strong><p>${escapeHtml(m.returnUnavailableReason)}</p></div></div>`;
   else {
-    chart.innerHTML = '<div class="my-chart-cap">记账采样点净值 · 非逐日曲线</div><div class="chart-wrap"><svg id="publicLiveSvg" class="chart-svg" viewBox="0 0 960 260"></svg><div id="publicLiveTip" class="tooltip-box"></div></div>';
+    chart.innerHTML = `<div class="my-chart-cap">记账采样点净值（截至 ${escapeHtml(asOf)}）· 非逐日曲线</div><div class="chart-wrap"><svg id="publicLiveSvg" class="chart-svg" viewBox="0 0 960 260"></svg><div id="publicLiveTip" class="tooltip-box"></div></div>`;
     renderLiveSvgChart('publicLiveSvg', 'publicLiveTip', m.navPoints);
   }
   const closed = m.closedTrades.slice().reverse().slice(0, 8);
   const closedHtml = closed.map(t => `<article class="closed-record"><div><strong>${escapeHtml(t.code)} ${escapeHtml(t.name)}</strong><small>${escapeHtml(t.date)} · ${t.fullyClosed ? '本次全部卖出' : '部分卖出'} · ${t.shares.toLocaleString()} 股</small></div><div class="${directionClass(t.pnl)}"><strong>${signedMoneyText(t.pnl)}</strong><small>${formatPct(t.retPct)} · 含录入费用</small></div></article>`).join('');
-  list.innerHTML = `<div class="scope-note">${delayed ? `仅包含 ${escapeHtml(asOf)} 及以前已公开的记录，不代表现在的持仓。` : '管理员可见完整记录；其他用户仍按七天延迟公示。'}</div>${closedHtml || '<p class="muted-copy">此范围内尚无卖出记录。</p>'}`;
+  list.innerHTML = `<div class="scope-note">${delayed ? `仅包含 ${escapeHtml(asOf)} 及以前已公开的记录，不代表近七天内的最新持仓。` : '管理员可见完整记录；其他用户仍按七天延迟公示。'}</div>${closedHtml || '<p class="muted-copy">此范围内尚无已平仓卖出记录。</p>'}`;
 }
 
 function renderPersonalLedgerV2() {
@@ -93,6 +96,7 @@ function renderPersonalLedgerV2() {
   if (!kpis || !list) return;
   const backupAt = Number(safeStorageGet(getMyLedgerKey() + '_last_export'));
   if (byId('myBackupStamp')) byId('myBackupStamp').textContent = backupAt ? `上次导出 ${formatBjTime(backupAt)}` : '尚无本机导出记录';
+  if (byId('myCloudSyncStamp') && typeof cloudLedgerLastState === 'string') byId('myCloudSyncStamp').textContent = cloudLedgerLastState;
   if (!m.valid) { kpis.innerHTML = ''; list.innerHTML = ledgerErrorHtml(m.issues); return; }
   kpis.innerHTML = metricCard('我的净值收益率', m.hasTrades ? m.returnAvailable ? formatPct(m.liveTwrPct) : '待估值核对' : '—', m.hasTrades ? m.estimated ? '含最近成交价估值，请刷新行情' : '按实际录入成交核算' : '首笔成交后开始统计', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable })
     + metricCard('累计盈亏估算', m.hasTrades ? signedMoneyText(m.totalPnl) : '—', `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(m.totalPnl) })
@@ -127,23 +131,35 @@ function savePersonalEventV2() {
       const ev = { id: randHex(16), ts: Date.now(), date, type, fee: 0 };
       if (type === 'DEPOSIT' || type === 'WITHDRAW') ev.amount = shares;
       else Object.assign(ev, { code: byId('myEvCode').value, name: ETF_NAMES[byId('myEvCode').value] || byId('myEvCode').value, price: Number(byId('myEvPrice').value), shares, fee: Number(byId('myEvFee').value) });
-      const note=byId('myEvNote').value.trim();if(note)ev.note=note;
+      const note = byId('myEvNote').value.trim(); if (note) ev.note = note;
       ledger.events.push(ev);
     }
     saveMyLiveLedger(ledger); renderMyLiveDashboard();
+    if (ledgerPositionModeActive) recalc();
     byId('myEvShares').value = ''; byId('myEvPrice').value = ''; byId('myEvNote').value = '';
-    setLedgerFeedback('已保存到当前浏览器。建议及时导出备份；计划和真实成交仍分别统计。', true);
+    setLedgerFeedback('已保存并自动同步至云端；计划和真实成交仍分别统计。', true);
   } catch (e) { setLedgerFeedback(e.message); }
 }
 function deletePersonalEventV2(id) {
   if (!hasVipAccess() || !confirm('确认删除这条成交记录？删除后将重新核对现金与持仓，可撤销上次保存。')) return;
-  try { const ledger = loadMyLiveLedger(); ledger.events = ledger.events.filter(e => e.id !== id); saveMyLiveLedger(ledger); renderMyLiveDashboard(); setLedgerFeedback('已删除，其他流水已重新校验。', true); }
-  catch (e) { setLedgerFeedback(e.message); }
+  try {
+    const ledger = loadMyLiveLedger();
+    ledger.events = ledger.events.filter(e => e.id !== id);
+    saveMyLiveLedger(ledger);
+    renderMyLiveDashboard();
+    if (ledgerPositionModeActive) recalc();
+    setLedgerFeedback('已删除并同步云端，其他流水已重新校验。', true);
+  } catch (e) { setLedgerFeedback(e.message); }
 }
 function clearPersonalLedgerV2() {
-  if (!hasVipAccess() || !confirm('清空当前账号在本浏览器的账本？建议先导出备份，可撤销上次保存。')) return;
-  try { const ledger = loadMyLiveLedger(); saveMyLiveLedger(createEmptyLiveLedger(Number(ledger.initialCapital) || 80000)); renderMyLiveDashboard(); setLedgerFeedback('账本已清空。上一个版本仍可通过“撤销上次保存”恢复。', true); }
-  catch (e) { setLedgerFeedback(e.message); }
+  if (!hasVipAccess() || !confirm('清空当前账号的个人账本（含云端同步）？建议先导出备份，可撤销上次保存。')) return;
+  try {
+    const ledger = loadMyLiveLedger();
+    saveMyLiveLedger(createEmptyLiveLedger(Number(ledger.initialCapital) || 80000));
+    renderMyLiveDashboard();
+    if (ledgerPositionModeActive) exitLedgerPositionMode();
+    setLedgerFeedback('账本已清空。上一个版本仍可通过“撤销上次保存”恢复。', true);
+  } catch (e) { setLedgerFeedback(e.message); }
 }
 function downloadFile(name, content, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([content], { type })), link = document.createElement('a');
@@ -171,8 +187,8 @@ async function importMyLedger(input) {
     const ledger = parsed.ledger || parsed, checked = window.DingyingLedger.validateLedger(ledger);
     if (!checked.ok) throw new Error(checked.issues[0]);
     const ownerNote = parsed.owner && parsed.owner.toLowerCase() !== getCurrentUser().username.toLowerCase() ? `文件来自账号 ${parsed.owner}。` : '';
-    if (!confirm(`${ownerNote}将导入 ${checked.ledger.events.length} 条记录并替换当前本地账本。原账本保留为上次保存版本，确认继续？`)) return;
-    saveMyLiveLedger(checked.ledger); cancelLedgerEdit(); renderMyLiveDashboard(); setLedgerFeedback('导入成功，已核对流水编号、日期、现金和持仓。', true);
+    if (!confirm(`${ownerNote}将导入 ${checked.ledger.events.length} 条记录并同步到云端。原账本保留为上次保存版本，确认继续？`)) return;
+    saveMyLiveLedger(checked.ledger); cancelLedgerEdit(); renderMyLiveDashboard(); setLedgerFeedback('导入成功并正在同步云端，已核对流水编号、日期、现金和持仓。', true);
   } catch (e) { setLedgerFeedback(`未导入：${e.message}`); }
 }
 function undoMyLedger() {
@@ -182,17 +198,29 @@ function undoMyLedger() {
   try {
     const ledger = JSON.parse(previous), checked = window.DingyingLedger.validateLedger(ledger);
     if (!checked.ok) throw new Error('上一个版本未通过校验，请先导出原始备份后人工核对。');
-    if (!confirm('恢复到上次保存前的本地账本？')) return;
+    if (!confirm('恢复到上次保存前的账本并同步云端？')) return;
     saveMyLiveLedger(ledger); cancelLedgerEdit(); renderMyLiveDashboard(); setLedgerFeedback('已恢复上次保存前的账本。', true);
   } catch (e) { setLedgerFeedback(e.message); }
 }
 
 function getMarketCodes() {
   const pool = POOL_PRESETS[byId('poolType').value] || POOL_PRESETS.G7M;
-  return [...new Set([...pool.filter(c => !(byId('skipQdii').checked && c === '513100')), '511010', ...(byId('curHold').value === 'NONE' ? [] : [byId('curHold').value])])];
+  const posDetails = typeof getActiveLedgerPositionDetails === 'function' ? getActiveLedgerPositionDetails() : null;
+  const heldCodes = posDetails ? posDetails.positions.map(p => p.code) : (byId('curHold').value === 'NONE' ? [] : [byId('curHold').value]);
+  return [...new Set([...pool.filter(c => !(byId('skipQdii').checked && c === '513100')), '511010', ...heldCodes])];
 }
 function planInputs() {
-  return { capital: byId('capital').value, mode: byId('stratMode').value, currentHold: byId('curHold').value, poolType: byId('poolType').value, commRate: byId('commRate').value, minComm: byId('minComm').value, skipQdii: byId('skipQdii').checked };
+  const posDetails = typeof getActiveLedgerPositionDetails === 'function' ? getActiveLedgerPositionDetails() : null;
+  return {
+    capital: byId('capital').value,
+    mode: byId('stratMode').value,
+    currentHold: byId('curHold').value,
+    poolType: byId('poolType').value,
+    commRate: byId('commRate').value,
+    minComm: byId('minComm').value,
+    skipQdii: byId('skipQdii').checked,
+    ...(posDetails ? { positionDetails: posDetails } : {})
+  };
 }
 function setPlanCopyEnabled(enabled) {
   document.querySelectorAll('[data-copy-plan]').forEach(button => { button.disabled = !enabled; button.title = enabled ? '复制当前有效的观察参考，不会下单' : '需先生成有效结果；参数变化或过期后不可复制'; });
@@ -206,17 +234,19 @@ function invalidateDecision(message = '参考已失效，请重新生成。', ty
   const box = byId('decisionBox');
   if (box) { box.className = 'decision-wrap'; box.innerHTML = `<div class="alert alert-${type === 'warn' ? 'warn' : 'info'}" role="status">${escapeHtml(message)}</div>`; }
   if (byId('memoMsg')) byId('memoMsg').style.display = 'none';
-  renderPlanSummary(null,message);
+  renderPlanSummary(null, message);
   return decisionRequestId;
 }
 function queueDecisionV2() {
   const id = invalidateDecision('正在核对参数，旧参考已失效。');
   if (!hasVipAccess()) return;
-  if (preferencesNeedReview) { updateActiveEngineNotice();invalidateDecision('计划设置已恢复，请核对后点击“已核对当前参数”。','warn');return; }
+  if (preferencesNeedReview) { updateActiveEngineNotice(); invalidateDecision('计划设置已恢复，请核对后点击“已核对当前参数”。', 'warn'); return; }
   saveUserTradingState(); updateActiveEngineNotice();
   const values = planInputs(), signature = JSON.stringify(values), identity = getUserStateKey();
   const selected = byId('curHold');
-  byId('stripHold').textContent = selected.options[selected.selectedIndex]?.text || '待核对';
+  byId('stripHold').textContent = values.positionDetails
+    ? (values.positionDetails.positions.map(p => p.code).join('+') || '账本空仓')
+    : (selected.options[selected.selectedIndex]?.text || '待核对');
   if (!Object.keys(latestMarketBars).length) { invalidateDecision('请先刷新行情，核对时间后再生成参考。', 'warn'); return; }
   if (values.capital === '' || !Number.isFinite(Number(values.capital)) || Number(values.capital) < 1000 || Number(values.capital) > 1e8 || values.commRate === '' || !Number.isFinite(Number(values.commRate)) || Number(values.commRate) < 0 || Number(values.commRate) > 0.01 || values.minComm === '' || !Number.isFinite(Number(values.minComm)) || Number(values.minComm) < 0 || Number(values.minComm) > 1000) { invalidateDecision('请填写有效的资金与佣金参数。', 'warn'); return; }
   try { window.DingyingPlanning.inspectMarketSnapshot(latestMarketBars, getMarketCodes(), latestMarketMeta); }
@@ -240,7 +270,11 @@ function renderDecisionStatus(decision) {
   renderPlanSummary(decision);
   byId('stripData').textContent = formatBjTime(decision.context.marketAsOf);
   const label = byId('planModeNote');
-  if (label) label.textContent = '实时观察参考 · 不是已确认的周收盘计划';
+  if (label) {
+    label.textContent = decision.context.signalKind === 'weekly-close-confirmed'
+      ? '本周最后交易日收盘定格参考 · 页面不会自动下单'
+      : '实时观察参考 · 如需当日场内换仓建议 14:45–14:56 终审';
+  }
 }
 async function copyPlanV2() {
   const summary = latestDecisionSummary;
@@ -250,10 +284,10 @@ async function copyPlanV2() {
     await writeClipboard(summary.memoTxt);
     const msg = byId('memoMsg'); msg.textContent = '参考摘要已复制，请核对有效时间；这不是成交记录。'; msg.style.display = 'block';
     setTimeout(() => { msg.style.display = 'none'; }, 4000);
-  } catch (e) { showToast('复制未成功，请允许剪贴板权限后重试。', true); }
+  } catch { showToast('复制未成功，请允许剪贴板权限后重试。', true); }
 }
 async function writeClipboard(text) {
-  if (navigator.clipboard?.writeText) { try { await navigator.clipboard.writeText(text); return; } catch (e) {} }
+  if (navigator.clipboard?.writeText) { try { await navigator.clipboard.writeText(text); return; } catch {} }
   const input = document.createElement('textarea'); input.value = text; input.style.position = 'fixed'; input.style.opacity = '0'; document.body.appendChild(input); input.select();
   let ok = false; try { ok = document.execCommand('copy'); } finally { input.remove(); }
   if (!ok) throw new Error('复制失败');
@@ -264,32 +298,66 @@ function quoteTimestamp(quote) {
 async function fetchMarketDataV2(silent = false) {
   if (!hasVipAccess() || marketFetchInFlight) return;
   setMarketBusy(true);
-  const requestId = ++marketRequestId, identity = getUserStateKey(), codes = getMarketCodes(), selection = codes.join(',');
+  const requestId = ++marketRequestId, identity = getUserStateKey();
+  // Always fetch all 10 catalog ETFs so switching pool or holding is instant!
+  const allCatalogCodes = Object.keys(ETF_META);
+  const codes = getMarketCodes(), selection = codes.join(',');
   const button = byId('btnLiveFetch'); button.disabled = true; button.textContent = '正在刷新行情…';
   latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
   invalidateDecision('行情正在更新，暂不生成或复制旧参考。');
   byId('stripData').textContent = '同步中';
   try {
-    const [results, spots] = await Promise.all([Promise.all(codes.map(async code => ({ code, ...(await fetchSingleEtfBars(code)) }))), fetchLiveSpotMap()]);
+    let nextBars = {}, nextMeta = {}, spots = {}, sources = new Set();
+    let usedServerFeed = false;
+    if (!window.DINGYING_CONFIG?.preview) {
+      try {
+        const srv = await apiRequest(`/api/market-snapshot?codes=${encodeURIComponent(allCatalogCodes.join(','))}`, {
+          method: 'GET',
+          signal: AbortSignal.timeout(7500)
+        });
+        if (srv?.ok && srv.snapshot?.marketBars && srv.snapshot?.marketMeta) {
+          nextBars = srv.snapshot.marketBars;
+          nextMeta = srv.snapshot.marketMeta;
+          spots = srv.snapshot.spots || {};
+          (srv.snapshot.sources || ['服务端高速聚合']).forEach(s => sources.add(s));
+          usedServerFeed = true;
+        }
+      } catch {
+        // Fallback seamlessly to browser-direct Tencent/Eastmoney feed
+      }
+    }
+
+    if (!usedServerFeed) {
+      const [results, directSpots] = await Promise.all([
+        Promise.all(codes.map(async code => ({ code, ...(await fetchSingleEtfBars(code)) }))),
+        fetchLiveSpotMap()
+      ]);
+      spots = directSpots;
+      for (const result of results) {
+        const quote = spots[result.code];
+        if (!quote || !Number.isFinite(quote.price) || quote.price <= 0) throw new Error(`${result.code} 盘口缺失，暂不生成参考。`);
+        const bars = result.bars.map(b => ({ date: b.date, close: Number(b.close) }));
+        if (quote.date > bars.at(-1).date) bars.push({ date: quote.date, close: quote.price });
+        else if (quote.date === bars.at(-1).date) bars[bars.length - 1].close = quote.price;
+        nextBars[result.code] = bars.slice(-90);
+        nextMeta[result.code] = { date: quote.date, asOfMs: quoteTimestamp(quote), source: result.src };
+        sources.add(result.src);
+      }
+    }
+
     if (requestId !== marketRequestId || identity !== getUserStateKey() || !hasVipAccess()) return;
     if (getMarketCodes().join(',') !== selection) throw new Error('候选范围已变化，请按当前方案重新刷新行情。');
-    const nextBars = {}, nextMeta = {}, sources = new Set();
-    for (const result of results) {
-      const quote = spots[result.code];
-      if (!quote || !Number.isFinite(quote.price) || quote.price <= 0) throw new Error(`${result.code} 盘口缺失，暂不生成参考。`);
-      const bars = result.bars.map(b => ({ date: b.date, close: Number(b.close) }));
-      if (quote.date > bars.at(-1).date) bars.push({ date: quote.date, close: quote.price });
-      else if (quote.date === bars.at(-1).date) bars[bars.length - 1].close = quote.price;
-      nextBars[result.code] = bars.slice(-90);
-      nextMeta[result.code] = { date: quote.date, asOfMs: quoteTimestamp(quote), source: result.src };
-      sources.add(result.src);
-    }
     const context = window.DingyingPlanning.inspectMarketSnapshot(nextBars, codes, nextMeta);
     latestMarketBars = nextBars; latestMarketMeta = nextMeta;
-    for (const [code, quote] of Object.entries(spots)) if (quote.date === context.dataDate && Number.isFinite(quoteTimestamp(quote)) && quote.price > 0) liveSpotPrices[code] = quote.price;
+    for (const [code, quote] of Object.entries(spots)) {
+      if (quote.date === context.dataDate && Number.isFinite(quoteTimestamp(quote)) && quote.price > 0) liveSpotPrices[code] = quote.price;
+    }
     liveSpotStamp = formatBjTime(context.marketAsOf);
     byId('stripData').textContent = liveSpotStamp; byId('step1Num').className = 'step-num done';
-    setStatus(`<strong>所需行情已核对</strong> · ${escapeHtml(liveSpotStamp)}（北京时间）<br>${escapeHtml([...sources].join(' / '))} · 当前方案所需 ${codes.length}/${codes.length} 只齐全。盘中数据仅作观察，未确认为周收盘计划。`, 'ok');
+    const modeHint = context.signalKind === 'weekly-close-confirmed'
+      ? '本周最后交易日收盘数据已定格，可结合实际账户核对计划。'
+      : '盘中数据仅作实时观察，如需周五换仓建议 14:45–14:56 终审。';
+    setStatus(`<strong>所需行情已核对</strong> · ${escapeHtml(liveSpotStamp)}（北京时间）<br>${escapeHtml([...sources].join(' / '))}${usedServerFeed ? '（云端聚合加速）' : ''} · 所需 ${codes.length}/${codes.length} 只齐全。${modeHint}`, 'ok');
     renderMyLiveDashboard(); renderPublicLiveOverview(); recalc();
   } catch (e) {
     if (requestId !== marketRequestId || identity !== getUserStateKey()) return;
@@ -300,7 +368,7 @@ async function fetchMarketDataV2(silent = false) {
     renderMyLiveDashboard(); renderPublicLiveOverview();
     if (!silent) showToast('行情未通过核对，未生成新参考。', true);
   } finally {
-    if (requestId === marketRequestId) { setMarketBusy(false);button.disabled = false; button.textContent = '刷新行情'; }
+    if (requestId === marketRequestId) { setMarketBusy(false); button.disabled = false; button.textContent = '刷新行情'; }
   }
 }
 async function refreshPublicValuationV2(silent = false) {
@@ -312,7 +380,7 @@ async function refreshPublicValuationV2(silent = false) {
       const spots = await fetchLiveSpotMap(), dates = [];
       for (const [code, quote] of Object.entries(spots)) {
         const stamp = quoteTimestamp(quote);
-        if (Number.isFinite(stamp) && stamp <= Date.now() + 120000 && Date.now() - stamp < 7 * 86400000 && quote.price > 0) { liveSpotPrices[code] = quote.price; dates.push(stamp); }
+        if (Number.isFinite(stamp) && stamp <= Date.now() + 120000 && Date.now() - stamp < 15 * 86400000 && quote.price > 0) { liveSpotPrices[code] = quote.price; dates.push(stamp); }
       }
       if (dates.length) liveSpotStamp = formatBjTime(Math.min(...dates));
       if (hasVipAccess()) renderMyLiveDashboard();
@@ -344,12 +412,12 @@ function updateStrategyNoticeV2() {
   const history = summary ? `已发布历史区间：${summary.startDate} — ${summary.endDate}；区间最高总收益版本：${catalog.VARIANT_LABELS[summary.bestKey] || '待核对'}。` : '历史摘要尚未就绪，不显示固定收益数字。';
   byId('activeEngineNotice').innerHTML = `<strong>当前方案：${escapeHtml(preset.label)}</strong><span class="engine-detail">${escapeHtml(preset.detail)}</span><small>${escapeHtml(history)} 历史最佳不会自动替你切换当前方案。</small>`;
   const notice = byId('strategyVersionNotice');
-  if (notice) notice.innerHTML = `<strong>默认方案：医药增强版</strong> · 标准评分 + G7M。已有用户选择保留，不强制迁移。<br>${summary ? `历史数据：${escapeHtml(summary.systemVersion)} · ${escapeHtml(summary.startDate)} 至 ${escapeHtml(summary.endDate)} · ${summary.points} 个净值点。` : '历史数据待核对。'}<br><small>当前网页生成实时观察参考，不将盘中价格与周收盘回测直接视为同一执行结果。历史模拟不代表实盘或未来表现。</small>`;
+  if (notice) notice.innerHTML = `<strong>默认方案：医药增强版</strong> · 标准评分 + G7M（可选标准版或 20% 波动目标风控版）。<br>${summary ? `历史数据：${escapeHtml(summary.systemVersion)} · ${escapeHtml(summary.startDate)} 至 ${escapeHtml(summary.endDate)} · ${summary.points} 个净值点。${summary.methodology ? `<br>${escapeHtml(summary.methodology)}` : ''}` : '历史数据待核对。'}<br><small>历史模拟已校准分红/拆分复权与纳指溢价熔断，但不代表实盘或未来表现。</small>`;
 }
 
 function buildMemberGate(title) {
   const user = getCurrentUser();
-  return `<section class="vip-gate-card"><div class="member-eyebrow"><span class="vip-tag active">VIP 会员工作台</span><span>${user ? `${escapeHtml(user.username)} · 尚无有效会员权限` : '先了解，再决定'}</span></div><h2>${escapeHtml(title)}</h2><p class="member-lead">把每周的判断和真实成交分开，让每一步都有依据。</p><div class="member-benefits"><div><b>01</b><strong>行情与目标配置</strong><span>先核对数据，再查看方案参考</span></div><div><b>02</b><strong>同源历史比较</strong><span>区间、收益与回撤一起看</span></div><div><b>03</b><strong>独立成交账本</strong><span>按实际回报记录，支持备份恢复</span></div></div><div class="vip-gate-grid vip-teaser-dynamic"><div class="vip-blur-box"><div class="vip-teaser-win-label">医药增强版 · 历史模拟总收益</div><div class="vip-teaser-win-pct">读取中</div><div class="vip-teaser-hs300-pct">正在核对已发布数据…</div></div><div class="vip-blur-box"><div class="teaser-risk-title">不只看收益，也看风险</div><div class="teaser-risk-values">年化与最大回撤将在数据核对后显示</div><div class="teaser-risk-note">历史模拟不代表实盘收益，不保证未来表现。</div></div></div><div class="member-actions"><button class="btn btn-gold" onclick="switchTab('account'); document.getElementById('membershipInfo')?.scrollIntoView({behavior:'smooth'})">${user ? '查看开通方式' : '了解会员权益'} →</button>${user ? '<button class="btn btn-ghost" onclick="copyMyUsername()">复制我的账号</button>' : '<button class="btn btn-ghost" onclick="openAuthModal(\'register\')">注册账号</button><button class="member-login" onclick="openAuthModal(\'login\')">已有账号？登录</button>'}<button class="member-retry" onclick="loadPublicBacktestSummaryTeaser(true)">重试摘要</button></div><p class="member-disclaimer">开通有效 VIP 后可使用专享区。注册不自动开通会员；不连接券商，不自动下单，不承诺收益。</p></section>`;
+  return `<section class="vip-gate-card"><div class="member-eyebrow"><span class="vip-tag active">VIP 会员工作台</span><span>${user ? `${escapeHtml(user.username)} · 尚无有效会员权限` : '先了解，再决定'}</span></div><h2>${escapeHtml(title)}</h2><p class="member-lead">把每周的判断和真实成交分开，让每一步都有依据。</p><div class="member-benefits"><div><b>01</b><strong>行情与差额调仓</strong><span>支持单标的与双持仓风控组合</span></div><div><b>02</b><strong>分红复权历史比较</strong><span>区间、收益与回撤同源对照</span></div><div><b>03</b><strong>跨端云同步账本</strong><span>手机电脑自动同步，支持本地备份</span></div></div><div class="vip-gate-grid vip-teaser-dynamic"><div class="vip-blur-box"><div class="vip-teaser-win-label">风控版 · 历史模拟总收益</div><div class="vip-teaser-win-pct">读取中</div><div class="vip-teaser-hs300-pct">正在核对已发布数据…</div></div><div class="vip-blur-box"><div class="teaser-risk-title">兼顾长期复利与回撤控制</div><div class="teaser-risk-values">年化与最大回撤将在数据核对后显示</div><div class="teaser-risk-note">历史模拟不代表实盘收益，不保证未来表现。</div></div></div><div class="member-actions"><button class="btn btn-gold" onclick="switchTab('account'); document.getElementById('membershipInfo')?.scrollIntoView({behavior:'smooth'})">${user ? '查看开通方式' : '了解会员权益'} →</button>${user ? '<button class="btn btn-ghost" onclick="copyMyUsername()">复制我的账号</button>' : '<button class="btn btn-ghost" onclick="openAuthModal(\'register\')">注册账号</button><button class="member-login" onclick="openAuthModal(\'login\')">已有账号？登录</button>'}<button class="member-retry" onclick="loadPublicBacktestSummaryTeaser(true)">重试摘要</button></div><p class="member-disclaimer">开通有效 VIP 后可使用专享区。注册不自动开通会员；不连接券商，不自动下单，不承诺收益。</p></section>`;
 }
 async function loadSummaryV2(force = false) {
   if (hasVipAccess()) { updateActiveEngineNotice(); return; }
@@ -357,23 +425,27 @@ async function loadSummaryV2(force = false) {
   try {
     if (force || !publicBacktestSummaryCache || Date.now() - publicSummaryFetchedAt > SUMMARY_TTL_MS) {
       if (!publicBacktestSummaryPromise) publicBacktestSummaryPromise = apiRequest('/api/public-backtest-summary', { method: 'GET' }).then(result => {
-        if (!result?.ok || !result.summary || !result.summary.variants?.v4m || !isNumber(result.summary.variants.v4m.totalReturnPct)) throw new Error('历史摘要暂不可用');
+        if (!result?.ok || !result.summary || !result.summary.variants?.v4v || !isNumber(result.summary.variants.v4v.totalReturnPct)) throw new Error('历史摘要暂不可用');
         publicBacktestSummaryCache = result.summary; publicSummaryFetchedAt = Date.now(); return result.summary;
       }).finally(() => { publicBacktestSummaryPromise = null; });
       await publicBacktestSummaryPromise;
     }
-    const s = publicBacktestSummaryCache, chosen = s.variants.v4m, benchmark = s.variants.hs300;
+    const s = publicBacktestSummaryCache;
+    // Highlight v4v (risk-controlled flagship) or bestKey dynamically
+    const key = s.variants.v4v ? 'v4v' : (s.bestKey || 'v4m');
+    const label = window.DingyingCatalog?.VARIANT_LABELS?.[key] || '风控版';
+    const chosen = s.variants[key], benchmark = s.variants.hs300;
     document.querySelectorAll('.vip-teaser-dynamic').forEach(box => {
-      box.querySelector('.vip-teaser-win-label').textContent = `医药增强版 · 历史模拟总收益（${s.startDate} — ${s.endDate}）`;
+      box.querySelector('.vip-teaser-win-label').textContent = `${label} · 历史模拟总收益（${s.startDate} — ${s.endDate}）`;
       const pct = box.querySelector('.vip-teaser-win-pct'); pct.textContent = formatPct(chosen.totalReturnPct); pct.className = 'vip-teaser-win-pct ' + directionClass(chosen.totalReturnPct);
-      box.querySelector('.vip-teaser-hs300-pct').textContent = `同期沪深300 ${formatPct(benchmark?.totalReturnPct)} · 数据来自已发布回测`;
+      box.querySelector('.vip-teaser-hs300-pct').textContent = `同期沪深300 ${formatPct(benchmark?.totalReturnPct)} · 含分红复权与交易摩擦校准`;
       const risk = box.querySelector('.teaser-risk-values');
       if (risk) risk.innerHTML = `<div><span>年化收益</span><strong>${formatPct(chosen.cagrPct)}</strong></div><div><span>最大回撤</span><strong>${isNumber(chosen.maxDrawdownPct) ? formatPct(-chosen.maxDrawdownPct, false) : '—'}</strong></div>`;
       const note = box.querySelector('.teaser-risk-note');
-      if (note) note.textContent = `${isNumber(chosen.cagrPct) ? '' : '不足一年或尚无年化数据，不展示年化。'}历史模拟不代表实盘，不保证未来表现。`;
+      if (note) note.textContent = `${isNumber(chosen.cagrPct) ? '' : '不足一年不展示年化。'}历史模拟不代表实盘，不保证未来表现。`;
     });
     updateActiveEngineNotice();
-  } catch (e) {
+  } catch {
     document.querySelectorAll('.vip-teaser-dynamic').forEach(box => {
       box.querySelector('.vip-teaser-win-pct').textContent = '暂不可用';
       box.querySelector('.vip-teaser-hs300-pct').textContent = '未用旧数字替代，可点击“重试摘要”。';
@@ -384,23 +456,39 @@ async function loadSummaryV2(force = false) {
 function renderAccountPanel() {
   renderAccountPanelBase();
   const box = byId('accountPanelBody'), user = getCurrentUser(), active = hasVipAccess();
+  if (user) {
+    const pwdCard = document.createElement('section');
+    pwdCard.className = 'card';
+    pwdCard.style.marginTop = '14px';
+    pwdCard.innerHTML = `<details><summary style="cursor:pointer;font-weight:800;font-size:15px;"><i class="fa-solid fa-key" aria-hidden="true"></i> 修改登录密码</summary><div style="margin-top:12px;"><div id="chgPassFb"></div><div class="controls-3"><div class="field"><label for="chgOldPass">当前密码</label><input type="password" id="chgOldPass" maxlength="128" autocomplete="current-password" /></div><div class="field"><label for="chgNewPass">新密码（至少 6 位）</label><input type="password" id="chgNewPass" maxlength="128" autocomplete="new-password" /></div><div class="field"><label for="chgNewPass2">确认新密码</label><input type="password" id="chgNewPass2" maxlength="128" autocomplete="new-password" onkeydown="if(event.key==='Enter') submitPasswordChange()" /></div></div><div style="margin-top:10px;"><button class="btn btn-primary btn-sm" id="btnSubmitChgPass" onclick="submitPasswordChange()">确认修改密码</button></div></div></details>`;
+    box.appendChild(pwdCard);
+  }
   const config = window.DINGYING_CONFIG || {};
   let supportUrl = '';
-  try { const url = new URL(config.supportUrl); if (url.protocol === 'https:' && !url.username && !url.password) supportUrl = url.href; } catch (e) {}
+  try { const url = new URL(config.supportUrl); if (url.protocol === 'https:' && !url.username && !url.password) supportUrl = url.href; } catch {}
   const section = document.createElement('section'); section.id = 'membershipInfo'; section.className = 'card membership-info';
-  section.innerHTML = `<div class="card-head"><div><div class="card-title">${active ? '会员使用指南' : '先看清权益，再选择开通'}</div><div class="card-sub">提供工作流程与记录工具，不提供收益保证。</div></div><span class="pill ${active ? 'pill-gold' : 'pill-top'}">${active ? '权限有效' : user ? '已注册 · 未开通' : '游客可先了解'}</span></div><div class="benefits-table"><div><strong>功能</strong><strong>公开浏览</strong><strong>有效 VIP</strong></div><div><span>延迟公开成交与历史摘要</span><span>可查看</span><span>可查看</span></div><div><span>当前方案与行情观察参考</span><span>使用说明</span><span>可使用</span></div><div><span>完整历史曲线与年度对比</span><span>摘要</span><span>可查看</span></div><div><span>个人本地账本与备份恢复</span><span>使用说明</span><span>可使用</span></div></div><div class="membership-next"><div><strong>${active ? '按流程使用，按实际成交记账' : '开通流程：注册账号 → 确认服务条款 → 管理员开通'}</strong><p>${config.membershipTerms ? escapeHtml(config.membershipTerms) : '本站尚未配置公开价格与期限说明，请先通过已知管理员渠道确认，不要向陌生收款信息付款。'}</p></div><div class="membership-buttons">${active ? '<button class="btn btn-primary" onclick="switchTab(\'calc\')">进入本周计划 →</button>' : !user ? '<button class="btn btn-primary" onclick="openAuthModal(\'register\')">先创建账号</button>' : '<button class="btn btn-primary" onclick="copyMyUsername()">复制账号，便于开通核对</button>'}${supportUrl ? `<a class="btn btn-ghost" href="${escapeHtml(supportUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.supportLabel || '了解开通方式')}</a>` : '<span class="support-unconfigured">正式客服入口待站点管理员配置</span>'}</div></div><p class="muted-copy">历史曲线属于模拟，不是你的账户业绩。个人账本目前仅保存在当前浏览器，请定期备份。</p>`;
+  section.innerHTML = `<div class="card-head"><div><div class="card-title">${active ? '会员使用指南' : '先看清权益，再选择开通'}</div><div class="card-sub">提供工作流程与记录工具，不提供收益保证。</div></div><span class="pill ${active ? 'pill-gold' : 'pill-top'}">${active ? '权限有效' : user ? '已注册 · 未开通' : '游客可先了解'}</span></div><div class="benefits-table"><div><strong>功能</strong><strong>公开浏览</strong><strong>有效 VIP</strong></div><div><span>延迟公开成交与历史摘要</span><span>可查看</span><span>可查看</span></div><div><span>当前方案与组合差额调仓参考</span><span>使用说明</span><span>可使用</span></div><div><span>完整分红复权曲线与年度对比</span><span>摘要</span><span>可查看</span></div><div><span>个人跨端云同步账本与本地备份</span><span>使用说明</span><span>可使用</span></div></div><div class="membership-next"><div><strong>${active ? '按流程使用，按实际成交记账' : '开通流程：注册账号 → 复制用户名 → 联系管理员开通'}</strong><p>${config.membershipTerms ? escapeHtml(config.membershipTerms) : '请先通过已知管理员渠道确认，不要向陌生收款信息付款。'}</p></div><div class="membership-buttons">${active ? '<button class="btn btn-primary" onclick="switchTab(\'calc\')">进入本周计划 →</button>' : !user ? '<button class="btn btn-primary" onclick="openAuthModal(\'register\')">先创建账号</button>' : '<button class="btn btn-primary" onclick="copyMyUsername()">复制账号，便于开通核对</button>'}${supportUrl ? `<a class="btn btn-ghost" href="${escapeHtml(supportUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.supportLabel || '了解开通方式')}</a>` : '<span class="support-unconfigured">请通过已确认的管理员渠道联系开通</span>'}</div></div><p class="muted-copy">历史曲线属于模拟，不是你的账户业绩。个人账本已支持云端自动同步，仍建议定期导出 JSON 备份。</p>`;
   box.appendChild(section);
 }
 async function copyMyUsername() {
   if (!getCurrentUser()) { openAuthModal('register'); return; }
   try { await writeClipboard(getCurrentUser().username); showToast('账号已复制。请仅通过已确认的管理员渠道申请开通。'); }
-  catch (e) { showToast('复制失败，请手动记录账号。', true); }
+  catch { showToast('复制失败，请手动记录账号。', true); }
 }
 function renderAdminPanel() {
   renderAdminPanelBase();
   if (!isAdminUser()) return;
   renderPendingVipNotice();
+  const host = byId('adminPanelBody');
   const card = document.querySelector('.admin-danger-zone');
+  if (host) {
+    const opsCard = document.createElement('div');
+    opsCard.className = 'card';
+    opsCard.style.marginBottom = '14px';
+    opsCard.innerHTML = `<div class="card-head"><div><div class="card-title"><i class="fa-solid fa-database" aria-hidden="true"></i> 回测数据发布与 VIP 操作审计</div><div class="card-sub">上传经本地通达信 vipdoc + 分红复权管线生成的 stable 回测 JSON，或核查最近会员加天/撤销原子回执。</div></div><div><button class="btn btn-primary btn-sm" onclick="document.getElementById('adminBacktestFile').click()">上传回测 JSON</button><input type="file" id="adminBacktestFile" accept=".json,application/json" hidden onchange="adminUploadBacktestRef(this)" /></div></div><div id="adminBacktestUploadFb"></div><details id="adminVipOpsDetails" ontoggle="if(this.open) loadAdminVipOperations()" style="margin-top:8px;"><summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--ink-2);">查看最近 30 条 VIP 开通/续期/撤销回执记录</summary><div id="adminVipOpsList" style="margin-top:10px;"></div></details>`;
+    if (card) host.insertBefore(opsCard, card);
+    else host.appendChild(opsCard);
+  }
   if (!card) return;
   const ledger = loadPublicLiveLedger(), m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
   const table = card.querySelector('.desktop-table-wrap');
@@ -449,6 +537,7 @@ function setupAccessibleUi() {
     if (document.hidden) return;
     expirePlanIfNeeded();
     if (!hasVipAccess()) loadPublicBacktestSummaryTeaser();
+    else if (typeof window.syncMyCloudLedger === 'function') window.syncMyCloudLedger(true);
   });
   setInterval(expirePlanIfNeeded, 10000);
   window.addEventListener('storage', event => {

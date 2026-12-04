@@ -75,6 +75,7 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
   if (!checked.ok) return { valid: false, issues: checked.issues, hasTrades: false };
   const ledger = checked.ledger, events = ledger.events;
   const delayed = options.valuationMode === 'delayed';
+  const allowDelayedQuotes = delayed && options.cutoffQuoted === true;
   let cash = cents(ledger.initialCapital), netInvested = cash, units = ledger.initialCapital;
   let realizedPnl = 0, winCount = 0, uncertainFlow = false, lastKnownNav = 1;
   const positions = new Map(), closedTrades = [], points = [];
@@ -119,13 +120,14 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
   for (const p of positions.values()) {
     if (!p.shares) continue;
     const quote = Number(spotMap[p.code]);
-    const quoted = !delayed && Number.isFinite(quote) && quote > 0;
+    const quoted = (!delayed || allowDelayedQuotes) && Number.isFinite(quote) && quote > 0;
     if (!quoted) missingPrices.push(p.code);
     const price = quoted ? quote : p.lastPrice, market = price * p.shares, cost = p.costCents / 100;
     marketValue += market; openCostTotal += cost;
-    openPositions.push({ code: p.code, name: p.name, shares: p.shares, avgCost: cost / p.shares, curPrice: delayed ? null : price, marketValue: delayed ? null : market, unrealizedPnl: delayed ? null : market - cost, unrealizedPct: delayed ? null : (market / cost - 1) * 100, estimated: !quoted });
+    const hideDelayedDetail = delayed && !quoted;
+    openPositions.push({ code: p.code, name: p.name, shares: p.shares, avgCost: cost / p.shares, curPrice: hideDelayedDetail ? null : price, marketValue: hideDelayedDetail ? null : market, unrealizedPnl: hideDelayedDetail ? null : market - cost, unrealizedPct: hideDelayedDetail ? null : (market / cost - 1) * 100, estimated: !quoted });
   }
-  const valuationBlocked = delayed && openPositions.length > 0;
+  const valuationBlocked = delayed && openPositions.length > 0 && (!allowDelayedQuotes || missingPrices.length > 0);
   const totalEquity = valuationBlocked ? null : cash / 100 + marketValue;
   const totalPnl = totalEquity === null ? null : totalEquity - netInvested / 100;
   const returnAvailable = !uncertainFlow && !valuationBlocked;

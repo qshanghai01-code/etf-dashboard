@@ -576,9 +576,9 @@
   }
 
 </style>
-<link rel="stylesheet" href="./assets/upgrade.css?v=20261202r2" />
-<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261202r2" />
-<script src="./config.js?v=20261202r2"></script>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261203r3" />
+<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261203r3" />
+<script src="./config.js?v=20261203r3"></script>
 </head>
 <body>
 
@@ -883,8 +883,8 @@
           <button class="btn btn-ghost btn-sm" onclick="toggleMyTradeForm()"><i class="fa-solid fa-plus" aria-hidden="true"></i> 录入成交或资金变动</button>
         </div>
 
-        <div class="ledger-storage-note"><span><strong>仅存本机浏览器</strong> · 不会随账号自动同步到其他设备</span><span id="myBackupStamp">尚无本机导出记录</span></div>
-        <div class="ledger-tools"><button class="btn btn-ghost btn-sm" onclick="exportMyLedger()">导出备份</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('myLedgerImport').click()">导入恢复</button><button class="btn btn-ghost btn-sm" onclick="undoMyLedger()">撤销上次保存</button><input type="file" id="myLedgerImport" accept=".json,application/json" hidden onchange="importMyLedger(this)" /></div>
+        <div class="ledger-storage-note"><span><strong>云端 + 本机双重存储</strong> · 手机与电脑自动同步</span><span id="myCloudSyncStamp">云端准备就绪</span><span id="myBackupStamp">尚无本机导出记录</span></div>
+        <div class="ledger-tools"><button class="btn btn-ghost btn-sm" onclick="syncMyCloudLedger(false)">云端同步</button><button class="btn btn-ghost btn-sm" onclick="exportMyLedger()">导出备份</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('myLedgerImport').click()">导入恢复</button><button class="btn btn-ghost btn-sm" onclick="undoMyLedger()">撤销上次保存</button><input type="file" id="myLedgerImport" accept=".json,application/json" hidden onchange="importMyLedger(this)" /></div>
         <div id="myLedgerFeedback" role="status" aria-live="polite"></div>
         <div id="myLiveKpis" class="grid grid-4" style="margin-bottom:12px;"></div>
         <div id="myTradeFormWrap" style="display:none; background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px;">
@@ -1034,65 +1034,14 @@
 
 <script>
 // =========================================================================
-// 1. PURE-JS SHA-256
-// =========================================================================
-function sha256Hex(str) {
-  function rightRotate(v, amt) { return (v >>> amt) | (v << (32 - amt)); }
-  const maxWord = Math.pow(2, 32);
-  let result = "";
-  const words = [], utf8 = unescape(encodeURIComponent(str)), asciiBitLength = utf8.length * 8;
-  const hash = [], k = [], isComposite = {};
-  let primeCounter = 0;
-  for (let candidate = 2; primeCounter < 64; candidate++) {
-    if (!isComposite[candidate]) {
-      for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
-      hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
-      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
-    }
-  }
-  const msg = utf8 + "\x80";
-  const padLen = (56 - (msg.length % 64) + 64) % 64;
-  const full = msg + "\x00".repeat(padLen);
-  for (let i = 0; i < full.length; i++) words[i >> 2] = (words[i >> 2] || 0) | (full.charCodeAt(i) << ((3 - (i % 4)) * 8));
-  words.push((asciiBitLength / maxWord) | 0);
-  words.push(asciiBitLength | 0);
-  for (let j = 0; j < words.length; j += 16) {
-    const w = words.slice(j, j + 16), oldHash = hash.slice(0);
-    for (let i = 0; i < 64; i++) {
-      const w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
-      const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
-        + (w[i] = (i < 16) ? (w[i] | 0) : ((w[i - 16] | 0) + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + (w[i - 7] | 0) + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
-      const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-      hash[7] = hash[6]; hash[6] = hash[5]; hash[5] = hash[4];
-      hash[4] = (hash[3] + temp1) | 0;
-      hash[3] = hash[2]; hash[2] = hash[1]; hash[1] = hash[0];
-      hash[0] = (temp1 + temp2) | 0;
-    }
-    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-  }
-  for (let i = 0; i < 8; i++) {
-    for (let j = 3; j >= 0; j--) {
-      const b = (hash[i] >> (j * 8)) & 255;
-      result += ((b < 16) ? "0" : "") + b.toString(16);
-    }
-  }
-  return result;
-}
-function sha256BytesFromText(str) {
-  const hex = sha256Hex(str), arr = new Uint8Array(32);
-  for (let i = 0; i < 32; i++) arr[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-  return arr;
-}
-
-// =========================================================================
-// 2. SERVER AUTH + VIP PAYLOAD
+// 1. SERVER AUTH + VIP PAYLOAD
 // =========================================================================
 // Set this to the Worker URL after deployment, e.g. https://etf-membership-api.<account>.workers.dev
 const AUTH_API_BASE = window.DINGYING_CONFIG?.apiBase;
 const AUTH_TOKEN_KEY = "etf_dashboard_session_token_v1";
 const PUBLIC_LIVE_KEY = "etf_rot_v4_public_live_ledger";
 const PUBLIC_LEDGER_MIGRATION_KEY = "etf_rot_v4_public_live_server_migration_v1";
-let publicLedgerCache = null, publicLedgerUpdatedAt = null, publicLedgerLoaded = false, publicLedgerVisibility = null;
+let publicLedgerCache = null, publicLedgerUpdatedAt = null, publicLedgerLoaded = false, publicLedgerVisibility = null, publicLedgerCutoffQuotes = null;
 let publicLedgerError = "", publicLedgerFetchPromise = null, publicLedgerMigrationNote = "", publicLedgerSessionEpoch = 0;
 let currentUser = null;
 let decodedVipPayload = null;
@@ -1110,6 +1059,7 @@ function resetPublicLedgerSessionView() {
   publicLedgerCache = null;
   publicLedgerUpdatedAt = null;
   publicLedgerVisibility = null;
+  publicLedgerCutoffQuotes = null;
   publicLedgerLoaded = false;
   publicLedgerError = "";
   publicLedgerFetchPromise = null;
@@ -1273,6 +1223,7 @@ async function fetchPublicLiveLedger(force = false, silent = true) {
       publicLedgerCache = serverLedger || createEmptyLiveLedger(100000);
       publicLedgerUpdatedAt = Number(result.updatedAt) || null;
       publicLedgerVisibility = result.schemaVersion === 2 ? result.visibility : null;
+      publicLedgerCutoffQuotes = (result.cutoffQuotes && typeof result.cutoffQuotes === "object") ? result.cutoffQuotes : null;
 
       // One-time, admin-only migration: only import old browser data when the server has no events.
       // Never migrate over server records, and never delete the browser copy.
@@ -1337,6 +1288,9 @@ function saveMyLiveLedger(ledger) {
     if (previous) localStorage.setItem(key + '_undo', previous);
     localStorage.setItem(key, JSON.stringify(checked.ledger));
   } catch (e) { throw new Error('浏览器存储不可用或空间不足，本次未确认保存。请先导出备份，勿关闭页面。'); }
+  if (typeof window.pushMyCloudLedger === 'function') {
+    window.pushMyCloudLedger(checked.ledger, true);
+  }
   return checked.ledger;
 }
 
@@ -1473,24 +1427,17 @@ function deleteMyLedgerEvent(id) {
 // 7. CALENDAR BANNER (UTC+8)
 // =========================================================================
 function getBeijingCalendarInfo(nowDate = new Date()) {
-  const date = window.DingyingLedger.beijingDate(nowDate), wd = new Date(date + 'T00:00:00Z').getUTCDay();
-  const stamp = formatBjTime(nowDate.getTime()), names = ['周日','周一','周二','周三','周四','周五','周六'];
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(nowDate);
-  const part = type => Number(parts.find(p => p.type === type)?.value) || 0;
-  const mins = part('hour') * 60 + part('minute');
-  const desc = '按星期的例行提醒，尚未接入交易所休市日历。实时观察参考不等于正式周收盘计划；执行日请按既定规则与官方日历核对。';
-  if (wd === 0 || wd === 6) return { cls: 'wknd', title: `${names[wd]} · 复盘与记录（北京时间 ${stamp}）`, desc };
-  if (wd === 5) {
-    if (mins >= 895 && mins <= 905) return { cls: 'fri', title: `周五 15:00 收盘换仓参考（北京时间 ${stamp}）`, desc: '本策略以周五 15:00 收盘价为换仓依据：刷新行情后核对本周结果——继续持有，或换入新的目标标的；是否委托、何时下单由你自己决定，页面不会自动买卖。' };
-    if (mins < 895) return { cls: 'fri', title: `周五换仓日 · 收盘前（${stamp} · 以 15:00 收盘价为准）`, desc: '本策略以周五 15:00 收盘价决定下周持仓；现在看到的还不是最终参考，建议收盘后再核对，不要仅凭这条提醒就下单。' };
-    return { cls: 'fri', title: `周五 · 已收盘（${stamp}）`, desc: '本周 15:00 收盘换仓参考时段已过；如果今天有实际成交，请按券商回报录入账本，没有成交就不要记录计划数量。' };
+  if (window.DingyingCalendar?.getMarketPhaseInfo) {
+    return window.DingyingCalendar.getMarketPhaseInfo(nowDate, formatBjTime);
   }
-  return { cls: 'obs', title: `${names[wd]} · 例行观察（北京时间 ${stamp}）`, desc };
+  const stamp = formatBjTime(nowDate.getTime());
+  return { cls: 'obs', badge: '观察日', title: `交易日历加载中（北京时间 ${stamp}）`, desc: '请以沪深交易所官方日历与 15:00 收盘时间为准。' };
 }
 
 function renderCalendarBanners() {
   const cal = getBeijingCalendarInfo();
-  const html = `<div><strong style="font-size:14px;display:block;">${cal.title}</strong><span style="font-size:12.5px;">${cal.desc}</span></div><span class="pill ${cal.cls === 'fri' ? 'pill-ok' : cal.cls === 'obs' ? 'pill-warn' : 'pill-top'}">${cal.cls === 'fri' ? '计划核对日' : cal.cls === 'obs' ? '观察日' : '周末复盘'}</span>`;
+  const badgeText = cal.badge || (cal.cls === 'fri' ? '计划核对日' : cal.cls === 'obs' ? '观察日' : '休市复盘');
+  const html = `<div><strong style="font-size:14px;display:block;">${escapeHtml(cal.title)}</strong><span style="font-size:12.5px;">${escapeHtml(cal.desc)}</span></div><span class="pill ${cal.cls === 'fri' ? 'pill-ok' : cal.cls === 'obs' ? 'pill-warn' : 'pill-top'}">${escapeHtml(badgeText)}</span>`;
   ["overviewCalBanner", "calcCalBanner"].forEach(id => {
     const el = document.getElementById(id);
     if (el) { el.className = "calendar-banner " + cal.cls; el.innerHTML = html; }
@@ -1585,17 +1532,24 @@ function renderServerDecision(decision) {
     const h = decision.hold;
     cards += `<div class="exec-card keep"><span class="exec-tag tag-keep">继续持有</span><div class="exec-etf">${escapeHtml(h.code)} ${escapeHtml(h.name)}</div>${kv("操作建议", "当前目标与已填持仓一致")}${kv("参考现价", `¥${Number(h.price || 0).toFixed(3)}`)}${kv("后续安排", "下个检查日再查看服务器建议")}</div>`;
   }
-  if (decision.sell) {
-    const s = decision.sell;
-    cards += `<div class="exec-card sell"><span class="exec-tag tag-sell">核对原持仓</span><div class="exec-etf">${escapeHtml(s.code)} ${escapeHtml(s.name)}</div>${kv("建议操作", "卖出当前可用持仓")}${kv("参考现价", `¥${Number(s.price || 0).toFixed(3)}`)}${kv("资金状态", "以券商实际到账与可用情况为准")}</div>`;
+  const sellList = Array.isArray(decision.sells) && decision.sells.length ? decision.sells : (decision.sell ? [decision.sell] : []);
+  for (const s of sellList) {
+    const sellAction = s.shares ? `${s.partial ? '减仓卖出' : '清仓卖出'} ${Number(s.shares).toLocaleString()} 股` : "卖出当前可用持仓";
+    cards += `<div class="exec-card sell"><span class="exec-tag tag-sell">${s.partial ? '减仓调出' : '核对原持仓'}</span><div class="exec-etf">${escapeHtml(s.code)} ${escapeHtml(s.name)}</div>${kv("建议操作", sellAction)}${kv("参考现价", `¥${Number(s.price || 0).toFixed(3)}`)}${kv("资金状态", "以券商实际到账与可用情况为准")}</div>`;
   }
   for (const b of (decision.buys || [])) {
     const klass = b.kept ? "keep" : "buy", tagClass = b.kept ? "tag-keep" : "tag-buy";
-    const tag = b.isSafe ? "防守配置" : b.kept ? "保留当前标的" : "建议配置";
-    const feeNote = b.isSmallLot ? "建议金额不足整手，请自行核对" : b.lowCommission ? "佣金按当前参数估算" : "估算值，以券商为准";
-    cards += `<div class="exec-card ${klass}"><span class="exec-tag ${tagClass}">${tag} · ${(Number(b.weight) * 100).toFixed(0)}%配置</span><div class="exec-etf">${escapeHtml(b.code)} ${escapeHtml(b.name)}</div>${kv("参考现价 / 委托参考", `¥${Number(b.price).toFixed(3)} / ¥${Number(b.limitPrice).toFixed(3)}`)}${kv("建议股数", `${Number(b.shares).toLocaleString()} 股`, "up")}${kv("估算金额 / 配置比例", `¥${Number(b.amount).toLocaleString("zh-CN", { maximumFractionDigits: 0 })} (${(Number(b.weight) * 100).toFixed(0)}%)`)}${kv("估算佣金", `¥${Number(b.fee).toFixed(2)} · ${feeNote}`)}</div>`;
+    const tag = b.kept ? "保留现有持仓" : b.heldShares > 0 ? "增持补足" : b.isSafe ? "防守配置" : "建议配置";
+    const shareText = b.kept && b.heldShares > 0
+      ? `保留 ${Number(b.heldShares).toLocaleString()} 股（无需补买）`
+      : b.heldShares > 0
+        ? `增持 ${Number(b.shares).toLocaleString()} 股（共 ${Number(b.targetTotalShares).toLocaleString()} 股）`
+        : `${Number(b.shares).toLocaleString()} 股`;
+    const feeNote = b.kept ? "不产生新买入手续费" : b.isSmallLot ? "建议金额不足整手，请自行核对" : b.lowCommission ? "佣金按当前参数估算" : "估算值，以券商为准";
+    cards += `<div class="exec-card ${klass}"><span class="exec-tag ${tagClass}">${tag} · ${(Number(b.weight) * 100).toFixed(0)}%配置</span><div class="exec-etf">${escapeHtml(b.code)} ${escapeHtml(b.name)}</div>${kv("参考现价 / 委托参考", `¥${Number(b.price).toFixed(3)} / ¥${Number(b.limitPrice).toFixed(3)}`)}${kv("建议股数", shareText, b.kept ? "" : "up")}${kv("估算金额 / 配置比例", `¥${Number(b.amount).toLocaleString("zh-CN", { maximumFractionDigits: 0 })} (${(Number(b.weight) * 100).toFixed(0)}%)`)}${kv("估算佣金", `¥${Number(b.fee).toFixed(2)} · ${feeNote}`)}</div>`;
   }
-  box.innerHTML = `<div class="decision-eyebrow">${escapeHtml(decision.modeLabel)} · 实时观察参考 · 资金 ¥${Number(decision.capital).toLocaleString()}</div><div class="decision-headline">${escapeHtml(decision.headline || "参考已更新")}</div><div class="plan-timestamp">行情 ${escapeHtml(formatBjTime(decision.context.marketAsOf))} · 参考有效至 ${escapeHtml(formatBjTime(decision.context.expiresAt))}</div><div class="exec-flow">${cards}</div><details class="plan-notes" open><summary>使用前核对</summary><ul>${(decision.notes || []).map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul></details>`;
+  const modeBanner = decision.context.signalKind === 'weekly-close-confirmed' ? '周收盘定格参考' : '实时观察参考';
+  box.innerHTML = `<div class="decision-eyebrow">${escapeHtml(decision.modeLabel)} · ${modeBanner} · 资金 ¥${Number(decision.capital).toLocaleString()}</div><div class="decision-headline">${escapeHtml(decision.headline || "参考已更新")}</div><div class="plan-timestamp">行情 ${escapeHtml(formatBjTime(decision.context.marketAsOf))} · 参考有效至 ${escapeHtml(formatBjTime(decision.context.expiresAt))}</div><div class="exec-flow">${cards}</div><details class="plan-notes" open><summary>使用前核对</summary><ul>${(decision.notes || []).map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul></details>`;
 }
 
 function openMyTradeFormFromStep() {
@@ -1998,7 +1952,7 @@ function renderAdminUsers(users, page, limit, total) {
     const status = isAdmin ? "管理员 · 永久" : user.isVip ? "VIP 有效" : Number(user.vipExpiresAt) > 0 ? "VIP 已过期" : "普通账号";
     const pill = isAdmin || user.isVip ? "pill-gold" : "pill-no";
     const expiry = isAdmin ? "永久" : Number(user.vipExpiresAt) > 0 ? formatDateYmd(user.vipExpiresAt) : "未开通";
-    const actions = isAdmin ? `<span style="color:var(--muted);font-size:12px;">管理员账号不在此修改</span>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-gold btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminGrantUserVip('${escapeHtml(user.id)}')">增加/续期</button>${user.isVip ? `<button class="btn btn-danger btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminRevokeUserVip('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">撤销</button>` : ""}</div>`;
+    const actions = isAdmin ? `<span style="color:var(--muted);font-size:12px;">管理员账号不在此修改</span>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-gold btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminGrantUserVip('${escapeHtml(user.id)}')">增加/续期</button>${user.isVip ? `<button class="btn btn-danger btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminRevokeUserVip('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">撤销</button>` : ""}<button class="btn btn-ghost btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminResetUserPassword('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">重置密码</button></div>`;
     return `<tr><td><strong>${escapeHtml(user.username)}</strong></td><td>${isAdmin ? "管理员" : "注册用户"}</td><td>${escapeHtml(formatDateYmd(user.createdAt))}</td><td><span class="pill ${pill}">${escapeHtml(status)}</span></td><td>${escapeHtml(expiry)}</td><td>${actions}</td></tr>`;
   }).join("");
   const tableBody = document.getElementById("adminUsersBody");
@@ -2009,7 +1963,7 @@ function renderAdminUsers(users, page, limit, total) {
     const status = isAdmin ? "管理员 · 永久" : user.isVip ? "VIP 有效" : Number(user.vipExpiresAt) > 0 ? "VIP 已过期" : "普通账号";
     const pill = isAdmin || user.isVip ? "pill-gold" : "pill-no";
     const expiry = isAdmin ? "永久" : Number(user.vipExpiresAt) > 0 ? formatDateYmd(user.vipExpiresAt) : "未开通";
-    const actions = isAdmin ? `<span style="font-size:12px;color:var(--muted);">管理员账号不在此修改</span>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;"><button class="btn btn-gold btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminGrantUserVip('${escapeHtml(user.id)}')">增加/续期</button>${user.isVip ? `<button class="btn btn-danger btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminRevokeUserVip('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">撤销</button>` : ""}</div>`;
+    const actions = isAdmin ? `<span style="font-size:12px;color:var(--muted);">管理员账号不在此修改</span>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;"><button class="btn btn-gold btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminGrantUserVip('${escapeHtml(user.id)}')">增加/续期</button>${user.isVip ? `<button class="btn btn-danger btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminRevokeUserVip('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">撤销</button>` : ""}<button class="btn btn-ghost btn-sm" data-vip-user="${escapeHtml(user.id)}" onclick="adminResetUserPassword('${escapeHtml(user.id)}','${escapeHtml(user.username)}')">重置密码</button></div>`;
     return `<div class="etf-mcard"><div class="etf-mcard-top"><strong>${escapeHtml(user.username)}</strong><span class="pill ${pill}">${escapeHtml(status)}</span></div><div class="kv"><span>账号类型</span><strong>${isAdmin ? "管理员" : "注册用户"}</strong></div><div class="kv"><span>注册时间</span><strong>${escapeHtml(formatDateYmd(user.createdAt))}</strong></div><div class="kv"><span>VIP 到期</span><strong>${escapeHtml(expiry)}</strong></div>${actions}</div>`;
   }).join("") : `<div class="alert alert-info">没有找到匹配的账号。</div>`;
   const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -2159,11 +2113,11 @@ async function initializeAuthAndApp() {
 }
 
 </script>
-<script src="./assets/interface.js?v=20261202r2"></script>
-<script src="./assets/operations-r2.js?v=20261202r2"></script>
-<script src="./assets/ledger-workbench.js?v=20261202r2"></script>
-<script src="./assets/workspace-r2.js?v=20261202r2"></script>
-<script type="module" src="./assets/bootstrap.mjs?v=20261202r2" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
+<script src="./assets/interface.js?v=20261203r3"></script>
+<script src="./assets/operations-r2.js?v=20261203r3"></script>
+<script src="./assets/ledger-workbench.js?v=20261203r3"></script>
+<script src="./assets/workspace-r2.js?v=20261203r3"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261203r3" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>
