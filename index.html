@@ -576,9 +576,9 @@
   }
 
 </style>
-<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r13" />
-<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r13" />
-<script src="./config.js?v=20261204r13"></script>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r14" />
+<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r14" />
+<script src="./config.js?v=20261204r14"></script>
 </head>
 <body>
 
@@ -887,6 +887,29 @@
 
         <div class="ledger-storage-note"><span><strong>云端 + 本机双重存储</strong> · 手机与电脑自动同步</span><span id="myCloudSyncStamp">云端准备就绪</span><span id="myBackupStamp">尚无本机导出记录</span></div>
         <div class="ledger-tools"><button class="btn btn-ghost btn-sm" onclick="syncMyCloudLedger(false)">云端同步</button><button class="btn btn-ghost btn-sm" onclick="exportMyLedger()">导出备份</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('myLedgerImport').click()">导入恢复</button><button class="btn btn-ghost btn-sm" onclick="undoMyLedger()">撤销上次保存</button><input type="file" id="myLedgerImport" accept=".json,application/json" hidden onchange="importMyLedger(this)" /></div>
+        <div id="myLedgerCapitalBar" class="trade-assist-bar" style="margin-bottom:12px;">
+          <div class="trade-assist-row">
+            <div class="trade-assist-meta">
+              <span>初始本金：<strong id="myLedgerInitCapText">¥100,000</strong></span>
+              <span style="color:var(--muted);">可随时修改为你真实的实盘初始本金</span>
+            </div>
+            <div class="trade-assist-chips">
+              <input type="number" id="myLedgerInitCapInput" min="100" max="1000000000" step="1000" placeholder="输入金额（元）" style="width:130px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,0.06);color:var(--ink);font-size:13px;" onkeydown="if(event.key==='Enter') saveMyInitialCapitalQuick()" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveMyInitialCapitalQuick()">保存初始资金</button>
+            </div>
+          </div>
+          <div class="trade-assist-row">
+            <div class="trade-assist-chips">
+              <span style="color:var(--muted);">快捷金额：</span>
+              <button type="button" class="chip-btn" onclick="quickSetMyInitialCapital(30000)">3万</button>
+              <button type="button" class="chip-btn" onclick="quickSetMyInitialCapital(50000)">5万</button>
+              <button type="button" class="chip-btn" onclick="quickSetMyInitialCapital(100000)">10万</button>
+              <button type="button" class="chip-btn" onclick="quickSetMyInitialCapital(200000)">20万</button>
+              <button type="button" class="chip-btn" onclick="quickSetMyInitialCapital(500000)">50万</button>
+              <button type="button" class="chip-btn" onclick="syncMyInitialCapitalFromStep2()">同步上方总资产</button>
+            </div>
+          </div>
+        </div>
         <div id="myLedgerFeedback" role="status" aria-live="polite"></div>
         <div id="myLiveKpis" class="grid grid-4" style="margin-bottom:12px;"></div>
         <div id="myTradeFormWrap" style="display:none; background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px;">
@@ -2138,11 +2161,11 @@ async function initializeAuthAndApp() {
 }
 
 </script>
-<script src="./assets/interface.js?v=20261204r13"></script>
-<script src="./assets/operations-r2.js?v=20261204r13"></script>
-<script src="./assets/ledger-workbench.js?v=20261204r13"></script>
-<script src="./assets/workspace-r2.js?v=20261204r13"></script>
-<script type="module" src="./assets/bootstrap.mjs?v=20261204r13" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
+<script src="./assets/interface.js?v=20261204r14"></script>
+<script src="./assets/operations-r2.js?v=20261204r14"></script>
+<script src="./assets/ledger-workbench.js?v=20261204r14"></script>
+<script src="./assets/workspace-r2.js?v=20261204r14"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261204r14" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>

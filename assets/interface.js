@@ -108,6 +108,10 @@ function renderPersonalLedgerV2() {
   const backupAt = Number(safeStorageGet(getMyLedgerKey() + '_last_export'));
   if (byId('myBackupStamp')) byId('myBackupStamp').textContent = backupAt ? `上次导出 ${formatBjTime(backupAt)}` : '尚无本机导出记录';
   if (byId('myCloudSyncStamp') && typeof cloudLedgerLastState === 'string') byId('myCloudSyncStamp').textContent = cloudLedgerLastState;
+  const initCapVal = Number(ledger?.initialCapital) || 100000;
+  if (byId('myLedgerInitCapText')) byId('myLedgerInitCapText').textContent = moneyText(initCapVal);
+  const initCapInput = byId('myLedgerInitCapInput');
+  if (initCapInput && document.activeElement !== initCapInput) initCapInput.value = String(initCapVal);
   if (!m.valid) { kpis.innerHTML = ''; list.innerHTML = ledgerErrorHtml(m.issues); return; }
   kpis.innerHTML = metricCard('我的净值收益率', m.hasTrades ? m.returnAvailable ? formatPct(m.liveTwrPct) : '待估值核对' : '—', m.hasTrades ? m.estimated ? '含最近成交价估值，请刷新行情' : '按实际录入成交核算' : '首笔成交后开始统计', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable })
     + metricCard('累计盈亏估算', m.hasTrades ? signedMoneyText(m.totalPnl) : '—', `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(m.totalPnl) })
@@ -362,8 +366,10 @@ async function fetchMarketDataV2(silent = false) {
     }
 
     if (requestId !== marketRequestId || identity !== getUserStateKey() || !hasVipAccess()) return;
-    if (getMarketCodes().join(',') !== selection) throw new Error('候选范围已变化，请按当前方案重新刷新行情。');
-    const context = window.DingyingPlanning.inspectMarketSnapshot(nextBars, codes, nextMeta);
+    const activeCodes = getMarketCodes();
+    const missingActive = activeCodes.filter(c => !Array.isArray(nextBars[c]) || nextBars[c].length < 30);
+    if (missingActive.length) throw new Error('候选范围已变化，请按当前方案重新刷新行情。');
+    const context = window.DingyingPlanning.inspectMarketSnapshot(nextBars, activeCodes, nextMeta);
     latestMarketBars = nextBars; latestMarketMeta = nextMeta;
     for (const [code, quote] of Object.entries(spots)) {
       if (quote.date === context.dataDate && Number.isFinite(quoteTimestamp(quote)) && quote.price > 0) liveSpotPrices[code] = quote.price;
@@ -377,7 +383,7 @@ async function fetchMarketDataV2(silent = false) {
     const modeHint = context.signalKind === 'weekly-close-confirmed'
       ? '本周最后交易日收盘数据已定格，可结合实际账户核对计划。'
       : '盘中数据仅作实时观察，如需周五换仓建议 14:45–14:56 终审。';
-    setStatus(`<strong>所需行情已核对</strong> · ${escapeHtml(liveSpotStamp)}（北京时间）<br>${escapeHtml([...sources].join(' / '))}${usedServerFeed ? '（云端聚合加速）' : ''} · ${autoNote} · 所需 ${codes.length}/${codes.length} 只齐全。${modeHint}`, 'ok');
+    setStatus(`<strong>所需行情已核对</strong> · ${escapeHtml(liveSpotStamp)}（北京时间）<br>${escapeHtml([...sources].join(' / '))}${usedServerFeed ? '（云端聚合加速）' : ''} · ${autoNote} · 所需 ${activeCodes.length}/${activeCodes.length} 只齐全。${modeHint}`, 'ok');
     renderMyLiveDashboard();
     renderPublicLiveOverview();
     if (typeof renderLedgerTradeAssist === 'function') {
@@ -920,3 +926,50 @@ function startSmartAutoRefreshLoop() {
   setTimeout(() => maybeAutoRefreshPrices(false), 3500);
   setInterval(() => maybeAutoRefreshPrices(false), 15 * 1000);
 }
+
+function saveMyInitialCapitalQuick(overrideAmount = null) {
+  if (!hasVipAccess()) { showToast('请先登录有效会员账号。', true); return; }
+  const inputEl = byId('myLedgerInitCapInput');
+  const amount = overrideAmount !== null ? Number(overrideAmount) : Number(inputEl?.value);
+  if (!Number.isFinite(amount) || amount < 100 || amount > 1e9) {
+    showToast('请输入有效的初始资金（100 元至 10 亿元）。', true);
+    return;
+  }
+  const ledger = JSON.parse(JSON.stringify(loadMyLiveLedger()));
+  if (Number(ledger.initialCapital) === amount) {
+    showToast(`当前初始资金已经是 ${moneyText(amount)}。`);
+    return;
+  }
+  if (ledger.events.length > 0 && !confirm(`当前账本已有 ${ledger.events.length} 条流水，确认将初始本金由 ${moneyText(ledger.initialCapital)} 调整为 ${moneyText(amount)} 吗？`)) {
+    if (inputEl) inputEl.value = String(ledger.initialCapital);
+    return;
+  }
+  ledger.initialCapital = Math.round(amount * 100) / 100;
+  try {
+    saveMyLiveLedger(ledger);
+    renderMyLiveDashboard();
+    if (typeof renderLedgerTradeAssist === 'function') renderLedgerTradeAssist('my', false);
+    if (typeof refreshAccountConsistency === 'function') refreshAccountConsistency();
+    setLedgerFeedback(`初始资金已修改为 ${moneyText(ledger.initialCapital)}，并已自动同步云端。`, true);
+    showToast(`实盘账本初始资金已更新为 ${moneyText(ledger.initialCapital)}。`);
+  } catch (e) {
+    setLedgerFeedback(`修改失败：${e.message}`);
+    showToast(`修改失败：${e.message}`, true);
+  }
+}
+function quickSetMyInitialCapital(amount) {
+  const inputEl = byId('myLedgerInitCapInput');
+  if (inputEl) inputEl.value = String(amount);
+  saveMyInitialCapitalQuick(amount);
+}
+function syncMyInitialCapitalFromStep2() {
+  const cap = Number(byId('capital')?.value);
+  if (!Number.isFinite(cap) || cap < 100) {
+    showToast('上方账户总资产无效，请先填写有效金额。', true);
+    return;
+  }
+  quickSetMyInitialCapital(cap);
+}
+window.saveMyInitialCapitalQuick = saveMyInitialCapitalQuick;
+window.quickSetMyInitialCapital = quickSetMyInitialCapital;
+window.syncMyInitialCapitalFromStep2 = syncMyInitialCapitalFromStep2;
