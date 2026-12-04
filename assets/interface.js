@@ -110,6 +110,7 @@ function renderPersonalLedgerV2() {
   html += '<div id="ledgerWorkbench"></div>';
   list.innerHTML = html;
   renderLedgerWorkbench(checked.ledger);
+  if (typeof renderLedgerTradeAssist === 'function') renderLedgerTradeAssist('my', false);
   refreshAccountConsistency();
   if (m.hasTrades && m.returnAvailable) renderLiveSvgChart('myLiveSvg', 'myLiveTip', m.navPoints);
 }
@@ -469,18 +470,18 @@ async function loadSummaryV2(force = false) {
       await publicBacktestSummaryPromise;
     }
     const s = publicBacktestSummaryCache;
-    // Highlight v4v (risk-controlled flagship) or bestKey dynamically
-    const key = s.variants.v4v ? 'v4v' : (s.bestKey || 'v4m');
+    // Automatically highlight whichever strategy has the highest live cumulative return (s.bestKey)
+    const key = (s.bestKey && s.variants[s.bestKey]) ? s.bestKey : (s.variants.v4v ? 'v4v' : 'v4m');
     const label = window.DingyingCatalog?.VARIANT_LABELS?.[key] || '风控版';
     const chosen = s.variants[key], benchmark = s.variants.hs300;
     document.querySelectorAll('.vip-teaser-dynamic').forEach(box => {
-      box.querySelector('.vip-teaser-win-label').textContent = `${label} · 历史模拟总收益（${s.startDate} — ${s.endDate}）`;
+      box.querySelector('.vip-teaser-win-label').textContent = `${label} · 历史模拟总收益（${s.startDate} — ${s.endDate} · 自动展示最优策略）`;
       const pct = box.querySelector('.vip-teaser-win-pct'); pct.textContent = formatPct(chosen.totalReturnPct); pct.className = 'vip-teaser-win-pct ' + directionClass(chosen.totalReturnPct);
       box.querySelector('.vip-teaser-hs300-pct').textContent = `同期沪深300 ${formatPct(benchmark?.totalReturnPct)} · 含分红复权与交易摩擦校准`;
       const risk = box.querySelector('.teaser-risk-values');
       if (risk) risk.innerHTML = `<div><span>年化收益</span><strong>${formatPct(chosen.cagrPct)}</strong></div><div><span>最大回撤</span><strong>${isNumber(chosen.maxDrawdownPct) ? formatPct(-chosen.maxDrawdownPct, false) : '—'}</strong></div>`;
       const note = box.querySelector('.teaser-risk-note');
-      if (note) note.textContent = `${isNumber(chosen.cagrPct) ? '' : '不足一年不展示年化。'}历史模拟不代表实盘，不保证未来表现。`;
+      if (note) note.textContent = `${isNumber(chosen.cagrPct) ? '' : '不足一年不展示年化。'}每个交易日收盘 15:15 云端自动更新，历史模拟不代表实盘表现。`;
     });
     updateActiveEngineNotice();
   } catch {
@@ -519,6 +520,8 @@ function renderAdminPanel() {
   renderPendingVipNotice();
   const host = byId('adminPanelBody');
   const card = document.querySelector('.admin-danger-zone');
+  ensureLedgerSpotPrices(false);
+  renderLedgerTradeAssist('pub', true);
   if (host) {
     const opsCard = document.createElement('div');
     opsCard.className = 'card';
@@ -591,4 +594,220 @@ function expirePlanIfNeeded() {
     marketRequestId++; setMarketBusy(false); latestMarketBars = {}; latestMarketMeta = {};
     refreshEntireApp();
   }
+}
+
+
+// =========================================================================
+// BROKER-STYLE TRADE ASSIST (Personal & Public Ledgers)
+// Live spot quote auto-fill + position ratio chips + real-time order amount
+// =========================================================================
+let ledgerSpotFetchInFlight = null;
+
+function getLedgerForPrefix(prefix) {
+  return prefix === 'pub' ? loadPublicLiveLedger() : loadMyLiveLedger();
+}
+function getLedgerCommissionParams() {
+  const rate = Number(byId('commRate')?.value);
+  const minC = Number(byId('minComm')?.value);
+  return {
+    commRate: Number.isFinite(rate) && rate >= 0 && rate <= 0.01 ? rate : 0.00015,
+    minComm: Number.isFinite(minC) && minC >= 0 && minC <= 1000 ? minC : 5
+  };
+}
+function estimateTradeFee(amount) {
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  const { commRate, minComm } = getLedgerCommissionParams();
+  return Number(Math.max(minComm, amount * commRate).toFixed(2));
+}
+async function ensureLedgerSpotPrices(force = false) {
+  if (!force && Object.keys(liveSpotPrices || {}).length >= 8) return liveSpotPrices;
+  if (ledgerSpotFetchInFlight) return await ledgerSpotFetchInFlight;
+  ledgerSpotFetchInFlight = (async () => {
+    try {
+      const spots = await fetchLiveSpotMap();
+      for (const [code, q] of Object.entries(spots || {})) {
+        if (Number.isFinite(q?.price) && q.price > 0) liveSpotPrices[code] = q.price;
+      }
+      if (Object.keys(liveSpotPrices).length) {
+        if (byId('myTradeAssist')) renderLedgerTradeAssist('my', false);
+        if (byId('pubTradeAssist')) renderLedgerTradeAssist('pub', false);
+      }
+    } catch {
+      // Non-fatal: manual price entry still works
+    } finally {
+      ledgerSpotFetchInFlight = null;
+    }
+    return liveSpotPrices;
+  })();
+  return await ledgerSpotFetchInFlight;
+}
+function onLedgerCodeChange(prefix) {
+  const code = byId(`${prefix}EvCode`)?.value;
+  const pxEl = byId(`${prefix}EvPrice`);
+  const spot = liveSpotPrices?.[code];
+  if (pxEl && Number.isFinite(spot) && spot > 0) {
+    pxEl.value = spot.toFixed(3);
+  }
+  renderLedgerTradeAssist(prefix, false);
+  if (!Number.isFinite(spot) || spot <= 0) {
+    ensureLedgerSpotPrices(true).then(() => {
+      const fresh = liveSpotPrices?.[code];
+      if (pxEl && (!pxEl.value || Number(pxEl.value) <= 0) && Number.isFinite(fresh) && fresh > 0) {
+        pxEl.value = fresh.toFixed(3);
+      }
+      renderLedgerTradeAssist(prefix, false);
+    });
+  }
+}
+async function applyLedgerSpotPrice(prefix, refreshFirst = false) {
+  if (refreshFirst) await ensureLedgerSpotPrices(true);
+  const code = byId(`${prefix}EvCode`)?.value;
+  const spot = liveSpotPrices?.[code];
+  if (!Number.isFinite(spot) || spot <= 0) {
+    showToast('暂未获取到该 ETF 现价，请稍后重试或手动输入。', true);
+    return;
+  }
+  const pxEl = byId(`${prefix}EvPrice`);
+  if (pxEl) pxEl.value = spot.toFixed(3);
+  updateLedgerTradePreview(prefix, true);
+}
+async function applyLedgerPositionRatio(prefix, ratio) {
+  const type = byId(`${prefix}EvType`)?.value;
+  const code = byId(`${prefix}EvCode`)?.value;
+  const pxEl = byId(`${prefix}EvPrice`);
+  const shEl = byId(`${prefix}EvShares`);
+  const feeEl = byId(`${prefix}EvFee`);
+  if (!pxEl || !shEl || (type !== 'BUY' && type !== 'SELL')) return;
+
+  let price = Number(pxEl.value);
+  if (!Number.isFinite(price) || price <= 0) {
+    await ensureLedgerSpotPrices(false);
+    const spot = liveSpotPrices?.[code];
+    if (Number.isFinite(spot) && spot > 0) {
+      price = spot;
+      pxEl.value = spot.toFixed(3);
+    } else {
+      showToast('请先输入成交价或点击「刷新现价」。', true);
+      return;
+    }
+  }
+
+  const ledger = getLedgerForPrefix(prefix);
+  const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
+  if (!m.valid) { showToast('当前账本有待核对记录，暂无法自动核算仓位。', true); return; }
+
+  let shares = 0;
+  if (type === 'BUY') {
+    const availCash = Math.max(0, Number(m.cash) || 0);
+    const budget = availCash * ratio;
+    const { commRate, minComm } = getLedgerCommissionParams();
+    shares = Math.floor(Math.max(0, budget - minComm) / (price * 100)) * 100;
+    while (shares > 0) {
+      const amt = shares * price;
+      const fee = Math.max(minComm, Number((amt * commRate).toFixed(2)));
+      if (amt + fee <= availCash + 1e-6) break;
+      shares -= 100;
+    }
+    if (shares <= 0) {
+      showToast(`当前可用现金 ${moneyText(availCash)}，不足买入 1 手（100 股约 ${moneyText(price * 100)}）。`, true);
+      return;
+    }
+  } else {
+    const pos = (m.openPositions || []).find(p => p.code === code);
+    const held = pos ? Number(pos.shares) || 0 : 0;
+    if (held <= 0) {
+      showToast(`当前账本未持有 ${code}，无可卖股数。`, true);
+      return;
+    }
+    shares = ratio >= 0.999 ? held : Math.floor((held * ratio) / 100) * 100;
+    if (shares <= 0) shares = Math.min(held, 100);
+  }
+
+  shEl.value = String(shares);
+  if (feeEl) feeEl.value = String(estimateTradeFee(shares * price));
+  updateLedgerTradePreview(prefix, false);
+}
+function updateLedgerTradePreview(prefix, autoFee = false) {
+  const type = byId(`${prefix}EvType`)?.value;
+  if (autoFee && (type === 'BUY' || type === 'SELL')) {
+    const px = Number(byId(`${prefix}EvPrice`)?.value);
+    const sh = Number(byId(`${prefix}EvShares`)?.value);
+    const feeEl = byId(`${prefix}EvFee`);
+    if (feeEl && Number.isFinite(px) && px > 0 && Number.isFinite(sh) && sh > 0) {
+      feeEl.value = String(estimateTradeFee(px * sh));
+    }
+  }
+  renderLedgerTradeAssist(prefix, false);
+}
+function renderLedgerTradeAssist(prefix, autoFillIfEmpty = false) {
+  const box = byId(`${prefix}TradeAssist`);
+  if (!box) return;
+  const type = byId(`${prefix}EvType`)?.value;
+  if (type !== 'BUY' && type !== 'SELL') {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  const code = byId(`${prefix}EvCode`)?.value;
+  const pxEl = byId(`${prefix}EvPrice`);
+  const shEl = byId(`${prefix}EvShares`);
+  const feeEl = byId(`${prefix}EvFee`);
+  const spot = liveSpotPrices?.[code];
+
+  if (autoFillIfEmpty && pxEl && !pxEl.value && Number.isFinite(spot) && spot > 0) {
+    pxEl.value = spot.toFixed(3);
+  }
+
+  const ledger = getLedgerForPrefix(prefix);
+  const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
+  const availCash = m.valid ? Math.max(0, Number(m.cash) || 0) : 0;
+  const pos = m.valid ? (m.openPositions || []).find(p => p.code === code) : null;
+  const heldShares = pos ? Number(pos.shares) || 0 : 0;
+
+  const px = Number(pxEl?.value);
+  const sh = Number(shEl?.value);
+  const fee = Number(feeEl?.value) || 0;
+  const hasOrder = Number.isFinite(px) && px > 0 && Number.isFinite(sh) && sh > 0;
+  const orderAmt = hasOrder ? px * sh : 0;
+  const pctNote = hasOrder
+    ? (type === 'BUY' && availCash > 0
+      ? `（占可用现金 ${((orderAmt / availCash) * 100).toFixed(1)}%）`
+      : (type === 'SELL' && heldShares > 0 ? `（占该持仓 ${((sh / heldShares) * 100).toFixed(1)}%）` : ''))
+    : '';
+
+  const spotText = Number.isFinite(spot) && spot > 0 ? `¥${spot.toFixed(3)}` : '未获取';
+  const capText = type === 'BUY'
+    ? `可用现金 <strong>${moneyText(availCash)}</strong>`
+    : `可卖持仓 <strong>${heldShares.toLocaleString()} 股</strong>${Number.isFinite(spot) && heldShares > 0 ? `（约 ${moneyText(heldShares * spot)}）` : ''}`;
+
+  const ratios = [
+    [0.25, '1/4'],
+    [1 / 3, '1/3'],
+    [0.5, '1/2'],
+    [2 / 3, '2/3'],
+    [1, '全仓']
+  ];
+  const ratioButtons = ratios.map(([r, label]) =>
+    `<button type="button" class="chip-btn" onclick="applyLedgerPositionRatio('${prefix}', ${r})">${label}</button>`
+  ).join('');
+
+  box.innerHTML = `
+    <div class="trade-assist-row">
+      <div class="trade-assist-meta">
+        <span>${capText}</span>
+        <span>${escapeHtml(code)} 现价 <strong>${spotText}</strong></span>
+      </div>
+      <div class="trade-assist-chips">
+        <button type="button" class="chip-btn" onclick="applyLedgerSpotPrice('${prefix}', false)">填入现价</button>
+        <button type="button" class="chip-btn" onclick="applyLedgerSpotPrice('${prefix}', true)">刷新现价</button>
+      </div>
+    </div>
+    <div class="trade-assist-row">
+      <div class="trade-assist-chips">
+        <span style="color:var(--muted);">快捷仓位：</span>${ratioButtons}
+      </div>
+      <div class="trade-assist-amount">
+        ${hasOrder ? `${type === 'BUY' ? '买入金额' : '卖出金额'} ${moneyText(orderAmt)}${pctNote} · 费 ${moneyText(fee)}` : '选择仓位比例或填入价/股，自动核算金额与整手股数'}
+      </div>
+    </div>`;
 }

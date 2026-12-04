@@ -576,9 +576,9 @@
   }
 
 </style>
-<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r5" />
-<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r5" />
-<script src="./config.js?v=20261204r5"></script>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r6" />
+<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r6" />
+<script src="./config.js?v=20261204r6"></script>
 </head>
 <body>
 
@@ -905,7 +905,7 @@
             <div class="field"><label>日期</label><input type="date" id="myEvDate" /></div>
             <div class="field" id="myEvCodeWrap">
               <label>ETF 代码</label>
-              <select id="myEvCode">
+              <select id="myEvCode" onchange="onLedgerCodeChange('my')">
                 <option value="588000">588000 科创50ETF</option>
                 <option value="510300">510300 沪深300ETF</option>
                 <option value="159915">159915 创业板ETF</option>
@@ -918,11 +918,12 @@
                 <option value="512480">512480 半导体ETF</option>
               </select>
             </div>
-            <div class="field" id="myEvPxWrap"><label>成交价（元）</label><input type="number" id="myEvPrice" step="0.001" placeholder="如 1.447" /></div>
-            <div class="field" id="myEvShWrap"><label>成交股数（或金额）</label><input type="number" id="myEvShares" step="100" placeholder="如 50000" /></div>
-            <div class="field"><label>手续费（元）</label><input type="number" id="myEvFee" step="0.01" min="0" value="5" /></div>
+            <div class="field" id="myEvPxWrap"><label>成交价（元）</label><input type="number" id="myEvPrice" step="0.001" placeholder="如 1.447" oninput="updateLedgerTradePreview('my', true)" /></div>
+            <div class="field" id="myEvShWrap"><label>成交股数（或金额）</label><input type="number" id="myEvShares" step="100" placeholder="如 50000" oninput="updateLedgerTradePreview('my', true)" /></div>
+            <div class="field"><label>手续费（元）</label><input type="number" id="myEvFee" step="0.01" min="0" value="5" oninput="updateLedgerTradePreview('my', false)" /></div>
             <div class="field ledger-note-field"><label for="myEvNote">备注（可选）</label><input type="text" id="myEvNote" maxlength="200" placeholder="用于查找和核对，不填写密码或敏感凭据" /></div>
           </div>
+          <div id="myTradeAssist" class="trade-assist-bar"></div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-success btn-sm" id="btnSaveMyEvent" onclick="submitMyLedgerEvent()">保存此条实际成交记录</button>
             <button class="btn btn-ghost btn-sm" id="cancelLedgerEdit" onclick="cancelLedgerEdit()" hidden>取消编辑</button>
@@ -1401,6 +1402,10 @@ function toggleMyTradeForm() {
   const open = el.style.display === "none";
   el.style.display = open ? "block" : "none";
   if (open && !document.getElementById("myEvDate").value) document.getElementById("myEvDate").value = todayIsoBj();
+  if (open && typeof renderLedgerTradeAssist === "function") {
+    ensureLedgerSpotPrices(false);
+    renderLedgerTradeAssist("my", true);
+  }
 }
 function onMyEvTypeChange() {
   const t = document.getElementById("myEvType").value;
@@ -1408,6 +1413,7 @@ function onMyEvTypeChange() {
   document.getElementById("myEvCodeWrap").style.display = isCash ? "none" : "block";
   document.getElementById("myEvPxWrap").style.display = isCash ? "none" : "block";
   document.getElementById("myEvShWrap").querySelector("label").textContent = isCash ? "金额（元）" : "成交股数（股）";
+  if (typeof renderLedgerTradeAssist === "function") renderLedgerTradeAssist("my", !isCash);
 }
 
 function submitMyLedgerEvent() {
@@ -1921,7 +1927,7 @@ function renderAdminPanelBase() {
   const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
   const eventRows = (m.valid ? ledger.events : []).slice().reverse().map(ev => `<tr><td>${escapeHtml(ev.date || "")}</td><td>${escapeHtml(ev.type || "")}</td><td>${escapeHtml(ev.code ? `${ev.code} ${ev.name || ""}` : `¥${Number(ev.amount || 0).toLocaleString()}`)}</td><td>${ev.price ? `¥${Number(ev.price).toFixed(3)}` : "-"}</td><td>${ev.shares ? Number(ev.shares).toLocaleString() : "-"}</td><td>¥${Number(ev.fee || 0).toFixed(2)}</td><td><button class="btn btn-danger btn-sm" onclick="adminDeletePublicLiveEvent('${escapeHtml(ev.id)}')">删除</button></td></tr>`).join("");
   box.innerHTML = `<div class="card" style="margin-bottom:14px;"><div class="card-head"><div><div class="card-title"><i class="fa-solid fa-users" aria-hidden="true"></i> 用户与 VIP 管理</div><div class="card-sub">用户数据由 Worker 管理接口读取；密码摘要与登录会话不会显示。</div></div><button class="btn btn-ghost btn-sm" onclick="loadAdminUsers(1)">刷新列表</button></div><div id="adminUsersFeedback"></div><div style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><div class="field" style="flex:1;min-width:220px;"><label for="adminUserSearch">按用户名搜索</label><input type="text" id="adminUserSearch" maxlength="20" placeholder="输入用户名" oninput="scheduleAdminUserSearch()" /></div><div class="field" style="width:170px;"><label for="adminVipDays">增加 VIP 天数</label><input type="number" id="adminVipDays" min="1" max="3650" value="30" /></div></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>用户名</th><th>账号类型</th><th>注册日期</th><th>会员状态</th><th>VIP 到期</th><th>操作</th></tr></thead><tbody id="adminUsersBody"><tr><td colspan="6" style="color:var(--muted);">正在读取用户列表…</td></tr></tbody></table></div><div class="mobile-cards-wrap" id="adminUsersMobile"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;"><span id="adminUsersPageInfo" style="font-size:12px;color:var(--muted);">正在读取…</span><div style="display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" id="adminUsersPrev" onclick="adminUsersPrevPage()" disabled>上一页</button><button class="btn btn-ghost btn-sm" id="adminUsersNext" onclick="adminUsersNextPage()" disabled>下一页</button></div></div><p style="font-size:11px;color:var(--muted);margin:12px 0 0;">管理员账号为永久权限，不能通过此列表修改 VIP。新管理员角色仍需由数据库所有者手动设定。</p></div>
-  <div class="card admin-danger-zone"><div class="card-head"><div><div class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 公开实盘流水</div><div class="card-sub">记录保存到服务器；其他用户延迟七天查看。录入记录不等同于第三方审计。</div></div><button class="btn btn-danger btn-sm" onclick="adminResetPublicLive()">重置账本</button></div><div class="kpi-row" style="margin-bottom:12px;"><div class="kpi"><div class="kpi-label">累计收益率</div><div class="kpi-val">${m.valid && m.hasTrades ? formatPct(m.liveTwrPct) : '—'}</div></div><div class="kpi amber"><div class="kpi-label">总资产</div><div class="kpi-val">${moneyText(m.totalEquity)}</div></div></div><div class="controls-3" style="margin-bottom:12px;"><div class="field"><label>流水类型</label><select id="pubEvType" onchange="onPubEvTypeChange()"><option value="BUY">实盘买入 ETF</option><option value="SELL">实盘卖出 ETF</option><option value="DEPOSIT">追加本金</option><option value="WITHDRAW">转出资金</option><option value="INIT">设置初始本金</option></select></div><div class="field"><label>成交日期</label><input type="date" id="pubEvDate" value="${todayIsoBj()}" /></div><div class="field" id="pubEvCodeWrap"><label>ETF 代码</label><select id="pubEvCode">${Object.entries(ETF_NAMES).map(([c,n])=>`<option value="${c}">${c} ${escapeHtml(n)}</option>`).join("")}</select></div><div class="field" id="pubEvPxWrap"><label>实际成交价（元）</label><input type="number" id="pubEvPrice" step="0.001" placeholder="如 1.447" /></div><div class="field" id="pubEvShWrap"><label>实际成交股数</label><input type="number" id="pubEvShares" step="100" placeholder="如 55000" /></div><div class="field"><label>手续费（元）</label><input type="number" id="pubEvFee" step="0.5" value="5" /></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="adminSubmitPublicLiveEvent()">记入流水</button><button class="btn btn-ghost btn-sm" onclick="adminExportPublicLiveJson()">导出 JSON</button></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>标的/金额</th><th>价格</th><th>股数</th><th>费用</th><th>操作</th></tr></thead><tbody>${eventRows || `<tr><td colspan="7" style="color:var(--muted);">暂无公开实盘流水（起始本金 ¥${Number(ledger.initialCapital).toLocaleString()}）</td></tr>`}</tbody></table></div></div>`;
+  <div class="card admin-danger-zone"><div class="card-head"><div><div class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 公开实盘流水</div><div class="card-sub">记录保存到服务器；其他用户延迟七天查看。录入记录不等同于第三方审计。</div></div><button class="btn btn-danger btn-sm" onclick="adminResetPublicLive()">重置账本</button></div><div class="kpi-row" style="margin-bottom:12px;"><div class="kpi"><div class="kpi-label">累计收益率</div><div class="kpi-val">${m.valid && m.hasTrades ? formatPct(m.liveTwrPct) : '—'}</div></div><div class="kpi amber"><div class="kpi-label">总资产</div><div class="kpi-val">${moneyText(m.totalEquity)}</div></div></div><div class="controls-3" style="margin-bottom:10px;"><div class="field"><label>流水类型</label><select id="pubEvType" onchange="onPubEvTypeChange()"><option value="BUY">实盘买入 ETF</option><option value="SELL">实盘卖出 ETF</option><option value="DEPOSIT">追加本金</option><option value="WITHDRAW">转出资金</option><option value="INIT">设置初始本金</option></select></div><div class="field"><label>成交日期</label><input type="date" id="pubEvDate" value="${todayIsoBj()}" /></div><div class="field" id="pubEvCodeWrap"><label>ETF 代码</label><select id="pubEvCode" onchange="onLedgerCodeChange('pub')">${Object.entries(ETF_NAMES).map(([c,n])=>`<option value="${c}">${c} ${escapeHtml(n)}</option>`).join("")}</select></div><div class="field" id="pubEvPxWrap"><label>实际成交价（元）</label><input type="number" id="pubEvPrice" step="0.001" placeholder="如 1.447" oninput="updateLedgerTradePreview('pub', true)" /></div><div class="field" id="pubEvShWrap"><label>实际成交股数</label><input type="number" id="pubEvShares" step="100" placeholder="如 55000" oninput="updateLedgerTradePreview('pub', true)" /></div><div class="field"><label>手续费（元）</label><input type="number" id="pubEvFee" step="0.01" min="0" value="5" oninput="updateLedgerTradePreview('pub', false)" /></div></div><div id="pubTradeAssist" class="trade-assist-bar" style="margin-bottom:12px;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="adminSubmitPublicLiveEvent()">记入流水</button><button class="btn btn-ghost btn-sm" onclick="adminExportPublicLiveJson()">导出 JSON</button></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>标的/金额</th><th>价格</th><th>股数</th><th>费用</th><th>操作</th></tr></thead><tbody>${eventRows || `<tr><td colspan="7" style="color:var(--muted);">暂无公开实盘流水（起始本金 ¥${Number(ledger.initialCapital).toLocaleString()}）</td></tr>`}</tbody></table></div></div>`;
   adminUserPage = 1;
   loadAdminUsers(1);
 }
@@ -2002,6 +2008,7 @@ function onPubEvTypeChange() {
   document.getElementById("pubEvCodeWrap").style.display = isCash ? "none" : "block";
   document.getElementById("pubEvPxWrap").style.display = isCash ? "none" : "block";
   document.getElementById("pubEvShWrap").querySelector("label").textContent = isCash ? "金额（元）" : "实际成交股数";
+  if (typeof renderLedgerTradeAssist === "function") renderLedgerTradeAssist("pub", !isCash);
 }
 async function adminSubmitPublicLiveEvent() {
   return savePublicEventV2();
@@ -2117,11 +2124,11 @@ async function initializeAuthAndApp() {
 }
 
 </script>
-<script src="./assets/interface.js?v=20261204r5"></script>
-<script src="./assets/operations-r2.js?v=20261204r5"></script>
-<script src="./assets/ledger-workbench.js?v=20261204r5"></script>
-<script src="./assets/workspace-r2.js?v=20261204r5"></script>
-<script type="module" src="./assets/bootstrap.mjs?v=20261204r5" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
+<script src="./assets/interface.js?v=20261204r6"></script>
+<script src="./assets/operations-r2.js?v=20261204r6"></script>
+<script src="./assets/ledger-workbench.js?v=20261204r6"></script>
+<script src="./assets/workspace-r2.js?v=20261204r6"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261204r6" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>

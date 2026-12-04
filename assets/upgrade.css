@@ -217,3 +217,42 @@ button:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; }
 }
+
+/* Broker-style ledger trade assist bar (live price + position ratio + order amount) */
+.trade-assist-bar {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+.trade-assist-bar[hidden] { display: none; }
+.trade-assist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.trade-assist-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.trade-assist-meta {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.trade-assist-meta strong { color: var(--text); }
+.trade-assist-amount {
+  color: #f59e0b;
+  font-weight: 700;
+}
