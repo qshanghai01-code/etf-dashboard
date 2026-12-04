@@ -36,11 +36,13 @@ function eventPresentation(ev) {
 function eventListHtml(events, deleteHandler) {
   const rows = events.map(ev => {
     const p = eventPresentation(ev);
-    return `<tr><td>${escapeHtml(ev.date)}</td><td><span class="pill ${p.tone}">${escapeHtml(p.label)}</span></td><td class="trade-detail">${escapeHtml(p.detail)}</td><td>${deleteHandler ? `<button class="chip-btn" onclick="${deleteHandler}('${escapeHtml(ev.id)}')" aria-label="删除 ${escapeHtml(ev.date)} 的${escapeHtml(p.label)}记录">删除</button>` : ''}</td></tr>`;
+    const autoBadge = String(ev.id || '').startsWith('AUTO_') ? ' <span class="pill pill-ok">自动跟单</span>' : '';
+    return `<tr><td>${escapeHtml(ev.date)}</td><td><span class="pill ${p.tone}">${escapeHtml(p.label)}</span>${autoBadge}</td><td class="trade-detail">${escapeHtml(p.detail)}</td><td>${deleteHandler ? `<button class="chip-btn" onclick="${deleteHandler}('${escapeHtml(ev.id)}')" aria-label="删除 ${escapeHtml(ev.date)} 的${escapeHtml(p.label)}记录">删除</button>` : ''}</td></tr>`;
   }).join('');
   const cards = events.map(ev => {
     const p = eventPresentation(ev);
-    return `<article class="etf-mcard"><div class="etf-mcard-top"><strong>${escapeHtml(ev.date)} <span class="pill ${p.tone}">${escapeHtml(p.label)}</span></strong>${deleteHandler ? `<button class="chip-btn" onclick="${deleteHandler}('${escapeHtml(ev.id)}')">删除</button>` : ''}</div><p class="trade-detail">${escapeHtml(p.detail)}</p></article>`;
+    const autoBadge = String(ev.id || '').startsWith('AUTO_') ? ' <span class="pill pill-ok">自动跟单</span>' : '';
+    return `<article class="etf-mcard"><div class="etf-mcard-top"><strong>${escapeHtml(ev.date)} <span class="pill ${p.tone}">${escapeHtml(p.label)}</span>${autoBadge}</strong>${deleteHandler ? `<button class="chip-btn" onclick="${deleteHandler}('${escapeHtml(ev.id)}')">删除</button>` : ''}</div><p class="trade-detail">${escapeHtml(p.detail)}</p></article>`;
   }).join('');
   return `<div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>成交 / 资金明细</th><th>操作</th></tr></thead><tbody>${rows || '<tr><td colspan="4">暂无记录</td></tr>'}</tbody></table></div><div class="mobile-cards-wrap">${cards || '<div class="empty-live">暂无记录</div>'}</div>`;
 }
@@ -556,9 +558,35 @@ function renderAdminPanel() {
   if (table) table.remove();
   const list = document.createElement('div'); list.className = 'admin-ledger-list'; list.innerHTML = eventListHtml((m.valid ? ledger.events : []).slice().reverse(), 'adminDeletePublicLiveEvent'); card.appendChild(list);
   const notice = document.createElement('div'); notice.className = 'admin-ledger-note';
-  notice.innerHTML = !m.valid ? ledgerErrorHtml(m.issues) : `<div class="scope-note">${publicLedgerError ? escapeHtml(publicLedgerError) : `保存到服务器 · 版本时间 ${escapeHtml(formatBjTime(publicLedgerUpdatedAt))}。多人同时修改时会阻止覆盖。`} ${escapeHtml(publicLedgerMigrationNote || '')}</div>`;
+  notice.innerHTML = !m.valid ? ledgerErrorHtml(m.issues) : `<div class="scope-note">${publicLedgerError ? escapeHtml(publicLedgerError) : `全自动跟单已开启：每周调仓日 15:15 收盘后按最佳决策自动执行差额买卖，无需管理员手动录入 · 版本时间 ${escapeHtml(formatBjTime(publicLedgerUpdatedAt))}。`} ${escapeHtml(publicLedgerMigrationNote || '')}</div>`;
   card.insertBefore(notice, card.querySelector('.kpi-row'));
 }
+async function adminTriggerPublicAutoTrade() {
+  if (!isAdminUser()) return;
+  try {
+    showToast('正在核对最近调仓日最佳决策信号…');
+    const result = await apiRequest('/api/public-ledger?sync=1', { method: 'GET' });
+    publicLedgerCache = result.ledger && typeof result.ledger === 'object' ? result.ledger : createEmptyLiveLedger(100000);
+    publicLedgerUpdatedAt = result.updatedAt ?? null;
+    publicLedgerVisibility = result.visibility && typeof result.visibility === 'object' ? result.visibility : null;
+    publicLedgerCutoffQuotes = result.cutoffQuotes && typeof result.cutoffQuotes === 'object' ? result.cutoffQuotes : null;
+    publicLedgerLoaded = true;
+    publicLedgerError = '';
+    renderPublicLiveOverview();
+    renderAdminPanel();
+    const st = result.autoSyncStatus;
+    if (st && st.updated) {
+      showToast(`已自动完成 ${(st.executedDates || []).join('、')} 调仓，新增 ${st.addedCount || 0} 条成交流水。`);
+    } else if (st && st.error) {
+      showToast(`自动调仓检查失败：${st.error}`, true);
+    } else {
+      showToast('当前公开账本已匹配最新调仓日最佳决策，无需新增交易。');
+    }
+  } catch (e) {
+    showToast(`自动调仓检查失败：${e.message || '请求超时'}`, true);
+  }
+}
+window.adminTriggerPublicAutoTrade = adminTriggerPublicAutoTrade;
 async function savePublicEventV2() {
   if (!isAdminUser() || publicWritePending) return;
   if (!publicLedgerLoaded || publicLedgerError) { showToast('请先成功同步公开账本。', true); return; }
