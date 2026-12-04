@@ -298,15 +298,19 @@ function quoteTimestamp(quote) {
 }
 async function fetchMarketDataV2(silent = false) {
   if (!hasVipAccess() || marketFetchInFlight) return;
+  const keepExisting = silent && Object.keys(latestMarketBars || {}).length > 0;
   setMarketBusy(true);
   const requestId = ++marketRequestId, identity = getUserStateKey();
   // Always fetch all 10 catalog ETFs so switching pool or holding is instant!
   const allCatalogCodes = Object.keys(ETF_META);
   const codes = getMarketCodes(), selection = codes.join(',');
-  const button = byId('btnLiveFetch'); button.disabled = true; button.textContent = '正在刷新行情…';
-  latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
-  invalidateDecision('行情正在更新，暂不生成或复制旧参考。');
-  byId('stripData').textContent = '同步中';
+  const button = byId('btnLiveFetch');
+  if (!keepExisting) {
+    if (button) { button.disabled = true; button.textContent = '正在刷新行情…'; }
+    latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
+    invalidateDecision('行情正在更新，暂不生成或复制旧参考。');
+    if (byId('stripData')) byId('stripData').textContent = '同步中';
+  }
   try {
     let nextBars = {}, nextMeta = {}, spots = {}, sources = new Set();
     let usedServerFeed = false;
@@ -353,23 +357,39 @@ async function fetchMarketDataV2(silent = false) {
     for (const [code, quote] of Object.entries(spots)) {
       if (quote.date === context.dataDate && Number.isFinite(quoteTimestamp(quote)) && quote.price > 0) liveSpotPrices[code] = quote.price;
     }
+    lastMarketAutoFetchedAt = Date.now();
     liveSpotStamp = formatBjTime(context.marketAsOf);
-    byId('stripData').textContent = liveSpotStamp; byId('step1Num').className = 'step-num done';
+    if (byId('stripData')) byId('stripData').textContent = liveSpotStamp;
+    if (byId('step1Num')) byId('step1Num').className = 'step-num done';
+    const phase = window.DingyingCalendar?.getMarketPhaseInfo ? window.DingyingCalendar.getMarketPhaseInfo() : null;
+    const autoNote = phase?.isTradingSession ? '盘中每60秒自动刷新（尾盘30秒）' : '休市自动暂停轮询（已加载最新收盘价）';
     const modeHint = context.signalKind === 'weekly-close-confirmed'
       ? '本周最后交易日收盘数据已定格，可结合实际账户核对计划。'
       : '盘中数据仅作实时观察，如需周五换仓建议 14:45–14:56 终审。';
-    setStatus(`<strong>所需行情已核对</strong> · ${escapeHtml(liveSpotStamp)}（北京时间）<br>${escapeHtml([...sources].join(' / '))}${usedServerFeed ? '（云端聚合加速）' : ''} · 所需 ${codes.length}/${codes.length} 只齐全。${modeHint}`, 'ok');
-    renderMyLiveDashboard(); renderPublicLiveOverview(); recalc();
+    setStatus(`<strong>所需行情已核对</strong> · ${escapeHtml(liveSpotStamp)}（北京时间）<br>${escapeHtml([...sources].join(' / '))}${usedServerFeed ? '（云端聚合加速）' : ''} · ${autoNote} · 所需 ${codes.length}/${codes.length} 只齐全。${modeHint}`, 'ok');
+    renderMyLiveDashboard();
+    renderPublicLiveOverview();
+    if (typeof renderLedgerTradeAssist === 'function') {
+      renderLedgerTradeAssist('my', false);
+      renderLedgerTradeAssist('pub', false);
+    }
+    recalc();
   } catch (e) {
     if (requestId !== marketRequestId || identity !== getUserStateKey()) return;
-    latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
-    invalidateDecision(`本轮行情未就绪：${e.message}`, 'warn');
-    byId('step1Num').className = 'step-num warn'; byId('stripData').textContent = '未通过核对';
-    setStatus(`<strong>本轮未生成参考</strong><br>${escapeHtml(e.message)} 旧参考已失效，可稍后重试。`, 'warn');
-    renderMyLiveDashboard(); renderPublicLiveOverview();
-    if (!silent) showToast('行情未通过核对，未生成新参考。', true);
+    if (!keepExisting) {
+      latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
+      invalidateDecision(`本轮行情未就绪：${e.message}`, 'warn');
+      if (byId('step1Num')) byId('step1Num').className = 'step-num warn';
+      if (byId('stripData')) byId('stripData').textContent = '未通过核对';
+      setStatus(`<strong>本轮未生成参考</strong><br>${escapeHtml(e.message)} 旧参考已失效，可稍后重试。`, 'warn');
+      renderMyLiveDashboard(); renderPublicLiveOverview();
+      if (!silent) showToast('行情未通过核对，未生成新参考。', true);
+    }
   } finally {
-    if (requestId === marketRequestId) { setMarketBusy(false); button.disabled = false; button.textContent = '刷新行情'; }
+    if (requestId === marketRequestId) {
+      setMarketBusy(false);
+      if (button) { button.disabled = false; button.textContent = '刷新行情'; }
+    }
   }
 }
 async function refreshPublicValuationV2(silent = false) {
@@ -578,9 +598,13 @@ function setupAccessibleUi() {
     if (document.hidden) return;
     expirePlanIfNeeded();
     if (!hasVipAccess()) loadPublicBacktestSummaryTeaser();
-    else if (typeof window.syncMyCloudLedger === 'function') window.syncMyCloudLedger(true);
+    else {
+      if (typeof window.syncMyCloudLedger === 'function') window.syncMyCloudLedger(true);
+      maybeAutoRefreshPrices(true);
+    }
   });
   setInterval(expirePlanIfNeeded, 10000);
+  startSmartAutoRefreshLoop();
   window.addEventListener('storage', event => {
     if (event.key === getMyLedgerKey() && hasVipAccess()) { renderMyLiveDashboard(); setLedgerFeedback('此账本已在另一标签页更新，请核对最新记录。', true); }
     if (event.key === AUTH_TOKEN_KEY) { invalidateDecision('登录状态已变化，请刷新页面核对。', 'warn'); showToast('另一标签页修改了登录状态，请刷新。', true); }
@@ -810,4 +834,52 @@ function renderLedgerTradeAssist(prefix, autoFillIfEmpty = false) {
         ${hasOrder ? `${type === 'BUY' ? '买入金额' : '卖出金额'} ${moneyText(orderAmt)}${pctNote} · 费 ${moneyText(fee)}` : '选择仓位比例或填入价/股，自动核算金额与整手股数'}
       </div>
     </div>`;
+}
+
+
+// =========================================================================
+// SMART AUTO-REFRESH LOOP (Cloudflare Free-Tier Safe)
+// - Auto-fetches once on page load / VIP login (zero clicks required)
+// - Polls silently every 60s during A-share trading hours (30s in 14:45-15:00)
+// - Pauses automatically when tab is hidden or market is closed (0 idle requests)
+// =========================================================================
+let lastMarketAutoFetchedAt = 0;
+let autoRefreshLoopStarted = false;
+
+function maybeAutoRefreshPrices(onResume = false) {
+  if (document.hidden || window.DINGYING_CONFIG?.preview || marketFetchInFlight) return;
+  const now = Date.now();
+  const phase = window.DingyingCalendar?.getMarketPhaseInfo ? window.DingyingCalendar.getMarketPhaseInfo() : null;
+  const isTrading = Boolean(phase && phase.isTradingSession);
+  const inExecWindow = Boolean(phase && phase.badge === '尾盘执行窗口');
+  const intervalMs = inExecWindow ? 30 * 1000 : 60 * 1000;
+
+  if (hasVipAccess()) {
+    const missingBars = !Object.keys(latestMarketBars || {}).length;
+    if (missingBars) {
+      // Initial auto-load on open / login (works even after close or on weekends!)
+      if (now - lastMarketAutoFetchedAt > 15 * 1000) {
+        lastMarketAutoFetchedAt = now;
+        fetchMarketDataV2(true);
+      }
+      return;
+    }
+    if (isTrading && (now - lastMarketAutoFetchedAt >= intervalMs || (onResume && now - lastMarketAutoFetchedAt >= 30 * 1000))) {
+      lastMarketAutoFetchedAt = now;
+      fetchMarketDataV2(true);
+    }
+  } else if (isAdminUser() && isTrading && now - lastMarketAutoFetchedAt >= intervalMs) {
+    // Browser-direct spot refresh (0 Cloudflare Worker requests!)
+    lastMarketAutoFetchedAt = now;
+    ensureLedgerSpotPrices(true);
+  }
+}
+
+function startSmartAutoRefreshLoop() {
+  if (autoRefreshLoopStarted) return;
+  autoRefreshLoopStarted = true;
+  // Trigger initial auto-load shortly after boot once auth state is hydrated
+  setTimeout(() => maybeAutoRefreshPrices(false), 1200);
+  setTimeout(() => maybeAutoRefreshPrices(false), 3500);
+  setInterval(() => maybeAutoRefreshPrices(false), 15 * 1000);
 }
