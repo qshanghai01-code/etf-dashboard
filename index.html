@@ -576,9 +576,9 @@
   }
 
 </style>
-<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r6" />
-<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r6" />
-<script src="./config.js?v=20261204r6"></script>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r7" />
+<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r7" />
+<script src="./config.js?v=20261204r7"></script>
 </head>
 <body>
 
@@ -768,8 +768,8 @@
         <div class="controls-step2">
           <div class="field span-2">
             <label>账户总资产（现金 + 持仓市值，元）</label>
-            <input type="number" id="capital" value="80000" min="1000" max="100000000" step="1000" oninput="recalc(false)" aria-describedby="capitalHint" />
-            <small class="field-hint" id="capitalHint">默认 80,000 元仅为起始输入值，不代表你的真实账户资产；请改成现金与持仓市值合计。券商可用资金仍需下单前确认。</small>
+            <input type="number" id="capital" value="100000" min="1000" max="100000000" step="1000" oninput="recalc(false)" aria-describedby="capitalHint" />
+            <small class="field-hint" id="capitalHint">默认 100,000 元仅为起始输入值，不代表你的真实账户资产；请改成现金与持仓市值合计。券商可用资金仍需下单前确认。</small>
             <div class="quick-caps">
               <button class="chip-btn" onclick="setCapital(30000)">3万</button>
               <button class="chip-btn" onclick="setCapital(50000)">5万</button>
@@ -1151,8 +1151,8 @@ const ETF_META = {
 let liveSpotPrices = {};
 let liveSpotStamp = "";
 
-function createEmptyLiveLedger(initCap = 80000) {
-  return { initialCapital: Number(initCap) || 80000, startDate: todayIsoBj(), events: [] };
+function createEmptyLiveLedger(initCap = 100000) {
+  return { initialCapital: Number(initCap) || 100000, startDate: todayIsoBj(), events: [] };
 }
 
 function normalizePublicLedger(value) {
@@ -1281,7 +1281,7 @@ function loadMyLiveLedger() {
   if (raw) {
     try { return JSON.parse(raw); } catch (e) { return { initialCapital: 0, startDate: '', events: [], unreadable: true }; }
   }
-  return createEmptyLiveLedger(80000);
+  return createEmptyLiveLedger(100000);
 }
 function saveMyLiveLedger(ledger) {
   if (!hasVipAccess()) throw new Error('请先登录有效会员账号。');
@@ -2124,11 +2124,11 @@ async function initializeAuthAndApp() {
 }
 
 </script>
-<script src="./assets/interface.js?v=20261204r6"></script>
-<script src="./assets/operations-r2.js?v=20261204r6"></script>
-<script src="./assets/ledger-workbench.js?v=20261204r6"></script>
-<script src="./assets/workspace-r2.js?v=20261204r6"></script>
-<script type="module" src="./assets/bootstrap.mjs?v=20261204r6" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
+<script src="./assets/interface.js?v=20261204r7"></script>
+<script src="./assets/operations-r2.js?v=20261204r7"></script>
+<script src="./assets/ledger-workbench.js?v=20261204r7"></script>
+<script src="./assets/workspace-r2.js?v=20261204r7"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261204r7" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>

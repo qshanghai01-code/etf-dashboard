@@ -1,4 +1,4 @@
-export const DEFAULT_TRADING_STATE = Object.freeze({ capital:80000, poolType:'G7M', stratMode:'v4_flagship', curHold:'NONE', commRate:0.00015, minComm:5, skipQdii:false });
+export const DEFAULT_TRADING_STATE = Object.freeze({ capital:100000, poolType:'AUTO', stratMode:'v4_auto', curHold:'NONE', commRate:0.00015, minComm:5, skipQdii:false });
 const holds = ['NONE','510300','159915','588000','510880','518880','513100','512010','510500','512480','511010'];
 
 export function parseTradingPreferences(raw) {

@@ -156,7 +156,7 @@ function clearPersonalLedgerV2() {
   if (!hasVipAccess() || !confirm('清空当前账号的个人账本（含云端同步）？建议先导出备份，可撤销上次保存。')) return;
   try {
     const ledger = loadMyLiveLedger();
-    saveMyLiveLedger(createEmptyLiveLedger(Number(ledger.initialCapital) || 80000));
+    saveMyLiveLedger(createEmptyLiveLedger(Number(ledger.initialCapital) || 100000));
     renderMyLiveDashboard();
     if (ledgerPositionModeActive) exitLedgerPositionMode();
     setLedgerFeedback('账本已清空。上一个版本仍可通过“撤销上次保存”恢复。', true);

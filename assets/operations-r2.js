@@ -54,7 +54,7 @@ async function syncMyCloudLedger(silent = true) {
     const localRaw = safeStorageGet(owner);
     const localLedger = loadMyLiveLedger();
     const localChecked = window.DingyingLedger.validateLedger(localLedger);
-    const localHasData = localChecked.ok && (localChecked.ledger.events.length > 0 || Number(localChecked.ledger.initialCapital) !== 80000);
+    const localHasData = localChecked.ok && (localChecked.ledger.events.length > 0 || (Number(localChecked.ledger.initialCapital) !== 100000 && Number(localChecked.ledger.initialCapital) !== 80000));
 
     if (!remoteLedger) {
       cloudLedgerVersion = null;
