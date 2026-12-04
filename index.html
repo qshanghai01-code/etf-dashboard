@@ -576,9 +576,9 @@
   }
 
 </style>
-<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r4" />
-<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r4" />
-<script src="./config.js?v=20261204r4"></script>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r5" />
+<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r5" />
+<script src="./config.js?v=20261204r5"></script>
 </head>
 <body>
 
@@ -762,7 +762,7 @@
         </div>
 
         <div class="preset-selector">
-          <div class="field"><label for="strategyPreset">当前方案</label><select id="strategyPreset" onchange="applyStrategyPreset(this.value)"><option value="v4m">医药增强版 · 标准评分 + G7M</option><option value="v4">标准版 · 标准评分 + G6</option><option value="v4v">风控版 · 波动率目标 + G6</option><option value="custom" disabled>自定义方案</option></select></div>
+          <div class="field"><label for="strategyPreset">当前方案</label><select id="strategyPreset" onchange="applyStrategyPreset(this.value)"><option value="auto">智能自动 · 最佳策略池（推荐）</option><option value="v4v">风控版 · 波动率目标 + G6</option><option value="v4">标准版 · 标准评分 + G6</option><option value="v4m">医药增强版 · 标准评分 + G7M</option><option value="custom" disabled>自定义方案</option></select></div>
           <p id="presetDescription">在常用 ETF 中增加医药候选，不代表只买医药，也不保证收益增强。</p>
         </div>
         <div class="controls-step2">
@@ -799,8 +799,9 @@
           <div class="field span-2">
             <label>评分引擎（通常无需修改）</label>
             <select id="stratMode" onchange="recalc(true)">
-                <option value="v4_flagship">标准评分（与医药增强版共用）</option>
+                <option value="v4_auto">智能自动（按体量切换最佳引擎）</option>
                 <option value="v4_volctrl">风险控制优先版</option>
+                <option value="v4_flagship">标准评分（与医药增强版共用）</option>
                 <option value="v4_basic">基础计划（动量参考）</option>
             </select>
           </div>
@@ -812,6 +813,7 @@
             <div class="field">
               <label>候选范围与交易风险提示</label>
               <select id="poolType" onchange="onPoolChange()">
+                <option value="AUTO">AUTO：智能优选策略池（自动适配）</option>
                 <option value="G6">G6：常用 6 类 ETF（包含纳指）</option>
                 <option value="G7M" selected>G7M：常用 ETF + 医药 ETF（默认候选范围）</option>
                 <option value="A7">A 股 ETF + 黄金（不含纳指）</option>
@@ -965,6 +967,7 @@
             <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('v4v', this.checked)"><span class="dot" style="background:#059669"></span>风控版</label>
             <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('hs300', this.checked)"><span class="dot" style="background:#94a3b8"></span>沪深300基准</label>
             <button class="chip-btn" onclick="toggleRefLogScale()" id="refScaleBtn">对数坐标（当前线性）</button>
+            <button class="chip-btn" onclick="syncLatestBacktestFromServer(true)" id="btnSyncBacktest">同步最新回测</button>
           </div>
         </div>
         <div class="chart-wrap">
@@ -1448,9 +1451,10 @@ function renderCalendarBanners() {
 // 8. V4 STRATEGY ENGINE (VIP ONLY)
 // =========================================================================
 const POOL_PRESETS = {
-  G6:  ["510300", "159915", "588000", "510880", "518880", "513100"],
-  G7M: ["510300", "159915", "588000", "510880", "518880", "513100", "512010"],
-  A7:  ["510300", "510500", "159915", "588000", "510880", "512480", "518880"]
+  AUTO: ["510300", "159915", "588000", "510880", "518880", "513100"],
+  G6:   ["510300", "159915", "588000", "510880", "518880", "513100"],
+  G7M:  ["510300", "159915", "588000", "510880", "518880", "513100", "512010"],
+  A7:   ["510300", "510500", "159915", "588000", "510880", "512480", "518880"]
 };
 
 let latestMarketBars = {}, latestMarketMeta = {}, latestDecisionSummary = null;
@@ -2070,7 +2074,7 @@ function switchTab(id) {
   setMobileNavHidden(false);
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (id === "overview") renderPublicLiveOverview();
-  if (id === "tdx") renderBacktestRefChart();
+  if (id === "tdx") { renderBacktestRefChart(); syncLatestBacktestFromServer(false); }
   if (id === "account") renderAccountPanel();
   if (id === "admin") renderAdminPanel();
 }
@@ -2113,11 +2117,11 @@ async function initializeAuthAndApp() {
 }
 
 </script>
-<script src="./assets/interface.js?v=20261204r4"></script>
-<script src="./assets/operations-r2.js?v=20261204r4"></script>
-<script src="./assets/ledger-workbench.js?v=20261204r4"></script>
-<script src="./assets/workspace-r2.js?v=20261204r4"></script>
-<script type="module" src="./assets/bootstrap.mjs?v=20261204r4" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
+<script src="./assets/interface.js?v=20261204r5"></script>
+<script src="./assets/operations-r2.js?v=20261204r5"></script>
+<script src="./assets/ledger-workbench.js?v=20261204r5"></script>
+<script src="./assets/workspace-r2.js?v=20261204r5"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261204r5" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>

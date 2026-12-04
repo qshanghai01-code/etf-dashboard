@@ -14,7 +14,7 @@ export function parseTradingPreferences(raw) {
     if (!Number.isFinite(value) || value < min || value > max) issues.push(`${label}无效，已恢复默认值。`);
     else state[key] = value;
   }
-  const choices = { poolType:['G6','G7M','A7'], stratMode:['v4_flagship','v4_volctrl','v4_basic'], curHold:holds };
+  const choices = { poolType:['AUTO','G6','G7M','A7'], stratMode:['v4_auto','v4_flagship','v4_volctrl','v4_basic'], curHold:holds };
   const labels = { poolType:'候选范围', stratMode:'评分引擎', curHold:'主要持仓' };
   for (const [key,allowed] of Object.entries(choices)) {
     if (!(key in saved)) continue;

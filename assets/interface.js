@@ -407,12 +407,50 @@ function updateStrategyNoticeV2() {
   if (!catalog || !byId('stratMode')) return;
   const preset = catalog.resolvePreset(byId('stratMode').value, byId('poolType').value);
   if (byId('strategyPreset')) byId('strategyPreset').value = preset.id;
-  if (byId('presetDescription')) byId('presetDescription').textContent = preset.id === 'v4m' ? '在常用候选池增加医药 ETF。不代表只买医药，也不保证收益增强。' : preset.detail + '。切换方案不会改动你的成交记录。';
+  if (byId('presetDescription')) {
+    byId('presetDescription').textContent = preset.id === 'auto'
+      ? '智能自动模式：账户资产 ≥ 3.5 万自动选用收益最高且回撤最小的风控版（G6 + 20% 波动目标）；不足 3.5 万自动切换单只满仓的标准版。'
+      : preset.id === 'v4m'
+        ? '在常用候选池增加医药 ETF。不代表只买医药，也不保证收益增强。'
+        : preset.detail + '。切换方案不会改动你的成交记录。';
+  }
   const summary = currentBacktestSummary();
   const history = summary ? `已发布历史区间：${summary.startDate} — ${summary.endDate}；区间最高总收益版本：${catalog.VARIANT_LABELS[summary.bestKey] || '待核对'}。` : '历史摘要尚未就绪，不显示固定收益数字。';
-  byId('activeEngineNotice').innerHTML = `<strong>当前方案：${escapeHtml(preset.label)}</strong><span class="engine-detail">${escapeHtml(preset.detail)}</span><small>${escapeHtml(history)} 历史最佳不会自动替你切换当前方案。</small>`;
+  byId('activeEngineNotice').innerHTML = `<strong>当前方案：${escapeHtml(preset.label)}</strong><span class="engine-detail">${escapeHtml(preset.detail)}</span><small>${escapeHtml(history)}</small>`;
   const notice = byId('strategyVersionNotice');
-  if (notice) notice.innerHTML = `<strong>默认方案：医药增强版</strong> · 标准评分 + G7M（可选标准版或 20% 波动目标风控版）。<br>${summary ? `历史数据：${escapeHtml(summary.systemVersion)} · ${escapeHtml(summary.startDate)} 至 ${escapeHtml(summary.endDate)} · ${summary.points} 个净值点。${summary.methodology ? `<br>${escapeHtml(summary.methodology)}` : ''}` : '历史数据待核对。'}<br><small>历史模拟已校准分红/拆分复权与纳指溢价熔断，但不代表实盘或未来表现。</small>`;
+  if (notice) notice.innerHTML = `<strong>推荐方案：智能自动 / 风控版（v4v · G6）</strong> · 兼顾最高长期复利与最低回撤（可选标准版或医药增强版）。<br>${summary ? `历史数据：${escapeHtml(summary.systemVersion)} · ${escapeHtml(summary.startDate)} 至 ${escapeHtml(summary.endDate)} · ${summary.points} 个净值点。${summary.methodology ? `<br>${escapeHtml(summary.methodology)}` : ''}` : '历史数据待核对。'}<br><small>系统每个交易日 15:15 收盘后自动同步最新历史模拟曲线，历史数据不代表实盘或未来表现。</small>`;
+}
+
+let backtestSyncInFlight = false;
+async function syncLatestBacktestFromServer(manual = false) {
+  if (window.DINGYING_CONFIG?.preview || backtestSyncInFlight) return;
+  const btn = byId('btnSyncBacktest');
+  backtestSyncInFlight = true;
+  if (btn && manual) { btn.disabled = true; btn.textContent = '同步中…'; }
+  try {
+    if (hasVipAccess()) {
+      const res = await apiRequest(`/api/vip-data${manual ? '?sync=1' : ''}`, { method: 'GET' });
+      if (res?.ok && res.payload) {
+        decodedVipPayload = res.payload;
+        if (typeof renderBacktestRefChart === 'function') renderBacktestRefChart();
+        updateStrategyNoticeV2();
+        if (manual) {
+          const endD = res.payload?.backtest_ref?.dates?.at(-1) || '';
+          showToast(endD ? `已同步最新回测数据（截至 ${endD}）。` : '已同步最新回测数据。');
+        }
+      }
+    } else {
+      await loadSummaryV2(true);
+      if (manual && publicBacktestSummaryCache?.endDate) {
+        showToast(`已同步最新回测摘要（截至 ${publicBacktestSummaryCache.endDate}）。`);
+      }
+    }
+  } catch (e) {
+    if (manual) showToast(`同步失败：${e.message}`, true);
+  } finally {
+    backtestSyncInFlight = false;
+    if (btn && manual) { btn.disabled = false; btn.textContent = '同步最新回测'; }
+  }
 }
 
 function buildMemberGate(title) {
