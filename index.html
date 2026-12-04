@@ -576,9 +576,9 @@
   }
 
 </style>
-<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r7" />
-<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r7" />
-<script src="./config.js?v=20261204r7"></script>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r8" />
+<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r8" />
+<script src="./config.js?v=20261204r8"></script>
 </head>
 <body>
 
@@ -979,7 +979,7 @@
         <div class="desktop-table-wrap" style="margin-top:14px;">
           <table class="table-fixed">
             <colgroup><col style="width:64px" /><col /><col /><col /><col /></colgroup>
-            <thead><tr><th>年份</th><th>标准版模拟</th><th>风控版模拟</th><th>医药增强版模拟</th><th>沪深300基准</th></tr></thead>
+            <thead id="refYearlyHead"><tr><th>年份</th><th>风控版模拟</th><th>标准版模拟</th><th>医药增强版模拟</th><th>沪深300基准</th></tr></thead>
             <tbody id="refYearlyBody"></tbody>
           </table>
         </div>
@@ -1726,12 +1726,23 @@ function renderBacktestRefChart() {
   const padL = 72 * Math.min(k, 1.9), padR = 20, padT = 20 + (k - 1) * 8, padB = 30 + (k - 1) * 24;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const dates = refData.dates, n = dates.length;
-  const seriesDef = [
-    { key: "v4", name: "标准版", color: "#dc2626", w: 2.4 },
+  const strategyMeta = [
+    { key: "v4", name: "标准版", color: "#dc2626", w: 2.2 },
     { key: "v4m", name: "医药增强版", color: "#2563eb", w: 2.0 },
-    { key: "v4v", name: "风控版", color: "#059669", w: 2.0 },
+    { key: "v4v", name: "风控版", color: "#059669", w: 2.2 }
+  ];
+  const rankedStrategies = strategyMeta
+    .map(s => ({
+      ...s,
+      totalRatio: (refData[s.key]?.length > 1 && refData[s.key][0] > 0) ? refData[s.key][refData[s.key].length - 1] / refData[s.key][0] : 0
+    }))
+    .sort((a, b) => b.totalRatio - a.totalRatio);
+  rankedStrategies[0].w = 2.6;
+  const allSeriesMeta = [
+    ...rankedStrategies,
     { key: "hs300", name: "沪深300基准", color: "#94a3b8", w: 1.5 }
-  ].filter(s => refSeries[s.key]);
+  ];
+  const seriesDef = allSeriesMeta.filter(s => refSeries[s.key]);
   if (!seriesDef.length) {
     svg.setAttribute("viewBox", "0 0 960 320");
     svg.innerHTML = `<text x="480" y="160" text-anchor="middle" fill="#8a95ad" font-size="14">请至少勾选一条曲线</text>`;
@@ -1788,18 +1799,21 @@ function renderBacktestRefChart() {
   }
 
   const fmt = v => `<span class="${v >= 0 ? 'up' : 'down'}" style="font-weight:700;">${v >= 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
-  const firstDate = refData.dates[0], cutoffDate = refData.dates[refData.dates.length - 1];
-  const firstYear = firstDate.slice(0, 4), cutoffYear = cutoffDate.slice(0, 4);
+  const [r1, r2, r3] = rankedStrategies;
+  const refHead = document.getElementById("refYearlyHead");
+  if (refHead) {
+    refHead.innerHTML = `<tr><th>年份</th><th>${r1.name}模拟 <span class="pill pill-gold" style="font-size:10px;padding:1px 5px;margin-left:3px;">第1</span></th><th>${r2.name}模拟</th><th>${r3.name}模拟</th><th>沪深300基准</th></tr>`;
+  }
   const yearlyLabel = yr => yr;
-  document.getElementById("refYearlyBody").innerHTML = refData.yearly.map(r => `<tr><td><strong>${yearlyLabel(String(r.yr))}</strong></td><td>${fmt(r.v4)}</td><td>${fmt(r.v4v)}</td><td>${fmt(r.v4m)}</td><td>${fmt(r.hs300)}</td></tr>`).join("");
+  document.getElementById("refYearlyBody").innerHTML = refData.yearly.map(r => `<tr><td><strong>${yearlyLabel(String(r.yr))}</strong></td><td>${fmt(r[r1.key])}</td><td>${fmt(r[r2.key])}</td><td>${fmt(r[r3.key])}</td><td>${fmt(r.hs300)}</td></tr>`).join("");
   const refMob = document.getElementById("refYearlyMobile");
   if (refMob) {
     refMob.innerHTML = refData.yearly.map(r => `
       <div class="etf-mcard">
-        <div class="etf-mcard-top"><strong>${yearlyLabel(String(r.yr))} 年历史模拟</strong><span><small style="color:var(--muted);margin-right:6px;">标准版</small>${fmt(r.v4)}</span></div>
+        <div class="etf-mcard-top"><strong>${yearlyLabel(String(r.yr))} 年历史模拟</strong><span><small style="color:var(--muted);margin-right:6px;">第1 · ${r1.name}</small>${fmt(r[r1.key])}</span></div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;">
-          <div><span style="color:var(--muted);display:block;">风控版</span>${fmt(r.v4v)}</div>
-          <div><span style="color:var(--muted);display:block;">医药增强版</span>${fmt(r.v4m)}</div>
+          <div><span style="color:var(--muted);display:block;">第2 · ${r2.name}</span>${fmt(r[r2.key])}</div>
+          <div><span style="color:var(--muted);display:block;">第3 · ${r3.name}</span>${fmt(r[r3.key])}</div>
           <div><span style="color:var(--muted);display:block;">沪深300基准</span>${fmt(r.hs300)}</div>
         </div>
       </div>`).join("");
@@ -2124,11 +2138,11 @@ async function initializeAuthAndApp() {
 }
 
 </script>
-<script src="./assets/interface.js?v=20261204r7"></script>
-<script src="./assets/operations-r2.js?v=20261204r7"></script>
-<script src="./assets/ledger-workbench.js?v=20261204r7"></script>
-<script src="./assets/workspace-r2.js?v=20261204r7"></script>
-<script type="module" src="./assets/bootstrap.mjs?v=20261204r7" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
+<script src="./assets/interface.js?v=20261204r8"></script>
+<script src="./assets/operations-r2.js?v=20261204r8"></script>
+<script src="./assets/ledger-workbench.js?v=20261204r8"></script>
+<script src="./assets/workspace-r2.js?v=20261204r8"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261204r8" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>
