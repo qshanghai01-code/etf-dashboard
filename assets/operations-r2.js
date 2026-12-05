@@ -5,11 +5,13 @@ const completedRegistrations = new Map();
 const adminUserSnapshots = new Map(), vipUserLocks = new Set();
 let vipCapabilitiesReady = false, vipSnapshotActor = '';
 
-// Cloud personal ledger state
+// Cloud personal ledger state (Full-Auto Trading Mode)
 let cloudLedgerSyncBusy = false;
 let cloudLedgerVersion = null;
 let cloudLedgerOwner = '';
 let cloudLedgerLastState = '待同步';
+let cloudLedgerInitialized = null; // null=加载中, false=新VIP待填初始资金, true=已建账自动运行
+let cloudAutoMeta = { autoFollow: true, strategyPreset: 'auto', lastAutoRebalDate: '', latestRebalanceDay: '' };
 
 function cloudMetaKey() {
   return getMyLedgerKey() + '_cloud_ver';
@@ -43,25 +45,38 @@ async function syncMyCloudLedger(silent = true) {
   if (cloudLedgerOwner !== owner) {
     cloudLedgerOwner = owner;
     cloudLedgerVersion = getSavedCloudVersion();
+    cloudLedgerInitialized = null;
   }
   cloudLedgerSyncBusy = true;
   updateCloudLedgerBadge('云端同步中…');
   try {
     const res = await apiRequest('/api/my-ledger', { method: 'GET' });
     if (!hasVipAccess() || getMyLedgerKey() !== owner) return;
+
+    cloudAutoMeta = {
+      autoFollow: res?.autoFollow !== false,
+      strategyPreset: res?.strategyPreset || 'auto',
+      lastAutoRebalDate: res?.lastAutoRebalDate || '',
+      latestRebalanceDay: res?.latestRebalanceDay || ''
+    };
+
     const remoteLedger = res?.ledger;
     const remoteVer = Number.isSafeInteger(Number(res?.updatedAt)) ? Number(res.updatedAt) : null;
-    const localRaw = safeStorageGet(owner);
-    const localLedger = loadMyLiveLedger();
-    const localChecked = window.DingyingLedger.validateLedger(localLedger);
-    const localHasData = localChecked.ok && (localChecked.ledger.events.length > 0 || (Number(localChecked.ledger.initialCapital) !== 100000 && Number(localChecked.ledger.initialCapital) !== 80000));
 
-    if (!remoteLedger) {
-      cloudLedgerVersion = null;
-      if (localHasData) {
+    if (!res?.initialized || !remoteLedger) {
+      // Check if an existing veteran VIP already had real local events before upgrade
+      const localLedger = loadMyLiveLedger();
+      const localChecked = window.DingyingLedger.validateLedger(localLedger);
+      if (localChecked.ok && localChecked.ledger.events.length > 0) {
+        cloudLedgerVersion = null;
         await pushMyCloudLedger(localChecked.ledger, true);
+        cloudLedgerInitialized = true;
+        renderMyLiveDashboard();
       } else {
-        updateCloudLedgerBadge('☁️ 云端已连接（尚无流水）');
+        cloudLedgerInitialized = false;
+        setSavedCloudVersion(null);
+        updateCloudLedgerBadge('待首次设置初始资金');
+        renderMyLiveDashboard();
       }
       return;
     }
@@ -72,24 +87,23 @@ async function syncMyCloudLedger(silent = true) {
       return;
     }
 
-    const savedVer = getSavedCloudVersion();
+    cloudLedgerInitialized = true;
     const remoteJson = JSON.stringify(remoteChecked.ledger);
-    if (savedVer !== null && savedVer === remoteVer && localRaw && localRaw !== remoteJson && localChecked.ok) {
-      // Local has newer unsynced edits based on the same cloud version (including initial capital edits)
-      await pushMyCloudLedger(localChecked.ledger, silent);
-    } else if (!localHasData || localRaw === remoteJson || (savedVer !== null && remoteVer > savedVer)) {
-      if (localRaw && localRaw !== remoteJson) safeStorageSet(owner + '_undo', localRaw);
-      safeStorageSet(owner, remoteJson);
-      setSavedCloudVersion(remoteVer);
-      updateCloudLedgerBadge(`☁️ 云端已同步 (${formatBjTime(remoteVer)})`);
-      renderMyLiveDashboard();
-      if (!silent) showToast('已从云端同步最新实盘账本。');
-    } else {
-      setSavedCloudVersion(remoteVer);
-      updateCloudLedgerBadge(`☁️ 云端已同步 (${formatBjTime(remoteVer)})`);
+    const localRaw = safeStorageGet(owner);
+    if (localRaw && localRaw !== remoteJson) safeStorageSet(owner + '_undo', localRaw);
+    safeStorageSet(owner, remoteJson);
+    setSavedCloudVersion(remoteVer);
+    updateCloudLedgerBadge(`☁️ 全自动已同步 (${formatBjTime(remoteVer)})`);
+    renderMyLiveDashboard();
+
+    if (res.autoJustExecuted?.updated) {
+      const dates = (res.autoJustExecuted.executedDates || []).join('、');
+      showToast(`系统已自动完成 ${dates} 调仓（${res.autoJustExecuted.addedCount || 0} 笔自动交易），持仓与收益已更新！`);
+    } else if (!silent) {
+      showToast('已同步最新全自动账本与持仓。');
     }
   } catch (e) {
-    updateCloudLedgerBadge('仅本机已存（云端暂离线）');
+    updateCloudLedgerBadge('云端暂离线，请稍后刷新');
     if (!silent) showToast(`云端账本同步暂未完成：${e.message}`, true);
   } finally {
     cloudLedgerSyncBusy = false;
@@ -110,21 +124,131 @@ async function pushMyCloudLedger(ledgerToPush = null, silent = true) {
       body: JSON.stringify({ ledger: checked.ledger, baseUpdatedAt: baseVer })
     });
     if (getMyLedgerKey() !== owner) return;
+    cloudLedgerInitialized = true;
     setSavedCloudVersion(Number(res.updatedAt));
     updateCloudLedgerBadge(`☁️ 已同步云端 (${formatBjTime(res.updatedAt)})`);
-    if (!silent) showToast('个人账本已备份至云端，手机与电脑可自动互通。');
+    if (!silent) showToast('个人账本已同步至云端。');
   } catch (e) {
     if (e.status === 409) {
-      updateCloudLedgerBadge('多设备版本冲突，请点云同步核对');
-      if (!silent) showToast('另一台设备刚更新了账本，请先导出本机备份后再点击「云端同步」。', true);
+      await syncMyCloudLedger(true);
     } else {
       updateCloudLedgerBadge('本机已保存（待联网上云）');
     }
   }
 }
 
+async function initMyAutoLedger(forceReset = false, overrideCap = null, overridePreset = null) {
+  if (!hasVipAccess()) { showToast('请先登录有效 VIP 账号。', true); return; }
+  const capVal = overrideCap !== null ? Number(overrideCap) : Number(byId('myInitSetupCap')?.value);
+  const presetVal = overridePreset || byId('myInitSetupPreset')?.value || 'auto';
+  if (!Number.isFinite(capVal) || capVal < 1000 || capVal > 1e9) {
+    showToast('请输入有效的初始资金（1,000 元至 10 亿元）。', true);
+    return;
+  }
+  const btn = byId('btnInitMyAutoLedger');
+  if (btn) { btn.disabled = true; btn.textContent = '正在自动建仓并同步云端…'; }
+  try {
+    const res = await apiRequest('/api/my-ledger/init', {
+      method: 'POST',
+      body: JSON.stringify({ initialCapital: capVal, strategyPreset: presetVal, forceReset })
+    });
+    const owner = getMyLedgerKey();
+    cloudLedgerOwner = owner;
+    cloudLedgerInitialized = true;
+    cloudAutoMeta = {
+      autoFollow: true,
+      strategyPreset: res.strategyPreset || presetVal,
+      lastAutoRebalDate: res.lastAutoRebalDate || '',
+      latestRebalanceDay: res.latestRebalanceDay || ''
+    };
+    safeStorageSet(owner, JSON.stringify(res.ledger));
+    setSavedCloudVersion(Number(res.updatedAt));
+    updateCloudLedgerBadge(`☁️ 全自动已开启 (${formatBjTime(res.updatedAt)})`);
+    renderMyLiveDashboard();
+    if (res.autoExecuted) {
+      setLedgerFeedback(`全自动账本已创建！系统已按初始资金 ${moneyText(capVal)} 自动完成首次建仓（${res.addedCount} 笔交易），今后每个调仓日将全自动买卖。`, true);
+      showToast(`已开启全自动交易并自动完成首次建仓（${res.addedCount} 笔）！`);
+    } else {
+      setLedgerFeedback(`全自动账本已创建（初始资金 ${moneyText(capVal)}），系统将在下个调仓节点自动按比例建仓。`, true);
+      showToast('全自动账本已开启！');
+    }
+  } catch (e) {
+    setLedgerFeedback(`建账失败：${e.message}`);
+    showToast(`建账失败：${e.message}`, true);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i> 确认初始资金并开启全自动交易';
+    }
+  }
+}
+
+async function resetMyAutoLedgerPrompt() {
+  if (!hasVipAccess()) return;
+  const raw = prompt('重新建账将清空当前自动流水，并按您输入的新初始资金重新自动建仓。\n请输入新的初始资金（元，例如 50000）：', '50000');
+  if (raw === null) return;
+  const amt = Number(raw.trim());
+  if (!Number.isFinite(amt) || amt < 1000 || amt > 1e9) {
+    showToast('金额无效，请输入 1,000 至 10 亿元之间的数字。', true);
+    return;
+  }
+  await initMyAutoLedger(true, amt, cloudAutoMeta.strategyPreset || 'auto');
+}
+
+async function updateMyAutoStrategy(preset) {
+  if (!hasVipAccess()) return;
+  try {
+    const res = await apiRequest('/api/my-ledger/settings', {
+      method: 'POST',
+      body: JSON.stringify({ strategyPreset: preset })
+    });
+    cloudAutoMeta.strategyPreset = res.strategyPreset || preset;
+    showToast('自动跟单策略已更新，将在下个调仓日按新策略全自动执行。');
+  } catch (e) {
+    showToast(`策略更新失败：${e.message}`, true);
+    renderMyLiveDashboard();
+  }
+}
+
+async function submitMyCashFlow() {
+  if (!hasVipAccess()) return;
+  const type = byId('myCashType')?.value;
+  const amount = Number(byId('myCashAmount')?.value);
+  const note = (byId('myCashNote')?.value || '').trim();
+  if (!Number.isFinite(amount) || amount <= 0) {
+    setLedgerFeedback('请输入有效的资金金额。');
+    return;
+  }
+  const btn = byId('btnSubmitMyCash');
+  if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+  try {
+    const res = await apiRequest('/api/my-ledger/cash', {
+      method: 'POST',
+      body: JSON.stringify({ type, amount, note })
+    });
+    const owner = getMyLedgerKey();
+    safeStorageSet(owner, JSON.stringify(res.ledger));
+    setSavedCloudVersion(Number(res.updatedAt));
+    updateCloudLedgerBadge(`☁️ 已同步云端 (${formatBjTime(res.updatedAt)})`);
+    byId('myCashAmount').value = '';
+    byId('myCashNote').value = '';
+    toggleMyCashForm(false);
+    renderMyLiveDashboard();
+    setLedgerFeedback(`已记录${type === 'DEPOSIT' ? '追加本金' : '转出资金'} ${moneyText(amount)}，下个调仓日系统将按最新总资产比例全自动买卖。`, true);
+    showToast('资金变动已保存并同步云端。');
+  } catch (e) {
+    setLedgerFeedback(`资金变动未保存：${e.message}`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '确认资金变动'; }
+  }
+}
+
 window.syncMyCloudLedger = syncMyCloudLedger;
 window.pushMyCloudLedger = pushMyCloudLedger;
+window.initMyAutoLedger = initMyAutoLedger;
+window.resetMyAutoLedgerPrompt = resetMyAutoLedgerPrompt;
+window.updateMyAutoStrategy = updateMyAutoStrategy;
+window.submitMyCashFlow = submitMyCashFlow;
 
 function preferenceRecoveryKey() { return 'dingying_r2_plan_recovery:' + (getCurrentUser()?.id || 'none'); }
 function restoreTradingPreferencesR2() {

@@ -102,30 +102,58 @@ function renderPublicOverviewV2() {
 
 function renderPersonalLedgerV2() {
   ensureLedgerViewOwner();
-  const ledger = loadMyLiveLedger(), m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
   const kpis = byId('myLiveKpis'), list = byId('myLiveChartAndList');
   if (!kpis || !list) return;
+  const onboarding = byId('myLedgerOnboarding');
+  const autoBar = byId('myAutoPilotBar');
+  const cashBtn = byId('btnToggleMyCashForm');
   const backupAt = Number(safeStorageGet(getMyLedgerKey() + '_last_export'));
   if (byId('myBackupStamp')) byId('myBackupStamp').textContent = backupAt ? `上次导出 ${formatBjTime(backupAt)}` : '尚无本机导出记录';
   if (byId('myCloudSyncStamp') && typeof cloudLedgerLastState === 'string') byId('myCloudSyncStamp').textContent = cloudLedgerLastState;
+
+  // Brand-new VIP: show one-time initial capital setup card only
+  if (typeof cloudLedgerInitialized !== 'undefined' && cloudLedgerInitialized === false) {
+    if (onboarding) onboarding.style.display = 'block';
+    if (autoBar) autoBar.style.display = 'none';
+    if (cashBtn) cashBtn.style.display = 'none';
+    kpis.innerHTML = '';
+    list.innerHTML = '<div class="empty-live"><strong>尚未开启全自动账本</strong><p>在上方填写您的初始资金并点击「确认初始资金并开启全自动交易」，系统即刻按决策百分比自动建仓，之后每周调仓日全自动复利运行。</p></div>';
+    return;
+  }
+
+  if (onboarding) onboarding.style.display = 'none';
+  if (autoBar) autoBar.style.display = 'block';
+  if (cashBtn) cashBtn.style.display = 'inline-flex';
+
+  const ledger = loadMyLiveLedger(), m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
   const initCapVal = Number(ledger?.initialCapital) || 100000;
   if (byId('myLedgerInitCapText')) byId('myLedgerInitCapText').textContent = moneyText(initCapVal);
-  const initCapInput = byId('myLedgerInitCapInput');
-  if (initCapInput && document.activeElement !== initCapInput) initCapInput.value = String(initCapVal);
+  if (byId('myLastAutoRebalText')) {
+    const d = (typeof cloudAutoMeta === 'object' && cloudAutoMeta?.lastAutoRebalDate) ? cloudAutoMeta.lastAutoRebalDate : '';
+    byId('myLastAutoRebalText').textContent = d || '已随最新信号就绪';
+  }
+  const presetSel = byId('myAutoPresetSelect');
+  if (presetSel && typeof cloudAutoMeta === 'object' && cloudAutoMeta?.strategyPreset) {
+    presetSel.value = cloudAutoMeta.strategyPreset;
+  }
+
   if (!m.valid) { kpis.innerHTML = ''; list.innerHTML = ledgerErrorHtml(m.issues); return; }
-  kpis.innerHTML = metricCard('我的净值收益率', m.hasTrades ? m.returnAvailable ? formatPct(m.liveTwrPct) : '待估值核对' : '—', m.hasTrades ? m.estimated ? '含最近成交价估值，请刷新行情' : '按实际录入成交核算' : '首笔成交后开始统计', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable })
-    + metricCard('累计盈亏估算', m.hasTrades ? signedMoneyText(m.totalPnl) : '—', `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(m.totalPnl) })
-    + metricCard('已实现 / 未实现盈亏', m.hasTrades ? `${signedMoneyText(m.realizedPnl)} / ${signedMoneyText(m.unrealizedPnl)}` : '—', `共 ${m.eventsCount} 笔记录 · ${m.closedCount} 笔卖出`, { small: true })
-    + metricCard('记账采样点回撤', m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', '非逐日最大回撤；无估值依据时不计算');
+
+  kpis.innerHTML = metricCard('我的自动跟单收益率', m.hasTrades ? (m.returnAvailable ? formatPct(m.liveTwrPct) : '待估值核对') : '等待建仓', m.hasTrades ? (m.estimated ? '含最近成交价估值，请刷新行情' : '按调仓日决策百分比全自动买卖核算') : '已开启全自动托管，下个交易节点自动建仓', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable || !m.hasTrades, badge: '全自动' })
+    + metricCard('当前总资产 / 累计盈亏', m.hasTrades ? moneyText(m.totalEquity) : moneyText(m.cash), `累计盈亏 ${signedMoneyText(m.totalPnl)} · 可用现金 ${moneyText(m.cash)}`, { tone: directionClass(m.totalPnl) })
+    + metricCard('已实现 / 持仓浮盈', m.hasTrades ? `${signedMoneyText(m.realizedPnl)} / ${signedMoneyText(m.unrealizedPnl)}` : '—', `自动流水 ${m.eventsCount} 笔 · 卖出 ${m.closedCount} 笔`, { small: true })
+    + metricCard('净值采样点回撤', m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', '系统全自动执行，持续跟踪复利净值');
+
   let html = m.returnUnavailableReason ? `<div class="alert alert-warn">${escapeHtml(m.returnUnavailableReason)} 盈亏金额仍按记录与现有行情估算。</div>` : '';
-  if (m.estimated) html += `<div class="scope-note">${escapeHtml(m.missingPrices.join('、'))} 缺少盘口，暂按最近成交价估值，不代表最新价格。</div>`;
-  if (m.hasTrades && m.returnAvailable) html += '<div class="my-chart-cap">记账采样点净值 · 非逐日曲线</div><div class="chart-wrap"><svg id="myLiveSvg" class="chart-svg" viewBox="0 0 960 260"></svg><div id="myLiveTip" class="tooltip-box"></div></div>';
-  if (m.openPositions.length) html += `<div class="position-list">${m.openPositions.map(p => `<article class="position-row"><div><strong>${escapeHtml(p.code)} ${escapeHtml(p.name)}</strong><small>${p.shares.toLocaleString()} 股 · 均摊成本 ¥${p.avgCost.toFixed(3)}</small></div><div><strong class="${directionClass(p.unrealizedPnl)}">${signedMoneyText(p.unrealizedPnl)}</strong><small>${p.estimated ? '最近成交价' : '盘口价'} ¥${p.curPrice.toFixed(3)}</small></div></article>`).join('')}</div>`;
+  if (m.estimated) html += `<div class="scope-note">${escapeHtml(m.missingPrices.join('、'))} 缺少盘口，暂按最近成交价估值。</div>`;
+  if (m.hasTrades && m.returnAvailable) html += '<div class="my-chart-cap">我的全自动净值曲线 · 随每次调仓自动复利更新</div><div class="chart-wrap"><svg id="myLiveSvg" class="chart-svg" viewBox="0 0 960 260"></svg><div id="myLiveTip" class="tooltip-box"></div></div>';
+  if (m.openPositions.length) {
+    html += `<div class="position-list">${m.openPositions.map(p => `<article class="position-row"><div><strong>${escapeHtml(p.code)} ${escapeHtml(p.name)}</strong><small>${p.shares.toLocaleString()} 股 · 成本 ¥${p.avgCost.toFixed(3)} · 自动持仓</small></div><div><strong class="${directionClass(p.unrealizedPnl)}">${signedMoneyText(p.unrealizedPnl)}</strong><small>${p.estimated ? '最近成交价' : '实时盘口'} ¥${p.curPrice.toFixed(3)}</small></div></article>`).join('')}</div>`;
+  }
   const checked = window.DingyingLedger.validateLedger(ledger);
   html += '<div id="ledgerWorkbench"></div>';
   list.innerHTML = html;
   renderLedgerWorkbench(checked.ledger);
-  if (typeof renderLedgerTradeAssist === 'function') renderLedgerTradeAssist('my', false);
   refreshAccountConsistency();
   if (m.hasTrades && m.returnAvailable) renderLiveSvgChart('myLiveSvg', 'myLiveTip', m.navPoints);
 }
@@ -974,3 +1002,4 @@ function syncMyInitialCapitalFromStep2() {
 window.saveMyInitialCapitalQuick = saveMyInitialCapitalQuick;
 window.quickSetMyInitialCapital = quickSetMyInitialCapital;
 window.syncMyInitialCapitalFromStep2 = syncMyInitialCapitalFromStep2;
+

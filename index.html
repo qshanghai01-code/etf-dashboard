@@ -511,16 +511,16 @@
     .kpi-val.kpi-multi { font-size: 17px; }
     .kpi-sub { font-size: 11px; margin-top: 4px; line-height: 1.4; }
     .card-head { padding-bottom: 10px; margin-bottom: 12px; }
-    /* 个人账本：录入表单紧跟头部操作区展开，避免手机端点录入成交后表单落在屏外 */
+    /* 个人账本：手机端按卡片头部 → 同步提示 → 建账引导/运行状态 → 资金抽屉 → 反馈 → 指标 → 图表流水排序 */
     #myPersonalLedger { display: flex; flex-direction: column; align-items: stretch; }
     #myPersonalLedger > .card-head { order: 0; }
-    #myPersonalLedger > #myTradeFormWrap { order: 1; }
-    #myPersonalLedger > .ledger-storage-note { order: 2; }
-    #myPersonalLedger > .ledger-tools { order: 3; }
-    #myPersonalLedger > #myLedgerCapitalBar { order: 4; }
-    #myPersonalLedger > #myLedgerFeedback { order: 5; }
-    #myPersonalLedger > #myLiveKpis { order: 6; }
-    #myPersonalLedger > #myLiveChartAndList { order: 7; }
+    #myPersonalLedger > .ledger-storage-note { order: 1; }
+    #myPersonalLedger > #myLedgerOnboarding { order: 2; }
+    #myPersonalLedger > #myAutoPilotBar { order: 2; }
+    #myPersonalLedger > #myCashFormWrap { order: 3; }
+    #myPersonalLedger > #myLedgerFeedback { order: 4; }
+    #myPersonalLedger > #myLiveKpis { order: 5; }
+    #myPersonalLedger > #myLiveChartAndList { order: 6; }
     /* 手机端图表横向滚动提示，明示可以左右滑动 */
     .chart-wrap { position: relative; }
     .chart-scroll-hint { display: block; text-align: right; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
@@ -580,9 +580,9 @@
   }
 
 </style>
-<link rel="stylesheet" href="./assets/upgrade.css?v=20261204r16" />
-<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261204r16" />
-<script src="./config.js?v=20261204r16"></script>
+<link rel="stylesheet" href="./assets/upgrade.css?v=20261205r17" />
+<link rel="stylesheet" href="./assets/workspace-r2.css?v=20261205r17" />
+<script src="./config.js?v=20261205r17"></script>
 </head>
 <body>
 
@@ -715,7 +715,7 @@
         <a href="#calcStep1" onclick="jumpToCalcStep(event,1)"><span class="guide-num">1</span><span>更新行情</span></a>
         <a href="#calcStep2" onclick="jumpToCalcStep(event,2)"><span class="guide-num">2</span><span>核对账户</span></a>
         <a href="#calcStep3" onclick="jumpToCalcStep(event,3)"><span class="guide-num">3</span><span>查看建议</span></a>
-        <a href="#calcStep4" onclick="jumpToCalcStep(event,4)"><span class="guide-num">4</span><span>成交后记账</span></a>
+        <a href="#calcStep4" onclick="jumpToCalcStep(event,4)"><span class="guide-num">4</span><span>全自动账本</span></a>
       </nav>
 
       <div class="status-strip">
@@ -863,103 +863,125 @@
         <div id="memoMsg" style="font-size:12.5px; color:var(--down); margin-top:8px; display:none;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 已完成！</div>
       </div>
 
-      <!-- STEP 4: actual execution and actual fill recording -->
-      <div class="card workflow-step" id="calcStep4">
-        <div class="card-head">
-          <div class="step-title-wrap">
-            <span class="step-num" style="background:#475569;">4</span>
-            <div>
-              <div class="card-title">第 4 步：成交后录入实际记录</div>
-              <div class="card-sub">按券商成交回报填写真实价格、数量和手续费；未成交不要录入计划数量</div>
-            </div>
-          </div>
-          <button class="btn btn-success btn-sm" onclick="openMyTradeFormFromStep()"><i class="fa-solid fa-pen" aria-hidden="true"></i> 录入成交</button>
-        </div>
-        <div class="step-helper"><strong>重要：</strong>本网页不会连接券商或自动下单。参考价和建议股数不是实际成交记录；请以券商成交回报为准。若未成交或只成交一部分，不要按完整建议记账。</div>
-        <div class="alert alert-info">持仓和流水只在你确认真实成交后更新。卖出、买入若分多笔成交，请逐笔按实际价格与数量记录；这样实盘盈亏统计才有意义。</div>
-      </div>
-
-      <!-- PERSONAL LIVE PROFITABILITY TRACKER -->
-      <div class="card" id="myPersonalLedger">
-        <div class="card-head">
+    <!-- STEP 4: full-auto personal ledger tracking -->
+    <div class="card workflow-step" id="calcStep4">
+      <div class="card-head">
+        <div class="step-title-wrap">
+          <span class="step-num done">4</span>
           <div>
-            <div class="card-title"><i class="fa-solid fa-briefcase" aria-hidden="true"></i> 我的实盘账本 <span class="pill pill-gold">只统计实际成交</span></div>
-            <div class="card-sub">计划建议不计入收益；买卖和出入金请按真实成交回报逐笔记录。</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="btnToggleMyTradeForm" onclick="toggleMyTradeForm()"><i class="fa-solid fa-plus" aria-hidden="true"></i> 录入成交或资金变动</button>
-        </div>
-
-        <div class="ledger-storage-note"><span><strong>云端 + 本机双重存储</strong> · 手机与电脑自动同步</span><span id="myCloudSyncStamp">云端准备就绪</span><span id="myBackupStamp">尚无本机导出记录</span></div>
-        <div class="ledger-tools"><button class="btn btn-ghost btn-sm" onclick="syncMyCloudLedger(false)">云端同步</button><button class="btn btn-ghost btn-sm" onclick="exportMyLedger()">导出备份</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('myLedgerImport').click()">导入恢复</button><button class="btn btn-ghost btn-sm" onclick="undoMyLedger()">撤销上次保存</button><input type="file" id="myLedgerImport" accept=".json,application/json" hidden onchange="importMyLedger(this)" /></div>
-        <div id="myLedgerCapitalBar" class="trade-assist-bar" style="margin-bottom:12px;">
-          <div class="trade-assist-row">
-            <div class="trade-assist-meta">
-              <span>初始本金：<strong id="myLedgerInitCapText">¥100,000</strong></span>
-              <span style="color:var(--muted);">可随时修改为你真实的实盘初始本金</span>
-            </div>
-            <div class="trade-assist-chips">
-              <input type="number" id="myLedgerInitCapInput" min="100" max="1000000000" step="1000" placeholder="输入金额（元）" style="width:130px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,0.06);color:var(--ink);font-size:13px;" onkeydown="if(event.key==='Enter') saveMyInitialCapitalQuick()" />
-              <button type="button" class="btn btn-primary btn-sm" onclick="saveMyInitialCapitalQuick()">保存初始资金</button>
-            </div>
-          </div>
-          <div class="trade-assist-row">
-            <div class="trade-assist-chips">
-              <span style="color:var(--muted);">快捷金额：</span>
-              <button type="button" class="chip-btn" onclick="quickSetMyInitialCapital(30000)">3万</button>
-              <button type="button" class="chip-btn" onclick="quickSetMyInitialCapital(50000)">5万</button>
-              <button type="button" class="chip-btn" onclick="quickSetMyInitialCapital(100000)">10万</button>
-              <button type="button" class="chip-btn" onclick="quickSetMyInitialCapital(200000)">20万</button>
-              <button type="button" class="chip-btn" onclick="quickSetMyInitialCapital(500000)">50万</button>
-              <button type="button" class="chip-btn" onclick="syncMyInitialCapitalFromStep2()">同步上方总资产</button>
-            </div>
+            <div class="card-title">第 4 步：全自动量化账本托管</div>
+            <div class="card-sub">首次输入初始资金后，每个调仓日系统自动按实时总资产百分比完成买卖调仓，无需手动操作</div>
           </div>
         </div>
-        <div id="myLedgerFeedback" role="status" aria-live="polite"></div>
-        <div id="myLiveKpis" class="grid grid-4" style="margin-bottom:12px;"></div>
-        <div id="myTradeFormWrap" style="display:none; background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px;">
-          <h3 id="myTradeFormTitle" class="ledger-editor-title">录入成交或资金变动</h3>
-          <div class="controls-3">
-            <div class="field">
-              <label>流水类型</label>
-              <select id="myEvType" onchange="onMyEvTypeChange()">
-                <option value="BUY">实盘买入 ETF</option>
-                <option value="SELL">实盘卖出 ETF</option>
-                <option value="DEPOSIT">追加本金（入金）</option>
-                <option value="WITHDRAW">转出资金（出金）</option>
-                <option value="INIT">重设初始实盘本金</option>
-              </select>
-            </div>
-            <div class="field"><label>日期</label><input type="date" id="myEvDate" /></div>
-            <div class="field" id="myEvCodeWrap">
-              <label>ETF 代码</label>
-              <select id="myEvCode" onchange="onLedgerCodeChange('my')">
-                <option value="588000">588000 科创50ETF</option>
-                <option value="510300">510300 沪深300ETF</option>
-                <option value="159915">159915 创业板ETF</option>
-                <option value="510880">510880 红利ETF</option>
-                <option value="518880">518880 黄金ETF</option>
-                <option value="513100">513100 纳指ETF</option>
-                <option value="512010">512010 医药ETF</option>
-                <option value="511010">511010 国债ETF</option>
-                <option value="510500">510500 中证500ETF</option>
-                <option value="512480">512480 半导体ETF</option>
-              </select>
-            </div>
-            <div class="field" id="myEvPxWrap"><label>成交价（元）</label><input type="number" id="myEvPrice" step="0.001" placeholder="如 1.447" oninput="updateLedgerTradePreview('my', true)" /></div>
-            <div class="field" id="myEvShWrap"><label>成交股数（或金额）</label><input type="number" id="myEvShares" step="100" placeholder="如 50000" oninput="updateLedgerTradePreview('my', true)" /></div>
-            <div class="field"><label>手续费（元）</label><input type="number" id="myEvFee" step="0.01" min="0" value="5" oninput="updateLedgerTradePreview('my', false)" /></div>
-            <div class="field ledger-note-field"><label for="myEvNote">备注（可选）</label><input type="text" id="myEvNote" maxlength="200" placeholder="用于查找和核对，不填写密码或敏感凭据" /></div>
-          </div>
-          <div id="myTradeAssist" class="trade-assist-bar"></div>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-success btn-sm" id="btnSaveMyEvent" onclick="submitMyLedgerEvent()">保存此条实际成交记录</button>
-            <button class="btn btn-ghost btn-sm" id="cancelLedgerEdit" onclick="cancelLedgerEdit()" hidden>取消编辑</button>
-            <button class="btn btn-ghost btn-sm" onclick="clearMyLedger()">清空个人账本</button>
-          </div>
-          <div id="ledgerEditReview" class="ledger-edit-review" hidden></div>
-        </div>
-        <div id="myLiveChartAndList"></div>
+        <button class="btn btn-success btn-sm" onclick="openPersonalLedger()"><i class="fa-solid fa-robot" aria-hidden="true"></i> 查看自动账本</button>
       </div>
+      <div class="alert alert-ok"><strong>全自动运行：</strong>新注册 VIP 只需在下方首次创建账本并输入初始资金，系统将立即按最新决策百分比自动建仓；此后每个调仓日 15:15 收盘后自动完成换仓并更新净值曲线，全程无需人工录入买卖。</div>
+    </div>
+
+    <!-- PERSONAL FULL-AUTO LIVE PROFITABILITY TRACKER -->
+    <div class="card" id="myPersonalLedger">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><i class="fa-solid fa-robot" aria-hidden="true"></i> 我的全自动账本 <span class="pill pill-ok">全自动量化跟单</span></div>
+          <div class="card-sub">只需首次输入初始资金，之后每个调仓日按您的实时总资产百分比自动完成买卖，直观跟踪复利增长。</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" id="btnToggleMyCashForm" style="display:none;" onclick="toggleMyCashForm()"><i class="fa-solid fa-wallet" aria-hidden="true"></i> 追加 / 转出资金</button>
+        </div>
+      </div>
+
+      <div class="ledger-storage-note"><span><strong>云端全自动托管</strong> · 调仓日自动执行并多端同步</span><span id="myCloudSyncStamp">云端准备就绪</span><span id="myBackupStamp">尚无本机导出记录</span></div>
+
+      <!-- NEW VIP FIRST-TIME ONBOARDING CARD -->
+      <div id="myLedgerOnboarding" class="alert alert-info" style="display:none;margin-bottom:14px;padding:18px;">
+        <strong style="font-size:16px;display:block;margin-bottom:6px;"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> 首次创建您的全自动量化账本</strong>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--ink-2);">只需填写一次初始资金，系统将立即按当前决策信号的百分比为您自动建仓，并在未来每个调仓日全自动按比例买卖，全程无需您手动操作。</p>
+        <div class="controls-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="myInitSetupCap">初始资金（元）</label>
+            <input type="number" id="myInitSetupCap" value="50000" min="1000" max="1000000000" step="1000" placeholder="请输入初始资金，如 50000" onkeydown="if(event.key==='Enter') initMyAutoLedger(false)" />
+            <div class="quick-caps">
+              <button type="button" class="chip-btn" onclick="document.getElementById('myInitSetupCap').value='30000'">3万</button>
+              <button type="button" class="chip-btn" onclick="document.getElementById('myInitSetupCap').value='50000'">5万</button>
+              <button type="button" class="chip-btn" onclick="document.getElementById('myInitSetupCap').value='100000'">10万</button>
+              <button type="button" class="chip-btn" onclick="document.getElementById('myInitSetupCap').value='200000'">20万</button>
+              <button type="button" class="chip-btn" onclick="document.getElementById('myInitSetupCap').value='500000'">50万</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="myInitSetupPreset">自动跟单策略（默认智能自动）</label>
+            <select id="myInitSetupPreset">
+              <option value="auto" selected>智能自动（≥3.5万风控版 / ＜3.5万单持仓）</option>
+              <option value="v4v">风控版（波动率目标 + G6）</option>
+              <option value="v4">标准版（G6 单只满仓）</option>
+              <option value="v4m">医药增强版（G7M 单只满仓）</option>
+            </select>
+            <small class="field-hint">系统会按您的实际总资产百分比换算整百股自动买卖，金额与示范账本不同也完全精准适配。</small>
+          </div>
+        </div>
+        <button type="button" class="btn btn-success" id="btnInitMyAutoLedger" onclick="initMyAutoLedger(false)"><i class="fa-solid fa-play" aria-hidden="true"></i> 确认初始资金并开启全自动交易</button>
+      </div>
+
+      <!-- RUNNING AUTO-PILOT STATUS BAR -->
+      <div id="myAutoPilotBar" class="trade-assist-bar" style="display:none;margin-bottom:12px;">
+        <div class="trade-assist-row">
+          <div class="trade-assist-meta">
+            <span><span class="pill pill-ok">● 全自动托管运行中</span></span>
+            <span>初始本金：<strong id="myLedgerInitCapText">¥100,000</strong></span>
+            <span>最近自动调仓：<strong id="myLastAutoRebalText">等待首个调仓日</strong></span>
+          </div>
+          <div class="trade-assist-chips">
+            <label for="myAutoPresetSelect" style="font-size:12px;color:var(--muted);">自动策略：</label>
+            <select id="myAutoPresetSelect" onchange="updateMyAutoStrategy(this.value)" style="padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#172337;color:var(--ink);font-size:12px;">
+              <option value="auto">智能自动（推荐）</option>
+              <option value="v4v">风控版</option>
+              <option value="v4">标准版</option>
+              <option value="v4m">医药增强版</option>
+            </select>
+          </div>
+        </div>
+        <div class="trade-assist-row">
+          <div class="trade-assist-chips">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="syncMyCloudLedger(false)">刷新并核对自动调仓</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="exportMyLedger()">导出 JSON 备份</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="resetMyAutoLedgerPrompt()">重新建账</button>
+          </div>
+          <div class="trade-assist-amount">调仓日收盘 15:15 自动按比例买卖，无需手动操作</div>
+        </div>
+      </div>
+
+      <!-- CASH DEPOSIT / WITHDRAW ONLY (NO MANUAL BUY/SELL) -->
+      <div id="myCashFormWrap" style="display:none; background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px;">
+        <h3 class="ledger-editor-title">追加或转出资金（买卖仍由系统全自动完成）</h3>
+        <div class="controls-3">
+          <div class="field">
+            <label for="myCashType">资金方向</label>
+            <select id="myCashType">
+              <option value="DEPOSIT">追加本金（入金）</option>
+              <option value="WITHDRAW">转出可用现金（出金）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="myCashAmount">金额（元）</label>
+            <input type="number" id="myCashAmount" min="100" max="1000000000" step="1000" placeholder="如 10000" />
+          </div>
+          <div class="field">
+            <label for="myCashNote">备注（可选）</label>
+            <input type="text" id="myCashNote" maxlength="120" placeholder="如：本月定投追加" />
+          </div>
+        </div>
+        <p class="field-hint" style="margin:8px 0 10px;">追加资金进入可用现金后，将在下个调仓日自动按最新策略百分比计入总资产并参与买入。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-success btn-sm" id="btnSubmitMyCash" onclick="submitMyCashFlow()">确认资金变动</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="toggleMyCashForm(false)">取消</button>
+        </div>
+      </div>
+
+      <div id="myLedgerFeedback" role="status" aria-live="polite"></div>
+      <div id="myLiveKpis" class="grid grid-4" style="margin-bottom:12px;"></div>
+      <div id="myLiveChartAndList"></div>
+    </div>
+
 
     </div>
   </div>
@@ -1423,26 +1445,16 @@ async function refreshPublicLiveValuation(silent = false) {
 // =========================================================================
 // 6. PERSONAL VIP LIVE PORTFOLIO DASHBOARD
 // =========================================================================
-function toggleMyTradeForm(forceOpen = null) {
-  const el = document.getElementById("myTradeFormWrap");
+function toggleMyCashForm(forceOpen = null) {
+  const el = document.getElementById("myCashFormWrap");
   if (!el) return;
-  const currentlyHidden = getComputedStyle(el).display === "none";
-  const open = forceOpen === null ? currentlyHidden : Boolean(forceOpen);
+  const hidden = getComputedStyle(el).display === "none";
+  const open = forceOpen === null ? hidden : Boolean(forceOpen);
   el.style.display = open ? "block" : "none";
-  const btn = document.getElementById("btnToggleMyTradeForm");
-  if (btn) {
-    btn.innerHTML = open
-      ? '<i class="fa-solid fa-chevron-up" aria-hidden="true"></i> 收起录入表单'
-      : '<i class="fa-solid fa-plus" aria-hidden="true"></i> 录入成交或资金变动';
-  }
-  if (open && !document.getElementById("myEvDate").value) document.getElementById("myEvDate").value = todayIsoBj();
-  if (open && typeof renderLedgerTradeAssist === "function") {
-    ensureLedgerSpotPrices(false);
-    renderLedgerTradeAssist("my", true);
-  }
-  if (open) {
-    setTimeout(() => { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
-  }
+  if (open) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+}
+function toggleMyTradeForm(forceOpen = null) {
+  toggleMyCashForm(forceOpen);
 }
 function onMyEvTypeChange() {
   const t = document.getElementById("myEvType").value;
@@ -1600,14 +1612,7 @@ function renderServerDecision(decision) {
 }
 
 function openMyTradeFormFromStep() {
-  if (!hasVipAccess()) return;
-  toggleMyTradeForm(true);
-  const form = document.getElementById("myTradeFormWrap");
-  setTimeout(() => {
-    if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
-    const type = document.getElementById("myEvType");
-    if (type) type.focus({ preventScroll: true });
-  }, 100);
+  openPersonalLedger();
 }
 
 function openAdminPublicLedger() {
@@ -2174,11 +2179,11 @@ async function initializeAuthAndApp() {
 }
 
 </script>
-<script src="./assets/interface.js?v=20261204r16"></script>
-<script src="./assets/operations-r2.js?v=20261204r16"></script>
-<script src="./assets/ledger-workbench.js?v=20261204r16"></script>
-<script src="./assets/workspace-r2.js?v=20261204r16"></script>
-<script type="module" src="./assets/bootstrap.mjs?v=20261204r16" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
+<script src="./assets/interface.js?v=20261205r17"></script>
+<script src="./assets/operations-r2.js?v=20261205r17"></script>
+<script src="./assets/ledger-workbench.js?v=20261205r17"></script>
+<script src="./assets/workspace-r2.js?v=20261205r17"></script>
+<script type="module" src="./assets/bootstrap.mjs?v=20261205r17" onerror="document.getElementById('bootStatus').textContent='页面资源未能加载。请通过网站地址打开，并确认 assets 与 shared 目录已完整部署。'"></script>
 
 </body>
 </html>
