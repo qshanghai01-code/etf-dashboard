@@ -69,7 +69,13 @@ function renderPublicOverviewV2() {
   const cutoffQuoted = delayed && publicLedgerVisibility.valuationPolicy === 'cutoff-close' && !!publicLedgerCutoffQuotes;
   const ledger = loadPublicLiveLedger();
   const quoteSource = delayed ? (publicLedgerCutoffQuotes || {}) : liveSpotPrices;
-  const m = computeLivePortfolioMetrics(ledger, quoteSource, { valuationMode: delayed ? 'delayed' : 'current', cutoffQuoted, asOf });
+  const pubSeries = typeof window.getPublicLedgerValuationSeries === 'function' ? window.getPublicLedgerValuationSeries(delayed) : null;
+  const m = computeLivePortfolioMetrics(ledger, quoteSource, {
+    valuationMode: delayed ? 'delayed' : 'current',
+    cutoffQuoted,
+    asOf,
+    ...(pubSeries ? { dailyCloseByCode: pubSeries.dailyCloseByCode, benchmarkByDate: pubSeries.hs300ByDate } : {})
+  });
   if (badge) badge.textContent = delayed ? '延迟 7 天公示（VIP 实时可见）' : (isAdminUser() ? '管理员实时视图' : 'VIP 实时视图');
   if (status) { status.textContent = delayed ? `公示截止 ${asOf}${cutoffQuoted ? ' · 含截止日收盘估值' : ''}` : liveSpotStamp ? `行情 ${liveSpotStamp}` : '暂按记录价估值'; status.classList.toggle('ok', delayed || !!liveSpotStamp); }
   if (!m.valid) { kpis.innerHTML = ''; chart.innerHTML = ledgerErrorHtml(m.issues); list.innerHTML = '<p class="muted-copy">请管理员先核对账本。</p>'; return; }
@@ -79,12 +85,26 @@ function renderPublicOverviewV2() {
   kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）` : m.estimated ? '部分行情缺失，含最近成交价估值' : '跟随最佳决策自动调仓，实时估值', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
     + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
     + metricCard('卖出记录盈利占比', m.closedCount ? formatPct(m.winRatePct, false) : '待卖出记录', m.closedCount ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；小样本不代表稳定性` : '没有卖出样本，不计算胜率', { small: !m.closedCount })
-    + metricCard(delayed ? '公示截止日' : '记账采样点回撤', delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '游客及非 VIP 延迟 7 天公示；VIP 实时可见' : '非逐日最大回撤，不能代替完整风险指标', { small: delayed });
+    + metricCard(delayed ? '公示截止日' : (m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '记账采样点回撤'), delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '游客及非 VIP 延迟 7 天公示；VIP 实时可见' : (m.drawdownMethod === 'daily-mtm' ? `超额收益 ${formatPct(m.excessReturnPct)}` : '非逐日最大回撤，不能代替完整风险指标'), { small: delayed });
   if (!m.hasTrades) chart.innerHTML = `<div class="empty-live"><strong>${delayed ? '暂无已满七天公示期的成交记录' : '暂无公开实盘成交记录'}</strong><p>${delayed ? '近期成交仍在七天公示延迟保护期内，到期后自动按截止日收盘价展示净值与收益；开通 VIP 会员可实时查看最新持仓与交易记录。' : '系统将在每周调仓日收盘后自动按最佳决策完成建仓与调仓。'}</p></div>`;
   else if (!m.returnAvailable) chart.innerHTML = `<div class="valuation-note"><span class="status-dot"></span><div><strong>先保持统计口径一致</strong><p>${escapeHtml(m.returnUnavailableReason)}</p></div></div>`;
   else {
-    chart.innerHTML = `<div class="my-chart-cap">记账采样点净值（截至 ${escapeHtml(asOf)}）· 非逐日曲线</div><div class="chart-wrap"><svg id="publicLiveSvg" class="chart-svg" viewBox="0 0 960 260"></svg><div id="publicLiveTip" class="tooltip-box"></div></div>`;
-    renderLiveSvgChart('publicLiveSvg', 'publicLiveTip', m.navPoints);
+    const pubDaily = m.drawdownMethod === 'daily-mtm';
+    const pubHasBench = m.navPoints.some(p => isNumber(p.benchNav));
+    const pubAlphaPill = isNumber(m.excessReturnPct)
+      ? `<span class="pill ${m.excessReturnPct >= 0 ? 'pill-ok' : 'pill-warn'}">跑赢沪深300 ${formatPct(m.excessReturnPct)}</span>`
+      : '';
+    chart.innerHTML = `<div class="live-chart-legend">
+  <div class="my-chart-cap" style="margin:0;">${pubDaily ? `公开自动账本逐日净值（截至 ${escapeHtml(asOf)}）` : `记账采样点净值（截至 ${escapeHtml(asOf)}）· 非逐日曲线`}</div>
+  <div class="legend-row">
+    <span class="legend-item"><span class="dot" style="background:#38bdf8;"></span>公开自动账本</span>
+    ${pubHasBench ? '<span class="legend-item"><span class="dot" style="background:#f59e0b;opacity:.85;"></span>同期沪深300</span>' : ''}
+    <span class="legend-item"><span class="dot" style="background:#34d399;border-radius:50%;"></span>自动调仓日</span>
+    ${pubAlphaPill}
+  </div>
+</div>
+<div class="chart-wrap"><svg id="publicLiveSvg" class="chart-svg" viewBox="0 0 960 270"></svg><div id="publicLiveTip" class="tooltip-box"></div></div>`;
+    renderLiveSvgChartV2('publicLiveSvg', 'publicLiveTip', m.navPoints, { label: '公开自动账本', benchmarkLabel: '同期沪深300' });
   }
   const closed = m.closedTrades.slice().reverse().slice(0, 8);
   const closedHtml = closed.map(t => `<article class="closed-record"><div><strong>${escapeHtml(t.code)} ${escapeHtml(t.name)}</strong><small>${escapeHtml(t.date)} · ${t.fullyClosed ? '本次全部卖出' : '部分卖出'} · ${t.shares.toLocaleString()} 股</small></div><div class="${directionClass(t.pnl)}"><strong>${signedMoneyText(t.pnl)}</strong><small>${formatPct(t.retPct)} · 含录入费用</small></div></article>`).join('');
@@ -111,7 +131,6 @@ function renderPersonalLedgerV2() {
   if (byId('myBackupStamp')) byId('myBackupStamp').textContent = backupAt ? `上次导出 ${formatBjTime(backupAt)}` : '尚无本机导出记录';
   if (byId('myCloudSyncStamp') && typeof cloudLedgerLastState === 'string') byId('myCloudSyncStamp').textContent = cloudLedgerLastState;
 
-  // Brand-new VIP: show one-time initial capital setup card only
   if (typeof cloudLedgerInitialized !== 'undefined' && cloudLedgerInitialized === false) {
     if (onboarding) onboarding.style.display = 'block';
     if (autoBar) autoBar.style.display = 'none';
@@ -125,7 +144,14 @@ function renderPersonalLedgerV2() {
   if (autoBar) autoBar.style.display = 'block';
   if (cashBtn) cashBtn.style.display = 'inline-flex';
 
-  const ledger = loadMyLiveLedger(), m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
+  const ledger = loadMyLiveLedger();
+  const mySeries = typeof window.getMyLedgerValuationSeries === 'function' ? window.getMyLedgerValuationSeries() : null;
+  const m = computeLivePortfolioMetrics(ledger, liveSpotPrices, mySeries ? {
+    dailyCloseByCode: mySeries.dailyCloseByCode,
+    benchmarkByDate: mySeries.hs300ByDate
+  } : {});
+  window.__lastMyLedgerMetrics = { ledger, metrics: m };
+
   const initCapVal = Number(ledger?.initialCapital) || 100000;
   if (byId('myLedgerInitCapText')) byId('myLedgerInitCapText').textContent = moneyText(initCapVal);
   if (byId('myLastAutoRebalText')) {
@@ -139,24 +165,56 @@ function renderPersonalLedgerV2() {
 
   if (!m.valid) { kpis.innerHTML = ''; list.innerHTML = ledgerErrorHtml(m.issues); return; }
 
-  kpis.innerHTML = metricCard('我的自动跟单收益率', m.hasTrades ? (m.returnAvailable ? formatPct(m.liveTwrPct) : '待估值核对') : '等待建仓', m.hasTrades ? (m.estimated ? '含最近成交价估值，请刷新行情' : '按调仓日决策百分比全自动买卖核算') : '已开启全自动托管，下个交易节点自动建仓', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable || !m.hasTrades, badge: '全自动' })
+  const isDailyMtm = m.drawdownMethod === 'daily-mtm';
+  const alphaSub = isNumber(m.excessReturnPct)
+    ? `同期沪深300 ${formatPct(m.benchmarkReturnPct)} · 超额 ${formatPct(m.excessReturnPct)}`
+    : (m.estimated ? '含最近成交价估值，请刷新行情' : '按调仓日决策百分比全自动买卖核算');
+
+  kpis.innerHTML = metricCard(
+      '我的自动跟单收益率',
+      m.hasTrades ? (m.returnAvailable ? formatPct(m.liveTwrPct) : '待估值核对') : '等待建仓',
+      m.hasTrades ? alphaSub : '已开启全自动托管，下个交易节点自动建仓',
+      { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable || !m.hasTrades, badge: isDailyMtm ? '逐日盯市' : '全自动' }
+    )
     + metricCard('当前总资产 / 累计盈亏', m.hasTrades ? moneyText(m.totalEquity) : moneyText(m.cash), `累计盈亏 ${signedMoneyText(m.totalPnl)} · 可用现金 ${moneyText(m.cash)}`, { tone: directionClass(m.totalPnl) })
-    + metricCard('已实现 / 持仓浮盈', m.hasTrades ? `${signedMoneyText(m.realizedPnl)} / ${signedMoneyText(m.unrealizedPnl)}` : '—', `自动流水 ${m.eventsCount} 笔 · 卖出 ${m.closedCount} 笔`, { small: true })
-    + metricCard('净值采样点回撤', m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', '系统全自动执行，持续跟踪复利净值');
+    + metricCard('已实现 / 持仓浮盈', m.hasTrades ? `${signedMoneyText(m.realizedPnl)} / ${signedMoneyText(m.unrealizedPnl)}` : '—', `净投入 ${moneyText(m.netInvested)} · 自动流水 ${m.eventsCount} 笔`, { small: true })
+    + metricCard(isDailyMtm ? '逐日最大回撤' : '净值采样点回撤', m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', isDailyMtm ? '每日收盘盯市核算，支持中途出入金无缝接续' : '系统全自动执行，持续跟踪复利净值');
 
   let html = m.returnUnavailableReason ? `<div class="alert alert-warn">${escapeHtml(m.returnUnavailableReason)} 盈亏金额仍按记录与现有行情估算。</div>` : '';
   if (m.estimated) html += `<div class="scope-note">${escapeHtml(m.missingPrices.join('、'))} 缺少盘口，暂按最近成交价估值。</div>`;
-  if (m.hasTrades && m.returnAvailable) html += '<div class="my-chart-cap">我的全自动净值曲线 · 随每次调仓自动复利更新</div><div class="chart-wrap"><svg id="myLiveSvg" class="chart-svg" viewBox="0 0 960 260"></svg><div id="myLiveTip" class="tooltip-box"></div></div>';
+  if (m.hasTrades && m.returnAvailable) {
+    const hasBench = m.navPoints.some(p => isNumber(p.benchNav));
+    const alphaPill = isNumber(m.excessReturnPct)
+      ? `<span class="pill ${m.excessReturnPct >= 0 ? 'pill-ok' : 'pill-warn'}">跑赢沪深300 ${formatPct(m.excessReturnPct)}</span>`
+      : '';
+    html += `<div class="live-chart-legend">
+      <div class="my-chart-cap" style="margin:0;">${isDailyMtm ? '我的全自动逐日净值曲线' : '我的全自动净值曲线'}</div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="dot" style="background:#38bdf8;"></span>我的自动净值</span>
+        ${hasBench ? '<span class="legend-item"><span class="dot" style="background:#f59e0b;opacity:.85;"></span>同期沪深300</span>' : ''}
+        <span class="legend-item"><span class="dot" style="background:#34d399;border-radius:50%;"></span>自动调仓日</span>
+        ${alphaPill}
+      </div>
+    </div>
+    <div class="chart-wrap"><svg id="myLiveSvg" class="chart-svg" viewBox="0 0 960 270"></svg><div id="myLiveTip" class="tooltip-box"></div></div>`;
+  }
   if (m.openPositions.length) {
-    html += `<div class="position-list">${m.openPositions.map(p => `<article class="position-row"><div><strong>${escapeHtml(p.code)} ${escapeHtml(p.name)}</strong><small>${p.shares.toLocaleString()} 股 · 成本 ¥${p.avgCost.toFixed(3)} · 自动持仓</small></div><div><strong class="${directionClass(p.unrealizedPnl)}">${signedMoneyText(p.unrealizedPnl)}</strong><small>${p.estimated ? '最近成交价' : '实时盘口'} ¥${p.curPrice.toFixed(3)}</small></div></article>`).join('')}</div>`;
+    html += `<div class="position-list">${m.openPositions.map(p => {
+      const weightPct = m.totalEquity > 0 && isNumber(p.marketValue) ? ` · 占比 ${(p.marketValue / m.totalEquity * 100).toFixed(1)}%` : '';
+      const pxTag = p.estimated ? '最近成交价' : (p.pricedByClose ? '收盘盯市价' : '实时盘口');
+      return `<article class="position-row"><div><strong>${escapeHtml(p.code)} ${escapeHtml(p.name)}</strong><small>${p.shares.toLocaleString()} 股 · 成本 ¥${p.avgCost.toFixed(3)}${weightPct}</small></div><div><strong class="${directionClass(p.unrealizedPnl)}">${signedMoneyText(p.unrealizedPnl)}</strong><small>${pxTag} ¥${p.curPrice.toFixed(3)}</small></div></article>`;
+    }).join('')}</div>`;
   }
   const checked = window.DingyingLedger.validateLedger(ledger);
   html += '<div id="ledgerWorkbench"></div>';
   list.innerHTML = html;
   renderLedgerWorkbench(checked.ledger);
   refreshAccountConsistency();
-  if (m.hasTrades && m.returnAvailable) renderLiveSvgChart('myLiveSvg', 'myLiveTip', m.navPoints);
+  if (m.hasTrades && m.returnAvailable) {
+    renderLiveSvgChartV2('myLiveSvg', 'myLiveTip', m.navPoints, { label: '我的自动净值', benchmarkLabel: '同期沪深300' });
+  }
 }
+
 function setLedgerFeedback(message, ok = false) {
   const box = byId('myLedgerFeedback');
   if (box) box.innerHTML = `<div class="alert ${ok ? 'alert-ok' : 'alert-warn'}">${escapeHtml(message)}</div>`;
@@ -1003,3 +1061,358 @@ window.saveMyInitialCapitalQuick = saveMyInitialCapitalQuick;
 window.quickSetMyInitialCapital = quickSetMyInitialCapital;
 window.syncMyInitialCapitalFromStep2 = syncMyInitialCapitalFromStep2;
 
+
+function renderLiveSvgChartV2(svgId, tipId, navPoints, { label = '我的自动净值', benchmarkLabel = '同期沪深300'} = {}) {
+const svg = document.getElementById(svgId);
+if (!svg) return;
+const wrap = svg.closest('.chart-wrap');
+if (!navPoints || navPoints.length < 2) {
+if (wrap) wrap.style.display = 'none';
+return;
+}
+if (wrap) wrap.style.display = '';
+
+const cssW = Math.max(svg.clientWidth || (wrap && wrap.clientWidth) || 960, 300);
+const k = Math.min(Math.max(960 / cssW, 1), 2.3);
+const W = 960, H = Math.round(270 + (k - 1) * 68);
+const F = (11 * k).toFixed(1);
+const padL = Math.round(66 * Math.min(k, 1.85)), padR = 22, padT = 18, padB = Math.round(30 + (k - 1) * 20);
+const plotW = W - padL - padR, plotH = H - padT - padB;
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+const allVals = [];
+for (const p of navPoints) {
+if (isNumber(p.nav)) allVals.push((p.nav - 1) * 100);
+if (isNumber(p.benchNav)) allVals.push((p.benchNav - 1) * 100);
+}
+allVals.push(0);
+let minV = Math.min(...allVals), maxV = Math.max(...allVals);
+const span = Math.max(maxV - minV, 1.2);
+minV -= span * 0.14;
+maxV += span * 0.14;
+
+const xAt = idx => padL + (navPoints.length <= 1? 0: (idx / (navPoints.length - 1)) * plotW);
+const yAt = pct => padT + ((maxV - pct) / (maxV - minV)) * plotH;
+const zeroY = yAt(0);
+const gradId = `${svgId}_area_grad`;
+
+let gridHtml = '';
+for (let i = 0; i <= 4; i++) {
+const v = minV + ((maxV - minV) * i) / 4;
+const y = yAt(v);
+gridHtml += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.14)" stroke-width="1" />`;
+gridHtml += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#8b9bb4" font-size="${F}">${v > 0? '+': ''}${v.toFixed(1)}%</text>`;
+}
+gridHtml += `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="rgba(226,232,240,0.3)" stroke-dasharray="4 4" stroke-width="1.2" />`;
+
+const navCoords = navPoints.map((p, i) => [xAt(i), yAt((p.nav - 1) * 100)]);
+const navPath = navCoords.map((c, i) => `${i === 0? 'M': 'L'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+const areaPath = `${navPath} L${navCoords[navCoords.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)} L${navCoords[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+let benchPath = '';
+const benchSegs = [];
+navPoints.forEach((p, i) => {
+if (isNumber(p.benchNav)) benchSegs.push([xAt(i), yAt((p.benchNav - 1) * 100)]);
+});
+if (benchSegs.length >= 2) {
+benchPath = benchSegs.map((c, i) => `${i === 0? 'M': 'L'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+}
+
+const tradeDots = navPoints.map((p, i) => {
+if (!p.hasTrade) return '';
+const [cx, cy] = navCoords[i];
+return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(3.4 * Math.min(k, 1.35)).toFixed(1)}" fill="#34d399" stroke="#0f172a" stroke-width="1.4" />`;
+}).join('');
+
+const xTickIndices = [...new Set([0, Math.floor((navPoints.length - 1) / 3), Math.floor((navPoints.length - 1) * 2 / 3), navPoints.length - 1])];
+const xLabels = xTickIndices.map(idx => {
+const x = xAt(idx);
+const anchor = idx === 0? 'start': idx === navPoints.length - 1? 'end': 'middle';
+return `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" fill="#8b9bb4" font-size="${F}">${escapeHtml(navPoints[idx].date.slice(2))}</text>`;
+}).join('');
+
+svg.innerHTML = `<defs>
+<linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+<stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01" />
+</linearGradient>
+</defs>
+${gridHtml}
+<path d="${areaPath}" fill="url(#${gradId})" />
+${benchPath? `<path d="${benchPath}" fill="none" stroke="#f59e0b" stroke-width="${(2 * Math.min(k, 1.3)).toFixed(1)}" stroke-dasharray="6 4" opacity="0.88" />`: ''}
+<path d="${navPath}" fill="none" stroke="#38bdf8" stroke-width="${(2.6 * Math.min(k, 1.3)).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round" />
+${tradeDots}
+${xLabels}
+<line id="${svgId}_vline" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="rgba(226,232,240,0.45)" stroke-dasharray="3 3" stroke-width="1" style="display:none;" />
+<circle id="${svgId}_dot" cx="0" cy="0" r="${(4.6 * Math.min(k, 1.3)).toFixed(1)}" fill="#38bdf8" stroke="#fff" stroke-width="2" style="display:none;" />
+<rect id="${svgId}_hit" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />`;
+
+const tip = document.getElementById(tipId);
+const hit = document.getElementById(`${svgId}_hit`);
+const vline = document.getElementById(`${svgId}_vline`);
+const dot = document.getElementById(`${svgId}_dot`);
+if (!tip ||!hit) return;
+
+const showAtClientX = clientX => {
+const rect = svg.getBoundingClientRect();
+const relX = ((clientX - rect.left) / Math.max(rect.width, 1)) * W;
+const ratio = Math.min(1, Math.max(0, (relX - padL) / Math.max(plotW, 1)));
+const idx = Math.round(ratio * (navPoints.length - 1));
+const p = navPoints[idx];
+const [cx, cy] = navCoords[idx];
+if (vline) { vline.setAttribute('x1', cx.toFixed(1)); vline.setAttribute('x2', cx.toFixed(1)); vline.style.display = '';}
+if (dot) { dot.setAttribute('cx', cx.toFixed(1)); dot.setAttribute('cy', cy.toFixed(1)); dot.style.display = '';}
+
+const retPct = (p.nav - 1) * 100;
+const benchPct = isNumber(p.benchNav)? (p.benchNav - 1) * 100: null;
+const alphaPct = benchPct!== null? retPct - benchPct: null;
+tip.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">${escapeHtml(p.date)}${p.hasTrade? ' <span style="color:#34d399;">⚡自动调仓日</span>': ''}</div>
+<div>${escapeHtml(label)}：<strong>${p.nav.toFixed(4)}</strong>（<span class="${directionClass(retPct)}">${formatPct(retPct)}</span>）</div>
+<div>当日总资产：<strong>${moneyText(p.equity)}</strong></div>
+${benchPct!== null? `<div>${escapeHtml(benchmarkLabel)}：<span style="color:#fbbf24;">${formatPct(benchPct)}</span> · 超额 <strong class="${directionClass(alphaPct)}">${formatPct(alphaPct)}</strong></div>`: ''}`;
+tip.style.display = 'block';
+const pxLeft = (cx / W) * rect.width;
+const tipW = tip.offsetWidth || 210;
+tip.style.left = `${Math.max(8, Math.min(rect.width - tipW - 8, pxLeft > rect.width * 0.62? pxLeft - tipW - 14: pxLeft + 14))}px`;
+tip.style.top = '10px';
+};
+
+const hideTip = () => {
+tip.style.display = 'none';
+if (vline) vline.style.display = 'none';
+if (dot) dot.style.display = 'none';
+};
+hit.onmousemove = e => showAtClientX(e.clientX);
+hit.onmouseleave = hideTip;
+hit.ontouchstart = e => { if (e.touches?.[0]) showAtClientX(e.touches[0].clientX);};
+hit.ontouchmove = e => { if (e.touches?.[0]) showAtClientX(e.touches[0].clientX);};
+hit.ontouchend = hideTip;
+}
+
+function buildAutoReportData() {
+const snapshot = window.__lastMyLedgerMetrics;
+if (!snapshot?.metrics?.valid ||!snapshot?.ledger) return null;
+const { ledger, metrics: m} = snapshot;
+const presetNames = { auto: '智能自动', v4v: '风控版', v4: '标准版', v4m: '医药增强版'};
+const presetLabel = presetNames[cloudAutoMeta?.strategyPreset] || '智能自动';
+const autoTradeDays = new Set(ledger.events.filter(e => String(e.id || '').startsWith('AUTO_')).map(e => e.date));
+const lastAutoDate = [...autoTradeDays].sort().at(-1) || ledger.startDate;
+const lastAutoEvents = ledger.events.filter(e => e.date === lastAutoDate && (e.type === 'BUY' || e.type === 'SELL'));
+const daysSpan = Math.max(1, Math.round((Date.parse((m.asOf || beijingDate()) + 'T00:00:00Z') - Date.parse(ledger.startDate + 'T00:00:00Z')) / 86400000) + 1);
+return {
+startDate: ledger.startDate,
+asOf: m.asOf || beijingDate(),
+daysSpan,
+presetLabel,
+autoRebalCount: autoTradeDays.size,
+lastAutoDate,
+lastAutoEvents,
+metrics: m
+};
+}
+
+function openAutoReportCard() {
+const data = buildAutoReportData();
+if (!data ||!data.metrics.hasTrades) {
+showToast('当前尚未产生自动交易记录，完成首次自动建仓后即可生成战报。', true);
+return;
+}
+const modal = byId('autoReportModal');
+const body = byId('autoReportCardBody');
+if (!modal ||!body) return;
+const m = data.metrics;
+const holdingsHtml = m.openPositions.length
+? m.openPositions.map(p => {
+const w = m.totalEquity > 0 && isNumber(p.marketValue)? `${(p.marketValue / m.totalEquity * 100).toFixed(1)}%`: '—';
+return `<div class="report-pos-item"><span><strong>${escapeHtml(p.code)}</strong> ${escapeHtml(p.name)}</span><span>占比 ${w} · <strong class="${directionClass(p.unrealizedPnl)}">${signedMoneyText(p.unrealizedPnl)}</strong></span></div>`;
+}).join('')
+: '<div class="report-pos-item"><span>当前全额现金防守</span><span>100%</span></div>';
+const lastOps = data.lastAutoEvents.map(e => `${e.type === 'BUY'? '买入': '卖出'} ${e.code} ${e.shares.toLocaleString()}股`).join('；') || '持续持仓';
+
+body.innerHTML = `<div class="report-card-preview">
+<div class="report-card-top">
+<div>
+<div class="report-brand">鼎盈 · 全自动量化决策系统</div>
+<div class="report-sub">VIP 全自动跟单实盘战报 · ${escapeHtml(data.presetLabel)}</div>
+</div>
+<span class="pill pill-ok">运行 ${data.daysSpan} 天</span>
+</div>
+<div class="report-hero-num ${directionClass(m.liveTwrPct)}">${m.returnAvailable? formatPct(m.liveTwrPct): '—'}</div>
+<div class="report-hero-cap">累计自动跟单收益率（${escapeHtml(data.startDate)} 至 ${escapeHtml(data.asOf)}）</div>
+<div class="report-kpi-grid">
+<div><span>累计盈亏</span><strong class="${directionClass(m.totalPnl)}">${signedMoneyText(m.totalPnl)}</strong></div>
+<div><span>同期沪深300</span><strong>${isNumber(m.benchmarkReturnPct)? formatPct(m.benchmarkReturnPct): '—'}</strong></div>
+<div><span>跑赢超额(Alpha)</span><strong class="${directionClass(m.excessReturnPct)}">${isNumber(m.excessReturnPct)? formatPct(m.excessReturnPct): '—'}</strong></div>
+<div><span>${m.drawdownMethod === 'daily-mtm'? '逐日最大回撤': '最大回撤'}</span><strong>${formatPct(isNumber(m.maxDDPct)? -m.maxDDPct: null, false)}</strong></div>
+</div>
+<div class="report-section-title">当前自动持仓</div>
+<div class="report-pos-list">${holdingsHtml}</div>
+<div class="report-footer">最近自动调仓（${escapeHtml(data.lastAutoDate)} · 累计 ${data.autoRebalCount} 次）：${escapeHtml(lastOps)}</div>
+</div>`;
+modal.hidden = false;
+}
+
+function closeAutoReportCard() {
+const modal = byId('autoReportModal');
+if (modal) modal.hidden = true;
+}
+
+async function copyAutoReportText() {
+const data = buildAutoReportData();
+if (!data) return;
+const m = data.metrics;
+const lines = [
+``,
+`统计区间：${data.startDate} ~ ${data.asOf}（运行 ${data.daysSpan} 天 / 自动调仓 ${data.autoRebalCount} 次）`,
+`跟单策略：${data.presetLabel}`,
+`自动收益率：${m.returnAvailable? formatPct(m.liveTwrPct): '—'}`,
+isNumber(m.benchmarkReturnPct)? `同期沪深300：${formatPct(m.benchmarkReturnPct)}（超额 ${formatPct(m.excessReturnPct)}）`: null,
+`当前总资产：${moneyText(m.totalEquity)}（累计盈亏 ${signedMoneyText(m.totalPnl)}）`,
+`最大回撤：${formatPct(isNumber(m.maxDDPct)? -m.maxDDPct: null, false)}`,
+`当前持仓：${m.openPositions.map(p => `${p.code} ${p.name}(${(p.marketValue / m.totalEquity * 100).toFixed(0)}%)`).join(' + ') || '空仓现金'}`
+].filter(Boolean).join('\n');
+try {
+await navigator.clipboard.writeText(lines);
+showToast('战报文字已复制到剪贴板！');
+} catch {
+showToast('浏览器未授予剪贴板权限，请手动复制。', true);
+}
+}
+
+function downloadAutoReportPng() {
+  const data = buildAutoReportData();
+  if (!data) return;
+  const m = data.metrics;
+  const W = 900, H = 1080;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Background gradient
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0b1220');
+  bg.addColorStop(1, '#132038');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Outer border frame
+  ctx.strokeStyle = 'rgba(56,189,248,0.28)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(28, 28, W - 56, H - 56);
+
+  // Header
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 26px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('鼎盈 · 全自动量化决策系统', 64, 96);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '20px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(`VIP 全自动跟单实盘战报 · ${data.presetLabel} · 运行 ${data.daysSpan} 天`, 64, 132);
+
+  // Hero return
+  const retText = m.returnAvailable ? formatPct(m.liveTwrPct) : '—';
+  ctx.fillStyle = (m.liveTwrPct || 0) >= 0 ? '#f87171' : '#34d399';
+  ctx.font = 'bold 88px -apple-system,"PingFang SC",sans-serif';
+  ctx.fillText(retText, 64, 248);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '21px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(`累计自动跟单收益率（${data.startDate} 至 ${data.asOf}）`, 64, 288);
+
+  // 4 KPI boxes
+  const boxes = [
+    ['累计盈亏', signedMoneyText(m.totalPnl), (m.totalPnl || 0) >= 0 ? '#f87171' : '#34d399'],
+    ['同期沪深300', isNumber(m.benchmarkReturnPct) ? formatPct(m.benchmarkReturnPct) : '—', '#fbbf24'],
+    ['跑赢超额 (Alpha)', isNumber(m.excessReturnPct) ? formatPct(m.excessReturnPct) : '—', (m.excessReturnPct || 0) >= 0 ? '#34d399' : '#f87171'],
+    [m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '最大回撤', formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false), '#e2e8f0']
+  ];
+  boxes.forEach(([kLabel, kVal, kColor], idx) => {
+    const col = idx % 2, row = Math.floor(idx / 2);
+    const bx = 64 + col * 396, by = 326 + row * 110;
+    ctx.fillStyle = 'rgba(255,255,255,0.045)';
+    ctx.fillRect(bx, by, 376, 92);
+    ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx, by, 376, 92);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '19px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(kLabel, bx + 20, by + 34);
+    ctx.fillStyle = kColor;
+    ctx.font = 'bold 30px -apple-system,"PingFang SC",sans-serif';
+    ctx.fillText(kVal, bx + 20, by + 74);
+  });
+
+  // Embedded mini NAV + HS300 chart
+  const cx = 64, cy = 576, cw = 772, ch = 220;
+  ctx.fillStyle = 'rgba(15,23,42,0.72)';
+  ctx.fillRect(cx, cy, cw, ch);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.strokeRect(cx, cy, cw, ch);
+  const pts = m.navPoints || [];
+  if (pts.length >= 2) {
+    const vals = [0];
+    pts.forEach(p => {
+      if (isNumber(p.nav)) vals.push((p.nav - 1) * 100);
+      if (isNumber(p.benchNav)) vals.push((p.benchNav - 1) * 100);
+    });
+    const minV = Math.min(...vals) - 0.8, maxV = Math.max(...vals) + 0.8;
+    const pxAt = i => cx + 24 + (i / (pts.length - 1)) * (cw - 48);
+    const pyAt = v => cy + 26 + ((maxV - v) / Math.max(maxV - minV, 1)) * (ch - 52);
+
+    // Benchmark line
+    const bPts = pts.map((p, i) => isNumber(p.benchNav) ? [pxAt(i), pyAt((p.benchNav - 1) * 100)] : null).filter(Boolean);
+    if (bPts.length >= 2) {
+      ctx.save();
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      bPts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.stroke();
+      ctx.restore();
+    }
+    // Portfolio line
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = pxAt(i), y = pyAt((p.nav - 1) * 100);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#38bdf8'; ctx.font = '16px "PingFang SC",sans-serif'; ctx.fillText('● 我的全自动净值', cx + 18, cy + 24);
+  ctx.fillStyle = '#fbbf24'; ctx.fillText('--- 同期沪深300', cx + 180, cy + 24);
+
+  // Holdings & footer
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 20px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('当前自动持仓结构', 64, 846);
+  const posList = m.openPositions.slice(0, 3);
+  if (posList.length) {
+    posList.forEach((p, idx) => {
+      const w = m.totalEquity > 0 && isNumber(p.marketValue) ? `${(p.marketValue / m.totalEquity * 100).toFixed(1)}%` : '—';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '20px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(`${p.code} ${p.name}   占比 ${w}   浮盈 ${signedMoneyText(p.unrealizedPnl)}`, 64, 886 + idx * 34);
+    });
+  } else {
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '20px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('全额现金防守（等待下一调仓信号）', 64, 886);
+  }
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '17px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(`累计自动执行调仓 ${data.autoRebalCount} 次 · 最近执行 ${data.lastAutoDate} · 历史业绩不代表未来收益`, 64, 1020);
+
+  const link = document.createElement('a');
+  link.download = `dingying-report-${data.asOf}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('高清战报图已开始下载！');
+}
+
+window.renderLiveSvgChartV2 = renderLiveSvgChartV2;
+window.openAutoReportCard = openAutoReportCard;
+window.closeAutoReportCard = closeAutoReportCard;
+window.copyAutoReportText = copyAutoReportText;
+window.downloadAutoReportPng = downloadAutoReportPng;

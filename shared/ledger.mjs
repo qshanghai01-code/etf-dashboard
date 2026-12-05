@@ -68,23 +68,110 @@ export function validateLedger(input, { today = beijingDate(), maxEvents = 2000 
   return { ok: true, issues: [], ledger: { initialCapital: cents(input.initialCapital) / 100, startDate: input.startDate, events } };
 }
 
-// Shared by the browser and Worker. Unknown historical valuation is never
-// silently substituted into a precise time-weighted return.
+function normalizeDatePriceSeries(raw) {
+  if (!raw) return null;
+  const byDate = new Map();
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (Array.isArray(item) && isIsoDate(item[0]) && Number(item[1]) > 0) {
+        byDate.set(item[0], Number(item[1]));
+      } else if (item && isIsoDate(item.date) && Number(item.close) > 0) {
+        byDate.set(item.date, Number(item.close));
+      }
+    }
+  } else if (typeof raw === 'object') {
+    for (const [d, val] of Object.entries(raw)) {
+      const px = Number(val);
+      if (isIsoDate(d) && Number.isFinite(px) && px > 0) byDate.set(d, px);
+    }
+  }
+  if (!byDate.size) return null;
+  const arr = [...byDate.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([date, close]) => ({ date, close }));
+  return { byDate, arr };
+}
+
+function lookupPriceOnOrBefore(series, targetDate, maxGapDays = 25) {
+  if (!series || !series.arr.length || !isIsoDate(targetDate)) return null;
+  const exact = series.byDate.get(targetDate);
+  if (exact !== undefined) return exact;
+  const arr = series.arr;
+  let lo = 0, hi = arr.length - 1, found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid].date <= targetDate) {
+      found = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  if (found < 0) return null;
+  const gapDays = (Date.parse(targetDate + 'T00:00:00Z') - Date.parse(arr[found].date + 'T00:00:00Z')) / 86400000;
+  return gapDays >= 0 && gapDays <= maxGapDays ? arr[found].close : null;
+}
+
+// Shared by the browser and Worker.
+// Supports both legacy event-points mode and daily mark-to-market (daily-mtm) mode
+// when options.dailyCloseByCode is supplied, accurately valuing mid-holding cash flows
+// and aligning an optional HS300 benchmark curve.
 export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
   const checked = validateLedger(input, options);
   if (!checked.ok) return { valid: false, issues: checked.issues, hasTrades: false };
   const ledger = checked.ledger, events = ledger.events;
   const delayed = options.valuationMode === 'delayed';
   const allowDelayedQuotes = delayed && options.cutoffQuoted === true;
+  const asOf = options.asOf || beijingDate();
+
+  const dailyMap = new Map();
+  if (options.dailyCloseByCode && typeof options.dailyCloseByCode === 'object') {
+    for (const [code, raw] of Object.entries(options.dailyCloseByCode)) {
+      const norm = normalizeDatePriceSeries(raw);
+      if (norm) dailyMap.set(code, norm);
+    }
+  }
+  const hasDailySeries = dailyMap.size > 0;
+  const benchSeries = normalizeDatePriceSeries(options.benchmarkByDate);
+
   let cash = cents(ledger.initialCapital), netInvested = cash, units = ledger.initialCapital;
   let realizedPnl = 0, winCount = 0, uncertainFlow = false, lastKnownNav = 1;
   const positions = new Map(), closedTrades = [], points = [];
+
   const equityAtLastTrade = () => cash / 100 + [...positions.values()].reduce((sum, p) => sum + p.shares * p.lastPrice, 0);
-  if (events.length) points.push({ date: ledger.startDate, nav: 1, equity: ledger.initialCapital });
-  for (const ev of events) {
+
+  const resolvePriceAtDate = (code, date, isFinalAsOf) => {
+    if (isFinalAsOf) {
+      const q = Number(spotMap[code]);
+      if ((!delayed || allowDelayedQuotes) && Number.isFinite(q) && q > 0) return { price: q, verified: true };
+    }
+    if (hasDailySeries && (!delayed || date < asOf || allowDelayedQuotes)) {
+      const hist = lookupPriceOnOrBefore(dailyMap.get(code), date);
+      if (hist !== null) return { price: hist, verified: true };
+    }
+    return { price: null, verified: false };
+  };
+
+  const applyEvent = (ev, isFinalAsOf) => {
     if (ev.type === 'DEPOSIT' || ev.type === 'WITHDRAW') {
-      if ([...positions.values()].some(p => p.shares > 0)) uncertainFlow = true;
-      const equity = equityAtLastTrade(), nav = units > 0 ? equity / units : lastKnownNav;
+      const openList = [...positions.values()].filter(p => p.shares > 0);
+      let equity = cash / 100;
+      if (openList.length > 0) {
+        if (!hasDailySeries) {
+          uncertainFlow = true;
+          equity = equityAtLastTrade();
+        } else {
+          let allValued = true;
+          for (const p of openList) {
+            const res = resolvePriceAtDate(p.code, ev.date, isFinalAsOf);
+            if (!res.verified) { allValued = false; break; }
+            equity += p.shares * res.price;
+          }
+          if (!allValued) {
+            uncertainFlow = true;
+            equity = equityAtLastTrade();
+          }
+        }
+      }
+      const nav = units > 0 ? equity / units : lastKnownNav;
       if (!uncertainFlow && nav > 0) lastKnownNav = nav;
       const delta = (ev.type === 'DEPOSIT' ? 1 : -1) * cents(ev.amount);
       cash += delta;
@@ -93,60 +180,198 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
         units = Math.max(0, units + delta / 100 / (nav > 0 ? nav : 1));
         if (cash === 0 && ![...positions.values()].some(p => p.shares > 0)) units = 0;
       }
-    } else if (ev.type === 'BUY') {
+      return false;
+    }
+    if (ev.type === 'BUY') {
       const cost = cents(ev.price * ev.shares) + cents(ev.fee);
       cash -= cost;
       const p = positions.get(ev.code) || { code: ev.code, name: ev.name, shares: 0, costCents: 0, lastPrice: ev.price };
       p.shares += ev.shares; p.costCents += cost; p.lastPrice = ev.price;
       positions.set(ev.code, p);
-    } else {
-      const p = positions.get(ev.code), basis = p.costCents * ev.shares / p.shares;
-      const proceeds = cents(ev.price * ev.shares) - cents(ev.fee), pnl = (proceeds - basis) / 100;
-      cash += proceeds;
-      p.shares -= ev.shares; p.costCents -= basis; p.lastPrice = ev.price;
-      if (!p.shares) p.costCents = 0;
-      realizedPnl += pnl;
-      if (pnl > 0) winCount++;
-      closedTrades.push({ date: ev.date, code: ev.code, name: ev.name, sellPrice: ev.price, shares: ev.shares, proceeds: proceeds / 100, costBasis: basis / 100, pnl, retPct: basis > 0 ? pnl * 10000 / basis : 0, fullyClosed: p.shares === 0 });
+      return true;
     }
-    const equity = equityAtLastTrade();
-    if (!uncertainFlow) {
-      if (units > 0) lastKnownNav = equity / units;
-      points.push({ date: ev.date, nav: lastKnownNav, equity });
+    const p = positions.get(ev.code), basis = p.costCents * ev.shares / p.shares;
+    const proceeds = cents(ev.price * ev.shares) - cents(ev.fee), pnl = (proceeds - basis) / 100;
+    cash += proceeds;
+    p.shares -= ev.shares; p.costCents -= basis; p.lastPrice = ev.price;
+    if (!p.shares) p.costCents = 0;
+    realizedPnl += pnl;
+    if (pnl > 0) winCount++;
+    closedTrades.push({
+      date: ev.date, code: ev.code, name: ev.name, sellPrice: ev.price, shares: ev.shares,
+      proceeds: proceeds / 100, costBasis: basis / 100, pnl,
+      retPct: basis > 0 ? pnl * 10000 / basis : 0, fullyClosed: p.shares === 0
+    });
+    return true;
+  };
+
+  let benchBase = null;
+  const attachBenchNav = date => {
+    if (!benchSeries) return null;
+    const val = lookupPriceOnOrBefore(benchSeries, date);
+    if (val === null || val <= 0) return null;
+    if (benchBase === null) benchBase = val;
+    return benchBase > 0 ? val / benchBase : null;
+  };
+
+  if (!hasDailySeries) {
+    if (events.length) {
+      const b0 = attachBenchNav(ledger.startDate);
+      points.push({ date: ledger.startDate, nav: 1, equity: ledger.initialCapital, ...(b0 !== null ? { benchNav: b0 } : {}) });
     }
+    for (const ev of events) {
+      const isTrade = applyEvent(ev, ev.date === asOf);
+      const equity = equityAtLastTrade();
+      if (!uncertainFlow) {
+        if (units > 0) lastKnownNav = equity / units;
+        const bn = attachBenchNav(ev.date);
+        points.push({ date: ev.date, nav: lastKnownNav, equity, ...(bn !== null ? { benchNav: bn } : {}), ...(isTrade ? { hasTrade: true } : {}) });
+      }
+    }
+  } else {
+    const tradedCodes = new Set(events.filter(e => e.type === 'BUY' || e.type === 'SELL').map(e => e.code));
+    const dateSet = new Set();
+    if (events.length) {
+      dateSet.add(ledger.startDate);
+      for (const ev of events) dateSet.add(ev.date);
+      if (asOf >= ledger.startDate) dateSet.add(asOf);
+      for (const code of tradedCodes) {
+        const s = dailyMap.get(code);
+        if (!s) continue;
+        for (const bar of s.arr) {
+          if (bar.date >= ledger.startDate && bar.date <= asOf) dateSet.add(bar.date);
+        }
+      }
+      if (benchSeries) {
+        for (const bar of benchSeries.arr) {
+          if (bar.date >= ledger.startDate && bar.date <= asOf) dateSet.add(bar.date);
+        }
+      }
+    }
+    const timelineDates = [...dateSet].sort();
+    if (events.length && timelineDates.length === 1) {
+      const b0 = attachBenchNav(ledger.startDate);
+      points.push({ date: ledger.startDate, nav: 1, equity: ledger.initialCapital, ...(b0 !== null ? { benchNav: b0 } : {}) });
+    }
+    let evIdx = 0;
+    for (let i = 0; i < timelineDates.length; i++) {
+      const d = timelineDates[i];
+      const isFinalDay = d === asOf && i === timelineDates.length - 1;
+      let dayHadTrade = false;
+      while (evIdx < events.length && events[evIdx].date === d) {
+        const traded = applyEvent(events[evIdx++], isFinalDay);
+        if (traded) dayHadTrade = true;
+      }
+      if (!uncertainFlow && events.length) {
+        let dayMarket = 0;
+        for (const p of positions.values()) {
+          if (!p.shares) continue;
+          const res = resolvePriceAtDate(p.code, d, isFinalDay);
+          dayMarket += p.shares * (res.verified ? res.price : p.lastPrice);
+        }
+        const dayEquity = cash / 100 + dayMarket;
+        if (units > 0) lastKnownNav = dayEquity / units;
+        const bn = attachBenchNav(d);
+        points.push({
+          date: d,
+          nav: lastKnownNav,
+          equity: dayEquity,
+          ...(bn !== null ? { benchNav: bn } : {}),
+          ...(dayHadTrade ? { hasTrade: true } : {})
+        });
+      }
+    }
+    while (evIdx < events.length) applyEvent(events[evIdx++], false);
   }
+
   let marketValue = 0, openCostTotal = 0;
   const missingPrices = [], openPositions = [];
+  let usedCloseFallback = false;
   for (const p of positions.values()) {
     if (!p.shares) continue;
     const quote = Number(spotMap[p.code]);
-    const quoted = (!delayed || allowDelayedQuotes) && Number.isFinite(quote) && quote > 0;
+    const liveQuoted = (!delayed || allowDelayedQuotes) && Number.isFinite(quote) && quote > 0;
+    const histClose = (!liveQuoted && !delayed && hasDailySeries) ? lookupPriceOnOrBefore(dailyMap.get(p.code), asOf) : null;
+    const quoted = liveQuoted || histClose !== null;
     if (!quoted) missingPrices.push(p.code);
-    const price = quoted ? quote : p.lastPrice, market = price * p.shares, cost = p.costCents / 100;
+    if (!liveQuoted && histClose !== null) usedCloseFallback = true;
+    const price = liveQuoted ? quote : (histClose !== null ? histClose : p.lastPrice);
+    const market = price * p.shares, cost = p.costCents / 100;
     marketValue += market; openCostTotal += cost;
     const hideDelayedDetail = delayed && !quoted;
-    openPositions.push({ code: p.code, name: p.name, shares: p.shares, avgCost: cost / p.shares, curPrice: hideDelayedDetail ? null : price, marketValue: hideDelayedDetail ? null : market, unrealizedPnl: hideDelayedDetail ? null : market - cost, unrealizedPct: hideDelayedDetail ? null : (market / cost - 1) * 100, estimated: !quoted });
+    openPositions.push({
+      code: p.code, name: p.name, shares: p.shares, avgCost: cost / p.shares,
+      curPrice: hideDelayedDetail ? null : price,
+      marketValue: hideDelayedDetail ? null : market,
+      unrealizedPnl: hideDelayedDetail ? null : market - cost,
+      unrealizedPct: hideDelayedDetail ? null : (market / cost - 1) * 100,
+      estimated: !quoted,
+      pricedByClose: !liveQuoted && histClose !== null
+    });
   }
+
   const valuationBlocked = delayed && openPositions.length > 0 && (!allowDelayedQuotes || missingPrices.length > 0);
   const totalEquity = valuationBlocked ? null : cash / 100 + marketValue;
   const totalPnl = totalEquity === null ? null : totalEquity - netInvested / 100;
   const returnAvailable = !uncertainFlow && !valuationBlocked;
   const liveNav = returnAvailable ? (units > 0 ? totalEquity / units : lastKnownNav) : null;
-  if (returnAvailable && events.length) points.push({ date: options.asOf || beijingDate(), nav: liveNav, equity: totalEquity });
+
+  if (returnAvailable && events.length) {
+    if (!hasDailySeries) {
+      const bn = attachBenchNav(asOf);
+      points.push({ date: asOf, nav: liveNav, equity: totalEquity, ...(bn !== null ? { benchNav: bn } : {}) });
+    } else if (points.length) {
+      const lastPt = points[points.length - 1];
+      if (lastPt.date === asOf) {
+        lastPt.nav = liveNav;
+        lastPt.equity = totalEquity;
+      } else {
+        const bn = attachBenchNav(asOf);
+        points.push({ date: asOf, nav: liveNav, equity: totalEquity, ...(bn !== null ? { benchNav: bn } : {}) });
+      }
+    }
+  }
+
   let peak = 0, maxDD = 0;
-  if (returnAvailable) for (const p of points) { peak = Math.max(peak, p.nav); if (peak > 0) maxDD = Math.max(maxDD, (peak - p.nav) / peak); }
-  const returnUnavailableReason = valuationBlocked ? '公开流水延迟七天，缺少同一截止日的持仓估值，不计算当前收益。' : uncertainFlow ? '持仓期间发生出入金，缺少资金变动时估值，暂不计算净值收益率。' : '';
+  if (returnAvailable) {
+    for (const p of points) {
+      peak = Math.max(peak, p.nav);
+      if (peak > 0) maxDD = Math.max(maxDD, (peak - p.nav) / peak);
+    }
+  }
+
+  const liveTwrPct = returnAvailable ? (liveNav - 1) * 100 : null;
+  const lastBenchPt = returnAvailable && points.length ? [...points].reverse().find(p => typeof p.benchNav === 'number' && Number.isFinite(p.benchNav)) : null;
+  const benchmarkReturnPct = lastBenchPt ? (lastBenchPt.benchNav - 1) * 100 : null;
+  const excessReturnPct = (liveTwrPct !== null && benchmarkReturnPct !== null) ? (liveTwrPct - benchmarkReturnPct) : null;
+
+  const returnUnavailableReason = valuationBlocked
+    ? '公开流水延迟七天，缺少同一截止日的持仓估值，不计算当前收益。'
+    : uncertainFlow
+      ? '持仓期间发生出入金，缺少资金变动时估值，暂不计算净值收益率。'
+      : '';
+
   return {
     valid: true, issues: [], hasTrades: events.some(ev => ev.type === 'BUY' || ev.type === 'SELL'),
     initialCapital: ledger.initialCapital, netInvested: netInvested / 100, cash: cash / 100,
     marketValue: valuationBlocked ? null : marketValue, totalEquity, totalPnl, realizedPnl,
     unrealizedPnl: valuationBlocked ? null : marketValue - openCostTotal,
-    liveTwrPct: returnAvailable ? (liveNav - 1) * 100 : null,
+    liveTwrPct,
+    benchmarkReturnPct,
+    excessReturnPct,
     simpleRoiPct: totalPnl !== null && netInvested > 0 ? totalPnl / (netInvested / 100) * 100 : null,
-    liveNav, maxDDPct: returnAvailable ? maxDD * 100 : null, drawdownMethod: 'event-points',
-    closedCount: closedTrades.length, winCount, winRatePct: closedTrades.length ? winCount / closedTrades.length * 100 : null,
-    openPositions, closedTrades, navPoints: returnAvailable ? points : [], eventsCount: events.length,
-    returnAvailable, returnUnavailableReason, valuationBlocked, estimated: missingPrices.length > 0 && !delayed,
-    missingPrices, asOf: options.asOf || beijingDate(), valuationMode: delayed ? 'delayed' : missingPrices.length ? 'last-trade-fallback' : 'quoted'
+    liveNav,
+    maxDDPct: returnAvailable ? maxDD * 100 : null,
+    drawdownMethod: hasDailySeries ? 'daily-mtm' : 'event-points',
+    closedCount: closedTrades.length, winCount,
+    winRatePct: closedTrades.length ? winCount / closedTrades.length * 100 : null,
+    openPositions, closedTrades,
+    navPoints: returnAvailable ? points : [],
+    eventsCount: events.length,
+    returnAvailable, returnUnavailableReason, valuationBlocked,
+    estimated: missingPrices.length > 0 && !delayed,
+    usedCloseFallback,
+    missingPrices, asOf,
+    valuationMode: delayed ? 'delayed' : missingPrices.length ? 'last-trade-fallback' : (usedCloseFallback ? 'daily-close' : 'quoted')
   };
 }

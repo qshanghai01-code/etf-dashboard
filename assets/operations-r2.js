@@ -13,6 +13,39 @@ let cloudLedgerLastState = '待同步';
 let cloudLedgerInitialized = null; // null=加载中, false=新VIP待填初始资金, true=已建账自动运行
 let cloudAutoMeta = { autoFollow: true, strategyPreset: 'auto', lastAutoRebalDate: '', latestRebalanceDay: '' };
 
+let cloudLedgerValuationSeries = null;
+let publicLedgerValuationSeries = null;
+
+function mergeClientMarketBarsIntoSeries(series) {
+  const dailyCloseByCode = {};
+  if (series?.dailyCloseByCode) {
+    for (const [code, map] of Object.entries(series.dailyCloseByCode)) {
+      dailyCloseByCode[code] = { ...map };
+    }
+  }
+  const hs300ByDate = series?.hs300ByDate ? { ...series.hs300ByDate } : {};
+  // Supplement with already-loaded client daily bars if available
+  if (typeof latestMarketBars === 'object' && latestMarketBars) {
+    for (const [code, bars] of Object.entries(latestMarketBars)) {
+      if (!Array.isArray(bars) || !bars.length) continue;
+      if (!dailyCloseByCode[code]) dailyCloseByCode[code] = {};
+      for (const b of bars) {
+        if (b?.date && Number(b.close) > 0 && !dailyCloseByCode[code][b.date]) {
+          dailyCloseByCode[code][b.date] = Number(b.close);
+        }
+      }
+    }
+  }
+  if (!Object.keys(dailyCloseByCode).length && !Object.keys(hs300ByDate).length) return null;
+  return { dailyCloseByCode, hs300ByDate };
+}
+
+window.getMyLedgerValuationSeries = () => mergeClientMarketBarsIntoSeries(cloudLedgerValuationSeries);
+window.setPublicLedgerValuationSeries = series => { publicLedgerValuationSeries = series || null; };
+window.getPublicLedgerValuationSeries = delayed => delayed
+  ? (publicLedgerValuationSeries || null)
+  : mergeClientMarketBarsIntoSeries(publicLedgerValuationSeries);
+
 function cloudMetaKey() {
   return getMyLedgerKey() + '_cloud_ver';
 }
@@ -44,6 +77,7 @@ async function syncMyCloudLedger(silent = true) {
   const owner = getMyLedgerKey();
   if (cloudLedgerOwner !== owner) {
     cloudLedgerOwner = owner;
+    cloudLedgerValuationSeries = null;
     cloudLedgerVersion = getSavedCloudVersion();
     cloudLedgerInitialized = null;
   }
@@ -59,6 +93,7 @@ async function syncMyCloudLedger(silent = true) {
       lastAutoRebalDate: res?.lastAutoRebalDate || '',
       latestRebalanceDay: res?.latestRebalanceDay || ''
     };
+    if (res?.valuationSeries) cloudLedgerValuationSeries = res.valuationSeries;
 
     const remoteLedger = res?.ledger;
     const remoteVer = Number.isSafeInteger(Number(res?.updatedAt)) ? Number(res.updatedAt) : null;
@@ -74,6 +109,7 @@ async function syncMyCloudLedger(silent = true) {
         renderMyLiveDashboard();
       } else {
         cloudLedgerInitialized = false;
+        cloudLedgerValuationSeries = null;
         setSavedCloudVersion(null);
         updateCloudLedgerBadge('待首次设置初始资金');
         renderMyLiveDashboard();
@@ -152,6 +188,7 @@ async function initMyAutoLedger(forceReset = false, overrideCap = null, override
       method: 'POST',
       body: JSON.stringify({ initialCapital: capVal, strategyPreset: presetVal, forceReset })
     });
+    if (res?.valuationSeries) cloudLedgerValuationSeries = res.valuationSeries;
     const owner = getMyLedgerKey();
     cloudLedgerOwner = owner;
     cloudLedgerInitialized = true;
@@ -226,6 +263,7 @@ async function submitMyCashFlow() {
       method: 'POST',
       body: JSON.stringify({ type, amount, note })
     });
+    if (res?.valuationSeries) cloudLedgerValuationSeries = res.valuationSeries;
     const owner = getMyLedgerKey();
     safeStorageSet(owner, JSON.stringify(res.ledger));
     setSavedCloudVersion(Number(res.updatedAt));
