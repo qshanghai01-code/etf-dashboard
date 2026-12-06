@@ -256,3 +256,136 @@ button:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
   color: #f59e0b;
   font-weight: 700;
 }
+
+/* Auto-pilot wealth compounding pulse & live breathing indicator */
+@keyframes dingyingPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.86); }
+}
+.pulse-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+  margin-right: 6px;
+  vertical-align: middle;
+  animation: dingyingPulse 2.2s ease-in-out infinite;
+}
+.wealth-pulse-card {
+  background: linear-gradient(125deg, rgba(16, 185, 129, 0.11) 0%, rgba(56, 189, 248, 0.08) 55%, rgba(15, 23, 42, 0.65) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  border-radius: 14px;
+  padding: 15px 17px;
+  margin-bottom: 14px;
+}
+.wealth-pulse-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.wealth-pulse-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.wealth-pulse-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #a7f3d0;
+  letter-spacing: 0.2px;
+}
+.wealth-pulse-num {
+  font-size: 26px;
+  font-weight: 850;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+}
+.wealth-pulse-countdown {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+.wealth-pulse-countdown strong {
+  color: #e2e8f0;
+}
+.snowball-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-bottom: 10px;
+}
+.capital-work-bar {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 6px 0;
+}
+.capital-seg-attack { background: linear-gradient(90deg, #3b82f6, #38bdf8); }
+.capital-seg-bond { background: linear-gradient(90deg, #10b981, #34d399); }
+.capital-seg-cash { background: rgba(148, 163, 184, 0.45); }
+.capital-work-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.public-running-card {
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  background: linear-gradient(120deg, rgba(16, 185, 129, 0.09), rgba(15, 23, 42, 0.55));
+  border-radius: 14px;
+  padding: 18px 20px;
+  text-align: left;
+}
+.public-running-card h4 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #e8edf5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.public-running-card p {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.75;
+}
+.public-running-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.public-running-meta span {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+@media (max-width: 768px) {
+  .wealth-pulse-num { font-size: 22px; }
+  .wealth-pulse-countdown { width: 100%; }
+}

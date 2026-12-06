@@ -86,7 +86,26 @@ function renderPublicOverviewV2() {
     + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
     + metricCard('卖出记录盈利占比', m.closedCount ? formatPct(m.winRatePct, false) : '待卖出记录', m.closedCount ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；小样本不代表稳定性` : '没有卖出样本，不计算胜率', { small: !m.closedCount })
     + metricCard(delayed ? '公示截止日' : (m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '记账采样点回撤'), delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '游客及非 VIP 延迟 7 天公示；VIP 实时可见' : (m.drawdownMethod === 'daily-mtm' ? `超额收益 ${formatPct(m.excessReturnPct)}` : '非逐日最大回撤，不能代替完整风险指标'), { small: delayed });
-  if (!m.hasTrades) chart.innerHTML = `<div class="empty-live"><strong>${delayed ? '暂无已满七天公示期的成交记录' : '暂无公开实盘成交记录'}</strong><p>${delayed ? '近期成交仍在七天公示延迟保护期内，到期后自动按截止日收盘价展示净值与收益；开通 VIP 会员可实时查看最新持仓与交易记录。' : '系统将在每周调仓日收盘后自动按最佳决策完成建仓与调仓。'}</p></div>`;
+  if (!m.hasTrades) {
+    const pendingRecent = delayed && publicLedgerVisibility?.hasPendingRecentTrades === true;
+    const startD = publicLedgerVisibility?.ledgerStartDate || ledger.startDate || '';
+    const unlockD = publicLedgerVisibility?.nextPublicUnlockDate || '';
+    const batches = Number(publicLedgerVisibility?.totalAutoBatches) || 0;
+    const nextAuto = computeNextAutoRebalanceInfo();
+    if (pendingRecent) {
+      chart.innerHTML = `<div class="public-running-card">
+        <h4><span class="pulse-dot" aria-hidden="true"></span>云端全自动实盘引擎已建仓运行中 <span class="pill pill-ok">7 日防跟单保护期</span></h4>
+        <p>公开示范账本已于 <strong>${escapeHtml(startD || '近期')}</strong> 启动全自动量化跟单并完成实盘建仓（累计自动执行 ${batches || 1} 个调仓批次）。为保护 VIP 会员实时信号权益，近 7 个自然日内的最新持仓与成交明细处于延迟锁定期，到期后自动按截止日收盘价公示真实净值曲线。</p>
+        <div class="public-running-meta">
+          <span>首期公开解锁日：<strong>${escapeHtml(unlockD || '满 7 天自动解锁')}</strong></span>
+          <span>下次自动调仓：<strong>${escapeHtml(nextAuto.date)}（${escapeHtml(nextAuto.weekdayLabel)}）15:15</strong></span>
+          <span>VIP 会员权限：<strong>登录后立即可看实时持仓与逐日净值</strong></span>
+        </div>
+      </div>`;
+    } else {
+      chart.innerHTML = `<div class="empty-live"><strong>${delayed ? '暂无已满七天公示期的成交记录' : '暂无公开实盘成交记录'}</strong><p>${delayed ? '近期成交仍在七天公示延迟保护期内，到期后自动按截止日收盘价展示净值与收益；开通 VIP 会员可实时查看最新持仓与交易记录。' : '系统将在每周调仓日收盘后自动按最佳决策完成建仓与调仓。'}</p></div>`;
+    }
+  }
   else if (!m.returnAvailable) chart.innerHTML = `<div class="valuation-note"><span class="status-dot"></span><div><strong>先保持统计口径一致</strong><p>${escapeHtml(m.returnUnavailableReason)}</p></div></div>`;
   else {
     const pubDaily = m.drawdownMethod === 'daily-mtm';
@@ -120,6 +139,101 @@ function renderPublicOverviewV2() {
   }
 }
 
+function computeNextAutoRebalanceInfo(nowDate = new Date()) {
+  const cal = window.DingyingCalendar;
+  const names = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const today = window.DingyingLedger?.beijingDate ? window.DingyingLedger.beijingDate(nowDate) : new Date().toISOString().slice(0, 10);
+  if (!cal?.weekLastTradingDay || !cal?.nextTradingDayAfter || !cal?.getBeijingMinutes) {
+    return { date: '本周最后交易日', weekdayLabel: '周五', daysAway: null, text: '本周最后交易日 15:15' };
+  }
+  const mins = cal.getBeijingMinutes(nowDate);
+  let target = cal.weekLastTradingDay(today);
+  if (!target || target < today || (target === today && mins >= 15 * 60 + 15)) {
+    const nextTd = cal.nextTradingDayAfter(target && target >= today ? target : today);
+    target = cal.weekLastTradingDay(nextTd) || nextTd;
+  }
+  const daysAway = Math.max(0, Math.round((Date.parse(target + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000));
+  const wd = cal.isoWeekday ? cal.isoWeekday(target) : 5;
+  const weekdayLabel = names[wd] || '交易日';
+  const countdownText = daysAway === 0
+    ? (mins < 15 * 60 + 15 ? '今日 15:15 收盘自动执行' : '今日已执行')
+    : `距今 ${daysAway} 天`;
+  return { date: target, weekdayLabel, daysAway, countdownText, text: `${target}（${weekdayLabel}）15:15` };
+}
+
+function computeLatestDayPulse(m) {
+  if (!m?.returnAvailable || !Array.isArray(m.navPoints) || m.navPoints.length < 2) return null;
+  const last = m.navPoints[m.navPoints.length - 1];
+  const prev = m.navPoints[m.navPoints.length - 2];
+  if (!isNumber(last?.nav) || !isNumber(prev?.nav) || prev.nav <= 0 || !isNumber(prev?.equity)) return null;
+  const dayPct = (last.nav / prev.nav - 1) * 100;
+  // Pure investment P&L on the latest day, immune to same-day deposits/withdrawals
+  const dayPnl = prev.equity * (last.nav / prev.nav - 1);
+  return { date: last.date, prevDate: prev.date, dayPct, dayPnl };
+}
+
+function renderWealthCompoundingPulse(ledger, m) {
+  const box = byId('myWealthPulse');
+  if (!box) return;
+  if (!m || !m.valid || !m.hasTrades) {
+    box.innerHTML = '';
+    return;
+  }
+  const totalEq = isNumber(m.totalEquity) && m.totalEquity > 0 ? m.totalEquity : 0;
+  let attackVal = 0, bondVal = 0;
+  for (const p of (m.openPositions || [])) {
+    const mv = isNumber(p.marketValue) ? p.marketValue : 0;
+    if (p.code === '511010') bondVal += mv;
+    else attackVal += mv;
+  }
+  const cashVal = Math.max(0, Number(m.cash) || 0);
+  const attackPct = totalEq > 0 ? Math.min(100, (attackVal / totalEq) * 100) : 0;
+  const bondPct = totalEq > 0 ? Math.min(100 - attackPct, (bondVal / totalEq) * 100) : 0;
+  const cashPct = Math.max(0, 100 - attackPct - bondPct);
+
+  const dayPulse = computeLatestDayPulse(m);
+  const phase = window.DingyingCalendar?.getMarketPhaseInfo ? window.DingyingCalendar.getMarketPhaseInfo() : null;
+  const pulseLabel = phase?.isTradingSession
+    ? '盘中实时自动生钱（较上一收盘）'
+    : (dayPulse ? `最新交易日自动生钱（${dayPulse.date} 收盘）` : '累计自动复利收益');
+  const heroMoney = dayPulse ? signedMoneyText(dayPulse.dayPnl) : signedMoneyText(m.totalPnl);
+  const heroTone = dayPulse ? directionClass(dayPulse.dayPnl) : directionClass(m.totalPnl);
+  const heroPct = dayPulse ? formatPct(dayPulse.dayPct) : (m.returnAvailable ? formatPct(m.liveTwrPct) : '—');
+
+  const nextAuto = computeNextAutoRebalanceInfo();
+  const lastRebal = (typeof cloudAutoMeta === 'object' && cloudAutoMeta?.lastAutoRebalDate) ? cloudAutoMeta.lastAutoRebalDate : ledger.startDate;
+  const snowballText = isNumber(m.totalPnl) && m.totalPnl > 1
+    ? `复利滚雪球生效中：净投入 <strong>${moneyText(m.netInvested)}</strong> → 当前滚存本金 <strong>${moneyText(totalEq)}</strong>，已赚取的 <strong class="up">${signedMoneyText(m.totalPnl)}</strong> 利润正自动并入下期仓位利滚利`
+    : `复利引擎已就绪：当前滚存基数 <strong>${moneyText(totalEq)}</strong>（净投入 ${moneyText(m.netInvested)}），每次盈利将自动并入下期本金滚存`;
+
+  const bondNote = bondPct > 0.5 ? ` · 国债避险生息 ${bondPct.toFixed(1)}%` : '';
+  box.innerHTML = `<div class="wealth-pulse-card">
+    <div class="wealth-pulse-top">
+      <div class="wealth-pulse-hero">
+        <span class="wealth-pulse-label"><span class="pulse-dot" aria-hidden="true"></span>${escapeHtml(pulseLabel)}</span>
+        <div class="wealth-pulse-num ${heroTone}">${escapeHtml(heroMoney)} <small style="font-size:14px;font-weight:700;opacity:.9;">(${escapeHtml(heroPct)})</small></div>
+      </div>
+      <div class="wealth-pulse-countdown">
+        <div>云端 7×24 全自动巡航 · 最近核对 <strong>${escapeHtml(lastRebal || '已建仓')}</strong></div>
+        <div>下次自动调仓：<strong>${escapeHtml(nextAuto.text)}</strong>（${escapeHtml(nextAuto.countdownText || '自动执行')}）</div>
+      </div>
+    </div>
+    <div class="snowball-banner">
+      <span><i class="fa-solid fa-seedling" style="color:#34d399;margin-right:6px;" aria-hidden="true"></i>${snowballText}</span>
+    </div>
+    <div class="capital-work-bar" aria-label="当前资金工作分配">
+      ${attackPct > 0 ? `<div class="capital-seg-attack" style="width:${attackPct.toFixed(1)}%" title="趋势进攻仓 ${attackPct.toFixed(1)}%"></div>` : ''}
+      ${bondPct > 0 ? `<div class="capital-seg-bond" style="width:${bondPct.toFixed(1)}%" title="国债避险生息仓 ${bondPct.toFixed(1)}%"></div>` : ''}
+      ${cashPct > 0 ? `<div class="capital-seg-cash" style="width:${cashPct.toFixed(1)}%" title="待复利投入现金 ${cashPct.toFixed(1)}%"></div>` : ''}
+    </div>
+    <div class="capital-work-legend">
+      <span><span class="dot" style="background:#38bdf8;width:8px;height:8px;margin-right:4px;"></span>趋势进攻仓 ${attackPct.toFixed(1)}%（${moneyText(attackVal)}）</span>
+      <span><span class="dot" style="background:#34d399;width:8px;height:8px;margin-right:4px;"></span>国债避险生息 ${bondPct.toFixed(1)}%（${moneyText(bondVal)}）</span>
+      <span><span class="dot" style="background:#94a3b8;width:8px;height:8px;margin-right:4px;"></span>待复利零钱 ${cashPct.toFixed(1)}%（${moneyText(cashVal)}）${escapeHtml(bondNote ? '' : '')}</span>
+    </div>
+  </div>`;
+}
+
 function renderPersonalLedgerV2() {
   ensureLedgerViewOwner();
   const kpis = byId('myLiveKpis'), list = byId('myLiveChartAndList');
@@ -135,6 +249,7 @@ function renderPersonalLedgerV2() {
     if (onboarding) onboarding.style.display = 'block';
     if (autoBar) autoBar.style.display = 'none';
     if (cashBtn) cashBtn.style.display = 'none';
+    if (byId('myWealthPulse')) byId('myWealthPulse').innerHTML = '';
     kpis.innerHTML = '';
     list.innerHTML = '<div class="empty-live"><strong>尚未开启全自动账本</strong><p>在上方填写您的初始资金并点击「确认初始资金并开启全自动交易」，系统即刻按决策百分比自动建仓，之后每周调仓日全自动复利运行。</p></div>';
     return;
@@ -151,6 +266,7 @@ function renderPersonalLedgerV2() {
     benchmarkByDate: mySeries.hs300ByDate
   } : {});
   window.__lastMyLedgerMetrics = { ledger, metrics: m };
+  renderWealthCompoundingPulse(ledger, m);
 
   const initCapVal = Number(ledger?.initialCapital) || 100000;
   if (byId('myLedgerInitCapText')) byId('myLedgerInitCapText').textContent = moneyText(initCapVal);
@@ -339,12 +455,23 @@ function invalidateDecision(message = '参考已失效，请重新生成。', ty
   renderPlanSummary(null, message);
   return decisionRequestId;
 }
-function queueDecisionV2() {
-  const id = invalidateDecision('正在核对参数，旧参考已失效。');
-  if (!hasVipAccess()) return;
+function queueDecisionV2(opts = {}) {
+  const silent = !!(opts && typeof opts === 'object' && opts.silent);
+  if (!hasVipAccess()) { invalidateDecision('正在核对参数，旧参考已失效。'); return; }
   if (preferencesNeedReview) { updateActiveEngineNotice(); invalidateDecision('计划设置已恢复，请核对后点击“已核对当前参数”。', 'warn'); return; }
   saveUserTradingState(); updateActiveEngineNotice();
   const values = planInputs(), signature = JSON.stringify(values), identity = getUserStateKey();
+  // 静默刷新：已有未过期且参数签名一致的决策时，保留现有卡片不闪白清空；
+  // 仅作废旧的请求序号（让已在途的旧请求自行丢弃），不碰旧参考本身。
+  const preserveExisting = silent && !!latestDecisionSummary
+    && Number.isFinite(latestDecisionSummary.expiresAt) && latestDecisionSummary.expiresAt > Date.now()
+    && latestDecisionSummary.inputSignature === signature;
+  const id = preserveExisting ? ++decisionRequestId : invalidateDecision('正在核对参数，旧参考已失效。');
+  if (preserveExisting) {
+    clearTimeout(decisionRefreshTimer);
+    if (decisionController) decisionController.abort();
+    decisionController = null;
+  }
   const selected = byId('curHold');
   byId('stripHold').textContent = values.positionDetails
     ? (values.positionDetails.positions.map(p => p.code).join('+') || '账本空仓')
@@ -363,10 +490,13 @@ function queueDecisionV2() {
       latestDecisionSummary.inputSignature = signature;
     } catch (e) {
       if (id !== decisionRequestId) return;
+      const authFailed = e.status === 401 || e.status === 403;
+      // 静默刷新失败且旧参考仍有效时不清空，继续展示旧参考
+      if (!authFailed && preserveExisting && latestDecisionSummary && latestDecisionSummary.expiresAt > Date.now()) return;
       invalidateDecision(e.name === 'TimeoutError' ? '服务器响应超时，请重试。' : `暂不能生成参考：${e.message}`, 'warn');
-      if (e.status === 401 || e.status === 403) { setCurrentUser(null); decodedVipPayload = null; if (e.status === 401) setSessionToken(null); refreshEntireApp(); switchTab('account'); }
+      if (authFailed) { setCurrentUser(null); decodedVipPayload = null; if (e.status === 401) setSessionToken(null); refreshEntireApp(); switchTab('account'); }
     }
-  }, 180);
+  }, silent ? 30 : 120);
 }
 function renderDecisionStatus(decision) {
   renderPlanSummary(decision);
@@ -469,14 +599,15 @@ async function fetchMarketDataV2(silent = false) {
     const modeHint = context.signalKind === 'weekly-close-confirmed'
       ? '本周最后交易日收盘数据已定格，可结合实际账户核对计划。'
       : '盘中数据仅作实时观察，如需周五换仓建议 14:45–14:56 终审。';
-    setStatus(`<strong>所需行情已核对</strong> · ${escapeHtml(liveSpotStamp)}（北京时间）<br>${escapeHtml([...sources].join(' / '))}${usedServerFeed ? '（云端聚合加速）' : ''} · ${autoNote} · 所需 ${activeCodes.length}/${activeCodes.length} 只齐全。${modeHint}`, 'ok');
+    const statusHead = silent ? '行情已自动同步' : '所需行情已核对';
+    setStatus(`<strong>${statusHead}</strong> · ${escapeHtml(liveSpotStamp)}（北京时间）<br>${escapeHtml([...sources].join(' / '))}${usedServerFeed ? '（云端聚合加速）' : ''} · ${autoNote} · 所需 ${activeCodes.length}/${activeCodes.length} 只齐全。${modeHint}`, 'ok');
     renderMyLiveDashboard();
     renderPublicLiveOverview();
     if (typeof renderLedgerTradeAssist === 'function') {
       renderLedgerTradeAssist('my', false);
       renderLedgerTradeAssist('pub', false);
     }
-    recalc();
+    recalc({ silent: keepExisting });
   } catch (e) {
     if (requestId !== marketRequestId || identity !== getUserStateKey()) return;
     if (!keepExisting) {
@@ -487,6 +618,9 @@ async function fetchMarketDataV2(silent = false) {
       setStatus(`<strong>本轮未生成参考</strong><br>${escapeHtml(e.message)} 旧参考已失效，可稍后重试。`, 'warn');
       renderMyLiveDashboard(); renderPublicLiveOverview();
       if (!silent) showToast('行情未通过核对，未生成新参考。', true);
+    } else {
+      // 静默续刷失败：保留上一轮已核对行情与参考，仅提示本次同步未成功
+      setStatus(`<strong>自动同步未成功，仍显示上一轮已核对行情</strong><br>${escapeHtml(e.message)} 可稍后手动刷新重试。`, 'warn');
     }
   } finally {
     if (requestId === marketRequestId) {
@@ -531,18 +665,20 @@ function updateStrategyNoticeV2() {
   if (!catalog || !byId('stratMode')) return;
   const preset = catalog.resolvePreset(byId('stratMode').value, byId('poolType').value);
   if (byId('strategyPreset')) byId('strategyPreset').value = preset.id;
+  const summary = currentBacktestSummary();
+  const bestKey = summary?.bestKey && catalog.VARIANT_LABELS[summary.bestKey] ? summary.bestKey : 'v4v';
+  const bestLabel = catalog.VARIANT_LABELS[bestKey] || '风控版';
   if (byId('presetDescription')) {
     byId('presetDescription').textContent = preset.id === 'auto'
-      ? '智能自动模式：账户资产 ≥ 3.5 万自动选用收益最高且回撤最小的风控版（G6 + 20% 波动目标）；不足 3.5 万自动切换单只满仓的标准版。'
+      ? `智能自动模式：动态跟随当前历史累计收益排名第 1 的冠军策略（当前为「${bestLabel}」），小资金自动适配单持仓满仓。`
       : preset.id === 'v4m'
         ? '在常用候选池增加医药 ETF。不代表只买医药，也不保证收益增强。'
         : preset.detail + '。切换方案不会改动你的成交记录。';
   }
-  const summary = currentBacktestSummary();
-  const history = summary ? `已发布历史区间：${summary.startDate} — ${summary.endDate}；区间最高总收益版本：${catalog.VARIANT_LABELS[summary.bestKey] || '待核对'}。` : '历史摘要尚未就绪，不显示固定收益数字。';
+  const history = summary ? `已发布历史区间：${summary.startDate} — ${summary.endDate}；区间最高总收益版本：${bestLabel}。` : '历史摘要尚未就绪，不显示固定收益数字。';
   byId('activeEngineNotice').innerHTML = `<strong>当前方案：${escapeHtml(preset.label)}</strong><span class="engine-detail">${escapeHtml(preset.detail)}</span><small>${escapeHtml(history)}</small>`;
   const notice = byId('strategyVersionNotice');
-  if (notice) notice.innerHTML = `<strong>推荐方案：智能自动 / 风控版（v4v · G6）</strong> · 兼顾最高长期复利与最低回撤（可选标准版或医药增强版）。<br>${summary ? `历史数据：${escapeHtml(summary.systemVersion)} · ${escapeHtml(summary.startDate)} 至 ${escapeHtml(summary.endDate)} · ${summary.points} 个净值点。${summary.methodology ? `<br>${escapeHtml(summary.methodology)}` : ''}` : '历史数据待核对。'}<br><small>系统每个交易日 15:15 收盘后自动同步最新历史模拟曲线，历史数据不代表实盘或未来表现。</small>`;
+  if (notice) notice.innerHTML = `<strong>推荐方案：智能自动（当前冠军：${escapeHtml(bestLabel)} · ${escapeHtml(bestKey)}）</strong> · 兼顾高复利收益与低回撤防守（亦可手动切换标准版、风控版或医药增强版）。<br>${summary ? `历史数据：${escapeHtml(summary.systemVersion)} · ${escapeHtml(summary.startDate)} 至 ${escapeHtml(summary.endDate)} · ${summary.points} 个净值点。${summary.methodology ? `<br>${escapeHtml(summary.methodology)}` : ''}` : '历史数据待核对。'}<br><small>系统每个交易日 15:15 收盘后自动同步最新历史模拟曲线，历史数据不代表实盘或未来表现。</small>`;
 }
 
 let backtestSyncInFlight = false;
@@ -724,7 +860,7 @@ function setupAccessibleUi() {
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
+    if (document.hidden) { lastHiddenAt = Date.now(); return; }
     expirePlanIfNeeded();
     if (!hasVipAccess()) loadPublicBacktestSummaryTeaser();
     else {
@@ -740,6 +876,18 @@ function setupAccessibleUi() {
   });
 }
 function expirePlanIfNeeded() {
+  if (hasVipAccess() && latestDecisionSummary && !document.hidden && !marketFetchInFlight) {
+    const msLeft = latestDecisionSummary.expiresAt - Date.now();
+    if (msLeft > 0 && msLeft <= 45000) {
+      // 到期前 45 秒静默续刷，旧参考在续刷完成前继续展示
+      fetchMarketDataV2(true);
+    } else if (msLeft <= 0 && !preferencesNeedReview) {
+      // 已到期且无需确认参数：立即尝试自动恢复
+      maybeAutoRefreshPrices(true);
+    }
+  }
+  // 静默续刷进行中时不清空旧参考，等续刷结果决定
+  if (marketFetchInFlight) return;
   if (latestDecisionSummary && (!hasVipAccess() || latestDecisionSummary.expiresAt <= Date.now())) invalidateDecision('参考已过期，请刷新行情后重新生成。', 'warn');
   const user = getCurrentUser();
   if (user && user.role !== 'admin' && user.isVip === true && !hasVipAccess(user)) {
@@ -975,6 +1123,14 @@ function renderLedgerTradeAssist(prefix, autoFillIfEmpty = false) {
 // =========================================================================
 let lastMarketAutoFetchedAt = 0;
 let autoRefreshLoopStarted = false;
+let lastHiddenAt = 0;
+let lastSessionNode = null;
+
+// 北京时间当天分钟数（用于检测是否跨过 09:30 开盘 / 15:00 收盘）
+function beijingMinutesOfDay(nowMs) {
+  const shifted = new Date(nowMs + (480 + new Date().getTimezoneOffset()) * 60000);
+  return shifted.getUTCHours() * 60 + shifted.getUTCMinutes();
+}
 
 function maybeAutoRefreshPrices(onResume = false) {
   if (document.hidden || window.DINGYING_CONFIG?.preview || marketFetchInFlight) return;
@@ -994,6 +1150,32 @@ function maybeAutoRefreshPrices(onResume = false) {
       }
       return;
     }
+    // 决策缺失或距到期 ≤ 45 秒：自动补刷（20 秒冷却）
+    const msToExpiry = latestDecisionSummary ? latestDecisionSummary.expiresAt - now : 0;
+    if ((!latestDecisionSummary || msToExpiry <= 45 * 1000) && now - lastMarketAutoFetchedAt >= 20 * 1000) {
+      lastMarketAutoFetchedAt = now;
+      fetchMarketDataV2(true);
+      return;
+    }
+    // 跨交易节点（09:30 开盘 / 15:00 收盘）：数据口径变化，自动补刷一次
+    const bjMin = beijingMinutesOfDay(now);
+    const nodeKey = bjMin < 570 ? 'pre-open' : bjMin < 900 ? 'session' : 'post-close';
+    if (lastSessionNode === null) lastSessionNode = nodeKey;
+    else if (nodeKey !== lastSessionNode) {
+      lastSessionNode = nodeKey;
+      if (now - lastMarketAutoFetchedAt >= 20 * 1000) {
+        lastMarketAutoFetchedAt = now;
+        fetchMarketDataV2(true);
+        return;
+      }
+    }
+    // 休市期间切回页面：离开超过 15 分钟，自动复核一次
+    if (onResume && !isTrading && lastHiddenAt && now - lastHiddenAt > 15 * 60 * 1000 && now - lastMarketAutoFetchedAt >= 20 * 1000) {
+      lastHiddenAt = 0;
+      lastMarketAutoFetchedAt = now;
+      fetchMarketDataV2(true);
+      return;
+    }
     if (isTrading && (now - lastMarketAutoFetchedAt >= intervalMs || (onResume && now - lastMarketAutoFetchedAt >= 30 * 1000))) {
       lastMarketAutoFetchedAt = now;
       fetchMarketDataV2(true);
@@ -1008,9 +1190,8 @@ function maybeAutoRefreshPrices(onResume = false) {
 function startSmartAutoRefreshLoop() {
   if (autoRefreshLoopStarted) return;
   autoRefreshLoopStarted = true;
-  // Trigger initial auto-load shortly after boot once auth state is hydrated
-  setTimeout(() => maybeAutoRefreshPrices(false), 1200);
-  setTimeout(() => maybeAutoRefreshPrices(false), 3500);
+  // 启动后 2.5 秒做一次兜底检查，之后每 15 秒循环一次
+  setTimeout(() => maybeAutoRefreshPrices(false), 2500);
   setInterval(() => maybeAutoRefreshPrices(false), 15 * 1000);
 }
 
@@ -1228,6 +1409,9 @@ return `<div class="report-pos-item"><span><strong>${escapeHtml(p.code)}</strong
 }).join('')
 : '<div class="report-pos-item"><span>当前全额现金防守</span><span>100%</span></div>';
 const lastOps = data.lastAutoEvents.map(e => `${e.type === 'BUY'? '买入': '卖出'} ${e.code} ${e.shares.toLocaleString()}股`).join('；') || '持续持仓';
+const dayPulse = computeLatestDayPulse(m);
+const dayLine = dayPulse ? `最新单日 ${signedMoneyText(dayPulse.dayPnl)} (${formatPct(dayPulse.dayPct)}) · ` : '';
+const compoundLine = isNumber(m.totalPnl) && m.totalPnl > 1 ? '已赚利润自动并入本金复利滚存' : '云端 7×24 全自动量化巡航中';
 
 body.innerHTML = `<div class="report-card-preview">
 <div class="report-card-top">
@@ -1238,14 +1422,14 @@ body.innerHTML = `<div class="report-card-preview">
 <span class="pill pill-ok">运行 ${data.daysSpan} 天</span>
 </div>
 <div class="report-hero-num ${directionClass(m.liveTwrPct)}">${m.returnAvailable? formatPct(m.liveTwrPct): '—'}</div>
-<div class="report-hero-cap">累计自动跟单收益率（${escapeHtml(data.startDate)} 至 ${escapeHtml(data.asOf)}）</div>
+<div class="report-hero-cap">${escapeHtml(dayLine)}累计自动跟单收益率（${escapeHtml(data.startDate)} 至 ${escapeHtml(data.asOf)}）</div>
 <div class="report-kpi-grid">
 <div><span>累计盈亏</span><strong class="${directionClass(m.totalPnl)}">${signedMoneyText(m.totalPnl)}</strong></div>
 <div><span>同期沪深300</span><strong>${isNumber(m.benchmarkReturnPct)? formatPct(m.benchmarkReturnPct): '—'}</strong></div>
 <div><span>跑赢超额(Alpha)</span><strong class="${directionClass(m.excessReturnPct)}">${isNumber(m.excessReturnPct)? formatPct(m.excessReturnPct): '—'}</strong></div>
 <div><span>${m.drawdownMethod === 'daily-mtm'? '逐日最大回撤': '最大回撤'}</span><strong>${formatPct(isNumber(m.maxDDPct)? -m.maxDDPct: null, false)}</strong></div>
 </div>
-<div class="report-section-title">当前自动持仓</div>
+<div class="report-section-title">当前自动持仓 · ${escapeHtml(compoundLine)}</div>
 <div class="report-pos-list">${holdingsHtml}</div>
 <div class="report-footer">最近自动调仓（${escapeHtml(data.lastAutoDate)} · 累计 ${data.autoRebalCount} 次）：${escapeHtml(lastOps)}</div>
 </div>`;
@@ -1313,9 +1497,13 @@ function downloadAutoReportPng() {
   ctx.fillStyle = (m.liveTwrPct || 0) >= 0 ? '#f87171' : '#34d399';
   ctx.font = 'bold 88px -apple-system,"PingFang SC",sans-serif';
   ctx.fillText(retText, 64, 248);
+  const dayPulsePng = computeLatestDayPulse(m);
+  const pngSubLine = dayPulsePng
+    ? `最新单日 ${signedMoneyText(dayPulsePng.dayPnl)} (${formatPct(dayPulsePng.dayPct)}) · 累计自动收益率（${data.startDate} 至 ${data.asOf}）`
+    : `累计自动跟单收益率（${data.startDate} 至 ${data.asOf}）`;
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '21px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText(`累计自动跟单收益率（${data.startDate} 至 ${data.asOf}）`, 64, 288);
+  ctx.fillText(pngSubLine, 64, 288);
 
   // 4 KPI boxes
   const boxes = [

@@ -44,9 +44,9 @@ function setMarketBusy(busy) {
 function planSummaryMarkup(decision, message) {
   const preset = window.DingyingCatalog.resolvePreset(byId('stratMode').value, byId('poolType').value);
   const summary = decision?.summary, ready = !!(summary && summary.expiresAt > Date.now());
-  const headline = ready ? decision.headline : '先核对数据，再查看当前参考';
+  const headline = marketFetchInFlight ? '正在自动同步最新行情与参考…' : ready ? decision.headline : '先核对数据，再查看当前参考';
   const isConfirmedClose = ready && decision?.context?.signalKind === 'weekly-close-confirmed';
-  const state = ready ? (isConfirmedClose ? '周收盘定格参考' : '盘中观察参考') : preferencesNeedReview ? '参数待确认' : marketFetchInFlight ? '行情更新中' : '待核对';
+  const state = marketFetchInFlight ? '自动更新中' : ready ? (isConfirmedClose ? '周收盘定格参考' : '盘中观察参考') : preferencesNeedReview ? '参数待确认' : '待核对';
   const explanation = ready
     ? (isConfirmedClose ? '基于本周最后交易日收盘行情生成；请结合券商实际可用资金确认。' : '当前为实时观察参考；如需当日场内换仓，建议在 14:45–14:56 收盘前核对。')
     : message || '刷新行情，并核对账户总资产、持仓与费用。';
@@ -56,7 +56,7 @@ function planSummaryMarkup(decision, message) {
   const currentHold = details
     ? (details.positions.length ? `账本组合(${details.positions.map(p => p.code).join('+')})` : '账本空仓现金')
     : (select.options[select.selectedIndex]?.textContent || '待核对');
-  return `<div class="summary-heading"><div><span class="summary-kicker">当前工作台 · ${escapeHtml(preset.label)}${details ? ' · 已联动实盘账本' : ''}</span><h2>${escapeHtml(headline)}</h2><p>${escapeHtml(explanation)}</p></div><span class="pill ${ready ? 'pill-top' : 'pill-warn'}">${state}</span></div><div class="summary-facts"><div><span>行情时点</span><strong>${ready ? escapeHtml(formatBjTime(decision.context.marketAsOf)) : '尚未通过核对'}</strong></div><div><span>核算总资产</span><strong>${moneyText(inputCapital)}</strong></div><div><span>核算持仓来源</span><strong>${escapeHtml(currentHold)}</strong></div></div><div class="summary-actions"><button class="btn btn-primary" data-market-refresh data-summary-refresh="true" onclick="fetchLiveMarketData(false)" ${marketFetchInFlight ? 'disabled' : ''}>${marketFetchInFlight ? '正在更新…' : '刷新行情'}</button><button class="btn btn-ghost" data-copy-plan onclick="copyOrderMemo()" ${ready && summary.copyable ? '' : 'disabled'}>复制参考摘要</button><button class="btn summary-link" onclick="jumpToCalcStep(event,3)">查看价格、数量和核对说明 ↓</button></div><div class="summary-footnote">${ready ? `有效至 ${escapeHtml(formatBjTime(summary.expiresAt))}；修改参数后立即失效。` : '未就绪时不复制旧参考，也不记录模拟成交。'}</div>`;
+  return `<div class="summary-heading"><div><span class="summary-kicker">当前工作台 · ${escapeHtml(preset.label)}${details ? ' · 已联动实盘账本' : ''}</span><h2>${escapeHtml(headline)}</h2><p>${escapeHtml(explanation)}</p></div><span class="pill ${ready ? 'pill-top' : 'pill-warn'}">${state}</span></div><div class="summary-facts"><div><span>行情时点</span><strong>${ready ? escapeHtml(formatBjTime(decision.context.marketAsOf)) : '尚未通过核对'}</strong></div><div><span>核算总资产</span><strong>${moneyText(inputCapital)}</strong></div><div><span>核算持仓来源</span><strong>${escapeHtml(currentHold)}</strong></div></div><div class="summary-actions"><button class="btn btn-primary" data-market-refresh data-summary-refresh="true" onclick="fetchLiveMarketData(false)" ${marketFetchInFlight ? 'disabled' : ''}>${marketFetchInFlight ? '正在更新…' : '刷新行情'}</button><button class="btn btn-ghost" data-copy-plan onclick="copyOrderMemo()" ${ready && summary.copyable ? '' : 'disabled'}>复制参考摘要</button><button class="btn summary-link" onclick="jumpToCalcStep(event,3)">查看价格、数量和核对说明 ↓</button></div><div class="summary-footnote">${ready ? `自动更新已开启 · 有效至 ${escapeHtml(formatBjTime(summary.expiresAt))}；修改参数后立即重算。` : '未就绪时不复制旧参考，也不记录模拟成交。'}</div>`;
 }
 
 function renderPlanSummary(decision = null, message = '') {
@@ -149,13 +149,13 @@ function syncAudienceLayout() {
   teaser.hidden = vip;
   if (!vip) overview.insertBefore(teaser, calendar);
   const title = byId('overviewNextTitle'), primary = byId('overviewPrimaryAction'), secondary = byId('overviewSecondaryAction');
-  if (title) title.textContent = vip ? '先看当前参考，再核对你的账户。' : '每周的计划更清楚，每笔成交有记录。';
+  if (title) title.textContent = vip ? '全自动量化引擎运行中，随时检阅复利增长。' : '设定初始本金，让量化引擎自动替你轮动生钱。';
   if (primary) {
-    primary.textContent = vip ? '打开本周工作台 →' : '了解会员权益与开通方式 →';
+    primary.textContent = vip ? '进入全自动量化舱 →' : '了解会员权益与开通方式 →';
     primary.onclick = vip ? () => switchTab('calc') : () => { switchTab('account'); byId('membershipInfo')?.scrollIntoView({ behavior: 'smooth' }); };
   }
   if (secondary) {
-    secondary.textContent = vip ? '打开我的实盘账本' : '查看使用说明';
+    secondary.textContent = vip ? '查看我的自动复利账本' : '查看策略说明';
     secondary.onclick = vip ? openPersonalLedger : () => switchTab('tdx');
   }
 }

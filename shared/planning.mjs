@@ -2,12 +2,30 @@ import { isIsoDate, beijingDate } from './ledger.mjs';
 import {
   isTradingDay,
   latestTradingDayOnOrBefore,
+  nextTradingDayAfter,
   getBeijingMinutes,
   hasVerifiedCalendar,
   weekLastTradingDay
 } from './calendar.mjs';
 
 export const PLAN_TTL_MS = 5 * 60 * 1000;
+
+// Plan expiry: during an active trading session the plan lives 5 minutes.
+// Outside sessions it is extended to just after the next session open
+// (09:32 on a trading day, 13:02 after the lunch break), never shorter
+// than now + 5 minutes, and never more than 7 days out.
+export function computePlanExpiresAt(now, today, minutes, tradingToday, activeSession) {
+  if (activeSession === true) return now + PLAN_TTL_MS;
+  const minExpiry = now + PLAN_TTL_MS;
+  if (tradingToday && minutes < 570) {
+    return Math.max(minExpiry, Date.parse(today + 'T01:32:00Z'));
+  }
+  if (tradingToday && minutes > 690 && minutes < 780) {
+    return Math.max(minExpiry, Date.parse(today + 'T05:02:00Z'));
+  }
+  const nextDay = nextTradingDayAfter(today);
+  return Math.min(Date.parse(nextDay + 'T01:32:00Z'), now + 7 * 86400000);
+}
 
 export function affordableOrder(budget, limitPrice, commissionRate, minCommission, lotSize = 100) {
   if (![budget, limitPrice, commissionRate, minCommission].every(Number.isFinite) || budget < 0 || limitPrice <= 0 || commissionRate < 0 || minCommission < 0) throw new Error('金额、价格或佣金参数无效。');
@@ -62,7 +80,7 @@ export function inspectMarketSnapshot(marketBars, codes, marketMeta = {}, now = 
     dataDate: commonDate,
     marketAsOf: earliestQuote,
     generatedAt: now,
-    expiresAt: now + PLAN_TTL_MS,
+    expiresAt: computePlanExpiresAt(now, today, minutes, tradingToday, activeSession),
     signalKind: isFinalClose ? 'weekly-close-confirmed' : 'observation',
     calendarVerified
   };

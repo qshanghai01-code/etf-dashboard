@@ -1,4 +1,4 @@
-export const RELEASE_VERSION = '2026.12.04-r16';
+export const RELEASE_VERSION = 'live';
 export const DEFAULT_PRESET = 'auto';
 export const STRATEGY_PRESETS = Object.freeze({
   auto: { id: 'auto', label: '智能自动（最佳策略池）', mode: 'v4_auto', pool: 'AUTO', detail: '自动按资产体量与盘面切换最佳策略池（≥3.5万风控版 / <3.5万标准版）' },
