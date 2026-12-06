@@ -1351,7 +1351,7 @@ return;
 if (wrap) wrap.style.display = '';
 
 const cssW = Math.max(svg.clientWidth || (wrap && wrap.clientWidth) || 960, 300);
-const k = Math.min(Math.max(960 / cssW, 1), 2.3);
+const k = Math.min(Math.max(960 / cssW, 1), 2.5);
 const W = 960, H = Math.round(270 + (k - 1) * 68);
 const F = (11 * k).toFixed(1);
 const padL = Math.round(66 * Math.min(k, 1.85)), padR = 22, padT = 18, padB = Math.round(30 + (k - 1) * 20);
@@ -1465,6 +1465,24 @@ hit.onmouseleave = hideTip;
 hit.ontouchstart = e => { if (e.touches?.[0]) showAtClientX(e.touches[0].clientX);};
 hit.ontouchmove = e => { if (e.touches?.[0]) showAtClientX(e.touches[0].clientX);};
 hit.ontouchend = hideTip;
+}
+
+let chartResizeTimer = 0;
+let lastChartResizeWidth = typeof window !== 'undefined' ? window.innerWidth : 0;
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => {
+    if (Math.abs(window.innerWidth - lastChartResizeWidth) < 24) return;
+    lastChartResizeWidth = window.innerWidth;
+    clearTimeout(chartResizeTimer);
+    chartResizeTimer = setTimeout(() => {
+      if (currentTab === 'overview' && publicLedgerLoaded) renderPublicOverviewV2();
+      else if (currentTab === 'calc' && hasVipAccess() && window.__lastMyLedgerMetrics?.metrics?.navPoints?.length >= 2) {
+        renderLiveSvgChartV2('myLiveSvg', 'myLiveTip', window.__lastMyLedgerMetrics.metrics.navPoints, { label: '我的自动净值', benchmarkLabel: '同期沪深300' });
+      } else if (currentTab === 'tdx' && typeof renderBacktestRefChart === 'function' && hasVipAccess()) {
+        renderBacktestRefChart();
+      }
+    }, 180);
+  }, { passive: true });
 }
 
 function buildAutoReportData() {

@@ -516,3 +516,327 @@ button:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
   .telemetry-v { font-size: 16px; }
   .autopilot-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 }
+
+/* =========================================================================
+   DUAL-SCREEN LAYOUT UPGRADE (Desktop 1280px Bento/Split + Mobile App-Grade)
+   ========================================================================= */
+.topbar-inner, .tabs-wrap, .container {
+  max-width: 1280px;
+  padding-left: clamp(14px, 2.5vw, 28px);
+  padding-right: clamp(14px, 2.5vw, 28px);
+}
+.tabs-wrap {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+.tabs {
+  background: rgba(17, 27, 44, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, #1d355b 0%, #172a4a 100%);
+  border: 1px solid rgba(96, 165, 250, 0.34);
+  color: #dbeafe;
+}
+
+/* Overview Bento Hero: 2-column unified cockpit on Desktop, stacked on Mobile */
+.overview-hero-bento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.overview-hero-bento > .overview-next {
+  margin-bottom: 0;
+}
+.overview-hero-bento > .auto-telemetry-grid {
+  margin-bottom: 0;
+}
+@media (min-width: 1040px) {
+  .overview-hero-bento {
+    grid-template-columns: 1.28fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+  .overview-hero-bento > .overview-next {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 26px 28px;
+  }
+  .overview-hero-bento .overview-next-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    margin-top: 4px;
+  }
+  .overview-hero-bento > .auto-telemetry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .overview-hero-bento .telemetry-tile {
+    justify-content: center;
+    padding: 16px 18px;
+  }
+}
+
+/* VIP Personal Ledger Hero KPI (matches Public Hero visual hierarchy) */
+#myLiveKpis.grid-4 {
+  grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  gap: 12px;
+}
+#myLiveKpis .kpi:first-child {
+  background: linear-gradient(135deg, #16284d 0%, #1c3b73 100%);
+  border: 1px solid rgba(96, 165, 250, 0.34);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#myLiveKpis .kpi:first-child::after { display: none; }
+#myLiveKpis .kpi:first-child .kpi-label { color: #cbd5e1; }
+#myLiveKpis .kpi:first-child .kpi-val { font-size: 34px; }
+#myLiveKpis .kpi:first-child .kpi-sub { color: #9fb3cf; }
+
+/* Broker-grade 2-column position cards instead of wide single-line rows */
+.position-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+  margin: 12px 0 20px;
+}
+.position-row {
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-left: 3px solid #38bdf8;
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin: 0;
+}
+.closed-record {
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 8px;
+}
+.closed-record:last-child { margin-bottom: 0; }
+
+/* Desktop Split Trading Terminal Workbench (Left Controls + Right Sticky Signal) */
+.terminal-workbench-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.terminal-workbench-grid > .workbench-left,
+.terminal-workbench-grid > .workbench-right {
+  min-width: 0;
+}
+@media (min-width: 1080px) {
+  .terminal-workbench-grid {
+    grid-template-columns: minmax(410px, 5fr) minmax(0, 7fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .terminal-workbench-grid .workbench-right > #calcStep3 {
+    position: sticky;
+    top: 76px;
+    margin-bottom: 0;
+  }
+  .terminal-workbench-grid .workbench-left .preset-selector {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px;
+  }
+  .terminal-workbench-grid .workbench-left .preset-selector p {
+    margin: 0;
+  }
+  .terminal-workbench-grid .workbench-left .controls-step2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .terminal-workbench-grid .workbench-left .controls-step2 .span-2 {
+    grid-column: span 2;
+  }
+  .terminal-workbench-grid .workbench-left #calcStep2 {
+    margin-bottom: 0;
+  }
+}
+
+/* Remove stale horizontal-scroll hint & fit all SVG charts cleanly to viewport */
+.chart-scroll-hint,
+.tdx-card .chart-scroll-hint {
+  display: none !important;
+}
+.chart-wrap {
+  overflow-x: hidden;
+}
+.chart-wrap svg.chart-svg {
+  min-width: 0 !important;
+  width: 100%;
+}
+
+/* Ledger filter toggle button (Desktop: hidden; Mobile: collapsible drawer) */
+.ledger-filter-toggle {
+  display: none;
+  align-items: center;
+  gap: 5px;
+}
+.ledger-filter-toggle.is-filtered {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.16);
+  color: #bae6fd;
+}
+
+@media (max-width: 980px) {
+  #myLiveKpis.grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  /* Compact App-Grade Topbar (saves ~55px above-the-fold) */
+  .topbar {
+    padding: calc(10px + env(safe-area-inset-top)) 12px 12px !important;
+  }
+  .topbar-flex {
+    gap: 8px;
+  }
+  .brand-lockup {
+    min-height: 42px;
+    gap: 9px;
+  }
+  .brand-logo {
+    width: 40px !important;
+    height: 40px !important;
+    flex-basis: 40px !important;
+  }
+  .brand-copy {
+    gap: 6px;
+    align-items: baseline;
+  }
+  .brand-copy h1 {
+    font-size: 21px !important;
+  }
+  .brand-copy .subtitle {
+    font-size: 12.5px !important;
+  }
+  .brand-row {
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .brand-pill {
+    font-size: 10.5px;
+    padding: 2px 8px;
+  }
+  .user-bar {
+    width: 100% !important;
+    justify-content: space-between !important;
+    padding: 6px 10px !important;
+    border-radius: 11px !important;
+  }
+
+  /* Overview Hero buttons side-by-side */
+  .overview-next-actions {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 8px;
+  }
+  .overview-next-actions .btn {
+    width: 100%;
+    padding: 10px 8px;
+    font-size: 12.5px;
+  }
+
+  /* VIP Hero KPI mobile layout */
+  #myLiveKpis.grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #myLiveKpis .kpi:first-child,
+  #myLiveKpis .kpi:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+  #myLiveKpis .kpi:first-child .kpi-val {
+    font-size: 30px;
+  }
+
+  /* Auto-pilot control bar: neat 2x2 button grid on mobile */
+  #myAutoPilotBar .trade-assist-row:last-child .trade-assist-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  #myAutoPilotBar .trade-assist-row:last-child .trade-assist-chips .btn {
+    width: 100%;
+    padding: 8px 6px;
+    font-size: 12px;
+    min-height: 38px;
+  }
+
+  /* Position & closed record cards: no 45% squeezing */
+  .position-list {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .position-row > div:last-child,
+  .closed-record > div:last-child {
+    max-width: none;
+  }
+
+  /* Collapsible mobile ledger filters (saves ~220px vertical space) */
+  .ledger-filter-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  #myPersonalLedger .ledger-list-title {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  #ledgerWorkbench #ledgerFilterPanel.ledger-filters:not(.is-open) {
+    display: none;
+  }
+
+  /* Workflow quick-jump guide 2x2 on narrow phones */
+  .workflow-guide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  /* Elevated Glass Mobile Bottom Nav with Active Indicator */
+  .mobile-nav {
+    background: rgba(11, 18, 32, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .mnav-btn {
+    position: relative;
+    min-height: 46px;
+    border-radius: 10px;
+  }
+  .mnav-btn.active {
+    background: rgba(59, 130, 246, 0.12);
+    color: #93c5fd;
+  }
+  .mnav-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 24%;
+    right: 24%;
+    height: 2.5px;
+    border-radius: 999px;
+    background: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+  }
+}
+
+@media (max-width: 380px) {
+  .overview-next-actions {
+    grid-template-columns: 1fr;
+  }
+  .brand-copy .subtitle {
+    display: none !important;
+  }
+}
