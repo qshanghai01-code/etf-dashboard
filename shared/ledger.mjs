@@ -1,6 +1,7 @@
 export const LEDGER_TYPES = ['BUY', 'SELL', 'DEPOSIT', 'WITHDRAW'];
 const cents = value => Math.round(Number(value) * 100);
 const finite = value => typeof value === 'number' && Number.isFinite(value);
+const round2 = value => Math.round(Number(value) * 100) / 100;
 
 export function isIsoDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -110,6 +111,56 @@ function lookupPriceOnOrBefore(series, targetDate, maxGapDays = 25) {
   return gapDays >= 0 && gapDays <= maxGapDays ? arr[found].close : null;
 }
 
+function buildMonthlyReturns(points, events) {
+  if (!Array.isArray(points) || points.length < 2) return [];
+  const tradesByYm = new Map();
+  for (const ev of (events || [])) {
+    if ((ev.type === 'BUY' || ev.type === 'SELL') && typeof ev.date === 'string') {
+      const ym = ev.date.slice(0, 7);
+      tradesByYm.set(ym, (tradesByYm.get(ym) || 0) + 1);
+    }
+  }
+  const months = new Map();
+  let prevPt = null;
+  for (const pt of points) {
+    if (!pt || typeof pt.date !== 'string' || !finite(pt.nav)) continue;
+    const ym = pt.date.slice(0, 7);
+    let bucket = months.get(ym);
+    if (!bucket) {
+      bucket = {
+        ym,
+        startNav: prevPt ? prevPt.nav : pt.nav,
+        endNav: pt.nav,
+        startBenchNav: prevPt && finite(prevPt.benchNav) ? prevPt.benchNav : (finite(pt.benchNav) ? pt.benchNav : null),
+        endBenchNav: finite(pt.benchNav) ? pt.benchNav : null,
+        pnlYuan: 0
+      };
+      months.set(ym, bucket);
+    }
+    if (prevPt && prevPt.nav > 0 && finite(prevPt.equity)) {
+      bucket.pnlYuan += prevPt.equity * (pt.nav / prevPt.nav - 1);
+    }
+    bucket.endNav = pt.nav;
+    if (finite(pt.benchNav)) {
+      if (bucket.startBenchNav === null) bucket.startBenchNav = pt.benchNav;
+      bucket.endBenchNav = pt.benchNav;
+    }
+    prevPt = pt;
+  }
+  return [...months.values()].map(b => {
+    const retPct = b.startNav > 0 ? round2((b.endNav / b.startNav - 1) * 100) : 0;
+    const benchPct = (b.startBenchNav > 0 && b.endBenchNav > 0) ? (b.endBenchNav / b.startBenchNav - 1) * 100 : null;
+    const alphaPct = benchPct !== null ? round2(retPct - benchPct) : null;
+    return {
+      ym: b.ym,
+      retPct,
+      pnlYuan: round2(b.pnlYuan),
+      alphaPct,
+      trades: tradesByYm.get(b.ym) || 0
+    };
+  });
+}
+
 // Shared by the browser and Worker.
 // Supports both legacy event-points mode and daily mark-to-market (daily-mtm) mode
 // when options.dailyCloseByCode is supplied, accurately valuing mid-holding cash flows
@@ -133,10 +184,20 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
   const benchSeries = normalizeDatePriceSeries(options.benchmarkByDate);
 
   let cash = cents(ledger.initialCapital), netInvested = cash, units = ledger.initialCapital;
-  let realizedPnl = 0, winCount = 0, uncertainFlow = false, lastKnownNav = 1;
+  let realizedPnl = 0, totalFeesCents = 0, winCount = 0, uncertainFlow = false, lastKnownNav = 1;
+  let benchUnits = ledger.initialCapital, benchUnitsValid = Boolean(benchSeries);
   const positions = new Map(), closedTrades = [], points = [];
 
   const equityAtLastTrade = () => cash / 100 + [...positions.values()].reduce((sum, p) => sum + p.shares * p.lastPrice, 0);
+
+  let benchBase = null;
+  const attachBenchNav = date => {
+    if (!benchSeries) return null;
+    const val = lookupPriceOnOrBefore(benchSeries, date);
+    if (val === null || val <= 0) return null;
+    if (benchBase === null) benchBase = val;
+    return benchBase > 0 ? val / benchBase : null;
+  };
 
   const resolvePriceAtDate = (code, date, isFinalAsOf) => {
     if (isFinalAsOf) {
@@ -180,18 +241,27 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
         units = Math.max(0, units + delta / 100 / (nav > 0 ? nav : 1));
         if (cash === 0 && ![...positions.values()].some(p => p.shares > 0)) units = 0;
       }
+      if (benchUnitsValid) {
+        const bn = attachBenchNav(ev.date);
+        if (bn !== null && bn > 0) benchUnits = Math.max(0, benchUnits + (delta / 100) / bn);
+        else benchUnitsValid = false;
+      }
       return false;
     }
     if (ev.type === 'BUY') {
-      const cost = cents(ev.price * ev.shares) + cents(ev.fee);
+      const feeCents = cents(ev.fee);
+      totalFeesCents += feeCents;
+      const cost = cents(ev.price * ev.shares) + feeCents;
       cash -= cost;
       const p = positions.get(ev.code) || { code: ev.code, name: ev.name, shares: 0, costCents: 0, lastPrice: ev.price };
       p.shares += ev.shares; p.costCents += cost; p.lastPrice = ev.price;
       positions.set(ev.code, p);
       return true;
     }
+    const feeCents = cents(ev.fee);
+    totalFeesCents += feeCents;
     const p = positions.get(ev.code), basis = p.costCents * ev.shares / p.shares;
-    const proceeds = cents(ev.price * ev.shares) - cents(ev.fee), pnl = (proceeds - basis) / 100;
+    const proceeds = cents(ev.price * ev.shares) - feeCents, pnl = (proceeds - basis) / 100;
     cash += proceeds;
     p.shares -= ev.shares; p.costCents -= basis; p.lastPrice = ev.price;
     if (!p.shares) p.costCents = 0;
@@ -203,15 +273,6 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
       retPct: basis > 0 ? pnl * 10000 / basis : 0, fullyClosed: p.shares === 0
     });
     return true;
-  };
-
-  let benchBase = null;
-  const attachBenchNav = date => {
-    if (!benchSeries) return null;
-    const val = lookupPriceOnOrBefore(benchSeries, date);
-    if (val === null || val <= 0) return null;
-    if (benchBase === null) benchBase = val;
-    return benchBase > 0 ? val / benchBase : null;
   };
 
   if (!hasDailySeries) {
@@ -344,6 +405,17 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
   const lastBenchPt = returnAvailable && points.length ? [...points].reverse().find(p => typeof p.benchNav === 'number' && Number.isFinite(p.benchNav)) : null;
   const benchmarkReturnPct = lastBenchPt ? (lastBenchPt.benchNav - 1) * 100 : null;
   const excessReturnPct = (liveTwrPct !== null && benchmarkReturnPct !== null) ? (liveTwrPct - benchmarkReturnPct) : null;
+  const unrealizedPnl = valuationBlocked ? null : marketValue - openCostTotal;
+  const totalFees = round2(totalFeesCents / 100);
+  let excessPnlYuan = null;
+  if (returnAvailable && totalEquity !== null && lastBenchPt && lastBenchPt.benchNav > 0) {
+    if (benchUnitsValid) {
+      excessPnlYuan = round2(totalEquity - benchUnits * lastBenchPt.benchNav);
+    } else if (excessReturnPct !== null && netInvested > 0) {
+      excessPnlYuan = round2((netInvested / 100) * (excessReturnPct / 100));
+    }
+  }
+  const monthlyReturns = returnAvailable ? buildMonthlyReturns(points, events) : [];
 
   const returnUnavailableReason = valuationBlocked
     ? '公开流水延迟七天，缺少同一截止日的持仓估值，不计算当前收益。'
@@ -355,10 +427,19 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
     valid: true, issues: [], hasTrades: events.some(ev => ev.type === 'BUY' || ev.type === 'SELL'),
     initialCapital: ledger.initialCapital, netInvested: netInvested / 100, cash: cash / 100,
     marketValue: valuationBlocked ? null : marketValue, totalEquity, totalPnl, realizedPnl,
-    unrealizedPnl: valuationBlocked ? null : marketValue - openCostTotal,
+    unrealizedPnl,
+    totalFees,
     liveTwrPct,
     benchmarkReturnPct,
     excessReturnPct,
+    excessPnlYuan,
+    monthlyReturns,
+    compoundingAttribution: {
+      realizedPnl: round2(realizedPnl),
+      unrealizedPnl: unrealizedPnl === null ? null : round2(unrealizedPnl),
+      totalFees,
+      excessPnlYuan
+    },
     simpleRoiPct: totalPnl !== null && netInvested > 0 ? totalPnl / (netInvested / 100) * 100 : null,
     liveNav,
     maxDDPct: returnAvailable ? maxDD * 100 : null,

@@ -234,16 +234,41 @@ async function resetMyAutoLedgerPrompt() {
 
 async function updateMyAutoStrategy(preset) {
   if (!hasVipAccess()) return;
+  const rebalanceNow = byId('myAutoRebalNow')?.checked === true;
+  const sel = byId('myAutoPresetSelect');
+  if (sel) sel.disabled = true;
   try {
     const res = await apiRequest('/api/my-ledger/settings', {
       method: 'POST',
-      body: JSON.stringify({ strategyPreset: preset })
+      body: JSON.stringify({ strategyPreset: preset, rebalanceNow })
     });
     cloudAutoMeta.strategyPreset = res.strategyPreset || preset;
-    showToast('自动跟单策略已更新，将在下个调仓日按新策略全自动执行。');
+    if (res?.rebalanced && res.ledger) {
+      if (res.valuationSeries) cloudLedgerValuationSeries = res.valuationSeries;
+      if (res.lastAutoRebalDate) cloudAutoMeta.lastAutoRebalDate = res.lastAutoRebalDate;
+      const owner = getMyLedgerKey();
+      safeStorageSet(owner, JSON.stringify(res.ledger));
+      if (Number.isSafeInteger(Number(res.updatedAt))) {
+        setSavedCloudVersion(Number(res.updatedAt));
+        updateCloudLedgerBadge(`☁️ 已即时重配 (${formatBjTime(res.updatedAt)})`);
+      }
+      renderMyLiveDashboard();
+      setLedgerFeedback(`策略已切换并立即按最新收盘信号完成重配（新增 ${res.addedCount || 0} 笔自动交易）。`, true);
+      showToast(`策略已切换并即时完成重配（${res.addedCount || 0} 笔自动交易）！`);
+    } else if (rebalanceNow) {
+      const reasonTip = res?.reason === 'drift_or_min_fee_guarded'
+        ? '当前持仓与新策略差距在免摩擦死区内，未产生无效碎单。'
+        : '当前持仓已与新策略目标一致，无需额外买卖。';
+      setLedgerFeedback(`自动跟单策略已更新；${reasonTip}`, true);
+      showToast(`策略已更新：${reasonTip}`);
+    } else {
+      showToast('自动跟单策略已更新，将在下个调仓日按新策略全自动执行。');
+    }
   } catch (e) {
     showToast(`策略更新失败：${e.message}`, true);
     renderMyLiveDashboard();
+  } finally {
+    if (sel) sel.disabled = false;
   }
 }
 
@@ -252,18 +277,20 @@ async function submitMyCashFlow() {
   const type = byId('myCashType')?.value;
   const amount = Number(byId('myCashAmount')?.value);
   const note = (byId('myCashNote')?.value || '').trim();
+  const deployNow = type === 'DEPOSIT' ? (byId('myCashDeployNow')?.checked !== false) : false;
   if (!Number.isFinite(amount) || amount <= 0) {
     setLedgerFeedback('请输入有效的资金金额。');
     return;
   }
   const btn = byId('btnSubmitMyCash');
-  if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+  if (btn) { btn.disabled = true; btn.textContent = deployNow ? '提交并即时配仓中…' : '提交中…'; }
   try {
     const res = await apiRequest('/api/my-ledger/cash', {
       method: 'POST',
-      body: JSON.stringify({ type, amount, note })
+      body: JSON.stringify({ type, amount, note, deployNow })
     });
     if (res?.valuationSeries) cloudLedgerValuationSeries = res.valuationSeries;
+    if (res?.lastAutoRebalDate) cloudAutoMeta.lastAutoRebalDate = res.lastAutoRebalDate;
     const owner = getMyLedgerKey();
     safeStorageSet(owner, JSON.stringify(res.ledger));
     setSavedCloudVersion(Number(res.updatedAt));
@@ -272,8 +299,16 @@ async function submitMyCashFlow() {
     byId('myCashNote').value = '';
     toggleMyCashForm(false);
     renderMyLiveDashboard();
-    setLedgerFeedback(`已记录${type === 'DEPOSIT' ? '追加本金' : '转出资金'} ${moneyText(amount)}，下个调仓日系统将按最新总资产比例全自动买卖。`, true);
-    showToast('资金变动已保存并同步云端。');
+    if (type === 'DEPOSIT' && res?.deployedNow) {
+      setLedgerFeedback(`已追加本金 ${moneyText(amount)} 并立即按最新信号自动配仓（新增 ${res.deployAddedCount || 1} 笔买入），持仓股数已实时增长！`, true);
+      showToast(`追加本金已即时配仓（${res.deployAddedCount || 1} 笔自动买入）！`);
+    } else if (type === 'DEPOSIT' && deployNow && res?.deployReason === 'drift_or_min_fee_guarded') {
+      setLedgerFeedback(`已记录追加本金 ${moneyText(amount)}。因本次可用金额低于最低佣金守卫线（¥2,500），为免高费率碎单已暂留现金，下个调仓日将并入总资产统一复利买入。`, true);
+      showToast('入金已保存（低于防碎单门槛，暂留现金待调仓合并买入）。');
+    } else {
+      setLedgerFeedback(`已记录${type === 'DEPOSIT' ? '追加本金' : '转出资金'} ${moneyText(amount)}，下个调仓日系统将按最新总资产比例全自动买卖。`, true);
+      showToast('资金变动已保存并同步云端。');
+    }
   } catch (e) {
     setLedgerFeedback(`资金变动未保存：${e.message}`);
   } finally {
@@ -600,4 +635,317 @@ function renderPendingVipNotice() {
   if (pending.__corrupt) { setAdminUsersFeedback('本地会员回执需人工核对，暂不创建新操作。', false); return; }
   const record = Object.values(pending).find(item => validPendingVip(item, item?.userId));
   if (record) pendingVipMessage(record, '发现待核对的会员操作回执。');
+}
+
+// =========================================================================
+// P1-2 / P2-1 / P2-2 / P3-1 ENHANCEMENTS (Idle Repo Hint, Immediate Deploy UI,
+// Compounding Attribution & Monthly Heatmap, 14:45 Pre-Holiday Countdown,
+// Admin Auto-Sync Observability & Manual Compensation)
+// =========================================================================
+
+function computeExactRebalanceWindowCountdown(nowDate = new Date()) {
+  const cal = window.DingyingCalendar;
+  const names = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const today = window.DingyingLedger?.beijingDate ? window.DingyingLedger.beijingDate(nowDate) : new Date().toISOString().slice(0, 10);
+  if (!cal?.weekLastTradingDay || !cal?.nextTradingDayAfter || !cal?.getBeijingMinutes) {
+    return { date: '本周最后交易日', weekdayLabel: '周五', isPreHoliday: false, liveText: '本周最后交易日 14:45', stateLabel: '等待调仓窗口' };
+  }
+  const mins = cal.getBeijingMinutes(nowDate);
+  let target = cal.weekLastTradingDay(today);
+  if (!target || target < today || (target === today && mins >= 15 * 60 + 15)) {
+    const nextTd = cal.nextTradingDayAfter(target && target >= today ? target : today);
+    target = cal.weekLastTradingDay(nextTd) || nextTd;
+  }
+  const wd = cal.isoWeekday ? cal.isoWeekday(target) : 5;
+  const weekdayLabel = names[wd] || '交易日';
+  const isPreHoliday = wd !== 5;
+  const windowStartMs = Date.parse(`${target}T14:45:00+08:00`);
+  const autoExecMs = Date.parse(`${target}T15:15:00+08:00`);
+  const diffMs = windowStartMs - nowDate.getTime();
+  let liveText = '';
+  let stateLabel = '';
+  if (diffMs > 0) {
+    const totalMins = Math.ceil(diffMs / 60000);
+    const days = Math.floor(totalMins / 1440);
+    const hours = Math.floor((totalMins % 1440) / 60);
+    const remMins = totalMins % 60;
+    liveText = days > 0 ? `${days}天 ${hours}小时 ${remMins}分` : (hours > 0 ? `${hours}小时 ${remMins}分` : `${remMins}分钟`);
+    stateLabel = isPreHoliday ? '节前调仓窗口（14:45）' : '下次调仓窗口（14:45）';
+  } else if (nowDate.getTime() < autoExecMs) {
+    const remExec = Math.max(1, Math.ceil((autoExecMs - nowDate.getTime()) / 60000));
+    liveText = `窗口已开启 · 距 15:15 自动执行 ${remExec}分`;
+    stateLabel = '尾盘调仓窗口进行中';
+  } else {
+    liveText = '今日收盘自动调仓已完成';
+    stateLabel = '已执行';
+  }
+  return {
+    date: target,
+    weekdayLabel,
+    isPreHoliday,
+    liveText,
+    stateLabel,
+    fullLabel: `${target}（${weekdayLabel}${isPreHoliday ? '·节前最后交易日' : ''}）14:45`
+  };
+}
+window.computeExactRebalanceWindowCountdown = computeExactRebalanceWindowCountdown;
+
+function mountP21InlineControls() {
+  const cashWrap = byId('myCashFormWrap');
+  if (cashWrap && !byId('myCashDeployNowWrap')) {
+    const hint = cashWrap.querySelector('.field-hint');
+    const opt = document.createElement('label');
+    opt.id = 'myCashDeployNowWrap';
+    opt.className = 'cash-deploy-opt';
+    opt.innerHTML = '<input type="checkbox" id="myCashDeployNow" checked /><span><strong>追加本金后立即按最新收盘信号自动配仓</strong>（≥¥2,500 自动买入，免去等待周五的资金闲置）</span>';
+    if (hint) {
+      hint.textContent = '勾选即时配仓后，追加本金将按最近已收盘价与有效策略信号自动买入（严守 ¥2,500 防碎单底线）；取消勾选或转出资金则仅更新可用现金。';
+      cashWrap.insertBefore(opt, hint);
+    } else {
+      cashWrap.appendChild(opt);
+    }
+    const typeSel = byId('myCashType');
+    const syncVisibility = () => {
+      const wrap = byId('myCashDeployNowWrap');
+      if (wrap) wrap.style.display = typeSel?.value === 'WITHDRAW' ? 'none' : 'flex';
+    };
+    if (typeSel) {
+      typeSel.addEventListener('change', syncVisibility);
+      syncVisibility();
+    }
+  }
+  const presetSel = byId('myAutoPresetSelect');
+  if (presetSel && presetSel.parentElement && !byId('myAutoRebalNowWrap')) {
+    const lbl = document.createElement('label');
+    lbl.id = 'myAutoRebalNowWrap';
+    lbl.className = 'auto-rebal-opt';
+    lbl.title = '勾选后，切换跟单策略会立即按最近收盘信号执行一次差额重配';
+    lbl.innerHTML = '<input type="checkbox" id="myAutoRebalNow" checked /><span>切换立即配仓</span>';
+    presetSel.parentElement.appendChild(lbl);
+  }
+}
+
+function updateLiveRebalCountdownDom() {
+  const cd = computeExactRebalanceWindowCountdown();
+  const el = byId('myRebalCountdownLive');
+  if (el) {
+    el.innerHTML = `<span>${escapeHtml(cd.stateLabel)}：${escapeHtml(cd.fullLabel)}</span><strong>${escapeHtml(cd.liveText)}</strong>`;
+  }
+}
+
+function buildCompoundingAttributionAndMatrixHtml(m) {
+  if (!m || !m.valid || !m.hasTrades) return '';
+  const realized = isNumber(m.realizedPnl) ? m.realizedPnl : 0;
+  const unrealized = isNumber(m.unrealizedPnl) ? m.unrealizedPnl : null;
+  const excessYuan = isNumber(m.excessPnlYuan) ? m.excessPnlYuan : null;
+  const fees = isNumber(m.totalFees) ? m.totalFees : 0;
+  const months = Array.isArray(m.monthlyReturns) ? m.monthlyReturns : [];
+
+  const attrHtml = `<section class="compounding-attr-panel" aria-label="复利收益归因拆解">
+    <div class="compounding-attr-head">
+      <strong><i class="fa-solid fa-layer-group" aria-hidden="true"></i> 复利收益归因拆解</strong>
+      <span>已落袋复利与在途浮盈实时分账，透明追踪跑赢沪深300超额收益</span>
+    </div>
+    <div class="compounding-attr-grid">
+      <div class="attr-tile">
+        <span>已实现落袋复利</span>
+        <strong class="${directionClass(realized)}">${signedMoneyText(realized)}</strong>
+        <small>已平仓 ${m.closedCount || 0} 笔 · 胜率 ${m.closedCount && isNumber(m.winRatePct) ? formatPct(m.winRatePct, false) : '待样本'}</small>
+      </div>
+      <div class="attr-tile">
+        <span>当前持仓浮盈</span>
+        <strong class="${unrealized !== null ? directionClass(unrealized) : ''}">${unrealized !== null ? signedMoneyText(unrealized) : '—'}</strong>
+        <small>在持 ${(m.openPositions || []).length} 只 ETF · 市值 ${isNumber(m.marketValue) ? moneyText(m.marketValue) : '—'}</small>
+      </div>
+      <div class="attr-tile">
+        <span>跑赢沪深300超额金额</span>
+        <strong class="${excessYuan !== null ? directionClass(excessYuan) : ''}">${excessYuan !== null ? signedMoneyText(excessYuan) : '—'}</strong>
+        <small>${isNumber(m.excessReturnPct) ? `相对超额 ${formatPct(m.excessReturnPct)}` : '随逐日基准曲线自动核算'}</small>
+      </div>
+      <div class="attr-tile">
+        <span>累计交易佣金摩擦</span>
+        <strong>${moneyText(fees)}</strong>
+        <small>已启用 ¥2,500 低消守卫 + 5% 死区控费</small>
+      </div>
+    </div>
+  </section>`;
+
+  if (!months.length) return attrHtml;
+
+  const tilesHtml = months.slice().reverse().map(row => {
+    const tone = row.retPct > 0.005 ? 'is-pos' : row.retPct < -0.005 ? 'is-neg' : 'is-flat';
+    const alphaTxt = isNumber(row.alphaPct) ? `超额 ${formatPct(row.alphaPct)}` : '无基准';
+    return `<article class="month-tile ${tone}">
+      <div class="month-ym">${escapeHtml(row.ym)}</div>
+      <div class="month-ret ${directionClass(row.retPct)}">${formatPct(row.retPct)}</div>
+      <div class="month-pnl">${signedMoneyText(row.pnlYuan)}</div>
+      <div class="month-meta">${escapeHtml(alphaTxt)} · ${row.trades || 0}笔</div>
+    </article>`;
+  }).join('');
+
+  return attrHtml + `<section class="monthly-matrix-wrap" aria-label="月度复利盈亏矩阵">
+    <div class="compounding-attr-head">
+      <strong><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> 月度复利热力账单</strong>
+      <span>按自然月统计时间加权收益率、纯投资盈亏（免疫出入金）与相对沪深300超额</span>
+    </div>
+    <div class="monthly-matrix-grid">${tilesHtml}</div>
+  </section>`;
+}
+
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _origRenderPersonalLedgerV2 = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function patchedRenderPersonalLedgerV2() {
+    _origRenderPersonalLedgerV2.apply(this, arguments);
+    mountP21InlineControls();
+    const pulseCard = byId('myWealthPulse')?.querySelector('.wealth-pulse-countdown');
+    if (pulseCard && !byId('myRebalCountdownLive')) {
+      const cd = computeExactRebalanceWindowCountdown();
+      const row = document.createElement('div');
+      row.id = 'myRebalCountdownLive';
+      row.className = 'rebal-countdown-live';
+      row.innerHTML = `<span>${escapeHtml(cd.stateLabel)}：${escapeHtml(cd.fullLabel)}</span><strong>${escapeHtml(cd.liveText)}</strong>`;
+      pulseCard.appendChild(row);
+    } else {
+      updateLiveRebalCountdownDom();
+    }
+    const list = byId('myLiveChartAndList');
+    const snap = window.__lastMyLedgerMetrics;
+    if (list && snap?.metrics?.valid && snap.metrics.hasTrades) {
+      let host = byId('myCompoundingAttrHost');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'myCompoundingAttrHost';
+        list.insertBefore(host, list.firstChild);
+      }
+      host.innerHTML = buildCompoundingAttributionAndMatrixHtml(snap.metrics);
+    }
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+
+if (typeof renderServerDecision === 'function') {
+  const _origRenderServerDecision = renderServerDecision;
+  renderServerDecision = function patchedRenderServerDecision(decision) {
+    _origRenderServerDecision.apply(this, arguments);
+    const box = byId('decisionBox');
+    if (!box || !decision) return;
+    const buyEls = box.querySelectorAll('.exec-card.buy, .exec-card.keep');
+    const buys = Array.isArray(decision.buys) ? decision.buys : [];
+    buys.forEach((b, idx) => {
+      const cardEl = buyEls[decision.hold ? idx + 1 : idx];
+      if (!cardEl) return;
+      const tagEl = cardEl.querySelector('.exec-tag');
+      if (!tagEl) return;
+      if (b.isBondCarry) tagEl.textContent = `国债零头顺势承接 · ${(Number(b.weight) * 100).toFixed(0)}%配置`;
+      else if (b.bondCarryMerged) tagEl.textContent = `主仓+国债零头合并 · ${(Number(b.weight) * 100).toFixed(0)}%配置`;
+      else if (b.driftGuarded && b.kept) tagEl.textContent = `免摩擦死区保护 · 保留持仓`;
+    });
+    if (decision.idleCash && Number(decision.idleCash.amount) >= 1000) {
+      const repoEl = document.createElement('div');
+      repoEl.className = 'idle-repo-banner';
+      repoEl.innerHTML = `<div><strong><i class="fa-solid fa-coins" aria-hidden="true"></i> 闲置现金生息提示：约 ${moneyText(Number(decision.idleCash.amount))}</strong><p>${escapeHtml(decision.idleCash.hint || '剩余不可拆分零钱可在收盘前配置 1 天期场内国债逆回购（沪市 204001 / 深市 131810）。')}</p></div><span class="pill pill-top">204001 / 131810</span>`;
+      const notesEl = box.querySelector('.plan-notes');
+      if (notesEl) box.insertBefore(repoEl, notesEl);
+      else box.appendChild(repoEl);
+    }
+  };
+  window.renderServerDecision = renderServerDecision;
+}
+
+async function loadAdminAutoSyncStatus() {
+  if (!isAdminUser()) return;
+  const grid = byId('adminAutoSyncStatusGrid');
+  if (!grid) return;
+  grid.innerHTML = '<div class="admin-sync-tile"><span>正在拉取云端巡航遥测…</span><strong>读取中</strong></div>';
+  try {
+    const res = await apiRequest('/api/admin/auto-sync-status', { method: 'GET' });
+    const st = res?.status;
+    if (!st) throw new Error('状态返回为空');
+    const btOk = st.backtest?.upToDate;
+    const plOk = st.publicLedger?.upToDate;
+    const vipPending = Number(st.vipLedgers?.pendingUsers || 0);
+    grid.innerHTML = `
+      <div class="admin-sync-tile ${btOk ? 'is-ok' : 'is-warn'}">
+        <span>回测曲线同步（截至 ${escapeHtml(st.latestClosedDay || '-')}）</span>
+        <strong>${escapeHtml(st.backtest?.endDate || '未同步')} ${btOk ? '✓ 最新' : '⚠ 待补齐'}</strong>
+        <small>${escapeHtml(st.backtest?.systemVersion || '')} · 冠军 ${escapeHtml(st.backtest?.bestKey || 'v4v')}</small>
+      </div>
+      <div class="admin-sync-tile ${plOk ? 'is-ok' : 'is-warn'}">
+        <span>公开示范账本（调仓日 ${escapeHtml(st.latestRebalDay || '-')}）</span>
+        <strong>${escapeHtml(st.publicLedger?.lastEventDate || '未建仓')} ${plOk ? '✓ 已对齐' : '⚠ 待同步'}</strong>
+        <small>累计 ${st.publicLedger?.eventsCount || 0} 条流水 · 更新 ${escapeHtml(formatBjTime(st.publicLedger?.updatedAt))}</small>
+      </div>
+      <div class="admin-sync-tile ${vipPending === 0 ? 'is-ok' : 'is-warn'}">
+        <span>VIP 全自动托管进度</span>
+        <strong>${st.vipLedgers?.syncedUsers || 0} / ${st.vipLedgers?.activeAutoUsers || 0} 已同步</strong>
+        <small>待补偿 ${vipPending} 人 · 账本总数 ${st.vipLedgers?.totalLedgers || 0} · 最新水印 ${escapeHtml(st.vipLedgers?.maxRebalDate || '-')}</small>
+      </div>
+      <div class="admin-sync-tile is-ok">
+        <span>云端 Cron 定时巡航</span>
+        <strong>${escapeHtml(st.cron || '15 7 * * 1-5')}</strong>
+        <small>交易日 15:15 北京时间自动触发 · 版本 ${escapeHtml(st.release || 'live')}</small>
+      </div>`;
+  } catch (e) {
+    grid.innerHTML = `<div class="alert alert-warn" style="grid-column:1/-1;">巡航状态读取失败：${escapeHtml(e.message)}</div>`;
+  }
+}
+
+async function triggerAdminAutoSyncNow() {
+  if (!isAdminUser()) return;
+  const btn = byId('btnAdminTriggerAutoSync');
+  const fb = byId('adminAutoSyncFb');
+  if (btn) { btn.disabled = true; btn.textContent = '正在全链路补偿同步…'; }
+  if (fb) fb.innerHTML = '<div class="alert alert-info">正在串联执行：收盘回测同步 → 公开示范账本调仓 → 全量 VIP 自动账本巡航…</div>';
+  try {
+    const res = await apiRequest('/api/admin/trigger-auto-sync', { method: 'POST', body: '{}' });
+    const btMsg = res.backtest?.error ? `回测失败(${res.backtest.error})` : (res.backtest?.updated ? `回测新增 ${(res.backtest.addedDates || []).length} 日` : '回测已是最新');
+    const plMsg = res.publicLedger?.error ? `公开账本失败(${res.publicLedger.error})` : (res.publicLedger?.updated ? `公开账本新增 ${res.publicLedger.addedCount || 0} 笔` : '公开账本已是最新');
+    const vipMsg = res.vipLedgers?.error ? `VIP同步失败(${res.vipLedgers.error})` : `VIP 扫描 ${res.vipLedgers?.scanned || 0} 人 / 成交 ${res.vipLedgers?.tradedUsers || 0} 人(${res.vipLedgers?.totalAddedEvents || 0} 笔)`;
+    if (fb) {
+      fb.innerHTML = `<div class="alert alert-ok"><strong>全链路补偿同步完成（耗时 ${Number(res.durationMs || 0)} ms）</strong><p>${escapeHtml(btMsg)} · ${escapeHtml(plMsg)} · ${escapeHtml(vipMsg)}</p></div>`;
+    }
+    showToast(`云端补偿同步完成（${Number(res.durationMs || 0)} ms）`);
+    await loadAdminAutoSyncStatus();
+    if (typeof fetchPublicLiveLedger === 'function') fetchPublicLiveLedger(true, true);
+  } catch (e) {
+    if (fb) fb.innerHTML = `<div class="alert alert-err">补偿同步失败：${escapeHtml(e.message)}</div>`;
+    showToast(`补偿同步失败：${e.message}`, true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '立即同步收盘回测与自动账本'; }
+  }
+}
+window.loadAdminAutoSyncStatus = loadAdminAutoSyncStatus;
+window.triggerAdminAutoSyncNow = triggerAdminAutoSyncNow;
+
+if (typeof renderAdminPanel === 'function') {
+  const _origRenderAdminPanel = renderAdminPanel;
+  renderAdminPanel = function patchedRenderAdminPanel() {
+    _origRenderAdminPanel.apply(this, arguments);
+    if (!isAdminUser()) return;
+    const host = byId('adminPanelBody');
+    if (!host || byId('adminAutoSyncCard')) return;
+    const syncCard = document.createElement('div');
+    syncCard.id = 'adminAutoSyncCard';
+    syncCard.className = 'card';
+    syncCard.style.marginBottom = '14px';
+    syncCard.innerHTML = `<div class="card-head">
+      <div>
+        <div class="card-title"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i> 云端自动巡航状态与手动补偿 <span class="pill pill-ok">Cron 15:15</span></div>
+        <div class="card-sub">实时观测收盘回测、公开示范账本与全量 VIP 自动账本同步水位；若盘后源站波动可一键手动补偿。</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="loadAdminAutoSyncStatus()">刷新状态</button>
+        <button type="button" class="btn btn-success btn-sm" id="btnAdminTriggerAutoSync" onclick="triggerAdminAutoSyncNow()">立即同步收盘回测与自动账本</button>
+      </div>
+    </div>
+    <div id="adminAutoSyncFb"></div>
+    <div id="adminAutoSyncStatusGrid" class="admin-sync-grid"></div>`;
+    host.insertBefore(syncCard, host.firstChild);
+    loadAdminAutoSyncStatus();
+  };
+  window.renderAdminPanel = renderAdminPanel;
+}
+
+if (typeof window !== 'undefined') {
+  setInterval(updateLiveRebalCountdownDom, 60 * 1000);
 }
