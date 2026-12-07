@@ -2759,51 +2759,6 @@ button, a, select, input, summary {
 }
 
 /* ==========================================================================
-   PHASE 10: PRISM HOLOGRAM CLOUD K-LINE AI LOGO POLISH
-   ========================================================================== */
-.brand-logo {
-  border-radius: 12px;
-  box-shadow:
-    0 4px 14px rgba(56, 189, 248, 0.24),
-    0 0 0 1px rgba(255, 255, 255, 0.16);
-  background: transparent;
-}
-
-/* ==========================================================================
-   PHASE 11: DARK-GLASS HARMONY LOGO POLISH
-   ========================================================================== */
-.brand-logo {
-  border-radius: 13px;
-  box-shadow:
-    0 6px 18px rgba(37, 99, 235, 0.28),
-    0 0 0 1px rgba(125, 211, 252, 0.22);
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
-}
-.brand-lockup:hover .brand-logo {
-  transform: translateY(-1px);
-  box-shadow:
-    0 8px 22px rgba(56, 189, 248, 0.34),
-    0 0 0 1px rgba(125, 211, 252, 0.38);
-}
-
-/* ==========================================================================
-   PHASE 12: SKY-WAVE FRAMELESS FLOATING ELECTRIC-SKY LOGO
-   ========================================================================== */
-.brand-logo {
-  border-radius: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.34));
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
-}
-.brand-lockup:hover .brand-logo {
-  transform: translateY(-1px) scale(1.03);
-  box-shadow: none !important;
-  filter: drop-shadow(0 2px 14px rgba(56, 189, 248, 0.5));
-}
-
-/* ==========================================================================
    PHASE 13: CLOUD-PULSE FRAMELESS FLOATING ELECTRIC-SKY LOGO
    ========================================================================== */
 .brand-logo {
