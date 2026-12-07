@@ -3401,3 +3401,57 @@ td {
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   PHASE 36: DECLUTTER LOW-VALUE WIDGETS & EVO-C1 PREMIUM LAMP
+   ========================================================================== */
+#adminAutoSyncCard,
+.autopilot-stepper,
+#planSummaryCard,
+#brokerExecChecklist,
+#investorPlanMatcherCard,
+body.audience-vip #overviewBottomCtaBar {
+  display: none !important;
+}
+
+.premium-safety-lamp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.premium-safety-lamp .psl-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.premium-safety-lamp.is-green {
+  background: rgba(6, 78, 59, 0.24);
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  color: #a7f3d0;
+}
+.premium-safety-lamp.is-green .psl-dot { background: #10b981; }
+.premium-safety-lamp.is-amber {
+  background: rgba(120, 53, 15, 0.28);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+}
+.premium-safety-lamp.is-amber .psl-dot { background: #f59e0b; }
+.premium-safety-lamp.is-red {
+  background: rgba(127, 29, 29, 0.3);
+  border: 1px solid rgba(248, 113, 113, 0.48);
+  color: #fecaca;
+}
+.premium-safety-lamp.is-red .psl-dot { background: #ef4444; }
+.premium-safety-lamp.is-neutral {
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #cbd5e1;
+}
+.premium-safety-lamp.is-neutral .psl-dot { background: #94a3b8; }

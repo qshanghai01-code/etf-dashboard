@@ -744,7 +744,7 @@ function buildCompoundingAttributionAndMatrixHtml(m) {
   const attrHtml = `<section class="compounding-attr-panel" aria-label="复利收益归因拆解">
     <div class="compounding-attr-head">
       <strong><i class="fa-solid fa-layer-group" aria-hidden="true"></i> 复利收益归因拆解</strong>
-      <span>已落袋复利与在途浮盈实时分账，透明追踪跑赢沪深300超额收益</span>
+      <span>已经落袋的收益和当前持仓浮盈分开算，一眼看清比沪深 300 多赚多少</span>
     </div>
     <div class="compounding-attr-grid">
       <div class="attr-tile">
@@ -944,7 +944,8 @@ async function triggerAdminAutoSyncNow() {
     }
     showToast(`云端补偿同步完成（${Number(res.durationMs || 0)} ms）`);
     await loadAdminAutoSyncStatus();
-    if (typeof loadAdminEvolutionRadar === 'function') loadAdminEvolutionRadar(false); // sync-refresh
+    adminRadarCache = null;
+    if (typeof loadAdminEvolutionRadar === 'function') await loadAdminEvolutionRadar(true); // sync-refresh
     if (typeof fetchPublicLiveLedger === 'function') fetchPublicLiveLedger(true, true);
   } catch (e) {
     if (fb) fb.innerHTML = `<div class="alert alert-err">补偿同步失败：${escapeHtml(e.message)}</div>`;
@@ -961,6 +962,7 @@ if (typeof renderAdminPanel === 'function') {
   renderAdminPanel = function patchedRenderAdminPanel() {
     _origRenderAdminPanel.apply(this, arguments);
     if (!isAdminUser()) return;
+    return; // Merged into unified "每日运行检查" card
     const host = byId('adminPanelBody');
     if (!host || byId('adminAutoSyncCard')) return;
     const syncCard = document.createElement('div');
@@ -2236,7 +2238,7 @@ function enhancePersonalPositionsAndLastRebal(snapshot) {
   bar.className = 'last-rebal-summary';
   bar.innerHTML = '<span class="pill pill-ok">最近自动换仓 · ' + escapeHtml(summary.date) + '</span>' +
     '<strong>' + escapeHtml(summary.text) + '</strong>' +
-    '<small>系统按收盘信号自动记账（共 ' + summary.count + ' 笔），平时无需手动干预</small>';
+    '<small>系统已按收盘价自动记好（共 ' + summary.count + ' 笔），不用自己记</small>';
   if (!existing) wb.parentNode.insertBefore(bar, wb);
 }
 
@@ -2360,7 +2362,7 @@ function buildRebasedRefSlice(ref, sliceId) {
   const hs300 = rebase(ref.hs300);
   const slicedRef = sliceId === 'all'
     ? ref
-    : { ...ref, dates: slicedDates, v4, v4v, v4m, hs300 };
+    : { ...ref, dates: slicedDates, v4, v4v, v4m, hs300, yearly: undefined };
   return {
     slicedRef,
     startDate: slicedDates[0] || '',
@@ -2523,10 +2525,57 @@ if (typeof renderYearlyWinbarStrip === 'function') {
 }
 
 // =========================================================================
-// PHASE30_ADMIN_EVOLUTION_RADAR_V1: L2+L4 Admin Immune Health & Live Attribution Radar Panel (Cache-Resilient)
+// PHASE35_NASDAQ_PREMIUM_LAMP_V1: 513100 Nasdaq Live Premium Safety Light (respects skipQdii)
+if (typeof renderServerDecision === 'function') {
+  const _prevP35Dec = renderServerDecision;
+  renderServerDecision = function phase35RenderServerDecision(decision) {
+    _prevP35Dec.apply(this, arguments);
+    const box = byId('decisionBox');
+    if (!box || !decision) return;
+    const oldLamp = byId('nasdaqPremiumLamp');
+    if (oldLamp) oldLamp.remove();
+    if (byId('skipQdii')?.checked) return;
+    const info = decision.nasdaqPremium;
+    if (!info || !info.label) return;
+    const tone = info.status === 'red' ? 'is-red' : (info.status === 'amber' ? 'is-amber' : (info.status === 'green' ? 'is-green' : 'is-neutral'));
+    const lamp = document.createElement('div');
+    lamp.id = 'nasdaqPremiumLamp';
+    lamp.className = 'premium-safety-lamp ' + tone;
+    lamp.innerHTML = '<span class="psl-dot" aria-hidden="true"></span><span>' + escapeHtml(info.label) + '</span>';
+    const notesEl = box.querySelector('.plan-notes');
+    if (notesEl) box.insertBefore(lamp, notesEl);
+    else box.appendChild(lamp);
+  };
+  window.renderServerDecision = renderServerDecision;
+}
+
+// PHASE30_ADMIN_EVOLUTION_RADAR_V1: Unified Plain-Language Admin Health & Sync Cockpit
 // =========================================================================
 let adminRadarCache = null; // { data, at }
 let adminRadarInFlight = false;
+
+function explainAdminCheckCode(code) {
+  const s = String(code || '');
+  if (s.startsWith('backtest_lagging:')) return '历史曲线还没追到最新收盘，点一下右上角「一键补同步」';
+  if (s.startsWith('vip_auto_ledgers_pending:')) return '有 ' + s.split(':')[1] + ' 位会员还没跟上最新调仓，点「一键补同步」';
+  if (s.startsWith('public_ledger_low_deployment:')) return '示范账户还有不少现金没买进去，可点「一键补同步」核对';
+  if (s.startsWith('v4_drawdown_near_limit:')) return '近期回撤接近历史最大幅度，多留意市场波动';
+  if (s.startsWith('v4_elevated_drawdown:')) return '近期回撤比平时大一些，系统会自动控仓或避险';
+  if (s.startsWith('rolling_252d_alpha_negative:')) return '近 1 年暂时跑输沪深 300，继续观察即可';
+  if (s === 'vip_payload_missing' || s === 'vip_payload_corrupt') return '策略基准数据需要重新发布';
+  if (s === 'public_ledger_corrupt') return '示范账户记录异常，请先核对备份';
+  return '有一项状态需要留意，可先点「一键补同步」';
+}
+
+function formatFeedSourcesPlain(feed) {
+  if (!feed || !Array.isArray(feed.lastSources) || !feed.lastSources.length) {
+    return '行情来源：开盘或刷新算股后显示';
+  }
+  const names = { tencent: '腾讯', eastmoney: '东财', sina: '新浪' };
+  const label = feed.lastSources.map(k => names[k] || k).join(' / ');
+  const ms = Number(feed.lastLatencyMs);
+  return '行情来源：刚走' + label + (Number.isFinite(ms) && ms > 0 ? '（约 ' + Math.round(ms) + ' 毫秒）' : '');
+}
 
 function renderAdminEvolutionRadarData(r) {
   const body = byId('adminEvolutionRadarBody');
@@ -2534,7 +2583,7 @@ function renderAdminEvolutionRadarData(r) {
   if (!body || !r) return;
 
   const pillCls = r.status === 'HEALTHY' ? 'pill-ok' : (r.status === 'WATCH' ? 'pill-warn' : 'pill-err');
-  const pillTxt = r.status === 'HEALTHY' ? '免疫健康 · HEALTHY' : (r.status === 'WATCH' ? '观察提醒 · WATCH' : '异常预警 · ALERT');
+  const pillTxt = r.status === 'HEALTHY' ? '运行正常' : (r.status === 'WATCH' ? '建议点一下同步' : '需要处理');
   if (badge) {
     badge.className = 'pill ' + pillCls;
     badge.textContent = pillTxt;
@@ -2547,35 +2596,42 @@ function renderAdminEvolutionRadarData(r) {
 
   const fmtS = (v) => (isNumber(v) ? escapeHtml(formatPct(v)) : '—');
   const fmtDd = (v) => (isNumber(v) ? escapeHtml(formatPct(-Math.abs(v), false)) : '—');
-  const issueCount = (r.alerts?.length || 0) + (r.warnings?.length || 0);
+  const rawIssues = [...(r.alerts || []), ...(r.warnings || [])];
+  const issueCount = rawIssues.length;
+  const feedLine = formatFeedSourcesPlain(r.feedSources);
   const issuesHtml = issueCount === 0
-    ? '<div class="radar-status-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 全部数据对齐、回撤安全、跨端契约与自动账本均处于健康状态（0 告警）。</div>'
-    : '<div class="radar-status-warn"><strong>检测到 ' + issueCount + ' 项提醒：</strong>' + escapeHtml([...(r.alerts || []), ...(r.warnings || [])].join('；')) + '</div>';
+    ? '<div class="radar-status-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 行情、示范账户和会员跟单都正常，不用操作 · ' + escapeHtml(feedLine) + '</div>'
+    : '<div class="radar-status-warn"><strong>有 ' + issueCount + ' 件小事：</strong>' + escapeHtml(rawIssues.map(explainAdminCheckCode).join('；')) + ' · ' + escapeHtml(feedLine) + '</div>';
+
+  const checkedDay = pub.lastCheckedDate || r.latestRebalDay || '—';
+  const lastTradeDay = pub.lastEventDate || '未建仓';
+  const openHoldText = (pub.openCodes || []).length ? pub.openCodes.join('、') : '空仓';
 
   body.innerHTML =
     '<div class="radar-grid">' +
       '<article class="radar-tile">' +
-        '<span class="radar-k">样本外前向追踪（OOS）</span>' +
+        '<span class="radar-k">新策略上线后表现</span>' +
         '<strong class="radar-v ' + directionClass(oos.v4OosPct) + '">' + fmtS(oos.v4OosPct) + '</strong>' +
-        '<small class="radar-s">起跑 ' + escapeHtml(oos.anchorDate || '—') + ' · 已运行 ' + (oos.tradingDays ?? 0) + ' 个交易日 · 相对沪深300 ' + fmtS(oos.v4OosAlphaPct) + '</small>' +
+        '<small class="radar-s">' + escapeHtml(oos.anchorDate || '—') + ' 起已走 ' + (oos.tradingDays ?? 0) + ' 个交易日 · 比沪深300多赚 ' + fmtS(oos.v4OosAlphaPct) + '</small>' +
       '</article>' +
       '<article class="radar-tile">' +
-        '<span class="radar-k">当前水下回撤 / 60日超额</span>' +
-        '<strong class="radar-v">' + fmtDd(reg.v4UnderwaterDdPct) + ' <small style="font-size:12px;opacity:.8;">(' + (reg.v4StressRatioPct ?? 0) + '%压力)</small></strong>' +
-        '<small class="radar-s">近60日跑赢 ' + fmtS(reg.alpha60Pct) + ' · 近252日跑赢 ' + fmtS(reg.alpha252Pct) + '</small>' +
+        '<span class="radar-k">距前期高点回落</span>' +
+        '<strong class="radar-v">' + fmtDd(reg.v4UnderwaterDdPct) + '</strong>' +
+        '<small class="radar-s">近 3 个月比沪深300多赚 ' + fmtS(reg.alpha60Pct) + ' · 近 1 年 ' + fmtS(reg.alpha252Pct) + '</small>' +
       '</article>' +
       '<article class="radar-tile">' +
-        '<span class="radar-k">示范账本资金在岗率</span>' +
-        '<strong class="radar-v">' + (isNumber(pub.deployedPct) ? pub.deployedPct.toFixed(1) + '%' : '—') + '</strong>' +
-        '<small class="radar-s">持仓 ' + escapeHtml((pub.openCodes || []).join('+') || '空仓') + ' · 累计费用 ¥' + (pub.totalFeesYuan ?? 0) + ' · 同期基准 ' + fmtS(pub.theoreticalWindowPct) + '</small>' +
+        '<span class="radar-k">示范账户（' + escapeHtml(checkedDay) + ' 已核对）</span>' +
+        '<strong class="radar-v">仓位 ' + (isNumber(pub.deployedPct) ? pub.deployedPct.toFixed(1) + '%' : '—') + '</strong>' +
+        '<small class="radar-s">拿着 ' + escapeHtml(openHoldText) + ' · 上次调仓 ' + escapeHtml(lastTradeDay) + ' · 手续费 ¥' + (pub.totalFeesYuan ?? 0) + '</small>' +
       '</article>' +
       '<article class="radar-tile">' +
-        '<span class="radar-k">全自动托管同步率</span>' +
-        '<strong class="radar-v">' + (fl.syncedUsers ?? 0) + ' / ' + (fl.activeAutoUsers ?? 0) + '</strong>' +
-        '<small class="radar-s">最新收盘 ' + escapeHtml(r.latestClosedDay || '—') + ' · 最近调仓日 ' + escapeHtml(r.latestRebalDay || '—') + '</small>' +
+        '<span class="radar-k">会员自动跟单</span>' +
+        '<strong class="radar-v">' + (fl.syncedUsers ?? 0) + ' / ' + (fl.activeAutoUsers ?? 0) + ' 已跟上</strong>' +
+        '<small class="radar-s">行情已到 ' + escapeHtml(r.latestClosedDay || '—') + ' · 每个交易日 15:15 自动跑</small>' +
       '</article>' +
     '</div>' +
-    issuesHtml;
+    issuesHtml +
+    '<div id="adminAutoSyncFb" style="margin-top:8px;"></div>';
 }
 
 async function loadAdminEvolutionRadar(manual = false) {
@@ -2586,25 +2642,25 @@ async function loadAdminEvolutionRadar(manual = false) {
   const btn = byId('btnRefreshEvolutionRadar');
   if (!body) return;
   adminRadarInFlight = true;
-  if (btn) { btn.disabled = true; btn.textContent = '体检中…'; }
+  if (btn) { btn.disabled = true; btn.textContent = '检查中…'; }
   try {
     const res = await apiRequest('/api/admin/evolution-radar', { method: 'GET' });
     const r = res?.radar;
-    if (!r) throw new Error('未返回体检数据');
+    if (!r) throw new Error('未返回检查结果');
     adminRadarCache = { data: r, at: Date.now() };
     renderAdminEvolutionRadarData(r);
-    if (manual) showToast('自主进化免疫雷达已完成最新在线体检。');
+    if (manual) showToast('已刷新最新运行情况。');
   } catch (e) {
     const latestBadge = byId('adminEvolutionRadarBadge');
     const latestBody = byId('adminEvolutionRadarBody');
-    if (latestBadge) { latestBadge.className = 'pill pill-warn'; latestBadge.textContent = '待重连'; }
+    if (latestBadge) { latestBadge.className = 'pill pill-warn'; latestBadge.textContent = '稍后再试'; }
     if (!adminRadarCache && latestBody) {
-      latestBody.innerHTML = '<div class="muted-copy">体检请求暂未完成：' + escapeHtml(e?.message || '网络繁忙') + '</div>';
+      latestBody.innerHTML = '<div class="muted-copy">暂时没连上：' + escapeHtml(e?.message || '网络有点忙') + '</div>';
     }
   } finally {
     adminRadarInFlight = false;
     const latestBtn = byId('btnRefreshEvolutionRadar');
-    if (latestBtn) { latestBtn.disabled = false; latestBtn.textContent = '立即全面体检'; }
+    if (latestBtn) { latestBtn.disabled = false; latestBtn.textContent = '重新检查'; }
   }
 }
 window.loadAdminEvolutionRadar = loadAdminEvolutionRadar;
@@ -2621,15 +2677,16 @@ function mountAdminEvolutionRadarCard() {
     card.innerHTML =
       '<div class="card-head">' +
         '<div>' +
-          '<div class="card-title"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> 自主进化免疫雷达与实盘归因（L1–L4）</div>' +
-          '<div class="card-sub">实时核验样本外前向超额、水下回撤压力、示范账本在岗率与全自动托管健康度</div>' +
+          '<div class="card-title"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> 每日运行检查</div>' +
+          '<div class="card-sub">每天收盘后自动核对行情、示范账户和会员跟单；平时不用管，标黄再点同步</div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          '<span id="adminEvolutionRadarBadge" class="pill pill-top">体检中</span>' +
-          '<button type="button" class="btn btn-primary btn-sm" id="btnRefreshEvolutionRadar" onclick="loadAdminEvolutionRadar(true)">立即全面体检</button>' +
+          '<span id="adminEvolutionRadarBadge" class="pill pill-top">检查中</span>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="btnRefreshEvolutionRadar" onclick="loadAdminEvolutionRadar(true)">重新检查</button>' +
+          '<button type="button" class="btn btn-success btn-sm" onclick="triggerAdminAutoSyncNow()">一键补同步</button>' +
         '</div>' +
       '</div>' +
-      '<div id="adminEvolutionRadarBody"><div class="muted-copy">正在读取实时体检脉搏…</div></div>';
+      '<div id="adminEvolutionRadarBody"><div class="muted-copy">正在核对今天的行情和账户…</div></div>';
     host.insertBefore(card, host.firstChild);
   }
   if (adminRadarCache?.data) {
