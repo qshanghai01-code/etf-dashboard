@@ -906,8 +906,12 @@ async function loadAdminAutoSyncStatus() {
       </div>
       <div class="admin-sync-tile ${plOk ? 'is-ok' : 'is-warn'}">
         <span>公开示范账本（调仓日 ${escapeHtml(st.latestRebalDay || '-')}）</span>
-        <strong>${escapeHtml(st.publicLedger?.lastEventDate || '未建仓')} ${plOk ? '✓ 已对齐' : '⚠ 待同步'}</strong>
-        <small>累计 ${st.publicLedger?.eventsCount || 0} 条流水 · 更新 ${escapeHtml(formatBjTime(st.publicLedger?.updatedAt))}</small>
+        <strong>${plOk
+          ? (st.publicLedger?.lastEventDate && st.publicLedger.lastEventDate >= (st.latestRebalDay || '')
+              ? `${escapeHtml(st.publicLedger.lastEventDate)} ✓ 已对齐`
+              : `已对齐 ✓（${escapeHtml(st.publicLedger?.lastCheckedDate || st.latestRebalDay || '-')} 核验）`)
+          : `${escapeHtml(st.publicLedger?.lastEventDate || '未建仓')} ⚠ 待同步`}</strong>
+        <small>上次调仓 ${escapeHtml(st.publicLedger?.lastEventDate || '未建仓')} · 累计 ${st.publicLedger?.eventsCount || 0} 条流水 · 更新 ${escapeHtml(formatBjTime(st.publicLedger?.updatedAt))}</small>
       </div>
       <div class="admin-sync-tile ${vipPending === 0 ? 'is-ok' : 'is-warn'}">
         <span>VIP 全自动托管进度</span>
@@ -940,6 +944,7 @@ async function triggerAdminAutoSyncNow() {
     }
     showToast(`云端补偿同步完成（${Number(res.durationMs || 0)} ms）`);
     await loadAdminAutoSyncStatus();
+    if (typeof loadAdminEvolutionRadar === 'function') loadAdminEvolutionRadar(false); // sync-refresh
     if (typeof fetchPublicLiveLedger === 'function') fetchPublicLiveLedger(true, true);
   } catch (e) {
     if (fb) fb.innerHTML = `<div class="alert alert-err">补偿同步失败：${escapeHtml(e.message)}</div>`;
@@ -2372,73 +2377,86 @@ if (typeof renderYearlyWinbarStrip === 'function') {
 }
 
 // =========================================================================
-// PHASE30_ADMIN_EVOLUTION_RADAR_V1: L2+L4 Admin Immune Health & Live Attribution Radar Panel
+// PHASE30_ADMIN_EVOLUTION_RADAR_V1: L2+L4 Admin Immune Health & Live Attribution Radar Panel (Cache-Resilient)
 // =========================================================================
-let adminRadarLoadedOnce = false;
+let adminRadarCache = null; // { data, at }
+let adminRadarInFlight = false;
+
+function renderAdminEvolutionRadarData(r) {
+  const body = byId('adminEvolutionRadarBody');
+  const badge = byId('adminEvolutionRadarBadge');
+  if (!body || !r) return;
+
+  const pillCls = r.status === 'HEALTHY' ? 'pill-ok' : (r.status === 'WATCH' ? 'pill-warn' : 'pill-err');
+  const pillTxt = r.status === 'HEALTHY' ? '免疫健康 · HEALTHY' : (r.status === 'WATCH' ? '观察提醒 · WATCH' : '异常预警 · ALERT');
+  if (badge) {
+    badge.className = 'pill ' + pillCls;
+    badge.textContent = pillTxt;
+  }
+
+  const oos = r.oos || {};
+  const reg = r.regime || {};
+  const pub = r.publicAttribution || {};
+  const fl = r.fleet || {};
+
+  const fmtS = (v) => (isNumber(v) ? escapeHtml(formatPct(v)) : '—');
+  const fmtDd = (v) => (isNumber(v) ? escapeHtml(formatPct(-Math.abs(v), false)) : '—');
+  const issueCount = (r.alerts?.length || 0) + (r.warnings?.length || 0);
+  const issuesHtml = issueCount === 0
+    ? '<div class="radar-status-ok"><i class="fa-solid fa-shield-check" aria-hidden="true"></i> 全部数据对齐、回撤安全、跨端契约与自动账本均处于健康状态（0 告警）。</div>'
+    : '<div class="radar-status-warn"><strong>检测到 ' + issueCount + ' 项提醒：</strong>' + escapeHtml([...(r.alerts || []), ...(r.warnings || [])].join('；')) + '</div>';
+
+  body.innerHTML =
+    '<div class="radar-grid">' +
+      '<article class="radar-tile">' +
+        '<span class="radar-k">样本外前向追踪（OOS）</span>' +
+        '<strong class="radar-v ' + directionClass(oos.v4OosPct) + '">' + fmtS(oos.v4OosPct) + '</strong>' +
+        '<small class="radar-s">起跑 ' + escapeHtml(oos.anchorDate || '—') + ' · 已运行 ' + (oos.tradingDays ?? 0) + ' 个交易日 · 相对沪深300 ' + fmtS(oos.v4OosAlphaPct) + '</small>' +
+      '</article>' +
+      '<article class="radar-tile">' +
+        '<span class="radar-k">当前水下回撤 / 60日超额</span>' +
+        '<strong class="radar-v">' + fmtDd(reg.v4UnderwaterDdPct) + ' <small style="font-size:12px;opacity:.8;">(' + (reg.v4StressRatioPct ?? 0) + '%压力)</small></strong>' +
+        '<small class="radar-s">近60日跑赢 ' + fmtS(reg.alpha60Pct) + ' · 近252日跑赢 ' + fmtS(reg.alpha252Pct) + '</small>' +
+      '</article>' +
+      '<article class="radar-tile">' +
+        '<span class="radar-k">示范账本资金在岗率</span>' +
+        '<strong class="radar-v">' + (isNumber(pub.deployedPct) ? pub.deployedPct.toFixed(1) + '%' : '—') + '</strong>' +
+        '<small class="radar-s">持仓 ' + escapeHtml((pub.openCodes || []).join('+') || '空仓') + ' · 累计费用 ¥' + (pub.totalFeesYuan ?? 0) + ' · 同期基准 ' + fmtS(pub.theoreticalWindowPct) + '</small>' +
+      '</article>' +
+      '<article class="radar-tile">' +
+        '<span class="radar-k">全自动托管同步率</span>' +
+        '<strong class="radar-v">' + (fl.syncedUsers ?? 0) + ' / ' + (fl.activeAutoUsers ?? 0) + '</strong>' +
+        '<small class="radar-s">最新收盘 ' + escapeHtml(r.latestClosedDay || '—') + ' · 最近调仓日 ' + escapeHtml(r.latestRebalDay || '—') + '</small>' +
+      '</article>' +
+    '</div>' +
+    issuesHtml;
+}
 
 async function loadAdminEvolutionRadar(manual = false) {
   if (typeof isAdminUser !== 'function' || !isAdminUser()) return;
+  if (adminRadarInFlight && !manual) return;
   const body = byId('adminEvolutionRadarBody');
   const badge = byId('adminEvolutionRadarBadge');
   const btn = byId('btnRefreshEvolutionRadar');
   if (!body) return;
+  adminRadarInFlight = true;
   if (btn) { btn.disabled = true; btn.textContent = '体检中…'; }
   try {
     const res = await apiRequest('/api/admin/evolution-radar', { method: 'GET' });
     const r = res?.radar;
     if (!r) throw new Error('未返回体检数据');
-    adminRadarLoadedOnce = true;
-
-    const pillCls = r.status === 'HEALTHY' ? 'pill-ok' : (r.status === 'WATCH' ? 'pill-warn' : 'pill-err');
-    const pillTxt = r.status === 'HEALTHY' ? '免疫健康 · HEALTHY' : (r.status === 'WATCH' ? '观察提醒 · WATCH' : '异常预警 · ALERT');
-    if (badge) {
-      badge.className = 'pill ' + pillCls;
-      badge.textContent = pillTxt;
-    }
-
-    const oos = r.oos || {};
-    const reg = r.regime || {};
-    const pub = r.publicAttribution || {};
-    const fl = r.fleet || {};
-
-    const fmtS = (v) => (isNumber(v) ? escapeHtml(formatPct(v)) : '—');
-    const fmtDd = (v) => (isNumber(v) ? escapeHtml(formatPct(-Math.abs(v), false)) : '—');
-    const issueCount = (r.alerts?.length || 0) + (r.warnings?.length || 0);
-    const issuesHtml = issueCount === 0
-      ? '<div class="radar-status-ok"><i class="fa-solid fa-shield-check" aria-hidden="true"></i> 全部数据对齐、回撤安全、跨端契约与自动账本均处于健康状态（0 告警）。</div>'
-      : '<div class="radar-status-warn"><strong>检测到 ' + issueCount + ' 项提醒：</strong>' + escapeHtml([...(r.alerts || []), ...(r.warnings || [])].join('；')) + '</div>';
-
-    body.innerHTML =
-      '<div class="radar-grid">' +
-        '<article class="radar-tile">' +
-          '<span class="radar-k">样本外前向追踪（OOS）</span>' +
-          '<strong class="radar-v ' + directionClass(oos.v4OosPct) + '">' + fmtS(oos.v4OosPct) + '</strong>' +
-          '<small class="radar-s">起跑 ' + escapeHtml(oos.anchorDate || '—') + ' · 已运行 ' + (oos.tradingDays ?? 0) + ' 个交易日 · 相对沪深300 ' + fmtS(oos.v4OosAlphaPct) + '</small>' +
-        '</article>' +
-        '<article class="radar-tile">' +
-          '<span class="radar-k">当前水下回撤 / 60日超额</span>' +
-          '<strong class="radar-v">' + fmtDd(reg.v4UnderwaterDdPct) + ' <small style="font-size:12px;opacity:.8;">(' + (reg.v4StressRatioPct ?? 0) + '%压力)</small></strong>' +
-          '<small class="radar-s">近60日跑赢 ' + fmtS(reg.alpha60Pct) + ' · 近252日跑赢 ' + fmtS(reg.alpha252Pct) + '</small>' +
-        '</article>' +
-        '<article class="radar-tile">' +
-          '<span class="radar-k">示范账本资金在岗率</span>' +
-          '<strong class="radar-v">' + (isNumber(pub.deployedPct) ? pub.deployedPct.toFixed(1) + '%' : '—') + '</strong>' +
-          '<small class="radar-s">持仓 ' + escapeHtml((pub.openCodes || []).join('+') || '空仓') + ' · 累计费用 ¥' + (pub.totalFeesYuan ?? 0) + ' · 同期基准 ' + fmtS(pub.theoreticalWindowPct) + '</small>' +
-        '</article>' +
-        '<article class="radar-tile">' +
-          '<span class="radar-k">全自动托管同步率</span>' +
-          '<strong class="radar-v">' + (fl.syncedUsers ?? 0) + ' / ' + (fl.activeAutoUsers ?? 0) + '</strong>' +
-          '<small class="radar-s">最新收盘 ' + escapeHtml(r.latestClosedDay || '—') + ' · 最近调仓日 ' + escapeHtml(r.latestRebalDay || '—') + '</small>' +
-        '</article>' +
-      '</div>' +
-      issuesHtml;
-
+    adminRadarCache = { data: r, at: Date.now() };
+    renderAdminEvolutionRadarData(r);
     if (manual) showToast('自主进化免疫雷达已完成最新在线体检。');
   } catch (e) {
     if (badge) { badge.className = 'pill pill-warn'; badge.textContent = '待重连'; }
-    body.innerHTML = '<div class="muted-copy">体检请求暂未完成：' + escapeHtml(e?.message || '网络繁忙') + '</div>';
+    if (!adminRadarCache) {
+      body.innerHTML = '<div class="muted-copy">体检请求暂未完成：' + escapeHtml(e?.message || '网络繁忙') + '</div>';
+    }
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '立即全面体检'; }
+    adminRadarInFlight = false;
+    const latestBtn = byId('btnRefreshEvolutionRadar');
+    if (latestBtn) { latestBtn.disabled = false; latestBtn.textContent = '立即全面体检'; }
   }
 }
 window.loadAdminEvolutionRadar = loadAdminEvolutionRadar;
@@ -2459,14 +2477,19 @@ function mountAdminEvolutionRadarCard() {
           '<div class="card-sub">实时核验样本外前向超额、水下回撤压力、示范账本在岗率与全自动托管健康度</div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          '<span id="adminEvolutionRadarBadge" class="pill pill-top">待体检</span>' +
+          '<span id="adminEvolutionRadarBadge" class="pill pill-top">体检中</span>' +
           '<button type="button" class="btn btn-primary btn-sm" id="btnRefreshEvolutionRadar" onclick="loadAdminEvolutionRadar(true)">立即全面体检</button>' +
         '</div>' +
       '</div>' +
-      '<div id="adminEvolutionRadarBody"><div class="muted-copy">点击右上角或打开后台自动读取实时体检脉搏…</div></div>';
+      '<div id="adminEvolutionRadarBody"><div class="muted-copy">正在读取实时体检脉搏…</div></div>';
     host.insertBefore(card, host.firstChild);
   }
-  if (!adminRadarLoadedOnce) loadAdminEvolutionRadar(false);
+  if (adminRadarCache?.data) {
+    renderAdminEvolutionRadarData(adminRadarCache.data);
+  }
+  if (!adminRadarCache || Date.now() - adminRadarCache.at > 60 * 1000) {
+    loadAdminEvolutionRadar(false);
+  }
 }
 window.mountAdminEvolutionRadarCard = mountAdminEvolutionRadarCard;
 
