@@ -1432,8 +1432,8 @@ function classifyCockpitRegime(m) {
   const positions = Array.isArray(m?.openPositions) ? m.openPositions : [];
   const totalEq = isNumber(m?.totalEquity) && m.totalEquity > 0 ? m.totalEquity : 1;
   const attackPos = positions.filter(p => p.code !== '511010' && p.code !== '518880');
-  const goldPos = positions.find(p => p.code === '518880');
-  const bondPos = positions.find(p => p.code === '511010');
+  const goldPos = positions.find(p => (p.code === '518880' || p.code === '159985'));
+  const bondPos = positions.find(p => (p.code === '511010' || p.code === '511260'));
   const attackVal = attackPos.reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
   const goldVal = Number(goldPos?.marketValue) || 0;
   const bondVal = Number(bondPos?.marketValue) || 0;
@@ -2096,8 +2096,8 @@ if (typeof window !== 'undefined') {
 // INVESTOR_PHASE9_POSITION_BARS_AND_LAST_REBAL_V1: Position Allocation Bars + Last Auto-Rebalance One-Liner
 // =========================================================================
 function positionToneClass(code) {
-  if (code === '511010') return 'is-bond';
-  if (code === '518880') return 'is-gold';
+  if (code === '511010' || code === '511260') return 'is-bond';
+  if (code === '518880' || code === '159985') return 'is-gold';
   return 'is-attack';
 }
 
@@ -2190,7 +2190,7 @@ function enhancePublicPositionBars() {
     const match = text.match(weightRe);
     if (!match) return;
     const pct = Number(match[1]);
-    const code = text.includes('511010') ? '511010' : (text.includes('518880') ? '518880' : '');
+    const code = (text.includes('511260') || text.includes('511010')) ? '511010' : ((text.includes('518880') || text.includes('159985')) ? '518880' : '');
     appendWeightMeter(row, pct, positionToneClass(code));
   });
 }

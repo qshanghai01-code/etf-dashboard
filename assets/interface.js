@@ -293,8 +293,8 @@ function renderWealthCompoundingPulse(ledger, m) {
   let attackVal = 0, goldVal = 0, bondVal = 0;
   for (const p of (m.openPositions || [])) {
     const mv = isNumber(p.marketValue) ? p.marketValue : 0;
-    if (p.code === '511010') bondVal += mv;
-    else if (p.code === '518880') goldVal += mv;
+    if ((p.code === '511010' || p.code === '511260')) bondVal += mv;
+    else if ((p.code === '518880' || p.code === '159985')) goldVal += mv;
     else attackVal += mv;
   }
   const cashVal = Math.max(0, Number(m.cash) || 0);
@@ -554,7 +554,7 @@ function getMarketCodes() {
   const pool = POOL_PRESETS[byId('poolType').value] || POOL_PRESETS.G7M;
   const posDetails = typeof getActiveLedgerPositionDetails === 'function' ? getActiveLedgerPositionDetails() : null;
   const heldCodes = posDetails ? posDetails.positions.map(p => p.code) : (byId('curHold').value === 'NONE' ? [] : [byId('curHold').value]);
-  return [...new Set([...pool.filter(c => !(byId('skipQdii').checked && c === '513100')), '511010', ...heldCodes])];
+  return [...new Set([...pool.filter(c => !(byId('skipQdii').checked && c === '513100')), '511260', '159985', '511010', ...heldCodes])];
 }
 function planInputs() {
   const posDetails = typeof getActiveLedgerPositionDetails === 'function' ? getActiveLedgerPositionDetails() : null;
