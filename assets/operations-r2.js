@@ -1918,7 +1918,8 @@ function renderYearlyWinbarStrip() {
   const yearly = Array.isArray(ref?.yearly) ? ref.yearly : [];
   if (!yearly.length) return;
 
-  const summary = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
+  const fullRef = window.__refChartFullBacktestRef || ref;
+  const summary = (fullRef && window.DingyingBacktest?.summarizeBacktest) ? window.DingyingBacktest.summarizeBacktest(fullRef) : (typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null);
   const leadKey = (summary?.bestKey && ['v4', 'v4v', 'v4m'].includes(summary.bestKey)) ? summary.bestKey : 'v4';
   const leadLabel = leadKey === 'v4' ? '标准版' : (leadKey === 'v4v' ? '风控版' : '医药增强版');
 
@@ -2303,6 +2304,129 @@ if (typeof toggleRefLogScale === 'function') {
   window.toggleRefLogScale = toggleRefLogScale;
 }
 
+// EVO-B1 (Phase 33): Strategy 6-Year Curve Multi-Period Quick Slices + Interval Telemetry
+const REF_CHART_SLICES = [
+  { id: 'all', label: '全周期 (2021至今)' },
+  { id: 'bear2223', label: '2022–23 深熊检验' },
+  { id: 'bull24plus', label: '2024 至今反攻' },
+  { id: 'last1y', label: '近 1 年' }
+];
+let currentRefChartSlice = 'all';
+
+function resolveRefSliceBounds(dates, sliceId) {
+  const n = Array.isArray(dates) ? dates.length : 0;
+  if (n < 2 || sliceId === 'all') return { startIdx: 0, endIdx: Math.max(0, n - 1) };
+  if (sliceId === 'bear2223') {
+    let s = dates.findIndex(d => d >= '2022-01-01');
+    let e = -1;
+    for (let i = n - 1; i >= 0; i--) { if (dates[i] <= '2023-12-31') { e = i; break; } }
+    if (s >= 0 && e > s + 10) return { startIdx: s, endIdx: e };
+  } else if (sliceId === 'bull24plus') {
+    const s = dates.findIndex(d => d >= '2024-01-01');
+    if (s >= 0 && n - 1 > s + 10) return { startIdx: s, endIdx: n - 1 };
+  } else if (sliceId === 'last1y') {
+    const s = Math.max(0, n - 252);
+    if (n - 1 > s + 10) return { startIdx: s, endIdx: n - 1 };
+  }
+  return { startIdx: 0, endIdx: n - 1 };
+}
+
+function buildRebasedRefSlice(ref, sliceId) {
+  const dates = ref?.dates || [];
+  const { startIdx, endIdx } = resolveRefSliceBounds(dates, sliceId);
+  const slicedDates = dates.slice(startIdx, endIdx + 1);
+  const rebase = (arr) => {
+    if (!Array.isArray(arr) || arr.length <= endIdx) return arr;
+    const base = Number(arr[startIdx]);
+    if (!(base > 0)) return arr.slice(startIdx, endIdx + 1);
+    return arr.slice(startIdx, endIdx + 1).map(v => Number(((Number(v) / base) * 100000).toFixed(2)));
+  };
+  const calcMetric = (arr) => {
+    if (!Array.isArray(arr) || arr.length < 2 || !(arr[0] > 0)) return { retPct: null, maxDdPct: null };
+    const retPct = Number(((arr[arr.length - 1] / arr[0] - 1) * 100).toFixed(2));
+    let peak = arr[0], maxDd = 0;
+    for (const v of arr) {
+      if (v > peak) peak = v;
+      const dd = peak > 0 ? (1 - v / peak) * 100 : 0;
+      if (dd > maxDd) maxDd = dd;
+    }
+    return { retPct, maxDdPct: Number(maxDd.toFixed(2)) };
+  };
+  const v4 = rebase(ref.v4);
+  const v4v = rebase(ref.v4v);
+  const v4m = rebase(ref.v4m);
+  const hs300 = rebase(ref.hs300);
+  const slicedRef = sliceId === 'all'
+    ? ref
+    : { ...ref, dates: slicedDates, v4, v4v, v4m, hs300 };
+  return {
+    slicedRef,
+    startDate: slicedDates[0] || '',
+    endDate: slicedDates[slicedDates.length - 1] || '',
+    tradingDays: slicedDates.length,
+    metrics: {
+      v4: calcMetric(v4),
+      v4v: calcMetric(v4v),
+      v4m: calcMetric(v4m),
+      hs300: calcMetric(hs300)
+    }
+  };
+}
+
+function mountAndRenderRefSliceControls(fullRef, sliceInfo) {
+  const tdxCard = document.querySelector('#vipTdxContent .tdx-card');
+  const chartWrap = tdxCard?.querySelector('.chart-wrap');
+  if (!tdxCard || !chartWrap) return;
+
+  let bar = byId('refChartSliceBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'refChartSliceBar';
+    bar.className = 'ref-slice-bar';
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', '历史回测曲线时段切片');
+    bar.innerHTML =
+      '<div class="ref-slice-chips">' +
+      REF_CHART_SLICES.map(s =>
+        '<button type="button" class="chip-btn ref-slice-btn" data-ref-slice="' + s.id + '" onclick="setRefChartSlice(\'' + s.id + '\')">' + escapeHtml(s.label) + '</button>'
+      ).join('') +
+      '</div>' +
+      '<div id="refSliceTelemetry" class="ref-slice-telemetry" aria-live="polite"></div>';
+    tdxCard.insertBefore(bar, chartWrap);
+  }
+
+  bar.querySelectorAll('.ref-slice-btn').forEach(btn => {
+    const active = btn.getAttribute('data-ref-slice') === currentRefChartSlice;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+
+  const tel = byId('refSliceTelemetry');
+  if (tel && sliceInfo?.metrics) {
+    const m = sliceInfo.metrics;
+    const v4Ret = m.v4.retPct;
+    const v4vRet = m.v4v.retPct;
+    const hsRet = m.hs300.retPct;
+    const alpha = (isNumber(v4Ret) && isNumber(hsRet)) ? Number((v4Ret - hsRet).toFixed(2)) : null;
+    const tagTxt = currentRefChartSlice === 'all' ? '全周期净值' : '已归一至 ¥10 万起点';
+    tel.innerHTML =
+      '<span class="rst-range"><strong>' + escapeHtml(sliceInfo.startDate) + ' → ' + escapeHtml(sliceInfo.endDate) + '</strong>（' + sliceInfo.tradingDays + ' 交易日 · ' + tagTxt + '）</span>' +
+      '<span class="rst-item">标准版 <b class="' + directionClass(v4Ret) + '">' + escapeHtml(formatPct(v4Ret)) + '</b> <small>回撤 -' + (m.v4.maxDdPct ?? '—') + '%</small></span>' +
+      '<span class="rst-item">风控版 <b class="' + directionClass(v4vRet) + '">' + escapeHtml(formatPct(v4vRet)) + '</b> <small>回撤 -' + (m.v4v.maxDdPct ?? '—') + '%</small></span>' +
+      '<span class="rst-item">沪深300 <b class="' + directionClass(hsRet) + '">' + escapeHtml(formatPct(hsRet)) + '</b> <small>回撤 -' + (m.hs300.maxDdPct ?? '—') + '%</small></span>' +
+      (alpha !== null ? '<span class="pill ' + (alpha >= 0 ? 'pill-ok' : 'pill-warn') + '">' + (alpha >= 0 ? '跑赢沪深300 ' : '暂落后 ') + escapeHtml(formatPct(alpha)) + '</span>' : '');
+  }
+}
+
+function setRefChartSlice(sliceId = 'all') {
+  if (!REF_CHART_SLICES.some(s => s.id === sliceId)) return;
+  if (currentRefChartSlice === sliceId) return;
+  currentRefChartSlice = sliceId;
+  invalidateRefChartPerfCache();
+  if (typeof renderBacktestRefChart === 'function') renderBacktestRefChart();
+}
+window.setRefChartSlice = setRefChartSlice;
+
 if (typeof renderBacktestRefChart === 'function') {
   const _prevP20RefChart = renderBacktestRefChart;
   renderBacktestRefChart = function phase20CachedRenderBacktestRefChart() {
@@ -2312,12 +2436,32 @@ if (typeof renderBacktestRefChart === 'function') {
       const checks = [...document.querySelectorAll('#tab-tdx .legend-row input[type="checkbox"]')]
         .map(el => (el.checked ? '1' : '0'))
         .join('');
+      const logFlag = typeof refLogScale !== 'undefined' ? (refLogScale ? 'L1' : 'L0') : (byId('btnRefLog')?.classList?.contains('active') ? 'L1' : 'L0');
       const wBucket = Math.round((svg.clientWidth || 0) / 32);
-      const sig = ref.dates.length + '|' + ref.dates[ref.dates.length - 1] + '|' + (ref.updatedAt || '') + '|' + checks + '|' + wBucket;
+      const sig = [
+        ref.dates.length,
+        ref.dates[ref.dates.length - 1],
+        ref.updatedAt || '',
+        checks,
+        logFlag,
+        currentRefChartSlice,
+        wBucket
+      ].join('|');
+      const sliceInfo = buildRebasedRefSlice(ref, currentRefChartSlice);
+      mountAndRenderRefSliceControls(ref, sliceInfo);
       if (wBucket > 0 && svg.childElementCount > 0 && svg.dataset.perfSig === sig) {
         return;
       }
-      const res = _prevP20RefChart.apply(this, arguments);
+      window.__refChartFullBacktestRef = ref;
+      let res;
+      if (currentRefChartSlice !== 'all') {
+        decodedVipPayload.backtest_ref = sliceInfo.slicedRef;
+      }
+      try {
+        res = _prevP20RefChart.apply(this, arguments);
+      } finally {
+        decodedVipPayload.backtest_ref = ref;
+      }
       if (wBucket > 0 && svg.childElementCount > 0) svg.dataset.perfSig = sig;
       return res;
     }
@@ -2449,9 +2593,11 @@ async function loadAdminEvolutionRadar(manual = false) {
     renderAdminEvolutionRadarData(r);
     if (manual) showToast('自主进化免疫雷达已完成最新在线体检。');
   } catch (e) {
-    if (badge) { badge.className = 'pill pill-warn'; badge.textContent = '待重连'; }
-    if (!adminRadarCache) {
-      body.innerHTML = '<div class="muted-copy">体检请求暂未完成：' + escapeHtml(e?.message || '网络繁忙') + '</div>';
+    const latestBadge = byId('adminEvolutionRadarBadge');
+    const latestBody = byId('adminEvolutionRadarBody');
+    if (latestBadge) { latestBadge.className = 'pill pill-warn'; latestBadge.textContent = '待重连'; }
+    if (!adminRadarCache && latestBody) {
+      latestBody.innerHTML = '<div class="muted-copy">体检请求暂未完成：' + escapeHtml(e?.message || '网络繁忙') + '</div>';
     }
   } finally {
     adminRadarInFlight = false;
