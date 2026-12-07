@@ -198,7 +198,7 @@ function renderPublicOverviewV2() {
     const pubDaily = m.drawdownMethod === 'daily-mtm';
     const pubHasBench = m.navPoints.some(p => isNumber(p.benchNav));
     const pubAlphaPill = isNumber(m.excessReturnPct)
-      ? `<span class="pill ${m.excessReturnPct >= 0 ? 'pill-ok' : 'pill-warn'}">跑赢沪深300 ${formatPct(m.excessReturnPct)}</span>`
+      ? `<span class="pill ${m.excessReturnPct >= 0 ? 'pill-ok' : 'pill-warn'}">${m.excessReturnPct >= 0 ? '跑赢沪深300' : '暂落后沪深300'} ${formatPct(m.excessReturnPct)}</span>`
       : '';
     chart.innerHTML = `<div class="live-chart-legend">
   <div class="my-chart-cap" style="margin:0;">${pubDaily ? `公开自动账本逐日净值（截至 ${escapeHtml(asOf)}）` : `记账采样点净值（截至 ${escapeHtml(asOf)}）· 非逐日曲线`}</div>
@@ -211,6 +211,25 @@ function renderPublicOverviewV2() {
 </div>
 <div class="chart-wrap"><svg id="publicLiveSvg" class="chart-svg" viewBox="0 0 960 270"></svg><div id="publicLiveTip" class="tooltip-box"></div></div>`;
     renderLiveSvgChartV2('publicLiveSvg', 'publicLiveTip', m.navPoints, { label: '公开自动账本', benchmarkLabel: '同期沪深300' });
+    if (m.openPositions.length && !m.valuationBlocked) {
+      const posWrap = document.createElement('div');
+      posWrap.id = 'publicOpenPositionsHost';
+      posWrap.className = 'public-positions-wrap';
+      const scopeHint = delayed ? `截至 ${escapeHtml(asOf)} 公示持仓（满 7 天自动公开）` : '当前实时自动持仓';
+      const rowsHtml = m.openPositions.map(p => {
+        const weightPct = m.totalEquity > 0 && isNumber(p.marketValue)
+          ? ` · 占比 ${(p.marketValue / m.totalEquity * 100).toFixed(1)}%`
+          : '';
+        const pxTag = delayed ? '截止收盘价' : (p.estimated ? '最近成交价' : (p.pricedByClose ? '收盘盯市价' : '实时盘口'));
+        const pnlText = isNumber(p.unrealizedPnl) ? signedMoneyText(p.unrealizedPnl) : '—';
+        const pctPill = isNumber(p.unrealizedPct)
+          ? `<span class="pos-ret-pill ${directionClass(p.unrealizedPct)}">${escapeHtml(formatPct(p.unrealizedPct))}</span>`
+          : '';
+        return `<article class="position-row"><div><strong>${escapeHtml(p.code)} ${escapeHtml(p.name)}</strong><small>${p.shares.toLocaleString()} 股 · 成本 ¥${p.avgCost.toFixed(3)}${weightPct}</small></div><div><strong class="${directionClass(p.unrealizedPnl)}">${escapeHtml(pnlText)}</strong><small>${pxTag} ${isNumber(p.curPrice) ? `¥${p.curPrice.toFixed(3)}` : '—'}</small>${pctPill}</div></article>`;
+      }).join('');
+      posWrap.innerHTML = `<div class="public-positions-head"><strong><i class="fa-solid fa-layer-group" aria-hidden="true"></i> ${scopeHint}</strong><span>现金 ${escapeHtml(moneyText(m.cash))} · 净投入 ${escapeHtml(moneyText(m.netInvested))}</span></div><div class="position-list">${rowsHtml}</div>`;
+      chart.appendChild(posWrap);
+    }
   }
   const closed = m.closedTrades.slice().reverse().slice(0, 8);
   const closedHtml = closed.map(t => `<article class="closed-record"><div><strong>${escapeHtml(t.code)} ${escapeHtml(t.name)}</strong><small>${escapeHtml(t.date)} · ${t.fullyClosed ? '本次全部卖出' : '部分卖出'} · ${t.shares.toLocaleString()} 股</small></div><div class="${directionClass(t.pnl)}"><strong>${signedMoneyText(t.pnl)}</strong><small>${formatPct(t.retPct)} · 含录入费用</small></div></article>`).join('');
@@ -407,7 +426,7 @@ function renderPersonalLedgerV2() {
   if (m.hasTrades && m.returnAvailable) {
     const hasBench = m.navPoints.some(p => isNumber(p.benchNav));
     const alphaPill = isNumber(m.excessReturnPct)
-      ? `<span class="pill ${m.excessReturnPct >= 0 ? 'pill-ok' : 'pill-warn'}">跑赢沪深300 ${formatPct(m.excessReturnPct)}</span>`
+      ? `<span class="pill ${m.excessReturnPct >= 0 ? 'pill-ok' : 'pill-warn'}">${m.excessReturnPct >= 0 ? '跑赢沪深300' : '暂落后沪深300'} ${formatPct(m.excessReturnPct)}</span>`
       : '';
     html += `<div class="live-chart-legend">
       <div class="my-chart-cap" style="margin:0;">${isDailyMtm ? '我的全自动逐日净值曲线' : '我的全自动净值曲线'}</div>
@@ -1278,8 +1297,11 @@ let lastSessionNode = null;
 
 // 北京时间当天分钟数（用于检测是否跨过 09:30 开盘 / 15:00 收盘）
 function beijingMinutesOfDay(nowMs) {
-  const shifted = new Date(nowMs + (480 + new Date().getTimezoneOffset()) * 60000);
-  return shifted.getUTCHours() * 60 + shifted.getUTCMinutes();
+  if (window.DingyingCalendar?.getBeijingMinutes) {
+    return window.DingyingCalendar.getBeijingMinutes(new Date(nowMs));
+  }
+  const bj = new Date(Number(nowMs) + 8 * 3600 * 1000);
+  return bj.getUTCHours() * 60 + bj.getUTCMinutes();
 }
 
 function maybeAutoRefreshPrices(onResume = false) {
@@ -1628,7 +1650,7 @@ const data = buildAutoReportData();
 if (!data) return;
 const m = data.metrics;
 const lines = [
-``,
+`【鼎盈 · 我的全自动复利成绩单】`,
 `统计区间：${data.startDate} ~ ${data.asOf}（运行 ${data.daysSpan} 天 / 自动调仓 ${data.autoRebalCount} 次）`,
 `跟单策略：${data.presetLabel}`,
 `累计复利收益：${m.returnAvailable? formatPct(m.liveTwrPct): '—'}`,
@@ -1638,7 +1660,7 @@ isNumber(m.benchmarkReturnPct)? `同期沪深300：${formatPct(m.benchmarkReturn
 `当前持仓：${m.openPositions.map(p => `${p.code} ${p.name}(${(p.marketValue / m.totalEquity * 100).toFixed(0)}%)`).join(' + ') || '空仓现金'}`
 ].filter(Boolean).join('\n');
 try {
-await navigator.clipboard.writeText(lines);
+await writeClipboard(lines);
 showToast('战报文字已复制到剪贴板！');
 } catch {
 showToast('浏览器未授予剪贴板权限，请手动复制。', true);

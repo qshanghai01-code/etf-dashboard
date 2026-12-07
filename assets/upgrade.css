@@ -1324,10 +1324,6 @@ body {
   background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.36), rgba(52, 211, 153, 0.24), transparent);
   pointer-events: none;
 }
-.brand-logo {
-  border-radius: 13px;
-  filter: drop-shadow(0 6px 16px rgba(37, 99, 235, 0.35));
-}
 .brand-copy h1 {
   background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
   -webkit-background-clip: text;
@@ -2773,4 +2769,131 @@ button, a, select, input, summary {
   transform: translateY(-1px) scale(1.03);
   box-shadow: none !important;
   filter: drop-shadow(0 2px 15px rgba(56, 189, 248, 0.52));
+}
+
+/* ==========================================================================
+   PHASE 19: COMPREHENSIVE LAYOUT POLISH, HEADER HARMONY & CSS CONFLICT FIXES
+   ========================================================================== */
+
+/* 1. Global financial tabular alignment & chart tooltip clipping guard */
+.kpi-val,
+.telemetry-v,
+.proof-tile-v,
+td {
+  font-variant-numeric: tabular-nums;
+}
+.tooltip-box {
+  max-width: calc(100% - 16px);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* 2. Frameless Cloud-Pulse LOGO optical sizing & header color hierarchy */
+.brand-lockup {
+  align-items: center;
+}
+@media (min-width: 1040px) {
+  .brand-logo {
+    width: 48px !important;
+    height: 48px !important;
+    flex-basis: 48px !important;
+  }
+}
+/* De-duplicate double-gold clash in topbar: keep Admin role pill sleek electric-blue */
+.user-bar .vip-tag.active {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  color: #bae6fd;
+  box-shadow: none;
+}
+
+/* 3. Sticky navigation bar separation & crisp active tab underline */
+.tabs-wrap {
+  box-shadow: 0 10px 26px -14px rgba(2, 6, 23, 0.85);
+}
+.tab-btn {
+  position: relative;
+}
+.tab-btn.active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px -6px rgba(37, 99, 235, 0.45);
+}
+.tab-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #60a5fa);
+}
+
+/* 4. Overview Hero Bento balance & telemetry numerical authority */
+@media (min-width: 1040px) {
+  .overview-hero-bento > .overview-next {
+    justify-content: center;
+    gap: 18px;
+  }
+  .overview-hero-bento .telemetry-v {
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* 5. Public ledger open positions section polish */
+.public-positions-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.13);
+}
+.public-positions-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 4px;
+}
+.public-positions-head strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.public-positions-head span {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.public-positions-wrap .position-list {
+  margin: 8px 0 4px;
+}
+
+/* 6. Unify tablet breakpoint for #vipRulesBody (fixes 960px-979px 3-col squeeze) */
+@media (max-width: 979px) {
+  #vipRulesBody {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 7. Restore mobile .user-bar alignment & compact wealth-sim chip layout */
+@media (max-width: 768px) {
+  .brand-logo {
+    width: 42px !important;
+    height: 42px !important;
+    flex-basis: 42px !important;
+  }
+  .user-bar {
+    justify-content: space-between !important;
+    flex-wrap: wrap;
+  }
+  .wealth-sim-chips {
+    width: 100%;
+    gap: 6px;
+  }
+  .wealth-sim-chips .wealth-sim-lbl {
+    width: 100%;
+  }
 }

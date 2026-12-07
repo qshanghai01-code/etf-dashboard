@@ -823,12 +823,17 @@ if (typeof renderPersonalLedgerV2 === 'function') {
   window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
 }
 
-window.copyRepoCode = function copyRepoCode(code) {
+window.copyRepoCode = async function copyRepoCode(code) {
   const txt = String(code || '').trim();
   if (!txt) return;
-  const done = () => showToast(`已复制逆回购代码 ${txt}（15:00–15:30 收盘后仍可委托生息）`);
-  if (typeof copyTextSafe === 'function') copyTextSafe(txt, done);
-  else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(done).catch(done);
+  try {
+    if (typeof writeClipboard === 'function') await writeClipboard(txt);
+    else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(txt);
+    else throw new Error('clipboard_unavailable');
+    showToast(`已复制逆回购代码 ${txt}（15:00–15:30 收盘后仍可委托生息）`);
+  } catch {
+    showToast(`复制未成功，请手动输入逆回购代码：${txt}`, true);
+  }
 };
 
 if (typeof renderServerDecision === 'function') {
