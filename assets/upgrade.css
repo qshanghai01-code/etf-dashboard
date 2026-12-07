@@ -1289,3 +1289,336 @@ button:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
     gap: 4px;
   }
 }
+
+/* =========================================================================
+   2026 OBSIDIAN GLASS DESIGN SYSTEM (Spatial Lighting + Specular Craft)
+   ========================================================================= */
+body {
+  background-color: #070b14 !important;
+  background-image:
+    radial-gradient(ellipse 85% 440px at 50% -120px, rgba(37, 99, 235, 0.17), rgba(14, 165, 233, 0.05) 45%, transparent 78%),
+    radial-gradient(ellipse 50% 300px at 88% 8%, rgba(16, 185, 129, 0.065), transparent 70%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Refined Obsidian Topbar with subtle luminous bottom hairline */
+.topbar {
+  position: relative;
+  background: linear-gradient(180deg, rgba(13, 21, 38, 0.94) 0%, rgba(9, 15, 28, 0.92) 100%) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.11) !important;
+}
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.36), rgba(52, 211, 153, 0.24), transparent);
+  pointer-events: none;
+}
+.brand-logo {
+  border-radius: 13px;
+  filter: drop-shadow(0 6px 16px rgba(37, 99, 235, 0.35));
+}
+.brand-copy h1 {
+  background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+.brand-pill {
+  background: rgba(148, 163, 184, 0.09);
+  border-color: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+.brand-pill.live {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.28);
+  color: #6ee7b7;
+}
+.brand-pill.gold {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(251, 191, 36, 0.26);
+  color: #fde68a;
+}
+
+/* Cure User Bar layout & remove jarring pure-white button patch */
+.user-bar {
+  background: rgba(15, 23, 42, 0.62) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+.user-bar > .user-chip {
+  margin-right: auto;
+}
+.vip-tag.free {
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+}
+.top-btn {
+  padding: 6px 14px;
+  border-radius: 9px;
+  letter-spacing: 0.2px;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.top-btn:hover {
+  transform: translateY(-1px);
+}
+.top-btn-white {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(148, 163, 184, 0.26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.top-btn-white:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(147, 197, 253, 0.45) !important;
+}
+.top-btn-gold {
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 65%, #d97706 100%) !important;
+  color: #2c1a03 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 14px -4px rgba(245, 158, 11, 0.5);
+}
+.top-btn-ghost {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+}
+
+/* Obsidian Glass Cards with 1px Specular Top Edge */
+.card {
+  background: linear-gradient(180deg, rgba(19, 29, 49, 0.9) 0%, rgba(13, 20, 35, 0.95) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.075), 0 14px 34px -10px rgba(2, 6, 23, 0.65);
+}
+.card-head {
+  border-bottom-color: rgba(148, 163, 184, 0.1);
+}
+
+/* Flagship Overview Hero with subtle quant grid & radial halo */
+.overview-next {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.16), transparent 46%),
+    radial-gradient(circle at 12% 100%, rgba(37, 99, 235, 0.12), transparent 50%),
+    linear-gradient(135deg, rgba(22, 37, 66, 0.95) 0%, rgba(13, 21, 38, 0.98) 100%) !important;
+  border: 1px solid rgba(96, 165, 250, 0.26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 18px 42px -14px rgba(15, 23, 42, 0.85) !important;
+}
+.overview-next::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.032) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+.overview-next > * {
+  position: relative;
+  z-index: 1;
+}
+.overview-next h2 {
+  background: linear-gradient(180deg, #ffffff 0%, #d8e5f8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+.overview-next-kicker {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+}
+.overview-next-steps b {
+  background: rgba(59, 130, 246, 0.22);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  color: #dbeafe;
+}
+
+/* Telemetry Matrix Specular Tiles */
+.telemetry-tile {
+  background: linear-gradient(160deg, rgba(20, 31, 53, 0.92) 0%, rgba(12, 19, 34, 0.96) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px -8px rgba(2, 6, 23, 0.6);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.telemetry-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(96, 165, 250, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 28px -10px rgba(15, 23, 42, 0.8);
+}
+.telemetry-tile.is-live {
+  border-color: rgba(52, 211, 153, 0.3);
+  background: linear-gradient(160deg, rgba(16, 185, 129, 0.11) 0%, rgba(13, 21, 36, 0.96) 100%);
+}
+.telemetry-v {
+  letter-spacing: -0.025em;
+}
+
+/* Dimensional Luminous Button System */
+.btn {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.btn:not(:disabled):active {
+  transform: translateY(0);
+}
+.btn-primary {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  border: 1px solid rgba(147, 197, 253, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 22px -6px rgba(37, 99, 235, 0.55);
+}
+.btn-primary:hover {
+  background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 26px -6px rgba(37, 99, 235, 0.7);
+}
+.btn-success {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  border: 1px solid rgba(110, 231, 183, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 20px -6px rgba(5, 150, 105, 0.5);
+}
+.btn-gold {
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 55%, #d97706 100%);
+  color: #2b1903;
+  border: 1px solid rgba(254, 240, 138, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 22px -6px rgba(217, 119, 6, 0.5);
+}
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(148, 163, 184, 0.34);
+}
+.chip-btn {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(148, 163, 184, 0.2);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.chip-btn:hover {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #e0f2fe;
+}
+
+/* Sleek Left-Accent Glass Calendar Banners & Rule Cards */
+.calendar-banner {
+  border: 1px solid rgba(148, 163, 184, 0.15) !important;
+  border-left-width: 3.5px !important;
+  background: linear-gradient(90deg, rgba(19, 29, 49, 0.92), rgba(13, 21, 37, 0.9)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.calendar-banner.obs {
+  border-left-color: #f59e0b !important;
+  color: #fde68a;
+}
+.calendar-banner.fri {
+  border-left-color: #34d399 !important;
+  color: #a7f3d0;
+}
+.calendar-banner.wknd {
+  border-left-color: #38bdf8 !important;
+  color: #bae6fd;
+}
+.rule-box {
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-left: 3px solid var(--primary);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.42));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  padding: 13px 15px;
+}
+
+/* VIP Gate Private-Wealth Card Polish */
+.vip-gate-card {
+  background:
+    radial-gradient(circle at 90% 15%, rgba(245, 158, 11, 0.12), transparent 48%),
+    linear-gradient(135deg, rgba(21, 32, 56, 0.96) 0%, rgba(14, 24, 44, 0.98) 100%) !important;
+  border: 1px solid rgba(251, 191, 36, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.12), 0 16px 38px -12px rgba(2, 6, 23, 0.72) !important;
+}
+.vip-blur-box {
+  background: rgba(7, 13, 26, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* KPI Specular Top Hairline & Recessed Chart Canvas */
+.kpi {
+  background: linear-gradient(180deg, rgba(19, 30, 52, 0.88), rgba(13, 21, 37, 0.94));
+  border-color: rgba(148, 163, 184, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 22px -8px rgba(2, 6, 23, 0.55);
+}
+.kpi::after {
+  height: 2px;
+  opacity: 0.75;
+}
+.chart-wrap {
+  background: linear-gradient(180deg, rgba(7, 12, 23, 0.72) 0%, rgba(13, 21, 38, 0.42) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 14px;
+  padding: 10px 8px 4px;
+}
+.chart-wrap svg.chart-svg {
+  background: transparent !important;
+}
+
+/* Crisp Financial Data Tables */
+th {
+  background: rgba(15, 23, 42, 0.72);
+  color: #94a3b8;
+  letter-spacing: 0.2px;
+}
+tbody tr {
+  transition: background 0.12s ease;
+}
+tbody tr:hover td {
+  background: rgba(56, 189, 248, 0.045);
+}
+
+/* Native iOS Obsidian Glass Mobile Dock (no harsh focus ring on tap) */
+@media (max-width: 768px) {
+  .mobile-nav {
+    background: rgba(9, 14, 26, 0.88) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.16) !important;
+    box-shadow: 0 -10px 30px rgba(2, 6, 23, 0.65);
+  }
+  .mnav-btn {
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .mnav-btn:focus {
+    outline: none !important;
+  }
+  .mnav-btn:focus-visible {
+    outline: none !important;
+    box-shadow: inset 0 0 0 1.5px rgba(96, 165, 250, 0.65);
+  }
+  .mnav-btn.active {
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.18), rgba(59, 130, 246, 0.06)) !important;
+    color: #bae6fd !important;
+  }
+  .mnav-btn.active .ico {
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+  }
+  .chart-wrap {
+    padding: 8px 4px 2px;
+    border-radius: 12px;
+  }
+}
