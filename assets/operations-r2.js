@@ -1322,3 +1322,196 @@ if (typeof renderBacktestRefChart === 'function') {
   };
   window.renderBacktestRefChart = renderBacktestRefChart;
 }
+
+// =========================================================================
+// INVESTOR_PHASE3_COCKPIT_AND_WORKBENCH_V1: VIP Cockpit Regime Strip + 14:45 Reminder + Broker Action Verdict
+// =========================================================================
+const REBAL_REMINDER_KEY = 'dingying_rebal_reminder_v1';
+const REBAL_REMINDED_DAY_KEY = 'dingying_rebal_reminded_day_v1';
+
+function isRebalReminderEnabled() {
+  try { return localStorage.getItem(REBAL_REMINDER_KEY) === '1'; } catch { return false; }
+}
+
+function toggleRebalWindowReminder() {
+  const next = !isRebalReminderEnabled();
+  try { localStorage.setItem(REBAL_REMINDER_KEY, next ? '1' : '0'); } catch {}
+  if (next) {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+    showToast('已开启调仓日 14:45 提醒：每周最后交易日 14:45–14:56 将第一时间提示您核对。');
+  } else {
+    showToast('已关闭调仓日 14:45 提醒。');
+  }
+  const snap = window.__lastMyLedgerMetrics;
+  if (snap?.metrics) renderCockpitRegimeStrip(snap.metrics);
+}
+window.toggleRebalWindowReminder = toggleRebalWindowReminder;
+
+function checkRebalWindowReminder() {
+  if (!isRebalReminderEnabled() || !hasVipAccess()) return;
+  const phase = window.DingyingCalendar?.getMarketPhaseInfo ? window.DingyingCalendar.getMarketPhaseInfo() : null;
+  if (!phase || phase.badge !== '尾盘执行窗口') return;
+  const today = typeof todayIsoBj === 'function' ? todayIsoBj() : new Date().toISOString().slice(0, 10);
+  try {
+    if (localStorage.getItem(REBAL_REMINDED_DAY_KEY) === today) return;
+    localStorage.setItem(REBAL_REMINDED_DAY_KEY, today);
+  } catch {}
+  showToast('🔔 黄金换仓窗口已开启（14:45–14:56）！如需券商手动跟单，请核对股数并先卖后买。');
+  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    try {
+      new Notification('鼎盈 · 14:45 黄金换仓窗口已开启', {
+        body: '现在是本周最佳换仓时段（14:45–14:56），请核对买卖股数并按“先卖旧持仓、再买新标的”执行。'
+      });
+    } catch {}
+  }
+}
+
+function classifyCockpitRegime(m) {
+  const positions = Array.isArray(m?.openPositions) ? m.openPositions : [];
+  const totalEq = isNumber(m?.totalEquity) && m.totalEquity > 0 ? m.totalEquity : 1;
+  const attackPos = positions.filter(p => p.code !== '511010' && p.code !== '518880');
+  const goldPos = positions.find(p => p.code === '518880');
+  const bondPos = positions.find(p => p.code === '511010');
+  const attackVal = attackPos.reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
+  const goldVal = Number(goldPos?.marketValue) || 0;
+  const bondVal = Number(bondPos?.marketValue) || 0;
+  const safeRatio = (goldVal + bondVal) / totalEq;
+  const names = attackPos.map(p => (p.name || p.code).replace(/ETF$/i, '')).join(' + ');
+
+  if (!positions.length) {
+    return {
+      tone: 'is-safe',
+      icon: 'fa-hourglass-half',
+      badge: '现金待命',
+      title: '账户资金已就绪，等待下个调仓节点入场',
+      desc: '平时无需频繁操作，系统将在每周调仓日收盘后自动按最新主线为您建仓。'
+    };
+  }
+  if (!attackPos.length && bondPos) {
+    return {
+      tone: 'is-safe',
+      icon: 'fa-shield-halved',
+      badge: '弱市避险护本金',
+      title: goldPos ? '大盘偏弱：当前由黄金 + 国债双安全垫稳健护航' : '大盘偏弱：当前由国债稳健生息，耐心等待新主线',
+      desc: '系统已自动规避权益下跌风险，不硬扛、不盲目抄底，等市场走强第一时间切回主线。'
+    };
+  }
+  if (!attackPos.length && goldPos) {
+    return {
+      tone: 'is-gold',
+      icon: 'fa-coins',
+      badge: '黄金顺势领跑',
+      title: '当前黄金走势稳健占优，兼顾避险与复利增值',
+      desc: '黄金 ETF 在震荡市中具备天然防御属性，安心持有即可，每周五收盘系统自动复核强弱。'
+    };
+  }
+  if (attackVal > 0 && safeRatio >= 0.12) {
+    return {
+      tone: 'is-balanced',
+      icon: 'fa-scale-balanced',
+      badge: '攻守兼备控仓期',
+      title: `主线进攻（${names}）+ ${goldPos && bondPos ? '黄金/国债' : (bondPos ? '国债' : '黄金')}安全垫平衡波动`,
+      desc: '顺风抓住主线弹性，同时保留防守底仓降低颠簸，让您拿得住、睡得稳。'
+    };
+  }
+  return {
+    tone: 'is-attack',
+    icon: 'fa-fire',
+    badge: '顺风主线进攻期',
+    title: `领涨主线明确：当前集中火力紧跟「${names}」`,
+    desc: '行情处于强势上升通道，周一至周四无需盯盘折腾，让利润顺着趋势自然奔跑。'
+  };
+}
+
+function renderCockpitRegimeStrip(m) {
+  const pulse = byId('myWealthPulse');
+  if (!pulse || !pulse.parentNode) return;
+  let strip = byId('myCockpitRegimeStrip');
+  if (!m || !m.valid || !m.hasTrades) {
+    if (strip) strip.remove();
+    return;
+  }
+  if (!strip) {
+    strip = document.createElement('div');
+    strip.id = 'myCockpitRegimeStrip';
+    pulse.parentNode.insertBefore(strip, pulse);
+  }
+  const info = classifyCockpitRegime(m);
+  const reminderOn = isRebalReminderEnabled();
+  strip.className = `cockpit-regime-strip ${info.tone}`;
+  strip.innerHTML = `<div class="regime-copy">
+      <div class="regime-title-row">
+        <span class="regime-pill"><i class="fa-solid ${info.icon}" aria-hidden="true"></i> ${escapeHtml(info.badge)}</span>
+        <strong>${escapeHtml(info.title)}</strong>
+      </div>
+      <p>${escapeHtml(info.desc)}</p>
+    </div>
+    <button type="button" class="chip-btn regime-remind-btn ${reminderOn ? 'is-on' : ''}" onclick="toggleRebalWindowReminder()" title="调仓日 14:45–14:56 弹出桌面与页面提醒">
+      <i class="fa-solid ${reminderOn ? 'fa-bell' : 'fa-bell-slash'}" aria-hidden="true"></i>
+      <span>${reminderOn ? '14:45 提醒已开启' : '开启 14:45 调仓提醒'}</span>
+    </button>`;
+}
+window.renderCockpitRegimeStrip = renderCockpitRegimeStrip;
+
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _prevRenderPersonalLedger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase3RenderPersonalLedger() {
+    _prevRenderPersonalLedger.apply(this, arguments);
+    const snap = window.__lastMyLedgerMetrics;
+    renderCockpitRegimeStrip(snap?.metrics || null);
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+
+if (typeof renderServerDecision === 'function') {
+  const _prevRenderServerDecision = renderServerDecision;
+  renderServerDecision = function phase3RenderServerDecision(decision) {
+    _prevRenderServerDecision.apply(this, arguments);
+    const box = byId('decisionBox');
+    if (!box || !decision) return;
+    const oldVerdict = byId('decisionVerdictBanner');
+    if (oldVerdict) oldVerdict.remove();
+
+    const sellList = Array.isArray(decision.sells) && decision.sells.length ? decision.sells : (decision.sell ? [decision.sell] : []);
+    const buys = Array.isArray(decision.buys) ? decision.buys : [];
+    const realBuys = buys.filter(b => !b.kept && Number(b.shares) > 0);
+    const sellCount = sellList.length;
+    const buyCount = realBuys.length;
+    const isHold = decision.action === 'HOLD' || (sellCount === 0 && buyCount === 0);
+    const isSafe = decision.tone === 'safe';
+
+    const banner = document.createElement('div');
+    banner.id = 'decisionVerdictBanner';
+    if (isHold) {
+      banner.className = 'decision-verdict-banner is-hold';
+      banner.innerHTML = `<div class="verdict-main">
+          <strong><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 今日无需任何操作 · 继续安心持股</strong>
+          <span>您当前的持仓已与最新最优方案完全一致，零换手、零手续费，安心工作生活即可。</span>
+        </div>
+        <span class="pill pill-ok">安心持股</span>`;
+    } else if (isSafe) {
+      banner.className = 'decision-verdict-banner is-safe';
+      banner.innerHTML = `<div class="verdict-main">
+          <strong><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 建议切换防守避险 · 优先守住本金</strong>
+          <span>当前盘面偏弱或波动加大，建议按下方清单${sellCount > 0 ? '先卖旧持仓、再买' : '买入'}黄金/国债安全垫稳健生息。</span>
+        </div>
+        <span class="pill pill-warn">防守优先</span>`;
+    } else {
+      banner.className = 'decision-verdict-banner is-switch';
+      banner.innerHTML = `<div class="verdict-main">
+          <strong><i class="fa-solid fa-bolt" aria-hidden="true"></i> 本周有调仓动作 · 建议 14:45–14:56 完成</strong>
+          <span>本次需执行 ${sellCount} 笔卖出、${buyCount} 笔买入${sellCount > 0 && buyCount > 0 ? '（请严格先卖后买，防止资金未到账废单）' : ''}，避开 14:57 收盘集合竞价。</span>
+        </div>
+        <span class="pill pill-top">${sellCount}卖 / ${buyCount}买</span>`;
+    }
+    box.insertBefore(banner, box.firstChild);
+  };
+  window.renderServerDecision = renderServerDecision;
+}
+
+if (typeof window !== 'undefined') {
+  setTimeout(checkRebalWindowReminder, 3000);
+  setInterval(checkRebalWindowReminder, 60 * 1000);
+}

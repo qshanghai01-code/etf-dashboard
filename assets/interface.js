@@ -1584,17 +1584,17 @@ const compoundLine = isNumber(m.totalPnl) && m.totalPnl > 1 ? '已赚利润自�
 body.innerHTML = `<div class="report-card-preview">
 <div class="report-card-top">
 <div>
-<div class="report-brand">鼎盈 · 全自动量化决策系统</div>
-<div class="report-sub">VIP 全自动跟单实盘战报 · ${escapeHtml(data.presetLabel)}</div>
+<div class="report-brand">鼎盈 · 全天候复利决策</div>
+<div class="report-sub">我的全自动复利成绩单 · ${escapeHtml(data.presetLabel)}</div>
 </div>
 <span class="pill pill-ok">运行 ${data.daysSpan} 天</span>
 </div>
 <div class="report-hero-num ${directionClass(m.liveTwrPct)}">${m.returnAvailable? formatPct(m.liveTwrPct): '—'}</div>
-<div class="report-hero-cap">${escapeHtml(dayLine)}累计自动跟单收益率（${escapeHtml(data.startDate)} 至 ${escapeHtml(data.asOf)}）</div>
+<div class="report-hero-cap">${escapeHtml(dayLine)}累计复利收益率（${escapeHtml(data.startDate)} 至 ${escapeHtml(data.asOf)}）</div>
 <div class="report-kpi-grid">
 <div><span>累计盈亏</span><strong class="${directionClass(m.totalPnl)}">${signedMoneyText(m.totalPnl)}</strong></div>
 <div><span>同期沪深300</span><strong>${isNumber(m.benchmarkReturnPct)? formatPct(m.benchmarkReturnPct): '—'}</strong></div>
-<div><span>跑赢超额(Alpha)</span><strong class="${directionClass(m.excessReturnPct)}">${isNumber(m.excessReturnPct)? formatPct(m.excessReturnPct): '—'}</strong></div>
+<div><span>跑赢沪深300</span><strong class="${directionClass(m.excessReturnPct)}">${isNumber(m.excessReturnPct)? formatPct(m.excessReturnPct): '—'}</strong></div>
 <div><span>${m.drawdownMethod === 'daily-mtm'? '逐日最大回撤': '最大回撤'}</span><strong>${formatPct(isNumber(m.maxDDPct)? -m.maxDDPct: null, false)}</strong></div>
 </div>
 <div class="report-section-title">当前自动持仓 · ${escapeHtml(compoundLine)}</div>
@@ -1617,7 +1617,7 @@ const lines = [
 ``,
 `统计区间：${data.startDate} ~ ${data.asOf}（运行 ${data.daysSpan} 天 / 自动调仓 ${data.autoRebalCount} 次）`,
 `跟单策略：${data.presetLabel}`,
-`自动收益率：${m.returnAvailable? formatPct(m.liveTwrPct): '—'}`,
+`累计复利收益：${m.returnAvailable? formatPct(m.liveTwrPct): '—'}`,
 isNumber(m.benchmarkReturnPct)? `同期沪深300：${formatPct(m.benchmarkReturnPct)}（超额 ${formatPct(m.excessReturnPct)}）`: null,
 `当前总资产：${moneyText(m.totalEquity)}（累计盈亏 ${signedMoneyText(m.totalPnl)}）`,
 `最大回撤：${formatPct(isNumber(m.maxDDPct)? -m.maxDDPct: null, false)}`,
@@ -1655,10 +1655,10 @@ function downloadAutoReportPng() {
   // Header
   ctx.fillStyle = '#38bdf8';
   ctx.font = 'bold 26px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText('鼎盈 · 全自动量化决策系统', 64, 96);
+  ctx.fillText('鼎盈 · 全天候复利决策', 64, 96);
   ctx.fillStyle = '#94a3b8';
   ctx.font = '20px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText(`VIP 全自动跟单实盘战报 · ${data.presetLabel} · 运行 ${data.daysSpan} 天`, 64, 132);
+  ctx.fillText(`我的全自动复利成绩单 · ${data.presetLabel} · 运行 ${data.daysSpan} 天`, 64, 132);
 
   // Hero return
   const retText = m.returnAvailable ? formatPct(m.liveTwrPct) : '—';
@@ -1668,7 +1668,7 @@ function downloadAutoReportPng() {
   const dayPulsePng = computeLatestDayPulse(m);
   const pngSubLine = dayPulsePng
     ? `最新单日 ${signedMoneyText(dayPulsePng.dayPnl)} (${formatPct(dayPulsePng.dayPct)}) · 累计自动收益率（${data.startDate} 至 ${data.asOf}）`
-    : `累计自动跟单收益率（${data.startDate} 至 ${data.asOf}）`;
+    : `累计复利收益率（${data.startDate} 至 ${data.asOf}）`;
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '21px "PingFang SC","Microsoft YaHei",sans-serif';
   ctx.fillText(pngSubLine, 64, 288);
@@ -1677,7 +1677,7 @@ function downloadAutoReportPng() {
   const boxes = [
     ['累计盈亏', signedMoneyText(m.totalPnl), (m.totalPnl || 0) >= 0 ? '#f87171' : '#34d399'],
     ['同期沪深300', isNumber(m.benchmarkReturnPct) ? formatPct(m.benchmarkReturnPct) : '—', '#fbbf24'],
-    ['跑赢超额 (Alpha)', isNumber(m.excessReturnPct) ? formatPct(m.excessReturnPct) : '—', (m.excessReturnPct || 0) >= 0 ? '#34d399' : '#f87171'],
+    ['跑赢沪深300', isNumber(m.excessReturnPct) ? formatPct(m.excessReturnPct) : '—', (m.excessReturnPct || 0) >= 0 ? '#34d399' : '#f87171'],
     [m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '最大回撤', formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false), '#e2e8f0']
   ];
   boxes.forEach(([kLabel, kVal, kColor], idx) => {
