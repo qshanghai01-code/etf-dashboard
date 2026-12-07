@@ -128,10 +128,10 @@ function updateOnboardingPreview() {
     auto: '智能自动（自动匹配最优方案）',
     v4v: '稳健风控版（攻守兼备 · 回撤更小）',
     v4: '进取标准版（集中火力 · 紧跟龙头）',
-    v4m: '医药增强版（6大核心 + 医药）'
+    v4m: '医药增强版（7大核心 + 医药）'
   };
   const modeDesc = splitCapable
-    ? '支持股债金动态配比与弱市黄金/国债避险护航，预计资金利用率 98%+'
+    ? '支持股债动态控仓与黄金/豆粕/十年国债避险三宝护航，预计资金利用率 98%+'
     : '自动启用集中持仓模式（避开高价国债整手零头，让每一分本金都充分生息）';
   box.innerHTML = `<div><strong>建账预览 · ${escapeHtml(moneyText(cap))}</strong> · ${escapeHtml(presetNames[preset] || '智能自动')}</div>
     <small>${escapeHtml(modeDesc)}；开启后即刻按最新策略建仓，下次自动换仓：<strong>${escapeHtml(nextAuto.text)}</strong>。</small>`;
@@ -292,12 +292,15 @@ function renderWealthCompoundingPulse(ledger, m) {
   }
   const totalEq = isNumber(m.totalEquity) && m.totalEquity > 0 ? m.totalEquity : 0;
   let attackVal = 0, goldVal = 0, bondVal = 0;
+  let hasGoldAsset = false, hasMealAsset = false;
   for (const p of (m.openPositions || [])) {
     const mv = isNumber(p.marketValue) ? p.marketValue : 0;
     if ((p.code === '511010' || p.code === '511260')) bondVal += mv;
-    else if ((p.code === '518880' || p.code === '159985')) goldVal += mv;
+    else if (p.code === '518880') { goldVal += mv; hasGoldAsset = true; }
+    else if (p.code === '159985') { goldVal += mv; hasMealAsset = true; }
     else attackVal += mv;
   }
+  const havenSegLabel = hasMealAsset && !hasGoldAsset ? '豆粕避险仓' : (hasMealAsset && hasGoldAsset ? '黄金/豆粕避险仓' : '黄金避险仓');
   const cashVal = Math.max(0, Number(m.cash) || 0);
   const attackPct = totalEq > 0 ? Math.min(100, (attackVal / totalEq) * 100) : 0;
   const goldPct = totalEq > 0 ? Math.min(100 - attackPct, (goldVal / totalEq) * 100) : 0;
@@ -350,13 +353,13 @@ function renderWealthCompoundingPulse(ledger, m) {
     </div>
     <div class="capital-work-bar" aria-label="当前资金工作分配">
       ${attackPct > 0 ? `<div class="capital-seg-attack" style="width:${attackPct.toFixed(1)}%" title="主线进攻仓 ${attackPct.toFixed(1)}%"></div>` : ''}
-      ${goldPct > 0 ? `<div class="capital-seg-gold" style="width:${goldPct.toFixed(1)}%" title="黄金避险仓 ${goldPct.toFixed(1)}%"></div>` : ''}
+      ${goldPct > 0 ? `<div class="capital-seg-gold" style="width:${goldPct.toFixed(1)}%" title="${havenSegLabel} ${goldPct.toFixed(1)}%"></div>` : ''}
       ${bondPct > 0 ? `<div class="capital-seg-bond" style="width:${bondPct.toFixed(1)}%" title="国债避险生息仓 ${bondPct.toFixed(1)}%"></div>` : ''}
       ${cashPct > 0 ? `<div class="capital-seg-cash" style="width:${cashPct.toFixed(1)}%" title="待复利投入现金 ${cashPct.toFixed(1)}%"></div>` : ''}
     </div>
     <div class="capital-work-legend">
       <span><span class="dot" style="background:#38bdf8;width:8px;height:8px;margin-right:4px;"></span>主线进攻仓 ${attackPct.toFixed(1)}%（${moneyText(attackVal)}）</span>
-      ${goldPct > 0.05 ? `<span><span class="dot" style="background:#f59e0b;width:8px;height:8px;margin-right:4px;"></span>黄金避险仓 ${goldPct.toFixed(1)}%（${moneyText(goldVal)}）</span>` : ''}
+      ${goldPct > 0.05 ? `<span><span class="dot" style="background:#f59e0b;width:8px;height:8px;margin-right:4px;"></span>${havenSegLabel} ${goldPct.toFixed(1)}%（${moneyText(goldVal)}）</span>` : ''}
       <span><span class="dot" style="background:#34d399;width:8px;height:8px;margin-right:4px;"></span>国债稳健生息 ${bondPct.toFixed(1)}%（${moneyText(bondVal)}）</span>
       <span><span class="dot" style="background:#94a3b8;width:8px;height:8px;margin-right:4px;"></span>待投入现金 ${cashPct.toFixed(1)}%（${moneyText(cashVal)}）</span>
     </div>
@@ -802,7 +805,7 @@ function updateStrategyNoticeV2() {
     byId('presetDescription').textContent = preset.id === 'auto'
       ? `智能自动模式：按您的资金体量自动匹配最优方案（当前领跑为「${bestLabel}」），小资金自动启用集中持仓。`
       : preset.id === 'v4m'
-        ? '在 6 大核心 ETF 基础上纳入医药行业轮动，不代表只买医药。'
+        ? '在 7 大核心 ETF 基础上纳入医药行业轮动，不代表只买医药。'
         : preset.detail + '。切换方案不会影响您已记录的历史成交。';
   }
   const history = summary ? `历史统计区间：${summary.startDate} — ${summary.endDate}；同期领跑方案：${bestLabel}。` : '正在读取历史数据…';
@@ -884,7 +887,7 @@ async function syncLatestBacktestFromServer(manual = false) {
 
 function buildMemberGate(title) {
   const user = getCurrentUser();
-  return `<section class="vip-gate-card"><div class="vip-gate-bento"><div class="vip-gate-main"><div class="member-eyebrow"><span class="vip-tag active">VIP 专享权益</span><span>${user ? `${escapeHtml(user.username)} · 尚未开通 VIP` : '先看清成绩，再决定开通'}</span></div><h2>${escapeHtml(title)}</h2><p class="member-lead">告别天天盯盘与追涨杀跌：设定初始本金，系统每周自动锁定领涨主线，大盘转弱时自动切入黄金与国债避险，赚到的利润自动滚雪球。</p><div class="member-benefits"><div><b>01</b><strong>个人全自动复利账本</strong><span>填入本金即刻托管，周五收盘自动换仓利滚利</span></div><div><b>02</b><strong>每周调仓底牌与算股</strong><span>零延迟看最新目标，自动扣足费用算好买卖股数</span></div><div><b>03</b><strong>示范账户实时同步</strong><span>告别 7 天延迟，实时查看持仓与近 6 年牛熊曲线</span></div></div><div class="member-actions"><button class="btn btn-gold" onclick="switchTab('account'); document.getElementById('membershipInfo')?.scrollIntoView({behavior:'smooth'})">${user ? '查看开通方式' : '了解 VIP 权益'} →</button>${user ? '<button class="btn btn-ghost" onclick="copyMyUsername()">复制我的账号</button>' : '<button class="btn btn-ghost" onclick="openAuthModal(\'register\')">免费注册账号</button><button class="member-login" onclick="openAuthModal(\'login\')">已有账号？登录</button>'}<button class="member-retry" onclick="loadPublicBacktestSummaryTeaser(true)">重试加载</button></div></div><div class="vip-gate-side"><div class="vip-gate-grid vip-teaser-dynamic"><div class="vip-blur-box"><div class="vip-teaser-win-label">近 6 年历史模拟总收益</div><div class="vip-teaser-win-pct">读取中</div><div class="vip-teaser-hs300-pct">正在读取真实复权成绩单…</div></div><div class="vip-blur-box"><div class="teaser-risk-title">跨越牛熊 · 攻守兼备</div><div class="teaser-risk-values">年化与回撤底线加载中</div><div class="teaser-risk-note">历史模拟不代表实盘收益，不保证未来表现。</div></div></div><p class="member-disclaimer">开通 VIP 后即可解锁全自动复利账本与每周实时调仓底牌；不绑定银行卡或券商密码，不会自动操作您的券商账户。</p></div></div></section>`;
+  return `<section class="vip-gate-card"><div class="vip-gate-bento"><div class="vip-gate-main"><div class="member-eyebrow"><span class="vip-tag active">VIP 专享权益</span><span>${user ? `${escapeHtml(user.username)} · 尚未开通 VIP` : '先看清成绩，再决定开通'}</span></div><h2>${escapeHtml(title)}</h2><p class="member-lead">告别天天盯盘与追涨杀跌：设定初始本金，系统每周自动锁定领涨主线，大盘转弱时自动切入黄金、豆粕与十年国债避险三宝，赚到的利润自动滚雪球。</p><div class="member-benefits"><div><b>01</b><strong>个人全自动复利账本</strong><span>填入本金即刻托管，周五收盘自动换仓利滚利</span></div><div><b>02</b><strong>每周调仓底牌与算股</strong><span>零延迟看最新目标，自动扣足费用算好买卖股数</span></div><div><b>03</b><strong>示范账户实时同步</strong><span>告别 7 天延迟，实时查看持仓与近 6 年牛熊曲线</span></div></div><div class="member-actions"><button class="btn btn-gold" onclick="switchTab('account'); document.getElementById('membershipInfo')?.scrollIntoView({behavior:'smooth'})">${user ? '查看开通方式' : '了解 VIP 权益'} →</button>${user ? '<button class="btn btn-ghost" onclick="copyMyUsername()">复制我的账号</button>' : '<button class="btn btn-ghost" onclick="openAuthModal(\'register\')">免费注册账号</button><button class="member-login" onclick="openAuthModal(\'login\')">已有账号？登录</button>'}<button class="member-retry" onclick="loadPublicBacktestSummaryTeaser(true)">重试加载</button></div></div><div class="vip-gate-side"><div class="vip-gate-grid vip-teaser-dynamic"><div class="vip-blur-box"><div class="vip-teaser-win-label">近 6 年历史模拟总收益</div><div class="vip-teaser-win-pct">读取中</div><div class="vip-teaser-hs300-pct">正在读取真实复权成绩单…</div></div><div class="vip-blur-box"><div class="teaser-risk-title">跨越牛熊 · 攻守兼备</div><div class="teaser-risk-values">年化与回撤底线加载中</div><div class="teaser-risk-note">历史模拟不代表实盘收益，不保证未来表现。</div></div></div><p class="member-disclaimer">开通 VIP 后即可解锁全自动复利账本与每周实时调仓底牌；不绑定银行卡或券商密码，不会自动操作您的券商账户。</p></div></div></section>`;
 }
 async function loadSummaryV2(force = false) {
   if (hasVipAccess()) { updateActiveEngineNotice(); return; }

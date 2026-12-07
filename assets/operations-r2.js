@@ -1762,8 +1762,8 @@ function computeInvestorPlanRecommendation() {
       presetId: 'auto',
       badge: '小资金高利用率推荐',
       title: '推荐方案：智能自动 → 进取标准版（集中持仓）',
-      reason: '3.5 万元以下高价国债 ETF 整手难以拆分；智能自动会为您启用集中持仓模式，同时避开 5 元最低佣金碎单磨损，弱市仍自动切入黄金避险。',
-      tags: ['资金利用率 98%+', '避开高价债基碎单', '弱市黄金护航']
+      reason: '3.5 万元以下高价国债 ETF 整手难以拆分；智能自动会为您启用集中持仓模式，同时避开 5 元最低佣金碎单磨损，弱市仍自动切入黄金/豆粕/十年国债避险三宝。',
+      tags: ['资金利用率 98%+', '避开高价债基碎单', '弱市避险三宝']
     };
   }
   if (riskPref === 'steady') {
@@ -1771,8 +1771,8 @@ function computeInvestorPlanRecommendation() {
       presetId: 'v4v',
       badge: '低回撤睡得稳推荐',
       title: '推荐方案：稳健风控版（股债金动态控仓）',
-      reason: '行情波动放大时自动配入国债与黄金安全垫，历史最大回撤全系最低（显著低于大盘），非常适合看重本金安全感、不愿承受剧烈颠簸的投资者。',
-      tags: ['全系最低历史回撤', '股债金动态控仓', '大跌安心睡觉']
+      reason: '行情波动放大时自动降仓并配入黄金、豆粕与十年国债避险三宝，日常波动更平缓（回撤不到沪深 300 的一半），非常适合看重平稳体验的投资者。',
+      tags: ['动态控波更平稳', '股债金动态控仓', '大跌安心睡觉']
     };
   }
   if (riskPref === 'growth') {
@@ -1780,7 +1780,7 @@ function computeInvestorPlanRecommendation() {
       presetId: 'v4',
       badge: '高弹性复利推荐',
       title: '推荐方案：进取标准版（满仓紧跟单只最强龙头）',
-      reason: '顺风期集中火力满仓领涨宽基主线，充分放大主升浪复利弹性；跌破风控线时零延迟切入黄金或国债避险，适合能接受适度波动、追求更高长期增速的投资者。',
+      reason: '顺风期集中火力满仓领涨宽基主线，充分放大主升浪复利弹性；跌破风控线时零延迟切入黄金、豆粕或十年国债避险三宝，适合能接受适度波动、追求更高长期增速的投资者。',
       tags: ['满仓紧跟主升浪', '零延迟风控刹车', '近 6 年弹性领跑']
     };
   }
@@ -2000,6 +2000,31 @@ function renderYearlyWinbarStrip() {
       cell(v4?.maxDrawdownPct, true) + cell(v4v?.maxDrawdownPct, true) + cell(v4m?.maxDrawdownPct, true) + cell(hs?.maxDrawdownPct, true);
     tbody.appendChild(totalTr);
     tbody.appendChild(ddTr);
+  }
+
+  // Mobile parity: append reconciled 6-year cumulative & max drawdown card inside #refYearlyMobile
+  const mobWrap = byId('refYearlyMobile');
+  if (mobWrap && summary?.variants) {
+    const oldMob = byId('refYearlyMobileSummary');
+    if (oldMob) oldMob.remove();
+    const v4 = summary.variants.v4;
+    const v4v = summary.variants.v4v;
+    const v4m = summary.variants.v4m;
+    const hs = summary.variants.hs300;
+    const fmtVal = (v) => (isNumber(v) ? escapeHtml(formatPct(v)) : '—');
+    const fmtDd = (v) => (isNumber(v) ? escapeHtml(formatPct(-Math.abs(v), false)) : '—');
+    const mobCard = document.createElement('article');
+    mobCard.id = 'refYearlyMobileSummary';
+    mobCard.className = 'yearly-mobile-summary';
+    mobCard.innerHTML =
+      '<div class="yms-head"><strong>近 6 年累计复利与最大回撤汇总</strong><span class="pill pill-gold">同源对账</span></div>' +
+      '<div class="yms-grid">' +
+        '<div><span>标准版</span><strong class="' + directionClass(v4?.totalReturnPct) + '">' + fmtVal(v4?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(v4?.maxDrawdownPct) + '</small></div>' +
+        '<div><span>风控版</span><strong class="' + directionClass(v4v?.totalReturnPct) + '">' + fmtVal(v4v?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(v4v?.maxDrawdownPct) + '</small></div>' +
+        '<div><span>医药增强</span><strong class="' + directionClass(v4m?.totalReturnPct) + '">' + fmtVal(v4m?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(v4m?.maxDrawdownPct) + '</small></div>' +
+        '<div><span>沪深300</span><strong class="' + directionClass(hs?.totalReturnPct) + '">' + fmtVal(hs?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(hs?.maxDrawdownPct) + '</small></div>' +
+      '</div>';
+    mobWrap.appendChild(mobCard);
   }
 }
 window.renderYearlyWinbarStrip = renderYearlyWinbarStrip;
@@ -2321,9 +2346,22 @@ if (typeof renderYearlyWinbarStrip === 'function') {
       : null;
     if (host && yearly && yearly.length) {
       const last = yearly[yearly.length - 1];
-      const sig = yearly.length + '|' + (last?.yr || '') + '|' + (last?.v4v ?? '') + '|' + (last?.hs300 ?? '');
+      const sumNow = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
+      const datesLen = Array.isArray(decodedVipPayload?.backtest_ref?.dates) ? decodedVipPayload.backtest_ref.dates.length : 0;
+      const sig = [
+        yearly.length,
+        datesLen,
+        sumNow?.bestKey || '',
+        last?.yr || '',
+        last?.v4 ?? '',
+        last?.v4v ?? '',
+        last?.v4m ?? '',
+        last?.hs300 ?? ''
+      ].join('|');
       const hasSummaryRow = Boolean(document.querySelector('#vipTdxContent .tdx-card tbody tr.yearly-summary-row'));
-      if (host.dataset.winbarSig === sig && host.childElementCount > 0 && hasSummaryRow) return;
+      const mobHost = byId('refYearlyMobile');
+      const hasMobSummary = !mobHost || Boolean(byId('refYearlyMobileSummary'));
+      if (host.dataset.winbarSig === sig && host.childElementCount > 0 && hasSummaryRow && hasMobSummary) return;
       const res = _prevP20Winbar.apply(this, arguments);
       host.dataset.winbarSig = sig;
       return res;

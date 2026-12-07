@@ -3137,3 +3137,116 @@ td {
     table-layout: auto;
   }
 }
+
+/* ==========================================================================
+   PHASE 27: DEEP CROSS-VIEWPORT LAYOUT AUDIT & VISUAL PRECISION
+   ========================================================================== */
+
+/* 1. Compact single-row Step 1 market bar header on desktop (saves ~44px above Step 2/3) */
+@media (min-width: 1080px) {
+  .workbench-step1-bar .card-head {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .workbench-step1-bar .card-head > div:last-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+}
+
+/* 2. Prevent sticky tab bar from wrapping onto 2 rows on 981px-1180px admin screens */
+.tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > .tab-btn,
+.tabs > .desktop-nav-live-hint {
+  flex-shrink: 0;
+}
+
+/* 3. Responsive Strategy Proof Strip: clean 2x2 on tablets instead of cramped 4-col squeeze */
+@media (max-width: 1040px) {
+  .strategy-proof-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 520px) {
+  .strategy-proof-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* 4. Align ledger filter inputs & clear button cleanly on one bottom baseline */
+.ledger-filters {
+  align-items: end;
+}
+.ledger-filters > .btn {
+  min-height: 38px;
+  align-self: end;
+}
+
+/* 5. Crisp vertical right-alignment for position card P&L, quote & return pill */
+.position-row > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+/* 6. Subtle zebra striping on wide 1280px yearly comparison table + mobile reconciled summary card */
+#vipTdxContent .tdx-card table tbody tr:nth-child(even):not(.yearly-summary-row) {
+  background: rgba(15, 23, 42, 0.28);
+}
+.yearly-mobile-summary {
+  margin-top: 10px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.92));
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+.yms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.yms-head strong {
+  font-size: 13px;
+  color: #f8fafc;
+}
+.yms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.yms-grid > div {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(7, 13, 26, 0.52);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.yms-grid span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.yms-grid strong {
+  font-size: 15px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.yms-grid small {
+  font-size: 11px;
+  color: #6ee7b7;
+  font-variant-numeric: tabular-nums;
+}
