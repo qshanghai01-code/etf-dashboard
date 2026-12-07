@@ -2317,15 +2317,17 @@ function resolveRefSliceBounds(dates, sliceId) {
   const n = Array.isArray(dates) ? dates.length : 0;
   if (n < 2 || sliceId === 'all') return { startIdx: 0, endIdx: Math.max(0, n - 1) };
   if (sliceId === 'bear2223') {
-    let s = dates.findIndex(d => d >= '2022-01-01');
+    const firstIn = dates.findIndex(d => d >= '2022-01-01');
+    const s = firstIn > 0 ? firstIn - 1 : firstIn; // anchor on 2021-12-31 close to include 2022 Day-1 return
     let e = -1;
     for (let i = n - 1; i >= 0; i--) { if (dates[i] <= '2023-12-31') { e = i; break; } }
     if (s >= 0 && e > s + 10) return { startIdx: s, endIdx: e };
   } else if (sliceId === 'bull24plus') {
-    const s = dates.findIndex(d => d >= '2024-01-01');
+    const firstIn = dates.findIndex(d => d >= '2024-01-01');
+    const s = firstIn > 0 ? firstIn - 1 : firstIn; // anchor on 2023-12-29 close to include 2024 Day-1 return
     if (s >= 0 && n - 1 > s + 10) return { startIdx: s, endIdx: n - 1 };
   } else if (sliceId === 'last1y') {
-    const s = Math.max(0, n - 252);
+    const s = Math.max(0, n - 1 - 252); // exact 252-trading-day return matching self-awareness-audit.mjs
     if (n - 1 > s + 10) return { startIdx: s, endIdx: n - 1 };
   }
   return { startIdx: 0, endIdx: n - 1 };
@@ -2411,9 +2413,9 @@ function mountAndRenderRefSliceControls(fullRef, sliceInfo) {
     const tagTxt = currentRefChartSlice === 'all' ? '全周期净值' : '已归一至 ¥10 万起点';
     tel.innerHTML =
       '<span class="rst-range"><strong>' + escapeHtml(sliceInfo.startDate) + ' → ' + escapeHtml(sliceInfo.endDate) + '</strong>（' + sliceInfo.tradingDays + ' 交易日 · ' + tagTxt + '）</span>' +
-      '<span class="rst-item">标准版 <b class="' + directionClass(v4Ret) + '">' + escapeHtml(formatPct(v4Ret)) + '</b> <small>回撤 -' + (m.v4.maxDdPct ?? '—') + '%</small></span>' +
-      '<span class="rst-item">风控版 <b class="' + directionClass(v4vRet) + '">' + escapeHtml(formatPct(v4vRet)) + '</b> <small>回撤 -' + (m.v4v.maxDdPct ?? '—') + '%</small></span>' +
-      '<span class="rst-item">沪深300 <b class="' + directionClass(hsRet) + '">' + escapeHtml(formatPct(hsRet)) + '</b> <small>回撤 -' + (m.hs300.maxDdPct ?? '—') + '%</small></span>' +
+      '<span class="rst-item">标准版 <b class="' + directionClass(v4Ret) + '">' + escapeHtml(formatPct(v4Ret)) + '</b> <small>回撤 ' + (isNumber(m.v4.maxDdPct) ? escapeHtml(formatPct(-m.v4.maxDdPct, false)) : '—') + '</small></span>' +
+      '<span class="rst-item">风控版 <b class="' + directionClass(v4vRet) + '">' + escapeHtml(formatPct(v4vRet)) + '</b> <small>回撤 ' + (isNumber(m.v4v.maxDdPct) ? escapeHtml(formatPct(-m.v4v.maxDdPct, false)) : '—') + '</small></span>' +
+      '<span class="rst-item">沪深300 <b class="' + directionClass(hsRet) + '">' + escapeHtml(formatPct(hsRet)) + '</b> <small>回撤 ' + (isNumber(m.hs300.maxDdPct) ? escapeHtml(formatPct(-m.hs300.maxDdPct, false)) : '—') + '</small></span>' +
       (alpha !== null ? '<span class="pill ' + (alpha >= 0 ? 'pill-ok' : 'pill-warn') + '">' + (alpha >= 0 ? '跑赢沪深300 ' : '暂落后 ') + escapeHtml(formatPct(alpha)) + '</span>' : '');
   }
 }
@@ -2547,7 +2549,7 @@ function renderAdminEvolutionRadarData(r) {
   const fmtDd = (v) => (isNumber(v) ? escapeHtml(formatPct(-Math.abs(v), false)) : '—');
   const issueCount = (r.alerts?.length || 0) + (r.warnings?.length || 0);
   const issuesHtml = issueCount === 0
-    ? '<div class="radar-status-ok"><i class="fa-solid fa-shield-check" aria-hidden="true"></i> 全部数据对齐、回撤安全、跨端契约与自动账本均处于健康状态（0 告警）。</div>'
+    ? '<div class="radar-status-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 全部数据对齐、回撤安全、跨端契约与自动账本均处于健康状态（0 告警）。</div>'
     : '<div class="radar-status-warn"><strong>检测到 ' + issueCount + ' 项提醒：</strong>' + escapeHtml([...(r.alerts || []), ...(r.warnings || [])].join('；')) + '</div>';
 
   body.innerHTML =
