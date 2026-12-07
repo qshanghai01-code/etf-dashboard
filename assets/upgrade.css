@@ -3027,8 +3027,7 @@ td {
 /* 4. Compact Step 3 Broker Execution Discipline Footer Strip */
 .workbench-discipline-footer {
   margin-top: auto;
-  padding-top: 12px;
-  margin-top: 14px;
+  padding-top: 14px;
   border-top: 1px dashed rgba(148, 163, 184, 0.2);
   display: flex;
   flex-wrap: wrap;
@@ -3077,4 +3076,64 @@ td {
 }
 .monthly-matrix-grid .monthly-tile:only-child > * {
   margin: 0 !important;
+}
+
+/* ==========================================================================
+   PHASE 26: PROOF TILE BASELINE ALIGNMENT & YEARLY TABLE POLISH
+   ========================================================================== */
+
+/* 1. Equal-baseline flex alignment & zero orphan wrapping on 4-card Strategy Proof Strip */
+.strategy-proof-grid .proof-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.strategy-proof-grid .proof-tile-s {
+  text-wrap: pretty;
+  line-height: 1.5;
+}
+
+/* 2. Refined desktop proportions, hover clarity & reconciled summary rows on Yearly Table */
+#vipTdxContent .tdx-card table {
+  table-layout: fixed;
+  width: 100%;
+}
+#vipTdxContent .tdx-card table th:first-child,
+#vipTdxContent .tdx-card table td:first-child {
+  width: 112px;
+  text-align: left;
+  padding-left: 16px;
+}
+#vipTdxContent .tdx-card table th:not(:first-child),
+#vipTdxContent .tdx-card table td:not(:first-child) {
+  text-align: right;
+  padding-right: 18px;
+}
+#vipTdxContent .tdx-card table thead th {
+  background: rgba(15, 23, 42, 0.72);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+#vipTdxContent .tdx-card table tbody tr:hover {
+  background: rgba(56, 189, 248, 0.06);
+}
+#vipTdxContent .tdx-card table tbody tr.yearly-summary-row.is-total td {
+  border-top: 1px solid rgba(251, 191, 36, 0.34);
+  background: rgba(30, 41, 59, 0.68);
+  font-weight: 850;
+  font-size: 14px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+#vipTdxContent .tdx-card table tbody tr.yearly-summary-row.is-dd td {
+  background: rgba(15, 23, 42, 0.56);
+  font-weight: 750;
+  border-top: 1px dashed rgba(148, 163, 184, 0.16);
+}
+@media (max-width: 768px) {
+  #vipTdxContent .tdx-card table {
+    table-layout: auto;
+  }
 }

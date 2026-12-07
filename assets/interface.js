@@ -79,12 +79,13 @@ function renderOverviewAutoMatrix() {
     ? `${bestLabel} · 10万起始模拟约 ¥${((100000 * (1 + bestVar.totalReturnPct / 100)) / 10000).toFixed(1)}万`
     : '正在读取近 6 年真实复权成绩单';
 
-  const ddText = volVar && isNumber(volVar.maxDrawdownPct)
-    ? formatPct(-volVar.maxDrawdownPct, false)
-    : (bestVar && isNumber(bestVar.maxDrawdownPct) ? formatPct(-bestVar.maxDrawdownPct, false) : '核对中');
-  const ddSub = volVar && isNumber(volVar.cagrPct)
-    ? `风控版年化 ${formatPct(volVar.cagrPct)} · 弱市黄金+国债护航`
-    : '大跌自动刹车 · 黄金与国债双安全垫';
+  const ddTarget = (bestVar && isNumber(bestVar.maxDrawdownPct)) ? bestVar : volVar;
+  const ddText = ddTarget && isNumber(ddTarget.maxDrawdownPct)
+    ? formatPct(-ddTarget.maxDrawdownPct, false)
+    : '核对中';
+  const ddSub = bestVar && isNumber(bestVar.cagrPct)
+    ? `${bestLabel}年化 ${formatPct(bestVar.cagrPct)} · 弱市避险三宝护航`
+    : '大跌自动刹车 · 黄金/豆粕/国债避险三宝';
 
   const _nextMatrixHtml = `<article class="telemetry-tile is-live">
       <span class="telemetry-k"><span class="pulse-dot" aria-hidden="true"></span>云端托管状态</span>
@@ -825,12 +826,12 @@ function updateStrategyNoticeV2() {
           <article class="proof-tile">
             <span class="proof-tile-k"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 复合年化增速</span>
             <strong class="proof-tile-v ${directionClass(bestVar.cagrPct)}">${escapeHtml(formatPct(bestVar.cagrPct))}</strong>
-            <small class="proof-tile-s">智能自动当前优选「${escapeHtml(bestLabel)}」，亦可手动切换风控版</small>
+            <small class="proof-tile-s">当前领跑「${escapeHtml(bestLabel)}」· 支持一键切换风控版</small>
           </article>
           <article class="proof-tile is-safe">
-            <span class="proof-tile-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 风控版最大回撤底线</span>
-            <strong class="proof-tile-v down">${escapeHtml(isNumber(volVar?.maxDrawdownPct) ? formatPct(-volVar.maxDrawdownPct, false) : '—')}</strong>
-            <small class="proof-tile-s">同期沪深300 回撤 ${escapeHtml(hsDdText)} · 弱市黄金国债护航</small>
+            <span class="proof-tile-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ${escapeHtml(bestLabel)}最大回撤</span>
+            <strong class="proof-tile-v down">${escapeHtml(isNumber(bestVar?.maxDrawdownPct) ? formatPct(-bestVar.maxDrawdownPct, false) : '—')}</strong>
+            <small class="proof-tile-s">风控版 ${escapeHtml(isNumber(volVar?.maxDrawdownPct) ? formatPct(-volVar.maxDrawdownPct, false) : '—')} · 沪深300 ${escapeHtml(hsDdText)} · 避险三宝护航</small>
           </article>
           <article class="proof-tile">
             <span class="proof-tile-k"><i class="fa-solid fa-clock" aria-hidden="true"></i> 省心操作节奏</span>

@@ -1913,6 +1913,10 @@ function renderYearlyWinbarStrip() {
   const yearly = Array.isArray(ref?.yearly) ? ref.yearly : [];
   if (!yearly.length) return;
 
+  const summary = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
+  const leadKey = (summary?.bestKey && ['v4', 'v4v', 'v4m'].includes(summary.bestKey)) ? summary.bestKey : 'v4';
+  const leadLabel = leadKey === 'v4' ? '标准版' : (leadKey === 'v4v' ? '风控版' : '医药增强版');
+
   let host = byId('yearlyWinbarStrip');
   if (!host) {
     host = document.createElement('div');
@@ -1931,18 +1935,18 @@ function renderYearlyWinbarStrip() {
   let posCount = 0;
   let maxAbs = 20;
   const rows = yearly.map(r => {
-    const v4v = Number(r.v4v);
+    const val = Number(r[leadKey] ?? r.v4v);
     const hs = Number(r.hs300);
-    const alpha = (Number.isFinite(v4v) && Number.isFinite(hs)) ? (v4v - hs) : null;
+    const alpha = (Number.isFinite(val) && Number.isFinite(hs)) ? (val - hs) : null;
     if (alpha !== null && alpha > 0) beatCount++;
-    if (Number.isFinite(v4v) && v4v > 0) posCount++;
-    if (Number.isFinite(v4v)) maxAbs = Math.max(maxAbs, Math.abs(v4v));
+    if (Number.isFinite(val) && val > 0) posCount++;
+    if (Number.isFinite(val)) maxAbs = Math.max(maxAbs, Math.abs(val));
     if (Number.isFinite(hs)) maxAbs = Math.max(maxAbs, Math.abs(hs));
-    return { yr: String(r.yr || ''), v4v, hs, alpha };
+    return { yr: String(r.yr || ''), val, hs, alpha };
   });
 
   const rowsHtml = rows.map(row => {
-    const v4vPct = Number.isFinite(row.v4v) ? Math.min(100, Math.max(6, Math.round(Math.abs(row.v4v) / maxAbs * 100))) : 0;
+    const valPct = Number.isFinite(row.val) ? Math.min(100, Math.max(6, Math.round(Math.abs(row.val) / maxAbs * 100))) : 0;
     const hsPct = Number.isFinite(row.hs) ? Math.min(100, Math.max(6, Math.round(Math.abs(row.hs) / maxAbs * 100))) : 0;
     const beat = row.alpha !== null && row.alpha >= 0;
     const alphaBadge = row.alpha !== null
@@ -1952,9 +1956,9 @@ function renderYearlyWinbarStrip() {
       '<div class="winbar-yr"><strong>' + escapeHtml(row.yr) + '</strong>' + alphaBadge + '</div>' +
       '<div class="winbar-bars">' +
         '<div class="winbar-line">' +
-          '<span class="winbar-lbl">风控版</span>' +
-          '<div class="winbar-track"><div class="winbar-fill ' + (row.v4v >= 0 ? 'is-up' : 'is-down') + '" style="width:' + v4vPct + '%"></div></div>' +
-          '<b class="winbar-num ' + directionClass(row.v4v) + '">' + escapeHtml(formatPct(row.v4v)) + '</b>' +
+          '<span class="winbar-lbl">' + escapeHtml(leadLabel) + '</span>' +
+          '<div class="winbar-track"><div class="winbar-fill ' + (row.val >= 0 ? 'is-up' : 'is-down') + '" style="width:' + valPct + '%"></div></div>' +
+          '<b class="winbar-num ' + directionClass(row.val) + '">' + escapeHtml(formatPct(row.val)) + '</b>' +
         '</div>' +
         '<div class="winbar-line">' +
           '<span class="winbar-lbl">沪深300</span>' +
@@ -1966,11 +1970,37 @@ function renderYearlyWinbarStrip() {
   }).join('');
 
   host.innerHTML = '<div class="winbar-head">' +
-    '<div><strong><i class="fa-solid fa-bars-progress" aria-hidden="true"></i> 逐年胜负一目了然：稳健风控版 vs 沪深 300</strong>' +
+    '<div><strong><i class="fa-solid fa-bars-progress" aria-hidden="true"></i> 逐年胜负一目了然：' + escapeHtml(leadLabel) + ' vs 沪深 300</strong>' +
     '<span>统计共 ' + rows.length + ' 个年份：<b>' + posCount + ' / ' + rows.length + ' 年</b>取得正收益，<b>' + beatCount + ' / ' + rows.length + ' 年</b>跑赢沪深 300</span></div>' +
     '<span class="pill pill-ok">年年同源复权对照</span>' +
   '</div>' +
   '<div class="winbar-list">' + rowsHtml + '</div>';
+
+  // Append reconciled total-return & max-drawdown summary rows into the yearly comparison table
+  const tbody = tdxCard.querySelector('table tbody');
+  if (tbody && summary?.variants) {
+    tbody.querySelectorAll('tr.yearly-summary-row').forEach(tr => tr.remove());
+    const v4 = summary.variants.v4;
+    const v4v = summary.variants.v4v;
+    const v4m = summary.variants.v4m;
+    const hs = summary.variants.hs300;
+    const cell = (val, isDd = false) => {
+      if (!isNumber(val)) return '<td>—</td>';
+      const num = isDd ? -Math.abs(val) : val;
+      const cls = isDd ? 'down' : directionClass(num);
+      return '<td class="' + cls + '">' + escapeHtml(formatPct(num, !isDd)) + '</td>';
+    };
+    const totalTr = document.createElement('tr');
+    totalTr.className = 'yearly-summary-row is-total';
+    totalTr.innerHTML = '<td><strong>近 6 年累计</strong></td>' +
+      cell(v4?.totalReturnPct) + cell(v4v?.totalReturnPct) + cell(v4m?.totalReturnPct) + cell(hs?.totalReturnPct);
+    const ddTr = document.createElement('tr');
+    ddTr.className = 'yearly-summary-row is-dd';
+    ddTr.innerHTML = '<td><strong>最大回撤</strong></td>' +
+      cell(v4?.maxDrawdownPct, true) + cell(v4v?.maxDrawdownPct, true) + cell(v4m?.maxDrawdownPct, true) + cell(hs?.maxDrawdownPct, true);
+    tbody.appendChild(totalTr);
+    tbody.appendChild(ddTr);
+  }
 }
 window.renderYearlyWinbarStrip = renderYearlyWinbarStrip;
 
@@ -2292,7 +2322,8 @@ if (typeof renderYearlyWinbarStrip === 'function') {
     if (host && yearly && yearly.length) {
       const last = yearly[yearly.length - 1];
       const sig = yearly.length + '|' + (last?.yr || '') + '|' + (last?.v4v ?? '') + '|' + (last?.hs300 ?? '');
-      if (host.dataset.winbarSig === sig && host.childElementCount > 0) return;
+      const hasSummaryRow = Boolean(document.querySelector('#vipTdxContent .tdx-card tbody tr.yearly-summary-row'));
+      if (host.dataset.winbarSig === sig && host.childElementCount > 0 && hasSummaryRow) return;
       const res = _prevP20Winbar.apply(this, arguments);
       host.dataset.winbarSig = sig;
       return res;
