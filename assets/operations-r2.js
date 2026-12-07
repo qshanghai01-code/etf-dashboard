@@ -1431,7 +1431,7 @@ function checkRebalWindowReminder() {
 function classifyCockpitRegime(m) {
   const positions = Array.isArray(m?.openPositions) ? m.openPositions : [];
   const totalEq = isNumber(m?.totalEquity) && m.totalEquity > 0 ? m.totalEquity : 1;
-  const attackPos = positions.filter(p => p.code !== '511010' && p.code !== '518880');
+  const attackPos = positions.filter(p => p.code !== '511010' && p.code !== '511260' && p.code !== '518880' && p.code !== '159985');
   const goldPos = positions.find(p => (p.code === '518880' || p.code === '159985'));
   const bondPos = positions.find(p => (p.code === '511010' || p.code === '511260'));
   const attackVal = attackPos.reduce((s, p) => s + (Number(p.marketValue) || 0), 0);

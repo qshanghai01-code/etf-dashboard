@@ -881,10 +881,8 @@
         </div>
       </div>
 
-      <div class="terminal-workbench-grid">
-        <div class="workbench-left">
-      <!-- STEP 1 -->
-      <div class="card workflow-step" id="calcStep1">
+      <!-- STEP 1 (Promoted Full-Width Market Bar) -->
+      <div class="card workflow-step workbench-step1-bar" id="calcStep1">
         <div class="card-head">
           <div class="step-title-wrap">
             <span class="step-num" id="step1Num">1</span>
@@ -902,6 +900,10 @@
           <i class="fa-solid fa-satellite-dish" aria-hidden="true"></i> 正在为您同步最新行情，也可点击右上角「刷新行情」立即核对最新价格。
         </div>
       </div>
+
+      <div class="terminal-workbench-grid">
+        <div class="workbench-left">
+
 
       <!-- STEP 2 -->
       <div class="card workflow-step" id="calcStep2">
@@ -1013,6 +1015,12 @@
 
         <div id="decisionBox" class="decision-wrap"></div>
         <div id="memoMsg" style="font-size:12.5px; color:var(--down); margin-top:8px; display:none;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 已完成！</div>
+      
+        <div class="workbench-discipline-footer" aria-label="尾盘实盘执行纪律">
+          <span><i class="fa-regular fa-clock" aria-hidden="true"></i> <strong>尾盘窗口：</strong>周五 14:45–14:56 定型换仓，避开 14:57 竞价</span>
+          <span><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> <strong>防废单顺序：</strong>先卖旧仓 → 确认资金 → 买新标的</span>
+          <span><i class="fa-solid fa-coins" aria-hidden="true"></i> <strong>闲钱生息：</strong>15:00–15:30 可做 1 天期逆回购（204001 / 131810）</span>
+        </div>
       </div>
         </div>
       </div>
@@ -1220,7 +1228,10 @@ function decodeVipBundle() { return decodedVipPayload; }
 const ETF_NAMES = {
   "510300": "沪深300ETF", "159915": "创业板ETF", "588000": "科创50ETF",
   "510880": "红利ETF", "518880": "黄金ETF", "513100": "纳指ETF",
-  "512010": "医药ETF", "510500": "中证500ETF", "512480": "半导体ETF", "511010": "国债ETF"
+  "512010": "医药ETF", "510500": "中证500ETF", "512480": "半导体ETF", "511010": "国债ETF",
+  "513180": "恒生科技ETF",
+  "159985": "豆粕ETF",
+  "511260": "十年国债ETF"
 };
 
 const ETF_META = {
@@ -1233,7 +1244,10 @@ const ETF_META = {
   "512010": { qq: "sh512010", em: "1.512010" },
   "510500": { qq: "sh510500", em: "1.510500" },
   "512480": { qq: "sh512480", em: "1.512480" },
-  "511010": { qq: "sh511010", em: "1.511010" }
+  "511010": { qq: "sh511010", em: "1.511010" },
+  "513180": {"qq":"sh513180","em":"1.513180","name":"恒生科技ETF"},
+  "159985": {"qq":"sz159985","em":"0.159985","name":"豆粕ETF"},
+  "511260": {"qq":"sh511260","em":"1.511260","name":"十年国债ETF"}
 };
 
 let liveSpotPrices = {};
@@ -1548,9 +1562,9 @@ function renderCalendarBanners() {
 // 8. V4 STRATEGY ENGINE (VIP ONLY)
 // =========================================================================
 const POOL_PRESETS = {
-  AUTO: ["510300", "159915", "588000", "510880", "518880", "513100"],
-  G6:   ["510300", "159915", "588000", "510880", "518880", "513100"],
-  G7M:  ["510300", "159915", "588000", "510880", "518880", "513100", "512010"],
+  AUTO: ["510300", "159915", "588000", "510880", "518880", "513100", "513180"],
+  G6:   ["510300", "159915", "588000", "510880", "518880", "513100", "513180"],
+  G7M:  ["510300", "159915", "588000", "510880", "518880", "513100", "513180", "512010"],
   A7:   ["510300", "510500", "159915", "588000", "510880", "512480", "518880"]
 };
 

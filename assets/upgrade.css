@@ -2962,3 +2962,119 @@ td {
 .sim-seg-btn {
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
 }
+
+/* ==========================================================================
+   PHASE 25: EQUAL-HEIGHT WORKBENCH BENTO, FULL-WIDTH STEP1 BAR & ZERO DEAD SPACE
+   ========================================================================== */
+
+/* 1. Guarantee clean horizontal centering across ultrawide screens */
+.topbar-inner,
+.tabs-wrap,
+.container {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 2. Full-width sleek Step 1 Market Sync Toolbar above the 2-column Bento */
+.workbench-step1-bar {
+  padding: 14px 18px !important;
+  margin-bottom: 14px !important;
+}
+.workbench-step1-bar .card-head {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+}
+.workbench-step1-bar #dataSourceStatus {
+  margin: 0;
+  padding: 9px 13px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* 3. Equal-height balanced 2-column Bento Workspace (eliminates bottom-right void) */
+@media (min-width: 1080px) {
+  .terminal-workbench-grid {
+    grid-template-columns: minmax(420px, 5fr) minmax(0, 7fr) !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+  .terminal-workbench-grid > .workbench-left,
+  .terminal-workbench-grid > .workbench-right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .terminal-workbench-grid .workbench-left > #calcStep2,
+  .terminal-workbench-grid .workbench-right > #calcStep3 {
+    position: static !important;
+    top: auto !important;
+    flex: 1 1 auto;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0 !important;
+  }
+  .terminal-workbench-grid .workbench-left > #calcStep2 #activeEngineNotice {
+    margin-top: auto !important;
+  }
+  .terminal-workbench-grid .workbench-right > #calcStep3 #decisionBox {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* 4. Compact Step 3 Broker Execution Discipline Footer Strip */
+.workbench-discipline-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  margin-top: 14px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 11.5px;
+  color: #9fb0cc;
+  line-height: 1.5;
+}
+.workbench-discipline-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.workbench-discipline-footer i {
+  color: #38bdf8;
+}
+.workbench-discipline-footer strong {
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+/* 5. Keep Account Consistency Notice buttons on one crisp horizontal row on desktop */
+@media (min-width: 980px) {
+  .account-consistency .account-hint-actions {
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+  }
+  .account-consistency .account-hint-actions .btn {
+    white-space: nowrap;
+  }
+}
+
+/* 6. Monthly Heatmap Matrix: prevent lonely tiny tile when only 1-2 months exist */
+.monthly-matrix-grid {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.monthly-matrix-grid .monthly-tile:only-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding: 12px 16px;
+  text-align: left;
+}
+.monthly-matrix-grid .monthly-tile:only-child > * {
+  margin: 0 !important;
+}

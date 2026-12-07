@@ -662,7 +662,7 @@ async function fetchMarketDataV2(silent = false) {
   setMarketBusy(true);
   const requestId = ++marketRequestId, identity = getUserStateKey();
   // Always fetch all 10 catalog ETFs so switching pool or holding is instant!
-  const allCatalogCodes = Object.keys(ETF_META);
+  const allCatalogCodes = [...new Set([...Object.keys(ETF_META), ...getMarketCodes()])];
   const codes = getMarketCodes(), selection = codes.join(',');
   const button = byId('btnLiveFetch');
   if (!keepExisting) {
