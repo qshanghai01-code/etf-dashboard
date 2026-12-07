@@ -1005,12 +1005,19 @@ function setOverviewSimCapital(amount) {
   const n = Number(amount);
   if (!Number.isFinite(n) || n < 1000) return;
   overviewWealthSimState.capital = Math.min(100000000, Math.round(n));
-  renderOverviewWealthSimulator();
+  renderOverviewWealthSimulator({ animateNums: true });
+}
+
+function onOverviewSimCapitalInput(raw) {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 1000) return;
+  overviewWealthSimState.capital = Math.min(100000000, Math.round(n));
+  renderOverviewWealthSimulator({ keepInputValue: true });
 }
 
 function setOverviewSimVariant(key) {
   overviewWealthSimState.variant = key === 'v4' ? 'v4' : 'v4v';
-  renderOverviewWealthSimulator();
+  renderOverviewWealthSimulator({ animateNums: true });
 }
 
 function applyOverviewSimToAction() {
@@ -1033,10 +1040,11 @@ function applyOverviewSimToAction() {
 }
 
 window.setOverviewSimCapital = setOverviewSimCapital;
+window.onOverviewSimCapitalInput = onOverviewSimCapitalInput;
 window.setOverviewSimVariant = setOverviewSimVariant;
 window.applyOverviewSimToAction = applyOverviewSimToAction;
 
-function renderOverviewWealthSimulator() {
+function renderOverviewWealthSimulator(opts = {}) {
   const overview = byId('tab-overview');
   if (!overview) return;
   let host = byId('overviewWealthSimCard');
@@ -1060,12 +1068,14 @@ function renderOverviewWealthSimulator() {
   const cap = overviewWealthSimState.capital;
 
   if (!s || !strat || !isNumber(strat.totalReturnPct)) {
-    host.innerHTML = `<div class="card-head" style="margin-bottom:8px;">
-      <div>
-        <div class="card-title"><i class="fa-solid fa-calculator" aria-hidden="true"></i> 如果 6 年前投入一笔本金，现在会变成多少？</div>
-        <div class="card-sub">正在读取真实前复权历史数据，马上为您展开牛熊复利对比…</div>
-      </div>
-    </div>`;
+    if (!host.dataset.simSkeleton) {
+      host.innerHTML = `<div class="card-head" style="margin-bottom:8px;">
+        <div>
+          <div class="card-title"><i class="fa-solid fa-calculator" aria-hidden="true"></i> 如果 6 年前投入一笔本金，现在会变成多少？</div>
+          <div class="card-sub">正在读取真实前复权历史数据，马上为您展开牛熊复利对比…</div>
+        </div>
+      </div>`;
+    }
     return;
   }
 
@@ -1093,66 +1103,111 @@ function renderOverviewWealthSimulator() {
     [200000, '20万'],
     [500000, '50万']
   ];
-  const chipsHtml = quickCaps.map(([val, lbl]) =>
-    `<button type="button" class="chip-btn ${cap === val ? 'is-selected' : ''}" onclick="setOverviewSimCapital(${val})">¥${lbl}</button>`
-  ).join('');
 
-  host.innerHTML = `<div class="wealth-sim-head">
-      <div>
-        <div class="card-title"><i class="fa-solid fa-calculator" aria-hidden="true"></i> 如果 ${escapeHtml(s.startDate.slice(0, 4))} 年投入 ${escapeHtml(formatCompactYuan(cap))}，穿越牛熊后会变成多少？</div>
-        <div class="card-sub">基于 ${escapeHtml(s.startDate)} 至 ${escapeHtml(s.endDate)} 真实前复权收盘数据推演（已计入历年分红再投资并扣除双边交易手续费）。</div>
+  // Mount skeleton DOM once, then patch in-place so typing & clicking never drop focus or stutter
+  if (host.dataset.simSkeleton !== '1') {
+    const chipsHtml = quickCaps.map(([val, lbl]) =>
+      `<button type="button" class="chip-btn" data-sim-cap="${val}" onclick="setOverviewSimCapital(${val})">¥${lbl}</button>`
+    ).join('');
+    host.innerHTML = `<div class="wealth-sim-head">
+        <div>
+          <div class="card-title" id="simTitleText"></div>
+          <div class="card-sub" id="simSubText"></div>
+        </div>
+        <div class="wealth-sim-toggle" role="tablist" aria-label="试算方案切换">
+          <button type="button" class="sim-seg-btn" data-sim-var="v4v" onclick="setOverviewSimVariant('v4v')">稳健风控版（回撤更小）</button>
+          <button type="button" class="sim-seg-btn" data-sim-var="v4" onclick="setOverviewSimVariant('v4')">进取标准版（收益更高）</button>
+        </div>
       </div>
-      <div class="wealth-sim-toggle" role="tablist" aria-label="试算方案切换">
-        <button type="button" class="sim-seg-btn ${variantKey === 'v4v' ? 'active' : ''}" onclick="setOverviewSimVariant('v4v')">稳健风控版（回撤更小）</button>
-        <button type="button" class="sim-seg-btn ${variantKey === 'v4' ? 'active' : ''}" onclick="setOverviewSimVariant('v4')">进取标准版（收益更高）</button>
+      <div class="wealth-sim-controls">
+        <div class="wealth-sim-chips" aria-label="快捷试算本金">
+          <span class="wealth-sim-lbl">选择投入本金：</span>
+          ${chipsHtml}
+        </div>
+        <div class="wealth-sim-input-wrap">
+          <label for="overviewSimCapInput">自定义本金（元）</label>
+          <input id="overviewSimCapInput" type="number" min="1000" max="100000000" step="10000" value="${cap}" oninput="onOverviewSimCapitalInput(this.value)" onchange="setOverviewSimCapital(this.value)" />
+        </div>
       </div>
-    </div>
-    <div class="wealth-sim-controls">
-      <div class="wealth-sim-chips" aria-label="快捷试算本金">
-        <span class="wealth-sim-lbl">选择投入本金：</span>
-        ${chipsHtml}
+      <div class="wealth-sim-grid">
+        <article class="sim-result-box is-hero">
+          <div class="sim-result-top">
+            <span id="simHeroLabel"></span>
+            <span class="pill pill-ok" id="simHeroMult"></span>
+          </div>
+          <strong class="sim-result-val up" id="simHeroVal"></strong>
+          <div class="sim-result-meta" id="simHeroMeta"></div>
+        </article>
+        <article class="sim-result-box is-bench">
+          <div class="sim-result-top">
+            <span>同期买入沪深 300 指数</span>
+            <span class="pill">大盘基准</span>
+          </div>
+          <strong class="sim-result-val" id="simBenchVal"></strong>
+          <div class="sim-result-meta" id="simBenchMeta"></div>
+        </article>
+        <article class="sim-result-box is-delta">
+          <div class="sim-result-top">
+            <span>选择纪律轮动 · 同期多赚</span>
+            <span class="pill pill-gold">复利差距</span>
+          </div>
+          <strong class="sim-result-val is-gold" id="simDeltaVal"></strong>
+          <div class="sim-result-meta" id="simDeltaMeta"></div>
+          <button type="button" class="btn btn-gold btn-sm sim-cta-btn" id="simCtaBtn" onclick="applyOverviewSimToAction()"></button>
+        </article>
       </div>
-      <div class="wealth-sim-input-wrap">
-        <label for="overviewSimCapInput">自定义本金（元）</label>
-        <input id="overviewSimCapInput" type="number" min="1000" max="100000000" step="10000" value="${cap}" onchange="setOverviewSimCapital(this.value)" />
-      </div>
-    </div>
-    <div class="wealth-sim-grid">
-      <article class="sim-result-box is-hero">
-        <div class="sim-result-top">
-          <span>${escapeHtml(variantTitle)} · 期末资产</span>
-          <span class="pill pill-ok">${stratMult.toFixed(2)} 倍本金</span>
-        </div>
-        <strong class="sim-result-val up">${escapeHtml(formatCompactYuan(stratEnd))}</strong>
-        <div class="sim-result-meta">
-          <span>累计净赚 <b class="up">${escapeHtml(formatSignedCompactYuan(stratProfit))}</b>（${escapeHtml(formatPct(strat.totalReturnPct))}）</span>
-          <span>复合年化 <b>${escapeHtml(formatPct(strat.cagrPct))}</b> · 历史最大回撤仅 <b class="down">${escapeHtml(formatPct(-strat.maxDrawdownPct, false))}</b></span>
-        </div>
-      </article>
-      <article class="sim-result-box is-bench">
-        <div class="sim-result-top">
-          <span>同期买入沪深 300 指数</span>
-          <span class="pill">大盘基准</span>
-        </div>
-        <strong class="sim-result-val ${hasBench ? directionClass(bench.totalReturnPct) : ''}">${hasBench ? escapeHtml(formatCompactYuan(benchEnd)) : '—'}</strong>
-        <div class="sim-result-meta">
-          <span>同期盈亏 <b class="${hasBench ? directionClass(benchProfit) : ''}">${hasBench ? escapeHtml(formatSignedCompactYuan(benchProfit)) : '—'}</b>（${hasBench ? escapeHtml(formatPct(bench.totalReturnPct)) : '—'}）</span>
-          <span>同期最大回撤高达 <b>${hasBench && isNumber(bench.maxDrawdownPct) ? escapeHtml(formatPct(-bench.maxDrawdownPct, false)) : '—'}</b>，多数散户难扛住</span>
-        </div>
-      </article>
-      <article class="sim-result-box is-delta">
-        <div class="sim-result-top">
-          <span>选择纪律轮动 · 同期多赚</span>
-          <span class="pill pill-gold">复利差距</span>
-        </div>
-        <strong class="sim-result-val is-gold">${extraYuan !== null ? escapeHtml(formatSignedCompactYuan(extraYuan)) : '—'}</strong>
-        <div class="sim-result-meta">
-          <span>${ddSaved !== null ? `熊市最大回撤比大盘少扛 <b>${ddSaved.toFixed(1)} 个百分点</b>` : '攻守兼备，让本金少坐过山车'}</span>
-        </div>
-        <button type="button" class="btn btn-gold btn-sm sim-cta-btn" onclick="applyOverviewSimToAction()">${escapeHtml(ctaText)}</button>
-      </article>
-    </div>
-    <div class="wealth-sim-foot">提示：以上为历史数据真实口径模拟测算，与公开示范实盘账本严格分账；历史表现不代表未来收益保证，投资决策以个人风险承受能力为准。</div>`;
+      <div class="wealth-sim-foot">提示：以上为历史数据真实口径模拟测算，与公开示范实盘账本严格分账；历史表现不代表未来收益保证，投资决策以个人风险承受能力为准。</div>`;
+    host.dataset.simSkeleton = '1';
+  }
+
+  const titleEl = byId('simTitleText');
+  if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-calculator" aria-hidden="true"></i> 如果 ${escapeHtml(s.startDate.slice(0, 4))} 年投入 ${escapeHtml(formatCompactYuan(cap))}，穿越牛熊后会变成多少？`;
+  const subEl = byId('simSubText');
+  if (subEl) subEl.textContent = `基于 ${s.startDate} 至 ${s.endDate} 真实前复权收盘数据推演（已计入历年分红再投资并扣除双边交易手续费）。`;
+
+  host.querySelectorAll('[data-sim-var]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-sim-var') === variantKey);
+  });
+  host.querySelectorAll('[data-sim-cap]').forEach(btn => {
+    btn.classList.toggle('is-selected', Number(btn.getAttribute('data-sim-cap')) === cap);
+  });
+  const capInputEl = byId('overviewSimCapInput');
+  if (capInputEl && !opts.keepInputValue && document.activeElement !== capInputEl) {
+    capInputEl.value = String(cap);
+  }
+
+  const heroLbl = byId('simHeroLabel');
+  if (heroLbl) heroLbl.textContent = `${variantTitle} · 期末资产`;
+  const heroMult = byId('simHeroMult');
+  if (heroMult) heroMult.textContent = `${stratMult.toFixed(2)} 倍本金`;
+  const heroVal = byId('simHeroVal');
+  if (heroVal) heroVal.textContent = formatCompactYuan(stratEnd);
+  const heroMeta = byId('simHeroMeta');
+  if (heroMeta) heroMeta.innerHTML = `<span>累计净赚 <b class="up">${escapeHtml(formatSignedCompactYuan(stratProfit))}</b>（${escapeHtml(formatPct(strat.totalReturnPct))}）</span><span>复合年化 <b>${escapeHtml(formatPct(strat.cagrPct))}</b> · 历史最大回撤仅 <b class="down">${escapeHtml(formatPct(-strat.maxDrawdownPct, false))}</b></span>`;
+
+  const benchVal = byId('simBenchVal');
+  if (benchVal) {
+    benchVal.className = `sim-result-val ${hasBench ? directionClass(bench.totalReturnPct) : ''}`;
+    benchVal.textContent = hasBench ? formatCompactYuan(benchEnd) : '—';
+  }
+  const benchMeta = byId('simBenchMeta');
+  if (benchMeta) benchMeta.innerHTML = `<span>同期盈亏 <b class="${hasBench ? directionClass(benchProfit) : ''}">${hasBench ? escapeHtml(formatSignedCompactYuan(benchProfit)) : '—'}</b>（${hasBench ? escapeHtml(formatPct(bench.totalReturnPct)) : '—'}）</span><span>同期最大回撤高达 <b>${hasBench && isNumber(bench.maxDrawdownPct) ? escapeHtml(formatPct(-bench.maxDrawdownPct, false)) : '—'}</b>，多数散户难扛住</span>`;
+
+  const deltaVal = byId('simDeltaVal');
+  if (deltaVal) deltaVal.textContent = extraYuan !== null ? formatSignedCompactYuan(extraYuan) : '—';
+  const deltaMeta = byId('simDeltaMeta');
+  if (deltaMeta) deltaMeta.innerHTML = `<span>${ddSaved !== null ? `熊市最大回撤比大盘少扛 <b>${ddSaved.toFixed(1)} 个百分点</b>` : '攻守兼备，让本金少坐过山车'}</span>`;
+  const ctaBtn = byId('simCtaBtn');
+  if (ctaBtn) ctaBtn.textContent = ctaText;
+
+  if (opts.animateNums) {
+    [heroVal, benchVal, deltaVal].forEach(el => {
+      if (!el) return;
+      el.classList.remove('is-updating');
+      void el.offsetWidth;
+      el.classList.add('is-updating');
+    });
+  }
 }
 window.renderOverviewWealthSimulator = renderOverviewWealthSimulator;
 

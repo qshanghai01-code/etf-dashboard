@@ -1860,22 +1860,40 @@ function renderBacktestRefChart() {
 
   const tip = document.getElementById("refChartTip");
   if (tip) {
-    const moveRef = clientX => {
-      const r = svg.getBoundingClientRect();
-      const xSvg = ((clientX - r.left) / Math.max(r.width, 1)) * W;
+    let cachedRect = null, lastIdx = -1, rafId = 0, pendingClientX = 0;
+    const hl = document.getElementById("refSvg_hl");
+    const flushRef = () => {
+      rafId = 0;
+      const r = cachedRect || svg.getBoundingClientRect();
+      cachedRect = r;
+      const xSvg = ((pendingClientX - r.left) / Math.max(r.width, 1)) * W;
       const idx = Math.max(0, Math.min(n - 1, Math.round(((xSvg - padL) / Math.max(plotW, 1)) * (n - 1))));
-      const hl = document.getElementById("refSvg_hl");
-      if (hl) { hl.setAttribute("x1", mapX(idx)); hl.setAttribute("x2", mapX(idx)); hl.style.display = "block"; }
-      const lines = seriesDef.map(s => `<span style="color:${s.color}">●</span> ${s.name}: ¥${Math.round(refData[s.key][idx]).toLocaleString("zh-CN")}`).join("<br>");
-      tip.innerHTML = `<strong>${dates[idx]}（历史模拟）</strong><br>${lines}`;
-      tip.style.display = "block";
-      const px = ((mapX(idx) / W) * r.width);
-      tip.style.left = Math.min(Math.max(px + 10, 6), Math.max(r.width - 210, 6)) + "px";
-      tip.style.top = "10px";
+      if (idx !== lastIdx) {
+        lastIdx = idx;
+        const xPos = mapX(idx).toFixed(1);
+        if (hl) { hl.setAttribute("x1", xPos); hl.setAttribute("x2", xPos); hl.style.display = "block"; }
+        const lines = seriesDef.map(s => `<span style="color:${s.color}">●</span> ${s.name}: ¥${Math.round(refData[s.key][idx]).toLocaleString("zh-CN")}`).join("<br>");
+        tip.innerHTML = `<strong>${dates[idx]}（历史模拟）</strong><br>${lines}`;
+        tip.style.display = "block";
+        const px = ((mapX(idx) / W) * r.width);
+        const tx = Math.round(Math.min(Math.max(px + 10, 6), Math.max(r.width - 210, 6)));
+        tip.style.transform = `translate3d(${tx}px, 10px, 0)`;
+      }
     };
-    svg.onmousemove = e => moveRef(e.clientX);
-    svg.ontouchmove = e => { if (e.touches[0]) moveRef(e.touches[0].clientX); };
-    svg.onmouseleave = () => { tip.style.display = "none"; const hl = document.getElementById("refSvg_hl"); if (hl) hl.style.display = "none"; };
+    const scheduleRef = clientX => {
+      pendingClientX = clientX;
+      if (!rafId) rafId = requestAnimationFrame(flushRef);
+    };
+    svg.onmouseenter = () => { cachedRect = svg.getBoundingClientRect(); };
+    svg.onmousemove = e => scheduleRef(e.clientX);
+    svg.ontouchstart = e => { cachedRect = svg.getBoundingClientRect(); if (e.touches[0]) scheduleRef(e.touches[0].clientX); };
+    svg.ontouchmove = e => { if (e.touches[0]) scheduleRef(e.touches[0].clientX); };
+    svg.onmouseleave = () => {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      cachedRect = null; lastIdx = -1;
+      tip.style.display = "none";
+      if (hl) hl.style.display = "none";
+    };
   }
 
   const fmt = v => `<span class="${v >= 0 ? 'up' : 'down'}" style="font-weight:700;">${v >= 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
@@ -2160,6 +2178,7 @@ function openPersonalLedger() {
 
 function switchTab(id) {
   if (id === "admin" && !isAdminUser()) id = "overview";
+  const sameTab = currentTab === id;
   currentTab = id;
   safeStorageSet("dingying_last_tab", id); // 记住当前标签页，刷新页面后恢复到这里，不强制跳回总览
   document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
@@ -2169,11 +2188,14 @@ function switchTab(id) {
   document.querySelectorAll(".mnav-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === id));
   document.querySelectorAll('[data-tab]').forEach(button => { if (button.getAttribute('data-tab') === id) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
   setMobileNavHidden(false);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  if (id === "overview") renderPublicLiveOverview();
-  if (id === "tdx") { renderBacktestRefChart(); syncLatestBacktestFromServer(false); }
-  if (id === "account") renderAccountPanel();
-  if (id === "admin") renderAdminPanel();
+  if (sameTab) window.scrollTo({ top: 0, behavior: "smooth" });
+  else window.scrollTo(0, 0);
+  requestAnimationFrame(() => {
+    if (id === "overview") renderPublicLiveOverview();
+    if (id === "tdx") { renderBacktestRefChart(); syncLatestBacktestFromServer(false); }
+    if (id === "account") renderAccountPanel();
+    if (id === "admin") renderAdminPanel();
+  });
 }
 
 function refreshEntireApp() {

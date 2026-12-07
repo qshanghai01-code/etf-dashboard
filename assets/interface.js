@@ -1484,11 +1484,16 @@ const vline = document.getElementById(`${svgId}_vline`);
 const dot = document.getElementById(`${svgId}_dot`);
 if (!tip ||!hit) return;
 
-const showAtClientX = clientX => {
-const rect = svg.getBoundingClientRect();
-const relX = ((clientX - rect.left) / Math.max(rect.width, 1)) * W;
+let cachedRect = null, lastIdx = -1, rafId = 0, pendingClientX = 0;
+const flushTip = () => {
+rafId = 0;
+const rect = cachedRect || svg.getBoundingClientRect();
+cachedRect = rect;
+const relX = ((pendingClientX - rect.left) / Math.max(rect.width, 1)) * W;
 const ratio = Math.min(1, Math.max(0, (relX - padL) / Math.max(plotW, 1)));
 const idx = Math.round(ratio * (navPoints.length - 1));
+if (idx === lastIdx) return;
+lastIdx = idx;
 const p = navPoints[idx];
 const [cx, cy] = navCoords[idx];
 if (vline) { vline.setAttribute('x1', cx.toFixed(1)); vline.setAttribute('x2', cx.toFixed(1)); vline.style.display = '';}
@@ -1500,22 +1505,31 @@ const alphaPct = benchPct!== null? retPct - benchPct: null;
 tip.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">${escapeHtml(p.date)}${p.hasTrade? ' <span style="color:#34d399;">⚡自动调仓日</span>': ''}</div>
 <div>${escapeHtml(label)}：<strong>${p.nav.toFixed(4)}</strong>（<span class="${directionClass(retPct)}">${formatPct(retPct)}</span>）</div>
 <div>当日总资产：<strong>${moneyText(p.equity)}</strong></div>
-${benchPct!== null? `<div>${escapeHtml(benchmarkLabel)}：<span style="color:#fbbf24;">${formatPct(benchPct)}</span> · 超额 <strong class="${directionClass(alphaPct)}">${formatPct(alphaPct)}</strong></div>`: ''}`;
+${benchPct!== null? `<div>${escapeHtml(benchmarkLabel)}：<span style="color:#fbbf24;">${formatPct(benchPct)}</span> · 跑赢大盘 <strong class="${directionClass(alphaPct)}">${formatPct(alphaPct)}</strong></div>`: ''}`;
 tip.style.display = 'block';
 const pxLeft = (cx / W) * rect.width;
-const tipW = tip.offsetWidth || 210;
-tip.style.left = `${Math.max(8, Math.min(rect.width - tipW - 8, pxLeft > rect.width * 0.62? pxLeft - tipW - 14: pxLeft + 14))}px`;
-tip.style.top = '10px';
+const tipW = 216;
+const tx = Math.round(Math.max(8, Math.min(rect.width - tipW - 8, pxLeft > rect.width * 0.62? pxLeft - tipW - 14: pxLeft + 14)));
+tip.style.transform = `translate3d(${tx}px, 10px, 0)`;
+};
+
+const showAtClientX = clientX => {
+pendingClientX = clientX;
+if (!rafId) rafId = requestAnimationFrame(flushTip);
 };
 
 const hideTip = () => {
+if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+cachedRect = null;
+lastIdx = -1;
 tip.style.display = 'none';
 if (vline) vline.style.display = 'none';
 if (dot) dot.style.display = 'none';
 };
+hit.onmouseenter = () => { cachedRect = svg.getBoundingClientRect(); };
 hit.onmousemove = e => showAtClientX(e.clientX);
 hit.onmouseleave = hideTip;
-hit.ontouchstart = e => { if (e.touches?.[0]) showAtClientX(e.touches[0].clientX);};
+hit.ontouchstart = e => { cachedRect = svg.getBoundingClientRect(); if (e.touches?.[0]) showAtClientX(e.touches[0].clientX);};
 hit.ontouchmove = e => { if (e.touches?.[0]) showAtClientX(e.touches[0].clientX);};
 hit.ontouchend = hideTip;
 }
