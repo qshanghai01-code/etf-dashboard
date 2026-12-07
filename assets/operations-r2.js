@@ -1570,3 +1570,330 @@ if (typeof window !== 'undefined') {
   setTimeout(checkRebalWindowReminder, 3000);
   setInterval(checkRebalWindowReminder, 60 * 1000);
 }
+
+// =========================================================================
+// INVESTOR_PHASE7_CONVERSION_AND_CHECKLIST_V1: 7-Day Lock CTA + Broker 3-Step Checklist + Strategy Plan Matcher
+// =========================================================================
+function enhancePublicRunningCard() {
+  const card = document.querySelector('#publicLiveChartSection .public-running-card');
+  if (!card || card.dataset.phase7Enhanced === '1') return;
+  card.dataset.phase7Enhanced = '1';
+
+  const vis = typeof publicLedgerVisibility === 'object' ? publicLedgerVisibility : null;
+  const unlockDate = vis?.nextPublicUnlockDate || '';
+  const today = typeof todayIsoBj === 'function' ? todayIsoBj() : new Date().toISOString().slice(0, 10);
+  let daysLeft = null;
+  if (unlockDate && /^\d{4}-\d{2}-\d{2}$/.test(unlockDate)) {
+    const diff = Math.round((Date.parse(unlockDate + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
+    if (Number.isFinite(diff)) daysLeft = Math.max(0, diff);
+  }
+
+  const heading = card.querySelector('h4');
+  if (heading && daysLeft !== null) {
+    const cdPill = document.createElement('span');
+    cdPill.className = 'pill pill-gold public-unlock-countdown';
+    cdPill.textContent = daysLeft === 0 ? '今日满 7 天即将公开' : '距首批净值公开还剩 ' + daysLeft + ' 天';
+    heading.appendChild(cdPill);
+  }
+
+  const pEl = card.querySelector('p');
+  if (pEl && vis?.ledgerStartDate) {
+    pEl.innerHTML = '公开示范账户已于 <strong>' + escapeHtml(vis.ledgerStartDate) + '</strong> 按策略完成真实建仓并逐日盯市跟踪。为保护 VIP 会员的先发跟单权益，近 7 天内的最新持仓与买卖明细仅对 VIP 实时开放，满 7 天后自动公开完整净值走势。';
+  }
+
+  if (!hasVipAccess()) {
+    const user = getCurrentUser();
+    const cta = document.createElement('div');
+    cta.className = 'public-lock-cta';
+    if (user) {
+      cta.innerHTML = '<div class="public-lock-cta-copy"><strong>不想等 7 天？开通 VIP 立即同步实时持仓</strong><span>同时解锁个人全自动复利账本与每周券商精确算股，不绑卡、不要券商密码。</span></div>' +
+        '<div class="public-lock-cta-btns">' +
+        '<button type="button" class="btn btn-gold btn-sm" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 开通方式 →</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="copyMyUsername()">复制我的用户名</button>' +
+        '</div>';
+    } else {
+      cta.innerHTML = '<div class="public-lock-cta-copy"><strong>想零延迟同步最新持仓？10 秒免费注册即可了解</strong><span>仅需用户名和密码，不收手机号与银行卡，先看清再决定。</span></div>' +
+        '<div class="public-lock-cta-btns">' +
+        '<button type="button" class="btn btn-gold btn-sm" onclick="openAuthModal(\'register\')">10 秒免费注册 · 抢先看实时持仓 →</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="openAuthModal(\'login\')">已有账号？登录</button>' +
+        '</div>';
+    }
+    card.appendChild(cta);
+  }
+}
+window.enhancePublicRunningCard = enhancePublicRunningCard;
+
+if (typeof renderPublicOverviewV2 === 'function') {
+  const _prevPubV2 = renderPublicOverviewV2;
+  renderPublicOverviewV2 = function phase7RenderPublicOverviewV2() {
+    const r = _prevPubV2.apply(this, arguments);
+    enhancePublicRunningCard();
+    return r;
+  };
+  window.renderPublicOverviewV2 = renderPublicOverviewV2;
+}
+if (typeof renderPublicLiveOverview === 'function') {
+  const _prevPubLive = renderPublicLiveOverview;
+  renderPublicLiveOverview = function phase7RenderPublicLiveOverview() {
+    const r = _prevPubLive.apply(this, arguments);
+    enhancePublicRunningCard();
+    return r;
+  };
+  window.renderPublicLiveOverview = renderPublicLiveOverview;
+}
+
+// --- 2. Interactive 3-Step Broker Execution Checklist (#brokerExecChecklist) ---
+const BROKER_CHECKLIST_PREFIX = 'dingying_exec_chk_v1:';
+
+function readExecChecklistState(sig) {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(BROKER_CHECKLIST_PREFIX + sig) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveExecChecklistState(sig, state) {
+  try { sessionStorage.setItem(BROKER_CHECKLIST_PREFIX + sig, JSON.stringify(state)); } catch {}
+}
+
+function toggleBrokerExecStep(sig, stepId) {
+  const state = readExecChecklistState(sig);
+  state[stepId] = !state[stepId];
+  saveExecChecklistState(sig, state);
+  const wrap = byId('brokerExecChecklist');
+  if (!wrap) return;
+  const items = [...wrap.querySelectorAll('[data-exec-step]')];
+  let doneCount = 0;
+  items.forEach(el => {
+    const id = el.getAttribute('data-exec-step');
+    const checked = Boolean(state[id]);
+    if (checked) doneCount++;
+    el.classList.toggle('is-done', checked);
+    const cb = el.querySelector('input[type="checkbox"]');
+    if (cb) cb.checked = checked;
+  });
+  const badge = byId('brokerExecChecklistBadge');
+  if (badge) {
+    const allDone = doneCount === items.length && items.length > 0;
+    badge.className = 'pill ' + (allDone ? 'pill-ok' : 'pill-top');
+    badge.textContent = allDone ? '今日跟单已全部核对完成 ✓' : '进度 ' + doneCount + ' / ' + items.length;
+  }
+}
+window.toggleBrokerExecStep = toggleBrokerExecStep;
+
+function renderBrokerExecChecklist(decision) {
+  const box = byId('decisionBox');
+  if (!box || !decision) return;
+  const old = byId('brokerExecChecklist');
+  if (old) old.remove();
+
+  const sellList = Array.isArray(decision.sells) && decision.sells.length ? decision.sells : (decision.sell ? [decision.sell] : []);
+  const buys = Array.isArray(decision.buys) ? decision.buys : [];
+  const realBuys = buys.filter(b => !b.kept && Number(b.shares) > 0);
+  if (sellList.length === 0 && realBuys.length === 0) return;
+
+  const dataDate = decision.context?.dataDate || (typeof todayIsoBj === 'function' ? todayIsoBj() : 'today');
+  const sig = dataDate + '_' + sellList.map(s => s.code).join('-') + '_' + realBuys.map(b => b.code + b.shares).join('-');
+  const saved = readExecChecklistState(sig);
+
+  const steps = [
+    {
+      id: 's1',
+      label: '① 确认最新盘口时间（推荐周五 14:45–14:56 尾盘操作，避开 14:57 集合竞价）'
+    },
+    sellList.length > 0
+      ? { id: 's2', label: '② 先在券商 App 完成绿色「卖出」单（' + sellList.map(s => s.code).join('、') + '），确认资金已回到可用余额' }
+      : { id: 's2', label: '② 核对券商 App 可用资金充足，且与上方核算金额一致' },
+    realBuys.length > 0
+      ? { id: 's3', label: '③ 按红色「买入」卡参考限价委托整百股（' + realBuys.map(b => b.code + ' ' + b.shares + '股').join('、') + '）' }
+      : { id: 's3', label: '③ 卖出完成后如余有 ≥¥1,000 闲置现金，15:30 前可做 1 天期国债逆回购生息' }
+  ];
+
+  const doneCount = steps.filter(s => saved[s.id]).length;
+  const allDone = doneCount === steps.length;
+  const wrap = document.createElement('div');
+  wrap.id = 'brokerExecChecklist';
+  wrap.className = 'broker-exec-checklist';
+  wrap.innerHTML = '<div class="broker-chk-head">' +
+    '<strong><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> 尾盘 3 分钟防错打卡清单（点一下打勾）</strong>' +
+    '<span id="brokerExecChecklistBadge" class="pill ' + (allDone ? 'pill-ok' : 'pill-top') + '">' + (allDone ? '今日跟单已全部核对完成 ✓' : '进度 ' + doneCount + ' / ' + steps.length) + '</span>' +
+    '</div>' +
+    '<div class="broker-chk-items">' +
+    steps.map(st => {
+      const checked = Boolean(saved[st.id]);
+      return '<label class="broker-chk-item ' + (checked ? 'is-done' : '') + '" data-exec-step="' + st.id + '">' +
+        '<input type="checkbox" ' + (checked ? 'checked ' : '') + 'onchange="toggleBrokerExecStep(\'' + escapeHtml(sig) + '\', \'' + st.id + '\')" />' +
+        '<span>' + escapeHtml(st.label) + '</span>' +
+        '</label>';
+    }).join('') +
+    '</div>';
+
+  const flowEl = box.querySelector('.exec-flow');
+  if (flowEl && flowEl.nextSibling) box.insertBefore(wrap, flowEl.nextSibling);
+  else box.appendChild(wrap);
+}
+
+if (typeof renderServerDecision === 'function') {
+  const _prevPhase7Dec = renderServerDecision;
+  renderServerDecision = function phase7RenderServerDecision(decision) {
+    _prevPhase7Dec.apply(this, arguments);
+    renderBrokerExecChecklist(decision);
+  };
+  window.renderServerDecision = renderServerDecision;
+}
+
+// --- 3. In-Place 30-Second Investor Plan Matcher (#investorPlanMatcherCard) ---
+const investorPlanMatcherState = {
+  capTier: 'mid',   // 'small' (<3.5w) | 'mid' (3.5w-10w) | 'large' (>10w)
+  riskPref: 'balanced' // 'steady' | 'balanced' | 'growth'
+};
+
+function computeInvestorPlanRecommendation() {
+  const { capTier, riskPref } = investorPlanMatcherState;
+  if (capTier === 'small') {
+    return {
+      presetId: 'auto',
+      badge: '小资金高利用率推荐',
+      title: '推荐方案：智能自动 → 进取标准版（集中持仓）',
+      reason: '3.5 万元以下高价国债 ETF 整手难以拆分；智能自动会为您启用集中持仓模式，同时避开 5 元最低佣金碎单磨损，弱市仍自动切入黄金避险。',
+      tags: ['资金利用率 98%+', '避开高价债基碎单', '弱市黄金护航']
+    };
+  }
+  if (riskPref === 'steady') {
+    return {
+      presetId: 'v4v',
+      badge: '低回撤睡得稳推荐',
+      title: '推荐方案：稳健风控版（股债金动态控仓）',
+      reason: '行情波动放大时自动配入国债与黄金安全垫，历史最大回撤全系最低（显著低于大盘），非常适合看重本金安全感、不愿承受剧烈颠簸的投资者。',
+      tags: ['全系最低历史回撤', '股债金动态控仓', '大跌安心睡觉']
+    };
+  }
+  if (riskPref === 'growth') {
+    return {
+      presetId: 'v4',
+      badge: '高弹性复利推荐',
+      title: '推荐方案：进取标准版（满仓紧跟单只最强龙头）',
+      reason: '顺风期集中火力满仓领涨宽基主线，充分放大主升浪复利弹性；跌破风控线时零延迟切入黄金或国债避险，适合能接受适度波动、追求更高长期增速的投资者。',
+      tags: ['满仓紧跟主升浪', '零延迟风控刹车', '近 6 年弹性领跑']
+    };
+  }
+  return {
+    presetId: 'auto',
+    badge: '90% 投资者首选',
+    title: '推荐方案：智能自动（按资金体量与盘面自动适配）',
+    reason: '无需纠结参数或频繁切换，系统按您的实时总资产自动匹配最优方案并兼顾控费与避险，每周仅需 1 次自动换仓，最省心。',
+    tags: ['免纠结自动适配', '每周仅调仓 1 次', '利润自动滚雪球']
+  };
+}
+
+function setPlanMatcherCap(tier) {
+  if (!['small', 'mid', 'large'].includes(tier)) return;
+  investorPlanMatcherState.capTier = tier;
+  renderInvestorPlanMatcher();
+}
+
+function setPlanMatcherRisk(pref) {
+  if (!['steady', 'balanced', 'growth'].includes(pref)) return;
+  investorPlanMatcherState.riskPref = pref;
+  renderInvestorPlanMatcher();
+}
+
+function applyMatchedPlanAction() {
+  const rec = computeInvestorPlanRecommendation();
+  if (hasVipAccess()) {
+    switchTab('calc');
+    if (typeof applyStrategyPreset === 'function') applyStrategyPreset(rec.presetId);
+    showToast('已为您切换至「' + rec.title.replace('推荐方案：', '') + '」，可直接在自动复利舱使用。');
+    return;
+  }
+  const user = getCurrentUser();
+  if (user) {
+    switchTab('account');
+    byId('membershipInfo')?.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    openAuthModal('register');
+  }
+}
+
+window.setPlanMatcherCap = setPlanMatcherCap;
+window.setPlanMatcherRisk = setPlanMatcherRisk;
+window.applyMatchedPlanAction = applyMatchedPlanAction;
+
+function renderInvestorPlanMatcher() {
+  const tdxContent = byId('vipTdxContent');
+  if (!tdxContent) return;
+  let card = byId('investorPlanMatcherCard');
+  if (!card) {
+    card = document.createElement('section');
+    card.id = 'investorPlanMatcherCard';
+    card.className = 'card plan-matcher-card';
+    card.setAttribute('aria-label', '30 秒测出您的专属方案');
+    const faqCard = byId('investorFaqCard');
+    if (faqCard && faqCard.parentNode === tdxContent) {
+      tdxContent.insertBefore(card, faqCard);
+    } else {
+      tdxContent.appendChild(card);
+    }
+  }
+
+  if (card.dataset.matcherSkeleton !== '1') {
+    card.innerHTML = '<div class="card-head">' +
+      '<div>' +
+      '<div class="card-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> 30 秒匹配您的专属方案：我该选哪一版？</div>' +
+      '<div class="card-sub">按您的资金体量与波动承受偏好点选两项，系统立即给出最适合您的跟单方案</div>' +
+      '</div>' +
+      '<span class="pill pill-gold" id="planMatcherBadge"></span>' +
+      '</div>' +
+      '<div class="plan-matcher-body">' +
+      '<div class="plan-matcher-controls">' +
+      '<div class="matcher-row"><span class="matcher-lbl">预计投入资金：</span><div class="matcher-chips">' +
+      '<button type="button" class="chip-btn" data-match-cap="small" onclick="setPlanMatcherCap(\'small\')">3 万以内</button>' +
+      '<button type="button" class="chip-btn" data-match-cap="mid" onclick="setPlanMatcherCap(\'mid\')">3.5 万 – 10 万</button>' +
+      '<button type="button" class="chip-btn" data-match-cap="large" onclick="setPlanMatcherCap(\'large\')">10 万以上</button>' +
+      '</div></div>' +
+      '<div class="matcher-row"><span class="matcher-lbl">波动承受偏好：</span><div class="matcher-chips">' +
+      '<button type="button" class="chip-btn" data-match-risk="steady" onclick="setPlanMatcherRisk(\'steady\')">求稳怕大跌</button>' +
+      '<button type="button" class="chip-btn" data-match-risk="balanced" onclick="setPlanMatcherRisk(\'balanced\')">攻守平衡（推荐）</button>' +
+      '<button type="button" class="chip-btn" data-match-risk="growth" onclick="setPlanMatcherRisk(\'growth\')">追求更高弹性</button>' +
+      '</div></div>' +
+      '</div>' +
+      '<div class="plan-matcher-result">' +
+      '<strong id="planMatcherTitle"></strong>' +
+      '<p id="planMatcherReason"></p>' +
+      '<div class="matcher-tags" id="planMatcherTags"></div>' +
+      '<button type="button" class="btn btn-primary btn-sm" id="planMatcherCta" onclick="applyMatchedPlanAction()"></button>' +
+      '</div>' +
+      '</div>';
+    card.dataset.matcherSkeleton = '1';
+  }
+
+  const rec = computeInvestorPlanRecommendation();
+  card.querySelectorAll('[data-match-cap]').forEach(btn => {
+    btn.classList.toggle('is-selected', btn.getAttribute('data-match-cap') === investorPlanMatcherState.capTier);
+  });
+  card.querySelectorAll('[data-match-risk]').forEach(btn => {
+    btn.classList.toggle('is-selected', btn.getAttribute('data-match-risk') === investorPlanMatcherState.riskPref);
+  });
+  const badgeEl = byId('planMatcherBadge');
+  if (badgeEl) badgeEl.textContent = rec.badge;
+  const titleEl = byId('planMatcherTitle');
+  if (titleEl) titleEl.textContent = rec.title;
+  const reasonEl = byId('planMatcherReason');
+  if (reasonEl) reasonEl.textContent = rec.reason;
+  const tagsEl = byId('planMatcherTags');
+  if (tagsEl) tagsEl.innerHTML = rec.tags.map(t => '<span class="matcher-tag"><i class="fa-solid fa-check" aria-hidden="true"></i> ' + escapeHtml(t) + '</span>').join('');
+  const ctaEl = byId('planMatcherCta');
+  if (ctaEl) ctaEl.textContent = hasVipAccess() ? '一键启用此方案 →' : '开启此方案 · 了解 VIP 权益 →';
+}
+window.renderInvestorPlanMatcher = renderInvestorPlanMatcher;
+
+if (typeof renderStrategyMarketProofAndFaq === 'function') {
+  const _prevPhase7Strat = renderStrategyMarketProofAndFaq;
+  renderStrategyMarketProofAndFaq = function phase7RenderStrategyMarketProofAndFaq() {
+    _prevPhase7Strat.apply(this, arguments);
+    renderInvestorPlanMatcher();
+  };
+  window.renderStrategyMarketProofAndFaq = renderStrategyMarketProofAndFaq;
+}

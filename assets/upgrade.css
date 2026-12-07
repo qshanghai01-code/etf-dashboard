@@ -2291,3 +2291,198 @@ button, a, select, input, summary {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   PHASE 7: PUBLIC LOCK CTA, 3-STEP BROKER CHECKLIST & PLAN MATCHER
+   ========================================================================== */
+.public-unlock-countdown {
+  margin-left: auto;
+  font-size: 11px;
+}
+.public-lock-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.22);
+}
+.public-lock-cta-copy {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.public-lock-cta-copy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fde68a;
+  margin-bottom: 2px;
+}
+.public-lock-cta-copy span {
+  display: block;
+  font-size: 11.5px;
+  color: #aebfd8;
+  line-height: 1.5;
+}
+.public-lock-cta-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.broker-exec-checklist {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(96, 165, 250, 0.24);
+  contain: layout style;
+}
+.broker-chk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.broker-chk-head strong {
+  font-size: 13px;
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.broker-chk-items {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.broker-chk-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(7, 13, 26, 0.48);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+}
+.broker-chk-item input {
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: #10b981;
+}
+.broker-chk-item.is-done {
+  border-color: rgba(52, 211, 153, 0.36);
+  background: rgba(6, 78, 59, 0.2);
+  color: #a7f3d0;
+}
+.broker-chk-item.is-done span {
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.plan-matcher-card {
+  contain: layout style;
+  border: 1px solid rgba(96, 165, 250, 0.24) !important;
+}
+.plan-matcher-body {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+.plan-matcher-controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+.matcher-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.matcher-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.matcher-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.matcher-chips .chip-btn.is-selected {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #e0f2fe;
+  font-weight: 800;
+}
+.plan-matcher-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px 16px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(30, 58, 138, 0.26), rgba(15, 23, 42, 0.9));
+  border: 1px solid rgba(96, 165, 250, 0.34);
+}
+.plan-matcher-result strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.plan-matcher-result p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #b4c3db;
+  line-height: 1.65;
+}
+.matcher-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.matcher-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  color: #a7f3d0;
+}
+.plan-matcher-result .btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+@media (max-width: 900px) {
+  .plan-matcher-body {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 768px) {
+  .public-lock-cta-btns,
+  .public-lock-cta-btns .btn,
+  .plan-matcher-result .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
