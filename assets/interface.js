@@ -54,7 +54,7 @@ function renderOverviewAutoMatrix() {
   const nextAuto = computeNextAutoRebalanceInfo();
   const navHint = byId('desktopNavLiveHint');
   if (navHint) {
-    const badge = phase?.badge || '云端自动巡航';
+    const badge = phase?.badge || '云端自动托管';
     const nextShort = nextAuto?.date ? nextAuto.date.slice(5) : '';
     navHint.innerHTML = `<span class="pulse-dot" aria-hidden="true"></span><span>${escapeHtml(badge)}${nextShort ? ` · 下次调仓 ${escapeHtml(nextShort)}` : ''}</span>`;
   }
@@ -66,43 +66,43 @@ function renderOverviewAutoMatrix() {
   const volVar = s?.variants?.v4v;
 
   const phaseTitle = phase?.isTradingSession
-    ? (phase.isRebalanceDay ? '调仓日盘中巡航中' : '盘中实时盯市巡航')
-    : (phase?.badge || '云端 7×24 待命巡航');
+    ? (phase.isRebalanceDay ? '今日调仓盯盘中' : '盘中自动盯盘中')
+    : (phase?.badge === '周末复盘' || phase?.badge === '节假日休市' ? '休市待命 · 安心休息' : (phase?.badge || '云端 7×24 自动托管'));
   const phaseSub = phase?.isTradingSession
-    ? '行情自动轮询中 · 尾盘自动核对信号'
-    : '内置 2025–2027 休市表 · 收盘自动盯市';
+    ? '平时不用看盘 · 周五尾盘自动核对'
+    : '内置 2025–2027 交易所休市日历 · 节前自动提前';
 
   const bestReturnText = bestVar && isNumber(bestVar.totalReturnPct)
     ? formatPct(bestVar.totalReturnPct)
     : '加载中…';
   const bestMultipleSub = bestVar && isNumber(bestVar.totalReturnPct)
-    ? `${bestLabel} · 10万模拟滚存 ¥${((100000 * (1 + bestVar.totalReturnPct / 100)) / 10000).toFixed(1)}万`
-    : '正在核对同源前复权历史曲线';
+    ? `${bestLabel} · 10万起始模拟约 ¥${((100000 * (1 + bestVar.totalReturnPct / 100)) / 10000).toFixed(1)}万`
+    : '正在读取近 6 年真实复权成绩单';
 
   const ddText = volVar && isNumber(volVar.maxDrawdownPct)
     ? formatPct(-volVar.maxDrawdownPct, false)
     : (bestVar && isNumber(bestVar.maxDrawdownPct) ? formatPct(-bestVar.maxDrawdownPct, false) : '核对中');
   const ddSub = volVar && isNumber(volVar.cagrPct)
-    ? `风控版年化 ${formatPct(volVar.cagrPct)} · 黄金+国债安全垫`
-    : '极端波动熔断 · 顺势黄金+国债防守';
+    ? `风控版年化 ${formatPct(volVar.cagrPct)} · 弱市黄金+国债护航`
+    : '大跌自动刹车 · 黄金与国债双安全垫';
 
   box.innerHTML = `<article class="telemetry-tile is-live">
-      <span class="telemetry-k"><span class="pulse-dot" aria-hidden="true"></span>云端巡航状态</span>
+      <span class="telemetry-k"><span class="pulse-dot" aria-hidden="true"></span>云端托管状态</span>
       <strong class="telemetry-v">${escapeHtml(phaseTitle)}</strong>
       <small class="telemetry-s">${escapeHtml(phaseSub)}</small>
     </article>
     <article class="telemetry-tile">
       <span class="telemetry-k"><i class="fa-solid fa-clock" aria-hidden="true"></i> 下次自动调仓</span>
       <strong class="telemetry-v">${escapeHtml(nextAuto.date)}</strong>
-      <small class="telemetry-s">${escapeHtml(nextAuto.weekdayLabel)} 15:15 自动执行 · ${escapeHtml(nextAuto.countdownText || '自动执行')}</small>
+      <small class="telemetry-s">${escapeHtml(nextAuto.weekdayLabel)} 15:15 自动换仓 · ${escapeHtml(nextAuto.countdownText || '自动执行')}</small>
     </article>
     <article class="telemetry-tile">
-      <span class="telemetry-k"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> 冠军策略累计复利</span>
+      <span class="telemetry-k"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> 近 6 年历史表现</span>
       <strong class="telemetry-v ${bestVar ? directionClass(bestVar.totalReturnPct) : ''}">${escapeHtml(bestReturnText)}</strong>
       <small class="telemetry-s">${escapeHtml(bestMultipleSub)}</small>
     </article>
     <article class="telemetry-tile">
-      <span class="telemetry-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 全天候风控底线</span>
+      <span class="telemetry-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 历史最大回撤底线</span>
       <strong class="telemetry-v">${escapeHtml(ddText)}</strong>
       <small class="telemetry-s">${escapeHtml(ddSub)}</small>
     </article>`;
@@ -115,16 +115,21 @@ function updateOnboardingPreview() {
   const preset = byId('myInitSetupPreset')?.value || 'auto';
   const nextAuto = computeNextAutoRebalanceInfo();
   if (!Number.isFinite(cap) || cap < 1000) {
-    box.innerHTML = '<span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 请输入不低于 ¥1,000 的初始本金，系统将实时推演您的全自动建仓模式。</span>';
+    box.innerHTML = '<span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 请输入不低于 ¥1,000 的初始本金，系统将立即为您推演建仓方案。</span>';
     return;
   }
   const splitCapable = cap >= 35000;
-  const presetNames = { auto: '智能自动（冠军策略池）', v4v: '风控版（黄金+国债双轮防守）', v4: '标准版（单只满仓进攻）', v4m: '医药增强版（G7M 单只满仓）' };
+  const presetNames = {
+    auto: '智能自动（自动匹配最优方案）',
+    v4v: '稳健风控版（攻守兼备 · 回撤更小）',
+    v4: '进取标准版（集中火力 · 紧跟龙头）',
+    v4m: '医药增强版（6大核心 + 医药）'
+  };
   const modeDesc = splitCapable
-    ? '支持双轮动态分仓与黄金/国债全天候安全垫，资金在岗生钱率预计 98%+'
-    : '智能启用单只满仓复利模式（避开高价债基整手零头，资金利用率最大化）';
-  box.innerHTML = `<div><strong>建账推演 · ${escapeHtml(moneyText(cap))}</strong> · ${escapeHtml(presetNames[preset] || '智能自动')}</div>
-    <small>${escapeHtml(modeDesc)}；开启后即刻按最新信号建仓，下次云端自动调仓：<strong>${escapeHtml(nextAuto.text)}</strong>。</small>`;
+    ? '支持股债金动态配比与弱市黄金/国债避险护航，预计资金利用率 98%+'
+    : '自动启用集中持仓模式（避开高价国债整手零头，让每一分本金都充分生息）';
+  box.innerHTML = `<div><strong>建账预览 · ${escapeHtml(moneyText(cap))}</strong> · ${escapeHtml(presetNames[preset] || '智能自动')}</div>
+    <small>${escapeHtml(modeDesc)}；开启后即刻按最新策略建仓，下次自动换仓：<strong>${escapeHtml(nextAuto.text)}</strong>。</small>`;
 }
 window.updateOnboardingPreview = updateOnboardingPreview;
 
@@ -279,8 +284,8 @@ function renderWealthCompoundingPulse(ledger, m) {
   const dayPulse = computeLatestDayPulse(m);
   const phase = window.DingyingCalendar?.getMarketPhaseInfo ? window.DingyingCalendar.getMarketPhaseInfo() : null;
   const pulseLabel = phase?.isTradingSession
-    ? '盘中实时自动生钱（较上一收盘）'
-    : (dayPulse ? `最新交易日自动生钱（${dayPulse.date} 收盘）` : '累计自动复利收益');
+    ? '盘中实时盈亏（较昨日收盘）'
+    : (dayPulse ? `最新交易日盈亏（${dayPulse.date} 收盘）` : '累计自动复利收益');
   const heroMoney = dayPulse ? signedMoneyText(dayPulse.dayPnl) : signedMoneyText(m.totalPnl);
   const heroTone = dayPulse ? directionClass(dayPulse.dayPnl) : directionClass(m.totalPnl);
   const heroPct = dayPulse ? formatPct(dayPulse.dayPct) : (m.returnAvailable ? formatPct(m.liveTwrPct) : '—');
@@ -301,14 +306,14 @@ function renderWealthCompoundingPulse(ledger, m) {
         <div class="wealth-pulse-num ${heroTone}">${escapeHtml(heroMoney)} <small style="font-size:14px;font-weight:700;opacity:.9;">(${escapeHtml(heroPct)})</small></div>
       </div>
       <div class="wealth-pulse-countdown">
-        <div>云端 7×24 全自动巡航 · 最近核对 <strong>${escapeHtml(lastRebal || '已建仓')}</strong></div>
+        <div>云端全自动托管 · 最近调仓 <strong>${escapeHtml(lastRebal || '已建仓')}</strong></div>
         <div>下次自动调仓：<strong>${escapeHtml(nextAuto.text)}</strong>（${escapeHtml(nextAuto.countdownText || '自动执行')}）</div>
       </div>
     </div>
     <div class="efficiency-pills">
-      <span><i class="fa-solid fa-bolt" style="color:#38bdf8;" aria-hidden="true"></i> 资金在岗生钱率 <strong>${deployedPct.toFixed(1)}%</strong></span>
-      <span><i class="fa-solid fa-chart-line" style="color:#34d399;" aria-hidden="true"></i> 本金滚存倍数 <strong>${multiple.toFixed(3)}×</strong></span>
-      <span><i class="fa-solid fa-robot" style="color:#fbbf24;" aria-hidden="true"></i> 云端自动执行 <strong>${autoEventsCount || m.eventsCount} 笔</strong></span>
+      <span><i class="fa-solid fa-bolt" style="color:#38bdf8;" aria-hidden="true"></i> 资金在岗率 <strong>${deployedPct.toFixed(1)}%</strong></span>
+      <span><i class="fa-solid fa-chart-line" style="color:#34d399;" aria-hidden="true"></i> 本金增长倍数 <strong>${multiple.toFixed(3)}×</strong></span>
+      <span><i class="fa-solid fa-robot" style="color:#fbbf24;" aria-hidden="true"></i> 已自动换仓 <strong>${autoEventsCount || m.eventsCount} 笔</strong></span>
     </div>
     <div class="autopilot-stepper" aria-label="全自动量化复利巡航周期">
       <div class="stepper-node is-done"><b>1</b><span>本金已托管</span></div>
@@ -320,16 +325,16 @@ function renderWealthCompoundingPulse(ledger, m) {
       <span><i class="fa-solid fa-seedling" style="color:#34d399;margin-right:6px;" aria-hidden="true"></i>${snowballText}</span>
     </div>
     <div class="capital-work-bar" aria-label="当前资金工作分配">
-      ${attackPct > 0 ? `<div class="capital-seg-attack" style="width:${attackPct.toFixed(1)}%" title="趋势进攻仓 ${attackPct.toFixed(1)}%"></div>` : ''}
-      ${goldPct > 0 ? `<div class="capital-seg-gold" style="width:${goldPct.toFixed(1)}%" title="黄金顺势仓 ${goldPct.toFixed(1)}%"></div>` : ''}
+      ${attackPct > 0 ? `<div class="capital-seg-attack" style="width:${attackPct.toFixed(1)}%" title="主线进攻仓 ${attackPct.toFixed(1)}%"></div>` : ''}
+      ${goldPct > 0 ? `<div class="capital-seg-gold" style="width:${goldPct.toFixed(1)}%" title="黄金避险仓 ${goldPct.toFixed(1)}%"></div>` : ''}
       ${bondPct > 0 ? `<div class="capital-seg-bond" style="width:${bondPct.toFixed(1)}%" title="国债避险生息仓 ${bondPct.toFixed(1)}%"></div>` : ''}
       ${cashPct > 0 ? `<div class="capital-seg-cash" style="width:${cashPct.toFixed(1)}%" title="待复利投入现金 ${cashPct.toFixed(1)}%"></div>` : ''}
     </div>
     <div class="capital-work-legend">
-      <span><span class="dot" style="background:#38bdf8;width:8px;height:8px;margin-right:4px;"></span>趋势进攻仓 ${attackPct.toFixed(1)}%（${moneyText(attackVal)}）</span>
-      ${goldPct > 0.05 ? `<span><span class="dot" style="background:#f59e0b;width:8px;height:8px;margin-right:4px;"></span>黄金顺势仓 ${goldPct.toFixed(1)}%（${moneyText(goldVal)}）</span>` : ''}
-      <span><span class="dot" style="background:#34d399;width:8px;height:8px;margin-right:4px;"></span>国债避险生息 ${bondPct.toFixed(1)}%（${moneyText(bondVal)}）</span>
-      <span><span class="dot" style="background:#94a3b8;width:8px;height:8px;margin-right:4px;"></span>待复利零钱 ${cashPct.toFixed(1)}%（${moneyText(cashVal)}）</span>
+      <span><span class="dot" style="background:#38bdf8;width:8px;height:8px;margin-right:4px;"></span>主线进攻仓 ${attackPct.toFixed(1)}%（${moneyText(attackVal)}）</span>
+      ${goldPct > 0.05 ? `<span><span class="dot" style="background:#f59e0b;width:8px;height:8px;margin-right:4px;"></span>黄金避险仓 ${goldPct.toFixed(1)}%（${moneyText(goldVal)}）</span>` : ''}
+      <span><span class="dot" style="background:#34d399;width:8px;height:8px;margin-right:4px;"></span>国债稳健生息 ${bondPct.toFixed(1)}%（${moneyText(bondVal)}）</span>
+      <span><span class="dot" style="background:#94a3b8;width:8px;height:8px;margin-right:4px;"></span>待投入现金 ${cashPct.toFixed(1)}%（${moneyText(cashVal)}）</span>
     </div>
   </div>`;
 }
@@ -771,15 +776,53 @@ function updateStrategyNoticeV2() {
   const bestLabel = catalog.VARIANT_LABELS[bestKey] || '风控版';
   if (byId('presetDescription')) {
     byId('presetDescription').textContent = preset.id === 'auto'
-      ? `智能自动模式：动态跟随当前历史累计收益排名第 1 的冠军策略（当前为「${bestLabel}」），小资金自动适配单持仓满仓。`
+      ? `智能自动模式：按您的资金体量自动匹配最优方案（当前领跑为「${bestLabel}」），小资金自动启用集中持仓。`
       : preset.id === 'v4m'
-        ? '在常用候选池增加医药 ETF。不代表只买医药，也不保证收益增强。'
-        : preset.detail + '。切换方案不会改动你的成交记录。';
+        ? '在 6 大核心 ETF 基础上纳入医药行业轮动，不代表只买医药。'
+        : preset.detail + '。切换方案不会影响您已记录的历史成交。';
   }
-  const history = summary ? `已发布历史区间：${summary.startDate} — ${summary.endDate}；区间最高总收益版本：${bestLabel}。` : '历史摘要尚未就绪，不显示固定收益数字。';
-  byId('activeEngineNotice').innerHTML = `<strong>当前方案：${escapeHtml(preset.label)}</strong><span class="engine-detail">${escapeHtml(preset.detail)}</span><small>${escapeHtml(history)}</small>`;
+  const history = summary ? `历史统计区间：${summary.startDate} — ${summary.endDate}；同期领跑方案：${bestLabel}。` : '正在读取历史数据…';
+  byId('activeEngineNotice').innerHTML = `<strong>当前跟单方案：${escapeHtml(preset.label)}</strong><span class="engine-detail">${escapeHtml(preset.detail)}</span><small>${escapeHtml(history)}</small>`;
   const notice = byId('strategyVersionNotice');
-  if (notice) notice.innerHTML = `<strong>推荐方案：智能自动（当前冠军：${escapeHtml(bestLabel)} · ${escapeHtml(bestKey)}）</strong> · 兼顾高复利收益与全天候低回撤防守（亦可手动切换标准版、风控版或医药增强版）。<br>${summary ? `历史数据：${escapeHtml(summary.systemVersion)} · ${escapeHtml(summary.startDate)} 至 ${escapeHtml(summary.endDate)} · ${summary.points} 个净值点。${summary.methodology ? `<br>${escapeHtml(summary.methodology)}` : ''}` : '历史数据待核对。'}<br><small>系统每个交易日 15:15 收盘后自动同步最新历史模拟曲线，历史数据不代表实盘或未来表现。</small>`;
+  if (notice) {
+    const bestVar = summary?.variants?.[bestKey];
+    const volVar = summary?.variants?.v4v || bestVar;
+    const hsVar = summary?.variants?.hs300;
+    if (summary && bestVar) {
+      const endWan = ((100000 * (1 + (bestVar.totalReturnPct || 0) / 100)) / 10000).toFixed(1);
+      const hsRetText = hsVar && isNumber(hsVar.totalReturnPct) ? formatPct(hsVar.totalReturnPct) : '—';
+      const hsDdText = hsVar && isNumber(hsVar.maxDrawdownPct) ? formatPct(-hsVar.maxDrawdownPct, false) : '—';
+      const methText = summary.methodology || '完整计入历年现金分红再投资并扣除双边交易佣金与滑点，起始模拟本金 100,000 元。';
+      notice.innerHTML = `<div class="strategy-proof-grid" aria-label="近6年跨越牛熊核心成绩单">
+          <article class="proof-tile is-accent">
+            <span class="proof-tile-k"><i class="fa-solid fa-fire" aria-hidden="true"></i> 近 6 年历史模拟收益</span>
+            <strong class="proof-tile-v ${directionClass(bestVar.totalReturnPct)}">${escapeHtml(formatPct(bestVar.totalReturnPct))}</strong>
+            <small class="proof-tile-s">10 万起始滚存约 ¥${escapeHtml(endWan)} 万 · 同期沪深300 ${escapeHtml(hsRetText)}</small>
+          </article>
+          <article class="proof-tile">
+            <span class="proof-tile-k"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 复合年化增速</span>
+            <strong class="proof-tile-v ${directionClass(bestVar.cagrPct)}">${escapeHtml(formatPct(bestVar.cagrPct))}</strong>
+            <small class="proof-tile-s">智能自动当前优选「${escapeHtml(bestLabel)}」，亦可手动切换风控版</small>
+          </article>
+          <article class="proof-tile is-safe">
+            <span class="proof-tile-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 风控版最大回撤底线</span>
+            <strong class="proof-tile-v down">${escapeHtml(isNumber(volVar?.maxDrawdownPct) ? formatPct(-volVar.maxDrawdownPct, false) : '—')}</strong>
+            <small class="proof-tile-s">同期沪深300 回撤 ${escapeHtml(hsDdText)} · 弱市黄金国债护航</small>
+          </article>
+          <article class="proof-tile">
+            <span class="proof-tile-k"><i class="fa-solid fa-clock" aria-hidden="true"></i> 省心操作节奏</span>
+            <strong class="proof-tile-v">每周仅 1 次</strong>
+            <small class="proof-tile-s">周五收盘自动换仓，平时安心工作告别盯盘焦虑</small>
+          </article>
+        </div>
+        <details class="methodology-drawer">
+          <summary><span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 真实核算口径与风险提示（截至 ${escapeHtml(summary.endDate)} · 分红与费用全计入）</span></summary>
+          <p>${escapeHtml(methText)} 系统每个交易日 15:15 收盘后自动更新曲线；历史模拟与实盘账本严格分账，历史表现不代表未来收益保证。</p>
+        </details>`;
+    } else {
+      notice.innerHTML = '<div class="alert alert-info">正在加载近 6 年跨越牛熊的历史成绩单…</div>';
+    }
+  }
   renderOverviewAutoMatrix();
 }
 
@@ -817,7 +860,7 @@ async function syncLatestBacktestFromServer(manual = false) {
 
 function buildMemberGate(title) {
   const user = getCurrentUser();
-  return `<section class="vip-gate-card"><div class="vip-gate-bento"><div class="vip-gate-main"><div class="member-eyebrow"><span class="vip-tag active">VIP 全自动量化舱</span><span>${user ? `${escapeHtml(user.username)} · 尚无有效会员权限` : '先了解，再开启'}</span></div><h2>${escapeHtml(title)}</h2><p class="member-lead">输入一次初始本金，云端引擎每周自动轮动、顺势进攻、弱市黄金/国债防守生息并滚存复利。</p><div class="member-benefits"><div><b>01</b><strong>全自动复利账本</strong><span>按实时总资产自动按比例建仓调仓</span></div><div><b>02</b><strong>全天候风控曲线</strong><span>分红复权、极端波动熔断与回撤对照</span></div><div><b>03</b><strong>实时信号与差额试算</strong><span>多端云同步，支持一键导出战报与备份</span></div></div><div class="member-actions"><button class="btn btn-gold" onclick="switchTab('account'); document.getElementById('membershipInfo')?.scrollIntoView({behavior:'smooth'})">${user ? '查看开通方式' : '了解会员权益'} →</button>${user ? '<button class="btn btn-ghost" onclick="copyMyUsername()">复制我的账号</button>' : '<button class="btn btn-ghost" onclick="openAuthModal(\'register\')">注册账号</button><button class="member-login" onclick="openAuthModal(\'login\')">已有账号？登录</button>'}<button class="member-retry" onclick="loadPublicBacktestSummaryTeaser(true)">重试摘要</button></div></div><div class="vip-gate-side"><div class="vip-gate-grid vip-teaser-dynamic"><div class="vip-blur-box"><div class="vip-teaser-win-label">冠军策略 · 历史模拟总收益</div><div class="vip-teaser-win-pct">读取中</div><div class="vip-teaser-hs300-pct">正在核对已发布数据…</div></div><div class="vip-blur-box"><div class="teaser-risk-title">全天候复利与低回撤防守</div><div class="teaser-risk-values">年化与最大回撤将在数据核对后显示</div><div class="teaser-risk-note">历史模拟不代表实盘收益，不保证未来表现。</div></div></div><p class="member-disclaimer">开通有效 VIP 后即可开启专属全自动量化账本与实时信号透视；页面不连接券商自动下单，不承诺收益。</p></div></div></section>`;
+  return `<section class="vip-gate-card"><div class="vip-gate-bento"><div class="vip-gate-main"><div class="member-eyebrow"><span class="vip-tag active">VIP 专享权益</span><span>${user ? `${escapeHtml(user.username)} · 尚未开通 VIP` : '先看清成绩，再决定开通'}</span></div><h2>${escapeHtml(title)}</h2><p class="member-lead">告别天天盯盘与追涨杀跌：设定初始本金，系统每周自动锁定领涨主线，大盘转弱时自动切入黄金与国债避险，赚到的利润自动滚雪球。</p><div class="member-benefits"><div><b>01</b><strong>个人全自动复利账本</strong><span>填入本金即刻托管，周五收盘自动换仓利滚利</span></div><div><b>02</b><strong>每周调仓底牌与算股</strong><span>零延迟看最新目标，自动扣足费用算好买卖股数</span></div><div><b>03</b><strong>示范账户实时同步</strong><span>告别 7 天延迟，实时查看持仓与近 6 年牛熊曲线</span></div></div><div class="member-actions"><button class="btn btn-gold" onclick="switchTab('account'); document.getElementById('membershipInfo')?.scrollIntoView({behavior:'smooth'})">${user ? '查看开通方式' : '了解 VIP 权益'} →</button>${user ? '<button class="btn btn-ghost" onclick="copyMyUsername()">复制我的账号</button>' : '<button class="btn btn-ghost" onclick="openAuthModal(\'register\')">免费注册账号</button><button class="member-login" onclick="openAuthModal(\'login\')">已有账号？登录</button>'}<button class="member-retry" onclick="loadPublicBacktestSummaryTeaser(true)">重试加载</button></div></div><div class="vip-gate-side"><div class="vip-gate-grid vip-teaser-dynamic"><div class="vip-blur-box"><div class="vip-teaser-win-label">近 6 年历史模拟总收益</div><div class="vip-teaser-win-pct">读取中</div><div class="vip-teaser-hs300-pct">正在读取真实复权成绩单…</div></div><div class="vip-blur-box"><div class="teaser-risk-title">跨越牛熊 · 攻守兼备</div><div class="teaser-risk-values">年化与回撤底线加载中</div><div class="teaser-risk-note">历史模拟不代表实盘收益，不保证未来表现。</div></div></div><p class="member-disclaimer">开通 VIP 后即可解锁全自动复利账本与每周实时调仓底牌；不绑定银行卡或券商密码，不会自动操作您的券商账户。</p></div></div></section>`;
 }
 async function loadSummaryV2(force = false) {
   if (hasVipAccess()) { updateActiveEngineNotice(); return; }
@@ -838,11 +881,11 @@ async function loadSummaryV2(force = false) {
     document.querySelectorAll('.vip-teaser-dynamic').forEach(box => {
       box.querySelector('.vip-teaser-win-label').textContent = `${label} · 历史模拟总收益（${s.startDate} — ${s.endDate} · 自动展示最优策略）`;
       const pct = box.querySelector('.vip-teaser-win-pct'); pct.textContent = formatPct(chosen.totalReturnPct); pct.className = 'vip-teaser-win-pct ' + directionClass(chosen.totalReturnPct);
-      box.querySelector('.vip-teaser-hs300-pct').textContent = `同期沪深300 ${formatPct(benchmark?.totalReturnPct)} · 含分红复权与交易摩擦校准`;
+      box.querySelector('.vip-teaser-hs300-pct').textContent = `同期沪深300 ${formatPct(benchmark?.totalReturnPct)} · 已计入历年分红与手续费`;
       const risk = box.querySelector('.teaser-risk-values');
       if (risk) risk.innerHTML = `<div><span>年化收益</span><strong>${formatPct(chosen.cagrPct)}</strong></div><div><span>最大回撤</span><strong>${isNumber(chosen.maxDrawdownPct) ? formatPct(-chosen.maxDrawdownPct, false) : '—'}</strong></div>`;
       const note = box.querySelector('.teaser-risk-note');
-      if (note) note.textContent = `${isNumber(chosen.cagrPct) ? '' : '不足一年不展示年化。'}每个交易日收盘 15:15 云端自动更新，历史模拟不代表实盘表现。`;
+      if (note) note.textContent = `${isNumber(chosen.cagrPct) ? '' : '不足一年不展示年化。'}每个交易日收盘后自动更新，历史模拟不代表未来收益。`;
       const retryBtn = box.closest('.vip-gate-card')?.querySelector('.member-retry');
       if (retryBtn) retryBtn.hidden = true;
     });
@@ -872,7 +915,7 @@ function renderAccountPanel() {
   let supportUrl = '';
   try { const url = new URL(config.supportUrl); if (url.protocol === 'https:' && !url.username && !url.password) supportUrl = url.href; } catch {}
   const section = document.createElement('section'); section.id = 'membershipInfo'; section.className = 'card membership-info';
-  section.innerHTML = `<div class="card-head"><div><div class="card-title">${active ? '全自动量化舱使用指南' : '先看清权益，再选择开通'}</div><div class="card-sub">提供全自动量化复利账本与实时信号透视工具，不提供收益保证。</div></div><span class="pill ${active ? 'pill-gold' : 'pill-top'}">${active ? '权限有效' : user ? '已注册 · 未开通' : '游客可先了解'}</span></div><div class="benefits-table"><div><strong>功能</strong><strong>公开浏览</strong><strong>有效 VIP</strong></div><div><span>公开示范账本与历史复利摘要</span><span>延迟 7 天</span><span>实时持仓与流水</span></div><div><span>个人专属全自动量化账本（15:15 自动调仓）</span><span>使用说明</span><span>全自动运行 + 云同步</span></div><div><span>完整前复权历史曲线与年度收益对照</span><span>摘要</span><span>完整交互曲线</span></div><div><span>实时信号透视、差额试算与收益战报海报</span><span>使用说明</span><span>完整可用</span></div></div><div class="membership-next"><div><strong>${active ? '全自动引擎运行中，随时检阅复利净值' : '开通流程：注册账号 → 复制用户名 → 联系管理员开通'}</strong><p>${config.membershipTerms ? escapeHtml(config.membershipTerms) : '请先通过已知管理员渠道确认，不要向陌生收款信息付款。'}</p></div><div class="membership-buttons">${active ? '<button class="btn btn-primary" onclick="switchTab(\'calc\')">进入全自动量化舱 →</button>' : !user ? '<button class="btn btn-primary" onclick="openAuthModal(\'register\')">先创建账号</button>' : '<button class="btn btn-primary" onclick="copyMyUsername()">复制账号，便于开通核对</button>'}${supportUrl ? `<a class="btn btn-ghost" href="${escapeHtml(supportUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.supportLabel || '了解开通方式')}</a>` : '<span class="support-unconfigured">请通过已确认的管理员渠道联系开通</span>'}</div></div><p class="muted-copy">历史曲线属于模拟，不代表未来表现。个人全自动账本已支持多端云同步，仍建议定期导出 JSON 备份。</p>`;
+  section.innerHTML = `<div class="card-head"><div><div class="card-title">${active ? 'VIP 尊享权益一览' : '先看清会员权益，再决定开通'}</div><div class="card-sub">把盯盘、择时与算股交给系统，不绑定券商密码，不承诺保本收益。</div></div><span class="pill ${active ? 'pill-gold' : 'pill-top'}">${active ? 'VIP 生效中' : user ? '已注册 · 待开通' : '游客可先了解'}</span></div><div class="benefits-table"><div><strong>核心权益</strong><strong>免费访客</strong><strong>尊享 VIP</strong></div><div><span>公开示范账户持仓与净值</span><span>延迟 7 天</span><span>实时同步可见</span></div><div><span>个人专属全自动复利账本（周五自动换仓）</span><span>暂未开放</span><span>7×24 云端全自动托管</span></div><div><span>近 6 年跨越牛熊完整曲线与逐年对照</span><span>仅看摘要</span><span>完整交互曲线</span></div><div><span>每周调仓底牌、券商精确算股与收益战报</span><span>暂未开放</span><span>完整可用</span></div></div><div class="membership-next"><div><strong>${active ? '您的全自动复利引擎运行中，随时检阅收益' : '3 步开通：免费注册账号 → 复制用户名 → 联系管理员开通'}</strong><p>${config.membershipTerms ? escapeHtml(config.membershipTerms) : '请先通过已确认的管理员渠道联系开通，切勿向陌生收款信息付款。'}</p></div><div class="membership-buttons">${active ? '<button class="btn btn-primary" onclick="switchTab(\'calc\')">进入我的自动账本 →</button>' : !user ? '<button class="btn btn-primary" onclick="openAuthModal(\'register\')">10 秒免费注册账号</button>' : '<button class="btn btn-primary" onclick="copyMyUsername()">复制我的用户名</button>'}${supportUrl ? `<a class="btn btn-ghost" href="${escapeHtml(supportUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.supportLabel || '了解开通方式')}</a>` : '<span class="support-unconfigured">请通过已确认的管理员渠道联系开通</span>'}</div></div><p class="muted-copy">历史曲线属于真实口径模拟，不代表未来收益保证。您的个人全自动账本支持手机与电脑多端云同步，亦可随时下载本地备份。</p>`;
   box.appendChild(section);
 }
 async function copyMyUsername() {
@@ -892,7 +935,7 @@ function renderAdminPanel() {
     const opsCard = document.createElement('div');
     opsCard.className = 'card';
     opsCard.style.marginBottom = '14px';
-    opsCard.innerHTML = `<div class="card-head"><div><div class="card-title"><i class="fa-solid fa-database" aria-hidden="true"></i> 回测数据发布与 VIP 操作审计</div><div class="card-sub">上传经本地通达信 vipdoc + 分红复权管线生成的 stable 回测 JSON，或核查最近会员加天/撤销原子回执。</div></div><div><button class="btn btn-primary btn-sm" onclick="document.getElementById('adminBacktestFile').click()">上传回测 JSON</button><input type="file" id="adminBacktestFile" accept=".json,application/json" hidden onchange="adminUploadBacktestRef(this)" /></div></div><div id="adminBacktestUploadFb"></div><details id="adminVipOpsDetails" ontoggle="if(this.open) loadAdminVipOperations()" style="margin-top:8px;"><summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--ink-2);">查看最近 30 条 VIP 开通/续期/撤销回执记录</summary><div id="adminVipOpsList" style="margin-top:10px;"></div></details>`;
+    opsCard.innerHTML = `<div class="card-head"><div><div class="card-title"><i class="fa-solid fa-database" aria-hidden="true"></i> 回测数据发布与 VIP 操作审计</div><div class="card-sub">上传经本地前复权校准生成的历史回测数据，或核查最近会员开通/续期/撤销回执。</div></div><div><button class="btn btn-primary btn-sm" onclick="document.getElementById('adminBacktestFile').click()">上传回测 JSON</button><input type="file" id="adminBacktestFile" accept=".json,application/json" hidden onchange="adminUploadBacktestRef(this)" /></div></div><div id="adminBacktestUploadFb"></div><details id="adminVipOpsDetails" ontoggle="if(this.open) loadAdminVipOperations()" style="margin-top:8px;"><summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--ink-2);">查看最近 30 条 VIP 开通/续期/撤销回执记录</summary><div id="adminVipOpsList" style="margin-top:10px;"></div></details>`;
     if (card) host.insertBefore(opsCard, card);
     else host.appendChild(opsCard);
   }

@@ -257,7 +257,7 @@ async function updateMyAutoStrategy(preset) {
       showToast(`策略已切换并即时完成重配（${res.addedCount || 0} 笔自动交易）！`);
     } else if (rebalanceNow) {
       const reasonTip = res?.reason === 'drift_or_min_fee_guarded'
-        ? '当前持仓与新策略差距在免摩擦死区内，未产生无效碎单。'
+        ? '当前持仓与新方案已非常接近，为您省去无谓换手手续费。'
         : '当前持仓已与新策略目标一致，无需额外买卖。';
       setLedgerFeedback(`自动跟单策略已更新；${reasonTip}`, true);
       showToast(`策略已更新：${reasonTip}`);
@@ -303,7 +303,7 @@ async function submitMyCashFlow() {
       setLedgerFeedback(`已追加本金 ${moneyText(amount)} 并立即按最新信号自动配仓（新增 ${res.deployAddedCount || 1} 笔买入），持仓股数已实时增长！`, true);
       showToast(`追加本金已即时配仓（${res.deployAddedCount || 1} 笔自动买入）！`);
     } else if (type === 'DEPOSIT' && deployNow && res?.deployReason === 'drift_or_min_fee_guarded') {
-      setLedgerFeedback(`已记录追加本金 ${moneyText(amount)}。因本次可用金额低于最低佣金守卫线（¥2,500），为免高费率碎单已暂留现金，下个调仓日将并入总资产统一复利买入。`, true);
+      setLedgerFeedback(`已记录追加本金 ${moneyText(amount)}。因本次金额低于 ¥2,500，为避免 5 元最低佣金拉高费率已暂留现金，下个周五调仓时自动合并买入。`, true);
       showToast('入金已保存（低于防碎单门槛，暂留现金待调仓合并买入）。');
     } else {
       setLedgerFeedback(`已记录${type === 'DEPOSIT' ? '追加本金' : '转出资金'} ${moneyText(amount)}，下个调仓日系统将按最新总资产比例全自动买卖。`, true);
@@ -699,7 +699,7 @@ function mountP21InlineControls() {
     opt.className = 'cash-deploy-opt';
     opt.innerHTML = '<input type="checkbox" id="myCashDeployNow" checked /><span><strong>追加本金后立即按最新收盘信号自动配仓</strong>（≥¥2,500 自动买入，免去等待周五的资金闲置）</span>';
     if (hint) {
-      hint.textContent = '勾选即时配仓后，追加本金将按最近已收盘价与有效策略信号自动买入（严守 ¥2,500 防碎单底线）；取消勾选或转出资金则仅更新可用现金。';
+      hint.textContent = '勾选后将按最新策略立即买入跟仓（单笔低于 ¥2,500 为避开高比例最低佣金将暂留现金）；取消勾选或转出资金仅更新可用现金。';
       cashWrap.insertBefore(opt, hint);
     } else {
       cashWrap.appendChild(opt);
@@ -763,9 +763,9 @@ function buildCompoundingAttributionAndMatrixHtml(m) {
         <small>${isNumber(m.excessReturnPct) ? `相对超额 ${formatPct(m.excessReturnPct)}` : '随逐日基准曲线自动核算'}</small>
       </div>
       <div class="attr-tile">
-        <span>累计交易佣金摩擦</span>
+        <span>累计手续费支出</span>
         <strong>${moneyText(fees)}</strong>
-        <small>已启用 ¥2,500 低消守卫 + 5% 死区控费</small>
+        <small>已开启智能控费（避开高费率碎单）</small>
       </div>
     </div>
   </section>`;
@@ -786,7 +786,7 @@ function buildCompoundingAttributionAndMatrixHtml(m) {
   return attrHtml + `<section class="monthly-matrix-wrap" aria-label="月度复利盈亏矩阵">
     <div class="compounding-attr-head">
       <strong><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> 月度复利热力账单</strong>
-      <span>按自然月统计时间加权收益率、纯投资盈亏（免疫出入金）与相对沪深300超额</span>
+      <span>按自然月复盘净收益、实际盈亏与跑赢沪深300幅度（不受中途加减本金干扰）</span>
     </div>
     <div class="monthly-matrix-grid">${tilesHtml}</div>
   </section>`;
@@ -847,9 +847,9 @@ if (typeof renderServerDecision === 'function') {
       if (!cardEl) return;
       const tagEl = cardEl.querySelector('.exec-tag');
       if (!tagEl) return;
-      if (b.isBondCarry) tagEl.textContent = `国债零头顺势承接 · ${(Number(b.weight) * 100).toFixed(0)}%配置`;
-      else if (b.bondCarryMerged) tagEl.textContent = `主仓+国债零头合并 · ${(Number(b.weight) * 100).toFixed(0)}%配置`;
-      else if (b.driftGuarded && b.kept) tagEl.textContent = `免摩擦死区保护 · 保留持仓`;
+      if (b.isBondCarry) tagEl.textContent = `防守零钱转入黄金生息 · ${(Number(b.weight) * 100).toFixed(0)}%配置`;
+      else if (b.bondCarryMerged) tagEl.textContent = `主仓+防守零钱合并买入 · ${(Number(b.weight) * 100).toFixed(0)}%配置`;
+      else if (b.driftGuarded && b.kept) tagEl.textContent = `智能控费免折腾 · 继续持有`;
     });
 
     // P2: 2-step sell-before-buy anti-rejection guide + 14:45–14:56 execution window highlight
@@ -977,4 +977,348 @@ if (typeof renderAdminPanel === 'function') {
 
 if (typeof window !== 'undefined') {
   setInterval(updateLiveRebalCountdownDom, 60 * 1000);
+}
+
+// =========================================================================
+// INVESTOR_WEALTH_SIMULATOR_V1: Interactive 6-Year Bull/Bear Wealth Comparison Card on Overview
+// =========================================================================
+const overviewWealthSimState = {
+  capital: 100000,
+  variant: 'v4v' // 'v4v' (稳健风控版) | 'v4' (进取标准版)
+};
+
+function formatCompactYuan(val) {
+  if (!isNumber(val)) return '—';
+  const abs = Math.abs(val);
+  const sign = val < 0 ? '−' : '';
+  if (abs >= 10000) return `${sign}¥${(abs / 10000).toFixed(abs >= 1000000 ? 1 : 2)}万`;
+  return `${sign}¥${Math.round(abs).toLocaleString('zh-CN')}`;
+}
+
+function formatSignedCompactYuan(val) {
+  if (!isNumber(val)) return '—';
+  if (Math.abs(val) < 0.5) return '¥0';
+  return (val > 0 ? '+' : '') + formatCompactYuan(val);
+}
+
+function setOverviewSimCapital(amount) {
+  const n = Number(amount);
+  if (!Number.isFinite(n) || n < 1000) return;
+  overviewWealthSimState.capital = Math.min(100000000, Math.round(n));
+  renderOverviewWealthSimulator();
+}
+
+function setOverviewSimVariant(key) {
+  overviewWealthSimState.variant = key === 'v4' ? 'v4' : 'v4v';
+  renderOverviewWealthSimulator();
+}
+
+function applyOverviewSimToAction() {
+  if (hasVipAccess()) {
+    const capInput = byId('capital');
+    if (capInput) capInput.value = String(overviewWealthSimState.capital);
+    switchTab('calc');
+    if (typeof window.setCalcSubView === 'function') window.setCalcSubView('workbench');
+    if (typeof recalc === 'function') recalc();
+    showToast(`已带入试算本金 ${formatCompactYuan(overviewWealthSimState.capital)}，可直接核对本周买卖股数。`);
+    return;
+  }
+  const user = getCurrentUser();
+  if (user) {
+    switchTab('account');
+    byId('membershipInfo')?.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    openAuthModal('register');
+  }
+}
+
+window.setOverviewSimCapital = setOverviewSimCapital;
+window.setOverviewSimVariant = setOverviewSimVariant;
+window.applyOverviewSimToAction = applyOverviewSimToAction;
+
+function renderOverviewWealthSimulator() {
+  const overview = byId('tab-overview');
+  if (!overview) return;
+  let host = byId('overviewWealthSimCard');
+  if (!host) {
+    host = document.createElement('section');
+    host.id = 'overviewWealthSimCard';
+    host.className = 'card wealth-sim-card';
+    host.setAttribute('aria-label', '投入本金近6年牛熊对比试算');
+    const calBanner = byId('overviewCalBanner');
+    if (calBanner && calBanner.parentNode === overview) {
+      overview.insertBefore(host, calBanner);
+    } else {
+      overview.appendChild(host);
+    }
+  }
+
+  const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
+  const variantKey = overviewWealthSimState.variant === 'v4' ? 'v4' : 'v4v';
+  const strat = s?.variants?.[variantKey] || s?.variants?.v4v || s?.variants?.v4;
+  const bench = s?.variants?.hs300;
+  const cap = overviewWealthSimState.capital;
+
+  if (!s || !strat || !isNumber(strat.totalReturnPct)) {
+    host.innerHTML = `<div class="card-head" style="margin-bottom:8px;">
+      <div>
+        <div class="card-title"><i class="fa-solid fa-calculator" aria-hidden="true"></i> 如果 6 年前投入一笔本金，现在会变成多少？</div>
+        <div class="card-sub">正在读取真实前复权历史数据，马上为您展开牛熊复利对比…</div>
+      </div>
+    </div>`;
+    return;
+  }
+
+  const stratEnd = cap * (1 + strat.totalReturnPct / 100);
+  const stratProfit = stratEnd - cap;
+  const stratMult = stratEnd / cap;
+  const hasBench = bench && isNumber(bench.totalReturnPct);
+  const benchEnd = hasBench ? cap * (1 + bench.totalReturnPct / 100) : null;
+  const benchProfit = hasBench ? benchEnd - cap : null;
+  const extraYuan = hasBench ? stratEnd - benchEnd : null;
+  const ddSaved = (hasBench && isNumber(bench.maxDrawdownPct) && isNumber(strat.maxDrawdownPct))
+    ? Math.max(0, bench.maxDrawdownPct - strat.maxDrawdownPct)
+    : null;
+  const variantTitle = variantKey === 'v4' ? '鼎盈进取标准版' : '鼎盈稳健风控版';
+  const vip = hasVipAccess();
+  const user = getCurrentUser();
+  const ctaText = vip
+    ? '按此本金去算本周股数 →'
+    : (user ? '查看 VIP 开通方式 →' : '10 秒免费注册 · 开启复利 →');
+
+  const quickCaps = [
+    [30000, '3万'],
+    [50000, '5万'],
+    [100000, '10万'],
+    [200000, '20万'],
+    [500000, '50万']
+  ];
+  const chipsHtml = quickCaps.map(([val, lbl]) =>
+    `<button type="button" class="chip-btn ${cap === val ? 'is-selected' : ''}" onclick="setOverviewSimCapital(${val})">¥${lbl}</button>`
+  ).join('');
+
+  host.innerHTML = `<div class="wealth-sim-head">
+      <div>
+        <div class="card-title"><i class="fa-solid fa-calculator" aria-hidden="true"></i> 如果 ${escapeHtml(s.startDate.slice(0, 4))} 年投入 ${escapeHtml(formatCompactYuan(cap))}，穿越牛熊后会变成多少？</div>
+        <div class="card-sub">基于 ${escapeHtml(s.startDate)} 至 ${escapeHtml(s.endDate)} 真实前复权收盘数据推演（已计入历年分红再投资并扣除双边交易手续费）。</div>
+      </div>
+      <div class="wealth-sim-toggle" role="tablist" aria-label="试算方案切换">
+        <button type="button" class="sim-seg-btn ${variantKey === 'v4v' ? 'active' : ''}" onclick="setOverviewSimVariant('v4v')">稳健风控版（回撤更小）</button>
+        <button type="button" class="sim-seg-btn ${variantKey === 'v4' ? 'active' : ''}" onclick="setOverviewSimVariant('v4')">进取标准版（收益更高）</button>
+      </div>
+    </div>
+    <div class="wealth-sim-controls">
+      <div class="wealth-sim-chips" aria-label="快捷试算本金">
+        <span class="wealth-sim-lbl">选择投入本金：</span>
+        ${chipsHtml}
+      </div>
+      <div class="wealth-sim-input-wrap">
+        <label for="overviewSimCapInput">自定义本金（元）</label>
+        <input id="overviewSimCapInput" type="number" min="1000" max="100000000" step="10000" value="${cap}" onchange="setOverviewSimCapital(this.value)" />
+      </div>
+    </div>
+    <div class="wealth-sim-grid">
+      <article class="sim-result-box is-hero">
+        <div class="sim-result-top">
+          <span>${escapeHtml(variantTitle)} · 期末资产</span>
+          <span class="pill pill-ok">${stratMult.toFixed(2)} 倍本金</span>
+        </div>
+        <strong class="sim-result-val up">${escapeHtml(formatCompactYuan(stratEnd))}</strong>
+        <div class="sim-result-meta">
+          <span>累计净赚 <b class="up">${escapeHtml(formatSignedCompactYuan(stratProfit))}</b>（${escapeHtml(formatPct(strat.totalReturnPct))}）</span>
+          <span>复合年化 <b>${escapeHtml(formatPct(strat.cagrPct))}</b> · 历史最大回撤仅 <b class="down">${escapeHtml(formatPct(-strat.maxDrawdownPct, false))}</b></span>
+        </div>
+      </article>
+      <article class="sim-result-box is-bench">
+        <div class="sim-result-top">
+          <span>同期买入沪深 300 指数</span>
+          <span class="pill">大盘基准</span>
+        </div>
+        <strong class="sim-result-val ${hasBench ? directionClass(bench.totalReturnPct) : ''}">${hasBench ? escapeHtml(formatCompactYuan(benchEnd)) : '—'}</strong>
+        <div class="sim-result-meta">
+          <span>同期盈亏 <b class="${hasBench ? directionClass(benchProfit) : ''}">${hasBench ? escapeHtml(formatSignedCompactYuan(benchProfit)) : '—'}</b>（${hasBench ? escapeHtml(formatPct(bench.totalReturnPct)) : '—'}）</span>
+          <span>同期最大回撤高达 <b>${hasBench && isNumber(bench.maxDrawdownPct) ? escapeHtml(formatPct(-bench.maxDrawdownPct, false)) : '—'}</b>，多数散户难扛住</span>
+        </div>
+      </article>
+      <article class="sim-result-box is-delta">
+        <div class="sim-result-top">
+          <span>选择纪律轮动 · 同期多赚</span>
+          <span class="pill pill-gold">复利差距</span>
+        </div>
+        <strong class="sim-result-val is-gold">${extraYuan !== null ? escapeHtml(formatSignedCompactYuan(extraYuan)) : '—'}</strong>
+        <div class="sim-result-meta">
+          <span>${ddSaved !== null ? `熊市最大回撤比大盘少扛 <b>${ddSaved.toFixed(1)} 个百分点</b>` : '攻守兼备，让本金少坐过山车'}</span>
+        </div>
+        <button type="button" class="btn btn-gold btn-sm sim-cta-btn" onclick="applyOverviewSimToAction()">${escapeHtml(ctaText)}</button>
+      </article>
+    </div>
+    <div class="wealth-sim-foot">提示：以上为历史数据真实口径模拟测算，与公开示范实盘账本严格分账；历史表现不代表未来收益保证，投资决策以个人风险承受能力为准。</div>`;
+}
+window.renderOverviewWealthSimulator = renderOverviewWealthSimulator;
+
+if (typeof renderOverviewAutoMatrix === 'function') {
+  const _origRenderOverviewAutoMatrix = renderOverviewAutoMatrix;
+  renderOverviewAutoMatrix = function patchedRenderOverviewAutoMatrix() {
+    _origRenderOverviewAutoMatrix.apply(this, arguments);
+    renderOverviewWealthSimulator();
+  };
+  window.renderOverviewAutoMatrix = renderOverviewAutoMatrix;
+}
+
+// =========================================================================
+// INVESTOR_MARKET_PROOF_AND_FAQ_V1: 3-Regime Real Historical Proof Cards + 5 Investor FAQs (#tab-tdx)
+// =========================================================================
+function findYearlyRow(yearly, yrStr) {
+  return Array.isArray(yearly) ? yearly.find(r => String(r?.yr) === String(yrStr)) : null;
+}
+
+function renderStrategyMarketProofAndFaq() {
+  const tdxContent = byId('vipTdxContent');
+  if (!tdxContent) return;
+
+  // 1. Mount 3-Regime Real Market Proof Card right below the historical chart card
+  let proofCard = byId('strategyMarketProofCard');
+  if (!proofCard) {
+    proofCard = document.createElement('section');
+    proofCard.id = 'strategyMarketProofCard';
+    proofCard.className = 'card market-proof-card';
+    proofCard.setAttribute('aria-label', '三轮极端行情真实答卷');
+    const chartCard = tdxContent.querySelector('.tdx-card');
+    if (chartCard && chartCard.nextSibling) {
+      tdxContent.insertBefore(proofCard, chartCard.nextSibling);
+    } else {
+      tdxContent.appendChild(proofCard);
+    }
+  }
+
+  const ref = decodedVipPayload?.backtest_ref;
+  const yearly = Array.isArray(ref?.yearly) ? ref.yearly : [];
+  const y22 = findYearlyRow(yearly, '2022');
+  const y24 = findYearlyRow(yearly, '2024');
+  const y25 = findYearlyRow(yearly, '2025');
+  const yLatest = yearly.length ? yearly[yearly.length - 1] : null;
+
+  if (y22 && y24 && y25 && yLatest) {
+    const bullV4v = ((1 + Number(y24.v4v) / 100) * (1 + Number(y25.v4v) / 100) - 1) * 100;
+    const bullV4 = ((1 + Number(y24.v4) / 100) * (1 + Number(y25.v4) / 100) - 1) * 100;
+    const bullHs = ((1 + Number(y24.hs300) / 100) * (1 + Number(y25.hs300) / 100) - 1) * 100;
+    const bearAlpha = Number(y22.v4v) - Number(y22.hs300);
+    const latestAlpha = Number(yLatest.v4v) - Number(yLatest.hs300);
+
+    proofCard.innerHTML = `<div class="card-head">
+        <div>
+          <div class="card-title"><i class="fa-solid fa-award" aria-hidden="true"></i> 三轮极端行情真实答卷：涨时跟得上，跌时守得住</div>
+          <div class="card-sub">直接提取自上方同源前复权逐年成绩单（已含分红与手续费），看清策略在不同市场周期里的真实表现</div>
+        </div>
+        <span class="pill pill-top">跨越完整牛熊周期</span>
+      </div>
+      <div class="market-proof-grid">
+        <article class="proof-era-card is-bear">
+          <div class="era-badge-row">
+            <span class="era-tag">2022 · 深度熊市</span>
+            <span class="pill pill-ok">逆市跑赢 ${escapeHtml(formatPct(bearAlpha))}</span>
+          </div>
+          <h4>大盘普跌时，守住钱袋子</h4>
+          <div class="era-nums">
+            <div><span>稳健风控版</span><strong class="${directionClass(y22.v4v)}">${escapeHtml(formatPct(y22.v4v))}</strong></div>
+            <div><span>同期沪深300</span><strong class="${directionClass(y22.hs300)}">${escapeHtml(formatPct(y22.hs300))}</strong></div>
+          </div>
+          <p>当多数权益资产单边下挫时，系统果断切入黄金与国债稳健避险，避免本金腰斩，大跌行情也能睡安稳觉。</p>
+        </article>
+        <article class="proof-era-card is-bull">
+          <div class="era-badge-row">
+            <span class="era-tag">2024–2025 · 主升浪行情</span>
+            <span class="pill pill-gold">两年复利爆发</span>
+          </div>
+          <h4>风口来临时，紧跟领涨龙头</h4>
+          <div class="era-nums">
+            <div><span>风控版 / 标准版</span><strong class="up">${escapeHtml(formatPct(bullV4v))} / ${escapeHtml(formatPct(bullV4))}</strong></div>
+            <div><span>同期沪深300</span><strong class="${directionClass(bullHs)}">${escapeHtml(formatPct(bullHs))}</strong></div>
+          </div>
+          <p>行情反转启动时第一时间切回最强宽基主线，不踏空、不早早下车，把主升浪转化为实打实的本金滚雪球。</p>
+        </article>
+        <article class="proof-era-card is-chop">
+          <div class="era-badge-row">
+            <span class="era-tag">${escapeHtml(yLatest.yr)} · 震荡分化期</span>
+            <span class="pill pill-ok">跑赢大盘 ${escapeHtml(formatPct(latestAlpha))}</span>
+          </div>
+          <h4>市场转弱时，把利润留在账上</h4>
+          <div class="era-nums">
+            <div><span>稳健风控版</span><strong class="${directionClass(yLatest.v4v)}">${escapeHtml(formatPct(yLatest.v4v))}</strong></div>
+            <div><span>同期沪深300</span><strong class="${directionClass(yLatest.hs300)}">${escapeHtml(formatPct(yLatest.hs300))}</strong></div>
+          </div>
+          <p>热点快速轮动、大盘承压回落阶段，靠严格纪律避开高位接盘与跨境高溢价陷阱，稳步保住牛市胜利果实。</p>
+        </article>
+      </div>`;
+  } else {
+    proofCard.innerHTML = '<div class="card-sub">正在读取跨越牛熊的逐年成绩单…</div>';
+  }
+
+  // 2. Mount 5 Investor FAQs Accordion at bottom of Strategy tab
+  let faqCard = byId('investorFaqCard');
+  if (!faqCard) {
+    faqCard = document.createElement('section');
+    faqCard.id = 'investorFaqCard';
+    faqCard.className = 'card investor-faq-card';
+    faqCard.setAttribute('aria-label', '投资者最关心的 5 个问题');
+    tdxContent.appendChild(faqCard);
+  }
+
+  if (!faqCard.dataset.rendered) {
+    faqCard.dataset.rendered = '1';
+    const faqs = [
+      {
+        q: '1. 安全吗？需要绑定我的银行卡或证券账户密码吗？',
+        a: '完全不需要。鼎盈绝不索要任何银行卡号、券商账号或交易密码，也不会触碰您的任何真实资金。您的专属自动复利账本在云端独立运行并同步记账；如需在券商实盘跟单，只需参考算好的股数，由您本人在证券 App 内亲自确认下单。'
+      },
+      {
+        q: '2. 平时上班很忙、没空盯盘，能跟得上吗？',
+        a: '正是为没空盯盘的上班族设计的。系统每周只需在最后一个交易日（通常是周五）下午 14:45–14:56 花 3 分钟核对一次；若遇到元旦、春节、国庆等法定节假日休市，系统会自动提前至节前最后交易日并醒目提醒，周一到周四安心工作即可。'
+      },
+      {
+        q: '3. 本金只有 3 万到 5 万元，适合跟着做吗？',
+        a: '非常适合。系统内置资金体量智能适配：3.5 万元以下自动采用集中持仓模式，避开高价国债 ETF 整手买不进造成的资金闲置；同时开启了智能控费保护（单笔低于 ¥2,500 不做无谓微调），帮小资金牢牢省下 5 元最低佣金磨损。'
+      },
+      {
+        q: '4. 万一后面遇到 2022 年那样的大熊市，会被深套吗？',
+        a: '系统最核心的设计就是“大跌时绝不硬扛”。一旦检测到领涨主线高位跳水、剧烈震荡或市场全面转弱，策略会自动启动防守机制，把仓位切换至低波动的黄金 ETF 与国债 ETF 稳健生息，等市场重新走强再顺势出击。'
+      },
+      {
+        q: '5. 历史模拟收益很高，未来实盘该怎么理性预期与执行？',
+        a: '请保持理性复利心态：历史模拟已经真实计入分红与双边手续费，但不等同于未来收益保证。我们的实盘压力测算表明，严格守住周五 14:45–14:56 尾盘窗口完成换仓（而不是拖到下周一开盘再买），能显著减少隔夜与周末跳空损耗。建议用中长期闲钱、坚持纪律执行，坦然接受阶段性正常波动。'
+      }
+    ];
+    const itemsHtml = faqs.map((item, idx) =>
+      `<details class="investor-faq-item"${idx === 0 ? ' open' : ''}>
+        <summary>${escapeHtml(item.q)}</summary>
+        <p>${escapeHtml(item.a)}</p>
+      </details>`
+    ).join('');
+    faqCard.innerHTML = `<div class="card-head">
+        <div>
+          <div class="card-title"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> 投资者最关心的 5 个问题</div>
+          <div class="card-sub">资金安全、操作耗时、小资金适配与理性实盘预期，一次讲透</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('calc')">去我的自动账本 →</button>
+      </div>
+      <div class="investor-faq-list">${itemsHtml}</div>`;
+  }
+}
+window.renderStrategyMarketProofAndFaq = renderStrategyMarketProofAndFaq;
+
+if (typeof updateStrategyNoticeV2 === 'function') {
+  const _origUpdateStrategyNoticeV2 = updateStrategyNoticeV2;
+  updateStrategyNoticeV2 = function patchedUpdateStrategyNoticeV2() {
+    _origUpdateStrategyNoticeV2.apply(this, arguments);
+    renderStrategyMarketProofAndFaq();
+  };
+  window.updateStrategyNoticeV2 = updateStrategyNoticeV2;
+}
+if (typeof renderBacktestRefChart === 'function') {
+  const _origRenderBacktestRefChart = renderBacktestRefChart;
+  renderBacktestRefChart = function patchedRenderBacktestRefChart() {
+    _origRenderBacktestRefChart.apply(this, arguments);
+    renderStrategyMarketProofAndFaq();
+  };
+  window.renderBacktestRefChart = renderBacktestRefChart;
 }

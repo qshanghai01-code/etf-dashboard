@@ -110,8 +110,8 @@ export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
     return {
       cls: 'wknd',
       badge: (wd === 0 || wd === 6) ? '周末复盘' : '节假日休市',
-      title: `${reason} · 复盘与记录（北京时间 ${stamp}）`,
-      desc: `最近已完成交易日为 ${prevTd}，下一交易日预计 ${nextTd}（${calTag}）。休市期间展示上一交易日收盘参考，不代表开盘成交价。`,
+      title: `${reason} · 安心休息（北京时间 ${stamp}）`,
+      desc: `休市期间无需盯盘（最近收盘日 ${prevTd}，下个交易日 ${nextTd}），您可以随时查看历史成绩单与持仓复盘。`,
       isTradingSession: false,
       isRebalanceDay: false,
       calendarVerified: verified
@@ -120,13 +120,13 @@ export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
 
   const inSession = (mins >= 570 && mins <= 690) || (mins >= 780 && mins <= 900);
   if (isRebalanceDay) {
-    const dayLabel = wd === 5 ? '周五换仓日' : `${names[wd]}（本周最后交易日 · 节前换仓日）`;
+    const dayLabel = wd === 5 ? '周五调仓日' : `${names[wd]}（节前最后交易日 · 本周调仓日）`;
     if (mins >= 885 && mins <= 896) {
       return {
         cls: 'fri',
         badge: '尾盘执行窗口',
-        title: `${dayLabel} · 14:45–14:56 尾盘换仓窗口（北京时间 ${stamp}）`,
-        desc: `当前处于收盘集合竞价前的可执行窗口：刷新行情核对本周目标配置——若需换仓请在 14:56 前先卖出旧持仓再买入目标 ETF（14:57–15:00 进入收盘集合竞价，深市不可撤单；15:00 正式闭市）。`,
+        title: `${dayLabel} · 14:45–14:56 黄金换仓时段（北京时间 ${stamp}）`,
+        desc: `现在是每周最佳换仓时段！如需在券商手动跟单，请在 14:56 前“先卖旧持仓、再买新标的”，避开 14:57 收盘集合竞价废单。`,
         isTradingSession: inSession,
         isRebalanceDay: true,
         calendarVerified: verified
@@ -136,8 +136,8 @@ export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
       return {
         cls: 'fri',
         badge: '收盘集合竞价',
-        title: `${dayLabel} · 14:57–15:00 收盘集合竞价中（${stamp}）`,
-        desc: `沪深市场正处于收盘集合竞价阶段（深市委托不可撤单，且卖出资金需撮合后方可用）。若尚未完成换仓，请谨慎评估流动性或留待下一交易日核对。`,
+        title: `${dayLabel} · 14:57–15:00 收盘竞价中（${stamp}）`,
+        desc: `即将收盘，深市尾盘竞价期间委托不可撤单。如今天尚未在券商换仓，建议留待下个交易日再从容操作，全自动账本将于 15:15 自动处理。`,
         isTradingSession: true,
         isRebalanceDay: true,
         calendarVerified: verified
@@ -147,8 +147,8 @@ export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
       return {
         cls: 'fri',
         badge: '换仓核对日',
-        title: `${dayLabel} · 尾盘前观察（${stamp} · 建议 14:45–14:56 终审）`,
-        desc: `今天是本周最后一个交易日（${calTag}）。盘中波动尚未定型，建议在 14:45–14:56 收盘前窗口再次刷新核对，避免早盘过早换仓或拖到 15:00 闭市后无法下单。`,
+        title: `${dayLabel} · 等待尾盘定型（${stamp} · 建议 14:45–14:56 核对）`,
+        desc: `今天是本周调仓日。盘中震荡无需急着动手，等下午 14:45–14:56 尾盘趋势定型后再核对最稳妥。`,
         isTradingSession: inSession,
         isRebalanceDay: true,
         calendarVerified: verified
@@ -157,8 +157,8 @@ export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
     return {
       cls: 'fri',
       badge: '本周已收盘',
-      title: `${dayLabel} · 15:00 已闭市（${stamp}）`,
-      desc: `本周收盘定格已完成，场内连续交易已结束。如今日已有真实成交，请按券商成交回报录入实盘账本；未操作则仅供周末复盘与下一交易日参考。`,
+      title: `${dayLabel} · 本周交易已收盘（${stamp}）`,
+      desc: `本周场内交易已收盘。个人全自动账本将于 15:15 自动完成调仓记账；手动跟单用户可随时复盘。`,
       isTradingSession: false,
       isRebalanceDay: true,
       calendarVerified: verified
@@ -168,8 +168,8 @@ export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
   return {
     cls: 'obs',
     badge: '观察日',
-    title: `${names[wd]} · 例行观察（北京时间 ${stamp}）`,
-    desc: `本周计划核对日预计为 ${lastWeekDay || '本周最后交易日'}（${calTag}）。平日盘中参考仅供观察，无需因短时波动频繁换仓。`,
+    title: `${names[wd]} · 安心持股无需盯盘（北京时间 ${stamp}）`,
+    desc: `平时无需操作，安心工作生活即可。本周调仓日为 ${lastWeekDay || '本周最后交易日'}，届时尾盘看一眼或交由云端自动完成。`,
     isTradingSession: inSession,
     isRebalanceDay: false,
     calendarVerified: verified
