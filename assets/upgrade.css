@@ -2768,3 +2768,20 @@ button, a, select, input, summary {
     0 0 0 1px rgba(255, 255, 255, 0.16);
   background: transparent;
 }
+
+/* ==========================================================================
+   PHASE 11: DARK-GLASS HARMONY LOGO POLISH
+   ========================================================================== */
+.brand-logo {
+  border-radius: 13px;
+  box-shadow:
+    0 6px 18px rgba(37, 99, 235, 0.28),
+    0 0 0 1px rgba(125, 211, 252, 0.22);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+}
+.brand-lockup:hover .brand-logo {
+  transform: translateY(-1px);
+  box-shadow:
+    0 8px 22px rgba(56, 189, 248, 0.34),
+    0 0 0 1px rgba(125, 211, 252, 0.38);
+}
