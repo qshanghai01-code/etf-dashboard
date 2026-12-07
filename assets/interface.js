@@ -86,7 +86,7 @@ function renderOverviewAutoMatrix() {
     ? `风控版年化 ${formatPct(volVar.cagrPct)} · 弱市黄金+国债护航`
     : '大跌自动刹车 · 黄金与国债双安全垫';
 
-  box.innerHTML = `<article class="telemetry-tile is-live">
+  const _nextMatrixHtml = `<article class="telemetry-tile is-live">
       <span class="telemetry-k"><span class="pulse-dot" aria-hidden="true"></span>云端托管状态</span>
       <strong class="telemetry-v">${escapeHtml(phaseTitle)}</strong>
       <small class="telemetry-s">${escapeHtml(phaseSub)}</small>
@@ -106,6 +106,10 @@ function renderOverviewAutoMatrix() {
       <strong class="telemetry-v">${escapeHtml(ddText)}</strong>
       <small class="telemetry-s">${escapeHtml(ddSub)}</small>
     </article>`;
+  if (box.dataset.lastMatrixHtml !== _nextMatrixHtml) {
+    box.innerHTML = _nextMatrixHtml;
+    box.dataset.lastMatrixHtml = _nextMatrixHtml;
+  }
 }
 
 function updateOnboardingPreview() {

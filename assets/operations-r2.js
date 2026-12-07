@@ -2216,3 +2216,88 @@ if (typeof renderPublicOverviewV2 === 'function') {
   };
   window.renderPublicOverviewV2 = renderPublicOverviewV2;
 }
+
+// =========================================================================
+// PHASE20_RENDER_DEDUPE_AND_CHART_CACHE_V1: Skip redundant SVG/DOM rebuilds on tab switch & background refreshes
+// =========================================================================
+function invalidateRefChartPerfCache() {
+  const svg = byId('refChartSvg') || document.querySelector('#tab-tdx .chart-svg');
+  if (svg) svg.dataset.perfSig = '';
+}
+window.invalidateRefChartPerfCache = invalidateRefChartPerfCache;
+
+if (typeof toggleRefSeries === 'function') {
+  const _prevP20ToggleSeries = toggleRefSeries;
+  toggleRefSeries = function phase20ToggleRefSeries() {
+    invalidateRefChartPerfCache();
+    return _prevP20ToggleSeries.apply(this, arguments);
+  };
+  window.toggleRefSeries = toggleRefSeries;
+}
+if (typeof toggleRefLogScale === 'function') {
+  const _prevP20ToggleScale = toggleRefLogScale;
+  toggleRefLogScale = function phase20ToggleRefLogScale() {
+    invalidateRefChartPerfCache();
+    return _prevP20ToggleScale.apply(this, arguments);
+  };
+  window.toggleRefLogScale = toggleRefLogScale;
+}
+
+if (typeof renderBacktestRefChart === 'function') {
+  const _prevP20RefChart = renderBacktestRefChart;
+  renderBacktestRefChart = function phase20CachedRenderBacktestRefChart() {
+    const svg = byId('refChartSvg') || document.querySelector('#tab-tdx .chart-svg');
+    const ref = typeof decodedVipPayload === 'object' ? decodedVipPayload?.backtest_ref : null;
+    if (svg && ref && Array.isArray(ref.dates) && ref.dates.length >= 2) {
+      const checks = [...document.querySelectorAll('#tab-tdx .legend-row input[type="checkbox"]')]
+        .map(el => (el.checked ? '1' : '0'))
+        .join('');
+      const wBucket = Math.round((svg.clientWidth || 0) / 32);
+      const sig = ref.dates.length + '|' + ref.dates[ref.dates.length - 1] + '|' + (ref.updatedAt || '') + '|' + checks + '|' + wBucket;
+      if (wBucket > 0 && svg.childElementCount > 0 && svg.dataset.perfSig === sig) {
+        return;
+      }
+      const res = _prevP20RefChart.apply(this, arguments);
+      if (wBucket > 0 && svg.childElementCount > 0) svg.dataset.perfSig = sig;
+      return res;
+    }
+    return _prevP20RefChart.apply(this, arguments);
+  };
+  window.renderBacktestRefChart = renderBacktestRefChart;
+}
+
+if (typeof renderOverviewBottomCta === 'function') {
+  const _prevP20BottomCta = renderOverviewBottomCta;
+  renderOverviewBottomCta = function phase20CachedBottomCta() {
+    const bar = byId('overviewBottomCtaBar');
+    const vip = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
+    const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+    const sig = (vip ? 'vip' : (user ? 'user:' + user.username : 'guest'));
+    if (bar && bar.dataset.ctaSig === sig && bar.childElementCount > 0) return;
+    const res = _prevP20BottomCta.apply(this, arguments);
+    const mounted = byId('overviewBottomCtaBar');
+    if (mounted && mounted.childElementCount > 0) mounted.dataset.ctaSig = sig;
+    return res;
+  };
+  window.renderOverviewBottomCta = renderOverviewBottomCta;
+}
+
+if (typeof renderYearlyWinbarStrip === 'function') {
+  const _prevP20Winbar = renderYearlyWinbarStrip;
+  renderYearlyWinbarStrip = function phase20CachedWinbar() {
+    const host = byId('yearlyWinbarStrip');
+    const yearly = typeof decodedVipPayload === 'object' && Array.isArray(decodedVipPayload?.backtest_ref?.yearly)
+      ? decodedVipPayload.backtest_ref.yearly
+      : null;
+    if (host && yearly && yearly.length) {
+      const last = yearly[yearly.length - 1];
+      const sig = yearly.length + '|' + (last?.yr || '') + '|' + (last?.v4v ?? '') + '|' + (last?.hs300 ?? '');
+      if (host.dataset.winbarSig === sig && host.childElementCount > 0) return;
+      const res = _prevP20Winbar.apply(this, arguments);
+      host.dataset.winbarSig = sig;
+      return res;
+    }
+    return _prevP20Winbar.apply(this, arguments);
+  };
+  window.renderYearlyWinbarStrip = renderYearlyWinbarStrip;
+}

@@ -2897,3 +2897,68 @@ td {
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   PHASE 20: ZERO-JANK 120FPS SCROLL & COMPOSITOR OVERHAUL
+   ========================================================================== */
+
+/* 1. Eliminate sticky/fixed backdrop-filter GPU blur readbacks (top cause of scroll jank) */
+.tabs-wrap {
+  background: rgba(11, 16, 27, 0.98) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 6px 16px -10px rgba(2, 6, 23, 0.72) !important;
+}
+.report-modal-backdrop {
+  background: rgba(2, 6, 23, 0.84) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+@media (max-width: 768px) {
+  .mobile-nav {
+    background: rgba(9, 14, 26, 0.97) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 -6px 18px rgba(2, 6, 23, 0.55) !important;
+  }
+}
+
+/* 2. Stop continuous 60-120Hz infinite pulse-dot compositor wakeups */
+.pulse-dot {
+  animation: none !important;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2) !important;
+}
+
+/* 3. Lighten large-radius card shadows & disable repeating hero grid overdraw */
+.card,
+.kpi,
+.telemetry-tile,
+.proof-tile,
+.vip-gate-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 14px -6px rgba(2, 6, 23, 0.45) !important;
+}
+.overview-next {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 8px 22px -10px rgba(2, 6, 23, 0.58) !important;
+}
+.overview-next::before {
+  display: none !important;
+}
+
+/* 4. Offscreen layout/paint skipping for heavy below-the-fold cards */
+.wealth-sim-card,
+#publicLedgerCard,
+.overview-bottom-cta,
+.market-proof-card,
+.investor-faq-card,
+.plan-matcher-card,
+.yearly-winbar-strip,
+.membership-info {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+/* 5. Replace broad transition:all on segmented buttons with targeted GPU properties */
+.subview-btn,
+.sim-seg-btn {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
