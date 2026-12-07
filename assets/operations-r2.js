@@ -1897,3 +1897,192 @@ if (typeof renderStrategyMarketProofAndFaq === 'function') {
   };
   window.renderStrategyMarketProofAndFaq = renderStrategyMarketProofAndFaq;
 }
+
+// =========================================================================
+// INVESTOR_PHASE8_WINBAR_TRUST_CTA_V1: Yearly Beat-HS300 Win Bars + Auth Trust Strip + Overview End CTA
+// =========================================================================
+function renderYearlyWinbarStrip() {
+  const tdxCard = document.querySelector('#vipTdxContent .tdx-card');
+  if (!tdxCard) return;
+  const ref = decodedVipPayload?.backtest_ref;
+  const yearly = Array.isArray(ref?.yearly) ? ref.yearly : [];
+  if (!yearly.length) return;
+
+  let host = byId('yearlyWinbarStrip');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'yearlyWinbarStrip';
+    host.className = 'yearly-winbar-strip';
+    host.setAttribute('aria-label', '逐年跑赢沪深300胜负直观对比');
+    const tblWrap = tdxCard.querySelector('.table-wrap') || byId('refYearlyMobile');
+    if (tblWrap && tblWrap.parentNode === tdxCard) {
+      tdxCard.insertBefore(host, tblWrap);
+    } else {
+      tdxCard.appendChild(host);
+    }
+  }
+
+  let beatCount = 0;
+  let posCount = 0;
+  let maxAbs = 20;
+  const rows = yearly.map(r => {
+    const v4v = Number(r.v4v);
+    const hs = Number(r.hs300);
+    const alpha = (Number.isFinite(v4v) && Number.isFinite(hs)) ? (v4v - hs) : null;
+    if (alpha !== null && alpha > 0) beatCount++;
+    if (Number.isFinite(v4v) && v4v > 0) posCount++;
+    if (Number.isFinite(v4v)) maxAbs = Math.max(maxAbs, Math.abs(v4v));
+    if (Number.isFinite(hs)) maxAbs = Math.max(maxAbs, Math.abs(hs));
+    return { yr: String(r.yr || ''), v4v, hs, alpha };
+  });
+
+  const rowsHtml = rows.map(row => {
+    const v4vPct = Number.isFinite(row.v4v) ? Math.min(100, Math.max(6, Math.round(Math.abs(row.v4v) / maxAbs * 100))) : 0;
+    const hsPct = Number.isFinite(row.hs) ? Math.min(100, Math.max(6, Math.round(Math.abs(row.hs) / maxAbs * 100))) : 0;
+    const beat = row.alpha !== null && row.alpha >= 0;
+    const alphaBadge = row.alpha !== null
+      ? '<span class="winbar-alpha ' + (beat ? 'is-beat' : 'is-lag') + '">' + (beat ? '跑赢 ' : '落后 ') + escapeHtml(formatPct(row.alpha)) + '</span>'
+      : '';
+    return '<div class="winbar-row">' +
+      '<div class="winbar-yr"><strong>' + escapeHtml(row.yr) + '</strong>' + alphaBadge + '</div>' +
+      '<div class="winbar-bars">' +
+        '<div class="winbar-line">' +
+          '<span class="winbar-lbl">风控版</span>' +
+          '<div class="winbar-track"><div class="winbar-fill ' + (row.v4v >= 0 ? 'is-up' : 'is-down') + '" style="width:' + v4vPct + '%"></div></div>' +
+          '<b class="winbar-num ' + directionClass(row.v4v) + '">' + escapeHtml(formatPct(row.v4v)) + '</b>' +
+        '</div>' +
+        '<div class="winbar-line">' +
+          '<span class="winbar-lbl">沪深300</span>' +
+          '<div class="winbar-track"><div class="winbar-fill is-bench ' + (row.hs >= 0 ? 'is-up' : 'is-down') + '" style="width:' + hsPct + '%"></div></div>' +
+          '<b class="winbar-num ' + directionClass(row.hs) + '">' + escapeHtml(formatPct(row.hs)) + '</b>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  host.innerHTML = '<div class="winbar-head">' +
+    '<div><strong><i class="fa-solid fa-bars-progress" aria-hidden="true"></i> 逐年胜负一目了然：稳健风控版 vs 沪深 300</strong>' +
+    '<span>统计共 ' + rows.length + ' 个年份：<b>' + posCount + ' / ' + rows.length + ' 年</b>取得正收益，<b>' + beatCount + ' / ' + rows.length + ' 年</b>跑赢沪深 300</span></div>' +
+    '<span class="pill pill-ok">年年同源复权对照</span>' +
+  '</div>' +
+  '<div class="winbar-list">' + rowsHtml + '</div>';
+}
+window.renderYearlyWinbarStrip = renderYearlyWinbarStrip;
+
+if (typeof renderBacktestRefChart === 'function') {
+  const _prevPhase8Chart = renderBacktestRefChart;
+  renderBacktestRefChart = function phase8RenderBacktestRefChart() {
+    const r = _prevPhase8Chart.apply(this, arguments);
+    renderYearlyWinbarStrip();
+    return r;
+  };
+  window.renderBacktestRefChart = renderBacktestRefChart;
+}
+
+// --- 2. Auth Modal Security & Zero-Friction Trust Strip ---
+function enhanceAuthModalTrustStrip() {
+  const modal = byId('authModal');
+  if (!modal) return;
+  const box = modal.querySelector('.modal-box, .auth-modal-box, [role="dialog"]') || modal.firstElementChild;
+  if (!box || byId('authModalTrustStrip')) return;
+  const strip = document.createElement('div');
+  strip.id = 'authModalTrustStrip';
+  strip.className = 'auth-trust-strip';
+  strip.innerHTML = '<span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 不绑银行卡</span>' +
+    '<span><i class="fa-solid fa-lock" aria-hidden="true"></i> 不要券商密码</span>' +
+    '<span><i class="fa-solid fa-bolt" aria-hidden="true"></i> 不收手机号 · 10 秒完成</span>';
+  box.appendChild(strip);
+}
+window.enhanceAuthModalTrustStrip = enhanceAuthModalTrustStrip;
+
+if (typeof openAuthModal === 'function') {
+  const _prevOpenAuth = openAuthModal;
+  openAuthModal = function phase8OpenAuthModal() {
+    const r = _prevOpenAuth.apply(this, arguments);
+    enhanceAuthModalTrustStrip();
+    return r;
+  };
+  window.openAuthModal = openAuthModal;
+}
+
+// --- 3. Overview Bottom Closing CTA Bar (Zero Dead-End Scroll) ---
+function scrollToOverviewWealthSim() {
+  const sim = byId('overviewWealthSimCard');
+  if (sim) sim.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+window.scrollToOverviewWealthSim = scrollToOverviewWealthSim;
+
+function renderOverviewBottomCta() {
+  const overview = byId('tab-overview');
+  if (!overview) return;
+  let bar = byId('overviewBottomCtaBar');
+  if (!bar) {
+    bar = document.createElement('section');
+    bar.id = 'overviewBottomCtaBar';
+    bar.className = 'card overview-bottom-cta';
+    bar.setAttribute('aria-label', '下一步快捷入口');
+    overview.appendChild(bar);
+  }
+  const vip = hasVipAccess();
+  const user = getCurrentUser();
+  if (vip) {
+    bar.innerHTML = '<div class="bottom-cta-copy">' +
+      '<span class="pill pill-ok">VIP 尊享已激活</span>' +
+      '<strong>您的全自动复利账本正在云端稳步运行</strong>' +
+      '<p>平时安心工作无需盯盘，随时进入自动复利舱查看收益归因，或前往券商算股核对本周股数。</p>' +
+      '</div>' +
+      '<div class="bottom-cta-actions">' +
+      '<button type="button" class="btn btn-primary" onclick="openPersonalLedger()">进入我的自动账本 →</button>' +
+      '<button type="button" class="btn btn-ghost" onclick="switchTab(\'tdx\')">查看 6 年牛熊成绩单</button>' +
+      '</div>';
+  } else if (user) {
+    bar.innerHTML = '<div class="bottom-cta-copy">' +
+      '<span class="pill pill-gold">账号已就绪 · 待开通 VIP</span>' +
+      '<strong>就差最后一步：开通 VIP，立即告别 7 天延迟</strong>' +
+      '<p>开通后零延迟查看最新调仓底牌、解锁个人 7×24 全自动复利账本与券商精确算股。</p>' +
+      '</div>' +
+      '<div class="bottom-cta-actions">' +
+      '<button type="button" class="btn btn-gold" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 开通方式 →</button>' +
+      '<button type="button" class="btn btn-ghost" onclick="copyMyUsername()">复制我的用户名</button>' +
+      '</div>';
+  } else {
+    bar.innerHTML = '<div class="bottom-cta-copy">' +
+      '<span class="pill pill-top">顺风抓主线 · 弱市守本金</span>' +
+      '<strong>用纪律代替情绪，让每一分利润自己滚雪球</strong>' +
+      '<p>10 秒免费注册账号（不绑银行卡、不收手机号），先全面了解会员权益与近 6 年跨越牛熊表现。</p>' +
+      '</div>' +
+      '<div class="bottom-cta-actions">' +
+      '<button type="button" class="btn btn-gold" onclick="openAuthModal(\'register\')">10 秒免费注册账号 →</button>' +
+      '<button type="button" class="btn btn-ghost" onclick="scrollToOverviewWealthSim()">试算我的 6 年复利</button>' +
+      '</div>';
+  }
+}
+window.renderOverviewBottomCta = renderOverviewBottomCta;
+
+if (typeof syncAudienceLayout === 'function') {
+  const _prevSyncAud = syncAudienceLayout;
+  syncAudienceLayout = function phase8SyncAudienceLayout() {
+    const r = _prevSyncAud.apply(this, arguments);
+    renderOverviewBottomCta();
+    enhanceAuthModalTrustStrip();
+    return r;
+  };
+  window.syncAudienceLayout = syncAudienceLayout;
+}
+if (typeof renderOverviewAutoMatrix === 'function') {
+  const _prevPhase8Ov = renderOverviewAutoMatrix;
+  renderOverviewAutoMatrix = function phase8RenderOverviewAutoMatrix() {
+    const r = _prevPhase8Ov.apply(this, arguments);
+    renderOverviewBottomCta();
+    enhanceAuthModalTrustStrip();
+    return r;
+  };
+  window.renderOverviewAutoMatrix = renderOverviewAutoMatrix;
+}
+if (typeof window !== 'undefined') {
+  setTimeout(() => {
+    renderOverviewBottomCta();
+    enhanceAuthModalTrustStrip();
+  }, 600);
+}

@@ -2486,3 +2486,199 @@ button, a, select, input, summary {
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   PHASE 8: YEARLY WIN BARS, AUTH TRUST STRIP & OVERVIEW BOTTOM CTA
+   ========================================================================== */
+.yearly-winbar-strip {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  contain: layout style;
+}
+.winbar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.winbar-head strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: #f1f5f9;
+}
+.winbar-head span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.winbar-head span b {
+  color: #fde68a;
+}
+.winbar-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.winbar-row {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(7, 13, 26, 0.5);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.winbar-yr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.winbar-yr strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+.winbar-alpha {
+  font-size: 11px;
+  font-weight: 750;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.winbar-alpha.is-beat {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  color: #fde68a;
+}
+.winbar-alpha.is-lag {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+.winbar-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.winbar-line {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 8px;
+}
+.winbar-lbl {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.winbar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  overflow: hidden;
+}
+.winbar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.winbar-fill.is-up {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+.winbar-fill.is-down {
+  background: linear-gradient(90deg, #059669, #34d399);
+}
+.winbar-fill.is-bench.is-up {
+  background: rgba(148, 163, 184, 0.52);
+}
+.winbar-fill.is-bench.is-down {
+  background: rgba(100, 116, 139, 0.45);
+}
+.winbar-num {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.winbar-num.up { color: #f87171; }
+.winbar-num.down { color: #34d399; }
+
+.auth-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.2);
+  font-size: 11.5px;
+  color: #9fb0cc;
+}
+.auth-trust-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.auth-trust-strip i {
+  color: #34d399;
+}
+
+.overview-bottom-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-top: 14px;
+  border: 1px solid rgba(251, 191, 36, 0.26) !important;
+  background:
+    radial-gradient(circle at 96% 10%, rgba(245, 158, 11, 0.14), transparent 46%),
+    linear-gradient(155deg, rgba(20, 31, 53, 0.94), rgba(11, 18, 33, 0.98)) !important;
+  contain: layout style;
+}
+.bottom-cta-copy {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.bottom-cta-copy strong {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 17px;
+  font-weight: 850;
+  color: #f8fafc;
+  letter-spacing: -0.015em;
+}
+.bottom-cta-copy p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #aebfd8;
+  line-height: 1.6;
+}
+.bottom-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  flex-shrink: 0;
+}
+@media (max-width: 820px) {
+  .winbar-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 768px) {
+  .bottom-cta-actions,
+  .bottom-cta-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
