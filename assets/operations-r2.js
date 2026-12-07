@@ -823,14 +823,25 @@ if (typeof renderPersonalLedgerV2 === 'function') {
   window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
 }
 
+window.copyRepoCode = function copyRepoCode(code) {
+  const txt = String(code || '').trim();
+  if (!txt) return;
+  const done = () => showToast(`已复制逆回购代码 ${txt}（15:00–15:30 收盘后仍可委托生息）`);
+  if (typeof copyTextSafe === 'function') copyTextSafe(txt, done);
+  else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(done).catch(done);
+};
+
 if (typeof renderServerDecision === 'function') {
   const _origRenderServerDecision = renderServerDecision;
   renderServerDecision = function patchedRenderServerDecision(decision) {
     _origRenderServerDecision.apply(this, arguments);
     const box = byId('decisionBox');
     if (!box || !decision) return;
-    const buyEls = box.querySelectorAll('.exec-card.buy, .exec-card.keep');
+    const sellList = Array.isArray(decision.sells) && decision.sells.length ? decision.sells : (decision.sell ? [decision.sell] : []);
     const buys = Array.isArray(decision.buys) ? decision.buys : [];
+    const hasRealSell = sellList.length > 0;
+    const hasRealBuy = buys.some(b => !b.kept && Number(b.shares) > 0);
+    const buyEls = box.querySelectorAll('.exec-card.buy, .exec-card.keep');
     buys.forEach((b, idx) => {
       const cardEl = buyEls[decision.hold ? idx + 1 : idx];
       if (!cardEl) return;
@@ -840,10 +851,28 @@ if (typeof renderServerDecision === 'function') {
       else if (b.bondCarryMerged) tagEl.textContent = `主仓+国债零头合并 · ${(Number(b.weight) * 100).toFixed(0)}%配置`;
       else if (b.driftGuarded && b.kept) tagEl.textContent = `免摩擦死区保护 · 保留持仓`;
     });
+
+    // P2: 2-step sell-before-buy anti-rejection guide + 14:45–14:56 execution window highlight
+    if (hasRealSell && hasRealBuy) {
+      box.querySelectorAll('.exec-card.sell .exec-tag').forEach(el => {
+        if (!el.textContent.startsWith('第1步')) el.textContent = `第1步 · ${el.textContent}`;
+      });
+      box.querySelectorAll('.exec-card.buy .exec-tag').forEach(el => {
+        if (!el.textContent.startsWith('第2步')) el.textContent = `第2步 · ${el.textContent}`;
+      });
+      const phase = window.DingyingCalendar?.getMarketPhaseInfo?.();
+      const inCloseWindow = phase?.badge === '尾盘执行窗口';
+      const seqEl = document.createElement('div');
+      seqEl.className = `exec-sequence-banner${inCloseWindow ? ' is-live-window' : ''}`;
+      seqEl.innerHTML = `<div><strong><i class="fa-solid fa-list-ol" aria-hidden="true"></i> 实盘防废单两步顺序</strong><span>① 先执行绿色「卖出」卡释放可用资金 → ② 核对券商可用余额后再按参考限价执行红色「买入」卡，避免资金未到账导致废单。</span></div>${inCloseWindow ? '<span class="pill pill-top">14:45–14:56 尾盘黄金窗口进行中</span>' : '<span class="pill pill-ok">先卖后买 · 防废单</span>'}`;
+      const flowEl = box.querySelector('.exec-flow');
+      if (flowEl) box.insertBefore(seqEl, flowEl);
+    }
+
     if (decision.idleCash && Number(decision.idleCash.amount) >= 1000) {
       const repoEl = document.createElement('div');
       repoEl.className = 'idle-repo-banner';
-      repoEl.innerHTML = `<div><strong><i class="fa-solid fa-coins" aria-hidden="true"></i> 闲置现金生息提示：约 ${moneyText(Number(decision.idleCash.amount))}</strong><p>${escapeHtml(decision.idleCash.hint || '剩余不可拆分零钱可在收盘前配置 1 天期场内国债逆回购（沪市 204001 / 深市 131810）。')}</p></div><span class="pill pill-top">204001 / 131810</span>`;
+      repoEl.innerHTML = `<div><strong><i class="fa-solid fa-coins" aria-hidden="true"></i> 闲置现金生息提示：约 ${moneyText(Number(decision.idleCash.amount))}</strong><p>${escapeHtml(decision.idleCash.hint || '剩余不可拆分零钱可配置 1 天期场内国债逆回购（沪市 204001 / 深市 131810，1,000 元起）。')} <strong>提示：A 股 15:00 收盘后至 15:30 仍可委托逆回购生息。</strong></p></div><div class="repo-copy-group"><button type="button" class="chip-btn" onclick="copyRepoCode('204001')">复制沪 204001</button><button type="button" class="chip-btn" onclick="copyRepoCode('131810')">复制深 131810</button></div>`;
       const notesEl = box.querySelector('.plan-notes');
       if (notesEl) box.insertBefore(repoEl, notesEl);
       else box.appendChild(repoEl);

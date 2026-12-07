@@ -185,6 +185,7 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
 
   let cash = cents(ledger.initialCapital), netInvested = cash, units = ledger.initialCapital;
   let realizedPnl = 0, totalFeesCents = 0, winCount = 0, uncertainFlow = false, lastKnownNav = 1;
+  // Benchmark-equivalent units to measure exact yuan excess return even across mid-holding cashflows
   let benchUnits = ledger.initialCapital, benchUnitsValid = Boolean(benchSeries);
   const positions = new Map(), closedTrades = [], points = [];
 

@@ -837,6 +837,8 @@ async function loadSummaryV2(force = false) {
       if (risk) risk.innerHTML = `<div><span>年化收益</span><strong>${formatPct(chosen.cagrPct)}</strong></div><div><span>最大回撤</span><strong>${isNumber(chosen.maxDrawdownPct) ? formatPct(-chosen.maxDrawdownPct, false) : '—'}</strong></div>`;
       const note = box.querySelector('.teaser-risk-note');
       if (note) note.textContent = `${isNumber(chosen.cagrPct) ? '' : '不足一年不展示年化。'}每个交易日收盘 15:15 云端自动更新，历史模拟不代表实盘表现。`;
+      const retryBtn = box.closest('.vip-gate-card')?.querySelector('.member-retry');
+      if (retryBtn) retryBtn.hidden = true;
     });
     updateActiveEngineNotice();
     renderOverviewAutoMatrix();
@@ -845,6 +847,8 @@ async function loadSummaryV2(force = false) {
       box.querySelector('.vip-teaser-win-pct').textContent = '暂不可用';
       box.querySelector('.vip-teaser-hs300-pct').textContent = '未用旧数字替代，可点击“重试摘要”。';
       const risk = box.querySelector('.teaser-risk-values'); if (risk) risk.textContent = '等待同源数据核对';
+      const retryBtn = box.closest('.vip-gate-card')?.querySelector('.member-retry');
+      if (retryBtn) retryBtn.hidden = false;
     });
   }
 }

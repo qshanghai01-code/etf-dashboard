@@ -978,6 +978,36 @@ button:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
 }
 .idle-repo-banner strong { font-size: 13px; color: #fde68a; display: block; margin-bottom: 3px; }
 .idle-repo-banner p { margin: 0; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+.idle-repo-banner p strong { display: inline; font-size: inherit; color: #fcd34d; margin: 0; }
+.repo-copy-group { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+
+.exec-sequence-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(96, 165, 250, 0.34);
+}
+.exec-sequence-banner.is-live-window {
+  background: rgba(245, 158, 11, 0.13);
+  border-color: rgba(251, 191, 36, 0.5);
+}
+.exec-sequence-banner strong {
+  display: block;
+  font-size: 12.5px;
+  color: #e2e8f0;
+  margin-bottom: 2px;
+}
+.exec-sequence-banner span {
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
 
 .admin-sync-grid {
   display: grid;
@@ -1005,8 +1035,16 @@ button:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
   .admin-sync-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 768px) {
+  #myAutoPilotBar .trade-assist-row:first-child .trade-assist-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+  }
   .compounding-attr-grid,
   .admin-sync-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .monthly-matrix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .idle-repo-banner { flex-direction: column; align-items: flex-start; }
+  .exec-sequence-banner { padding: 9px 11px; }
 }
