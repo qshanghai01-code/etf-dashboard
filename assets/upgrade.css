@@ -2802,3 +2802,20 @@ button, a, select, input, summary {
   box-shadow: none !important;
   filter: drop-shadow(0 2px 14px rgba(56, 189, 248, 0.5));
 }
+
+/* ==========================================================================
+   PHASE 13: CLOUD-PULSE FRAMELESS FLOATING ELECTRIC-SKY LOGO
+   ========================================================================== */
+.brand-logo {
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 11px rgba(56, 189, 248, 0.36));
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+}
+.brand-lockup:hover .brand-logo {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 15px rgba(56, 189, 248, 0.52));
+}
