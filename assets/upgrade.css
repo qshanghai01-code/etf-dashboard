@@ -2682,3 +2682,78 @@ button, a, select, input, summary {
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   PHASE 9: POSITION ALLOCATION BARS & LAST REBALANCE ONE-LINER
+   ========================================================================== */
+.position-row {
+  flex-wrap: wrap;
+}
+.pos-weight-meter {
+  flex: 1 0 100%;
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  overflow: hidden;
+}
+.pos-weight-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.pos-weight-fill.is-attack {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+.pos-weight-fill.is-gold {
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+.pos-weight-fill.is-bond {
+  background: linear-gradient(90deg, #059669, #34d399);
+}
+.pos-ret-pill {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+.pos-ret-pill.up {
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
+}
+.pos-ret-pill.down {
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+}
+.last-rebal-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 11px 14px;
+  margin: 0 0 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  contain: layout style;
+}
+.last-rebal-summary strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+.last-rebal-summary small {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+@media (max-width: 768px) {
+  .last-rebal-summary small {
+    margin-left: 0;
+    width: 100%;
+  }
+}

@@ -2086,3 +2086,128 @@ if (typeof window !== 'undefined') {
     enhanceAuthModalTrustStrip();
   }, 600);
 }
+
+// =========================================================================
+// INVESTOR_PHASE9_POSITION_BARS_AND_LAST_REBAL_V1: Position Allocation Bars + Last Auto-Rebalance One-Liner
+// =========================================================================
+function positionToneClass(code) {
+  if (code === '511010') return 'is-bond';
+  if (code === '518880') return 'is-gold';
+  return 'is-attack';
+}
+
+function appendWeightMeter(row, pct, toneClass) {
+  if (!Number.isFinite(pct) || pct <= 0) return;
+  const clamped = Math.min(100, Math.max(2, Math.round(pct * 10) / 10));
+  const meter = document.createElement('div');
+  meter.className = 'pos-weight-meter';
+  meter.setAttribute('aria-label', '仓位占比 ' + clamped.toFixed(1) + '%');
+  meter.innerHTML = '<div class="pos-weight-fill ' + toneClass + '" style="width:' + clamped + '%"></div>';
+  row.appendChild(meter);
+}
+
+function summarizeLatestAutoRebalance(ledger) {
+  const events = Array.isArray(ledger?.events) ? ledger.events : [];
+  const autoTrades = events.filter(ev =>
+    ev && String(ev.id || '').startsWith('AUTO_') && (ev.type === 'BUY' || ev.type === 'SELL')
+  );
+  if (!autoTrades.length) return null;
+  let latestDate = '';
+  for (const ev of autoTrades) {
+    if (ev.date && ev.date > latestDate) latestDate = ev.date;
+  }
+  if (!latestDate) return null;
+  const dayTrades = autoTrades.filter(ev => ev.date === latestDate);
+  const sells = dayTrades.filter(ev => ev.type === 'SELL');
+  const buys = dayTrades.filter(ev => ev.type === 'BUY');
+  const fmtLeg = ev => (ev.name || ev.code) + ' ' + Number(ev.shares || 0).toLocaleString('zh-CN') + ' 股';
+  const parts = [];
+  if (sells.length) parts.push('卖出 ' + sells.map(fmtLeg).join('、'));
+  if (buys.length) parts.push('买入 ' + buys.map(fmtLeg).join('、'));
+  if (!parts.length) return null;
+  return {
+    date: latestDate,
+    count: dayTrades.length,
+    text: parts.join(' → ')
+  };
+}
+
+function enhancePersonalPositionsAndLastRebal(snapshot) {
+  const list = byId('myLiveChartAndList');
+  if (!list) return;
+  const m = snapshot?.metrics;
+  const positions = Array.isArray(m?.openPositions) ? m.openPositions : [];
+  const totalEq = isNumber(m?.totalEquity) && m.totalEquity > 0 ? m.totalEquity : 0;
+
+  const rows = [...list.querySelectorAll('.position-list .position-row')];
+  rows.forEach((row, idx) => {
+    if (row.dataset.phase9Enhanced === '1') return;
+    row.dataset.phase9Enhanced = '1';
+    const pos = positions[idx];
+    if (!pos) return;
+    const rightCol = row.children[1];
+    if (rightCol && isNumber(pos.unrealizedPct)) {
+      const pill = document.createElement('span');
+      pill.className = 'pos-ret-pill ' + directionClass(pos.unrealizedPct);
+      pill.textContent = formatPct(pos.unrealizedPct);
+      rightCol.appendChild(pill);
+    }
+    if (totalEq > 0 && isNumber(pos.marketValue)) {
+      appendWeightMeter(row, (pos.marketValue / totalEq) * 100, positionToneClass(pos.code));
+    }
+  });
+
+  const wb = byId('ledgerWorkbench');
+  if (!wb || !wb.parentNode) return;
+  const existing = byId('lastRebalSummaryBar');
+  const summary = summarizeLatestAutoRebalance(snapshot?.ledger);
+  if (!summary) {
+    if (existing) existing.remove();
+    return;
+  }
+  const bar = existing || document.createElement('div');
+  bar.id = 'lastRebalSummaryBar';
+  bar.className = 'last-rebal-summary';
+  bar.innerHTML = '<span class="pill pill-ok">最近自动换仓 · ' + escapeHtml(summary.date) + '</span>' +
+    '<strong>' + escapeHtml(summary.text) + '</strong>' +
+    '<small>系统按收盘信号自动记账（共 ' + summary.count + ' 笔），平时无需手动干预</small>';
+  if (!existing) wb.parentNode.insertBefore(bar, wb);
+}
+
+function enhancePublicPositionBars() {
+  const sec = byId('publicLiveChartSection');
+  if (!sec) return;
+  const weightRe = /占比\s*([\d.]+)%/;
+  sec.querySelectorAll('.position-list .position-row').forEach(row => {
+    if (row.dataset.phase9Enhanced === '1') return;
+    row.dataset.phase9Enhanced = '1';
+    const text = row.textContent || '';
+    const match = text.match(weightRe);
+    if (!match) return;
+    const pct = Number(match[1]);
+    const code = text.includes('511010') ? '511010' : (text.includes('518880') ? '518880' : '');
+    appendWeightMeter(row, pct, positionToneClass(code));
+  });
+}
+
+window.enhancePersonalPositionsAndLastRebal = enhancePersonalPositionsAndLastRebal;
+window.enhancePublicPositionBars = enhancePublicPositionBars;
+
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _prevPhase9Ledger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase9RenderPersonalLedger() {
+    const r = _prevPhase9Ledger.apply(this, arguments);
+    enhancePersonalPositionsAndLastRebal(window.__lastMyLedgerMetrics || null);
+    return r;
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+if (typeof renderPublicOverviewV2 === 'function') {
+  const _prevPhase9Pub = renderPublicOverviewV2;
+  renderPublicOverviewV2 = function phase9RenderPublicOverview() {
+    const r = _prevPhase9Pub.apply(this, arguments);
+    enhancePublicPositionBars();
+    return r;
+  };
+  window.renderPublicOverviewV2 = renderPublicOverviewV2;
+}
