@@ -638,6 +638,7 @@
     <button class="tab-btn" data-tab="tdx" onclick="switchTab('tdx')"><i class="fa-solid fa-book" aria-hidden="true"></i> 策略说明 <span id="tabLock2"><i class="fa-solid fa-lock" aria-hidden="true"></i></span></button>
     <button class="tab-btn" data-tab="account" onclick="switchTab('account')"><i class="fa-solid fa-user" aria-hidden="true"></i> 账号与会员</button>
     <button class="tab-btn admin-tab" id="adminDesktopTab" data-tab="admin" style="display:none;" onclick="switchTab('admin')"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 管理后台</button>
+    <span id="desktopNavLiveHint" class="desktop-nav-live-hint" aria-live="polite"><span class="pulse-dot" aria-hidden="true"></span><span>云端自动巡航中</span></span>
   </div>
 </div>
 
@@ -734,6 +735,13 @@
       </div>
       <div id="calcCalBanner" class="calendar-banner fri"></div>
 
+      <div id="calcSubViewBar" class="calc-subview-bar" role="tablist" aria-label="自动量化舱视图切换">
+        <button type="button" class="subview-btn active" data-calc-view="all" onclick="setCalcSubView('all')"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> 同屏全览</button>
+        <button type="button" class="subview-btn" data-calc-view="ledger" onclick="setCalcSubView('ledger')"><i class="fa-solid fa-robot" aria-hidden="true"></i> 我的自动账本</button>
+        <button type="button" class="subview-btn" data-calc-view="workbench" onclick="setCalcSubView('workbench')"><i class="fa-solid fa-bolt" aria-hidden="true"></i> 实时信号试算</button>
+      </div>
+
+      <div id="calcViewLedger">
       <!-- PERSONAL FULL-AUTO LIVE PROFITABILITY TRACKER (VIP PRIMARY FOCUS) -->
       <div class="card" id="myPersonalLedger">
         <div class="card-head">
@@ -840,7 +848,9 @@
         <div id="myLiveKpis" class="grid grid-4" style="margin-bottom:12px;"></div>
         <div id="myLiveChartAndList"></div>
       </div>
+      </div>
 
+      <div id="calcViewWorkbench">
       <div class="page-intro" style="margin-top:22px;">
         <div><strong>实时信号透视与自定义仓位试算台</strong><p>查看云端引擎当前的实时盘面目标信号，或带入自定义金额/券商持仓核算精确差额股数。</p></div>
         <div class="page-intro-actions"><button class="btn btn-primary btn-sm" onclick="jumpToCalcStep(event,1)">刷新实时行情</button></div>
@@ -1004,6 +1014,7 @@
         <div id="memoMsg" style="font-size:12.5px; color:var(--down); margin-top:8px; display:none;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 已完成！</div>
       </div>
         </div>
+      </div>
       </div>
 
     <!-- STEP 4 anchor preserved for backward compatibility -->
@@ -2127,19 +2138,14 @@ function setMobileNavHidden(hidden) {
 }
 
 function initMobileNavAutoHide() {
-  let lastY = window.scrollY || 0;
-  window.addEventListener("scroll", () => {
-    if (window.innerWidth > 768) { setMobileNavHidden(false); lastY = window.scrollY || 0; return; }
-    const y = Math.max(0, window.scrollY || 0);
-    if (y < 72 || y < lastY - 6) setMobileNavHidden(false);
-    else if (y > lastY + 6) setMobileNavHidden(true);
-    lastY = y;
-  }, { passive: true });
-  window.addEventListener("resize", () => { if (window.innerWidth > 768) setMobileNavHidden(false); });
+  // Keep bottom tab bar permanently accessible like native finance apps so users can switch tabs at any scroll depth.
+  setMobileNavHidden(false);
+  window.addEventListener("resize", () => setMobileNavHidden(false));
 }
 
 function jumpToCalcStep(event, step) {
   if (event) event.preventDefault();
+  if (typeof window.ensureCalcSubViewVisible === "function") window.ensureCalcSubViewVisible("workbench");
   const target = document.getElementById("calcStep" + step);
   if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -2147,6 +2153,7 @@ function jumpToCalcStep(event, step) {
 function openPersonalLedger() {
   switchTab("calc");
   if (!hasVipAccess()) return; // VIP gate explains the permission state.
+  if (typeof window.ensureCalcSubViewVisible === "function") window.ensureCalcSubViewVisible("ledger");
   setTimeout(() => {
     const ledger = document.getElementById("myPersonalLedger");
     if (ledger) ledger.scrollIntoView({ behavior: "smooth", block: "start" });

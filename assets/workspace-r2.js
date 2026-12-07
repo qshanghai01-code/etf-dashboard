@@ -147,7 +147,6 @@ function syncAudienceLayout() {
   if (!overview || !teaser || !calendar) return;
   document.body.classList.toggle('audience-vip', vip);
   teaser.hidden = vip;
-  if (!vip) overview.insertBefore(teaser, calendar);
   const title = byId('overviewNextTitle'), primary = byId('overviewPrimaryAction'), secondary = byId('overviewSecondaryAction');
   if (title) title.textContent = vip ? '全自动量化引擎运行中，随时检阅复利增长。' : '设定初始本金，让量化引擎自动替你轮动生钱。';
   if (primary) {

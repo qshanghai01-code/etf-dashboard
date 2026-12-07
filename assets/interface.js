@@ -52,6 +52,12 @@ function renderOverviewAutoMatrix() {
   if (!box) return;
   const phase = window.DingyingCalendar?.getMarketPhaseInfo ? window.DingyingCalendar.getMarketPhaseInfo() : null;
   const nextAuto = computeNextAutoRebalanceInfo();
+  const navHint = byId('desktopNavLiveHint');
+  if (navHint) {
+    const badge = phase?.badge || '云端自动巡航';
+    const nextShort = nextAuto?.date ? nextAuto.date.slice(5) : '';
+    navHint.innerHTML = `<span class="pulse-dot" aria-hidden="true"></span><span>${escapeHtml(badge)}${nextShort ? ` · 下次调仓 ${escapeHtml(nextShort)}` : ''}</span>`;
+  }
   const s = currentBacktestSummary();
   const catalog = window.DingyingCatalog;
   const bestKey = (s?.bestKey && s?.variants?.[s.bestKey]) ? s.bestKey : 'v4';
@@ -811,7 +817,7 @@ async function syncLatestBacktestFromServer(manual = false) {
 
 function buildMemberGate(title) {
   const user = getCurrentUser();
-  return `<section class="vip-gate-card"><div class="member-eyebrow"><span class="vip-tag active">VIP 全自动量化舱</span><span>${user ? `${escapeHtml(user.username)} · 尚无有效会员权限` : '先了解，再开启'}</span></div><h2>${escapeHtml(title)}</h2><p class="member-lead">输入一次初始本金，云端引擎每周自动轮动、顺势进攻、弱市黄金/国债防守生息并滚存复利。</p><div class="member-benefits"><div><b>01</b><strong>全自动复利账本</strong><span>按实时总资产自动按比例建仓调仓</span></div><div><b>02</b><strong>全天候风控曲线</strong><span>分红复权、极端波动熔断与回撤对照</span></div><div><b>03</b><strong>实时信号与差额试算</strong><span>多端云同步，支持一键导出战报与备份</span></div></div><div class="vip-gate-grid vip-teaser-dynamic"><div class="vip-blur-box"><div class="vip-teaser-win-label">冠军策略 · 历史模拟总收益</div><div class="vip-teaser-win-pct">读取中</div><div class="vip-teaser-hs300-pct">正在核对已发布数据…</div></div><div class="vip-blur-box"><div class="teaser-risk-title">全天候复利与低回撤防守</div><div class="teaser-risk-values">年化与最大回撤将在数据核对后显示</div><div class="teaser-risk-note">历史模拟不代表实盘收益，不保证未来表现。</div></div></div><div class="member-actions"><button class="btn btn-gold" onclick="switchTab('account'); document.getElementById('membershipInfo')?.scrollIntoView({behavior:'smooth'})">${user ? '查看开通方式' : '了解会员权益'} →</button>${user ? '<button class="btn btn-ghost" onclick="copyMyUsername()">复制我的账号</button>' : '<button class="btn btn-ghost" onclick="openAuthModal(\'register\')">注册账号</button><button class="member-login" onclick="openAuthModal(\'login\')">已有账号？登录</button>'}<button class="member-retry" onclick="loadPublicBacktestSummaryTeaser(true)">重试摘要</button></div><p class="member-disclaimer">开通有效 VIP 后即可开启专属全自动量化账本与实时信号透视；页面不连接券商自动下单，不承诺收益。</p></section>`;
+  return `<section class="vip-gate-card"><div class="vip-gate-bento"><div class="vip-gate-main"><div class="member-eyebrow"><span class="vip-tag active">VIP 全自动量化舱</span><span>${user ? `${escapeHtml(user.username)} · 尚无有效会员权限` : '先了解，再开启'}</span></div><h2>${escapeHtml(title)}</h2><p class="member-lead">输入一次初始本金，云端引擎每周自动轮动、顺势进攻、弱市黄金/国债防守生息并滚存复利。</p><div class="member-benefits"><div><b>01</b><strong>全自动复利账本</strong><span>按实时总资产自动按比例建仓调仓</span></div><div><b>02</b><strong>全天候风控曲线</strong><span>分红复权、极端波动熔断与回撤对照</span></div><div><b>03</b><strong>实时信号与差额试算</strong><span>多端云同步，支持一键导出战报与备份</span></div></div><div class="member-actions"><button class="btn btn-gold" onclick="switchTab('account'); document.getElementById('membershipInfo')?.scrollIntoView({behavior:'smooth'})">${user ? '查看开通方式' : '了解会员权益'} →</button>${user ? '<button class="btn btn-ghost" onclick="copyMyUsername()">复制我的账号</button>' : '<button class="btn btn-ghost" onclick="openAuthModal(\'register\')">注册账号</button><button class="member-login" onclick="openAuthModal(\'login\')">已有账号？登录</button>'}<button class="member-retry" onclick="loadPublicBacktestSummaryTeaser(true)">重试摘要</button></div></div><div class="vip-gate-side"><div class="vip-gate-grid vip-teaser-dynamic"><div class="vip-blur-box"><div class="vip-teaser-win-label">冠军策略 · 历史模拟总收益</div><div class="vip-teaser-win-pct">读取中</div><div class="vip-teaser-hs300-pct">正在核对已发布数据…</div></div><div class="vip-blur-box"><div class="teaser-risk-title">全天候复利与低回撤防守</div><div class="teaser-risk-values">年化与最大回撤将在数据核对后显示</div><div class="teaser-risk-note">历史模拟不代表实盘收益，不保证未来表现。</div></div></div><p class="member-disclaimer">开通有效 VIP 后即可开启专属全自动量化账本与实时信号透视；页面不连接券商自动下单，不承诺收益。</p></div></div></section>`;
 }
 async function loadSummaryV2(force = false) {
   if (hasVipAccess()) { updateActiveEngineNotice(); return; }
@@ -1719,6 +1725,39 @@ function downloadAutoReportPng() {
 }
 
 window.renderLiveSvgChartV2 = renderLiveSvgChartV2;
+
+let currentCalcSubView = 'all';
+function setCalcSubView(mode = 'all') {
+  const valid = ['all', 'ledger', 'workbench'].includes(mode) ? mode : 'all';
+  currentCalcSubView = valid;
+  try { sessionStorage.setItem('dingying_calc_subview', valid); } catch {}
+  const ledgerWrap = byId('calcViewLedger');
+  const wbWrap = byId('calcViewWorkbench');
+  if (ledgerWrap) ledgerWrap.hidden = valid === 'workbench';
+  if (wbWrap) wbWrap.hidden = valid === 'ledger';
+  document.querySelectorAll('#calcSubViewBar .subview-btn').forEach(btn => {
+    const active = btn.getAttribute('data-calc-view') === valid;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+  if (valid !== 'workbench' && typeof renderMyLiveDashboard === 'function') {
+    setTimeout(() => renderMyLiveDashboard(), 40);
+  }
+}
+function ensureCalcSubViewVisible(needed) {
+  if (needed === 'ledger' && currentCalcSubView === 'workbench') setCalcSubView('all');
+  else if (needed === 'workbench' && currentCalcSubView === 'ledger') setCalcSubView('all');
+}
+window.setCalcSubView = setCalcSubView;
+window.ensureCalcSubViewVisible = ensureCalcSubViewVisible;
+if (typeof window !== 'undefined') {
+  try {
+    const savedView = sessionStorage.getItem('dingying_calc_subview');
+    if (savedView && ['all', 'ledger', 'workbench'].includes(savedView)) {
+      setTimeout(() => setCalcSubView(savedView), 0);
+    }
+  } catch {}
+}
 window.openAutoReportCard = openAutoReportCard;
 window.closeAutoReportCard = closeAutoReportCard;
 window.copyAutoReportText = copyAutoReportText;

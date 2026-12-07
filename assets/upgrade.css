@@ -1048,3 +1048,244 @@ button:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
   .idle-repo-banner { flex-direction: column; align-items: flex-start; }
   .exec-sequence-banner { padding: 9px 11px; }
 }
+
+/* =========================================================================
+   2026 DUAL-SCREEN LAYOUT V2 (Desktop App Shell / Bento + Mobile Native Polish)
+   ========================================================================= */
+.desktop-nav-live-hint {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  white-space: nowrap;
+}
+
+/* VIP Gate Horizontal Bento (saves ~40% vertical height on desktop) */
+.vip-gate-bento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+.vip-gate-main,
+.vip-gate-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.vip-gate-side .vip-gate-grid {
+  margin: 0 0 12px;
+}
+@media (min-width: 980px) {
+  .vip-gate-card {
+    padding: 24px 26px;
+  }
+  .vip-gate-bento {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .vip-gate-main .member-actions {
+    margin-top: auto;
+  }
+  .vip-gate-side .vip-gate-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    flex: 1;
+  }
+  .vip-gate-side .vip-blur-box {
+    padding: 15px 17px;
+  }
+  .vip-gate-side .member-disclaimer {
+    margin-top: 8px;
+  }
+  /* 3-column equal-height Bento rules on Strategy tab */
+  #vipRulesBody {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+  #vipRulesBody > .rule-box {
+    margin-bottom: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Desktop compact financial terminal topbar (frees ~36px above the fold) */
+@media (min-width: 1040px) {
+  .topbar {
+    padding: 12px 0;
+  }
+  .brand-lockup {
+    min-height: 44px;
+    gap: 11px;
+  }
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+  .brand-copy h1 {
+    font-size: 24px;
+  }
+  .brand-copy .subtitle {
+    font-size: 14px;
+  }
+  .brand-row {
+    margin-top: 4px;
+    gap: 6px;
+  }
+}
+
+/* VIP Auto-Cockpit Sub-View Segmented Switcher */
+.calc-subview-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.subview-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  min-height: 36px;
+}
+.subview-btn:hover {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.05);
+}
+.subview-btn.active {
+  background: linear-gradient(135deg, #1d355b 0%, #172a4a 100%);
+  border-color: rgba(96, 165, 250, 0.38);
+  color: #dbeafe;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Desktop split workbench already visible side-by-side: hide redundant anchor strip */
+@media (min-width: 1080px) {
+  #tab-calc .workflow-guide {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .desktop-nav-live-hint {
+    display: none;
+  }
+}
+
+/* Mobile Native App-Grade Polish (eliminates nested padding squeeze & header misalignment) */
+@media (max-width: 768px) {
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+  .mobile-nav {
+    padding: 5px 6px calc(7px + env(safe-area-inset-bottom)) !important;
+  }
+  .mnav-btn {
+    min-height: 44px;
+  }
+  .card,
+  .overview-next,
+  .vip-gate-card {
+    padding: 15px 14px !important;
+  }
+  .public-running-card,
+  .compounding-attr-panel,
+  .monthly-matrix-wrap,
+  .decision-wrap,
+  .vip-blur-box,
+  .valuation-note,
+  .rule-box {
+    padding: 12px !important;
+  }
+  .calendar-banner strong {
+    display: block;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  /* Public ledger card header: align refresh button & status pill cleanly on one row */
+  #publicLedgerCard .card-head > div:last-child {
+    display: flex !important;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  #btnPublicLiveSpot {
+    flex: 0 0 auto;
+    width: auto !important;
+    min-height: 36px;
+    padding: 6px 11px;
+    white-space: nowrap;
+  }
+  #publicSpotStatus.spot-status {
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+    min-height: 36px;
+    justify-content: center;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* 7-day protection card metadata: neat 2-col grid + full-width VIP notice */
+  .public-running-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .public-running-meta span {
+    padding: 6px 8px;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .public-running-meta span:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  /* Strategy chart legend buttons: symmetrical 2-col pair */
+  .tdx-card .legend-row .chip-btn {
+    grid-column: auto !important;
+    justify-self: stretch !important;
+    width: 100%;
+    text-align: center;
+  }
+  /* Sub-view segmented bar: full-width 3-column iOS segmented control */
+  .calc-subview-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 4px;
+    padding: 4px;
+  }
+  .subview-btn {
+    padding: 7px 4px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+}
