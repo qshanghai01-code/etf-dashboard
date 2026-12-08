@@ -991,6 +991,10 @@ function updateStrategyNoticeV2() {
   if (notice) {
     const bestVar = summary?.variants?.[bestKey];
     const volVar = summary?.variants?.v4v || bestVar;
+    const topKeys = Array.isArray(summary?.topKeys) ? summary.topKeys : [];
+    const runnerKey = topKeys.find(k => k !== bestKey && summary?.variants?.[k]) || (bestKey === 'v4a' ? 'v4v' : (summary?.variants?.v4a ? 'v4a' : 'v4v'));
+    const runnerLabel = catalog.VARIANT_LABELS[runnerKey] || '风控版';
+    const runnerVar = summary?.variants?.[runnerKey] || volVar;
     const hsVar = summary?.variants?.hs300;
     if (summary && bestVar) {
       const endWan = ((100000 * (1 + (bestVar.totalReturnPct || 0) / 100)) / 10000).toFixed(1);
@@ -1006,12 +1010,12 @@ function updateStrategyNoticeV2() {
           <article class="proof-tile">
             <span class="proof-tile-k"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 复合年化增速</span>
             <strong class="proof-tile-v ${directionClass(bestVar.cagrPct)}">${escapeHtml(formatPct(bestVar.cagrPct))}</strong>
-            <small class="proof-tile-s">当前领跑「${escapeHtml(bestLabel)}」· 支持一键切换风控版</small>
+            <small class="proof-tile-s">当前领跑「${escapeHtml(bestLabel)}」· 支持一键切换「${escapeHtml(runnerLabel)}」</small>
           </article>
           <article class="proof-tile is-safe">
             <span class="proof-tile-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ${escapeHtml(bestLabel)}最大回撤</span>
             <strong class="proof-tile-v down">${escapeHtml(isNumber(bestVar?.maxDrawdownPct) ? formatPct(-bestVar.maxDrawdownPct, false) : '—')}</strong>
-            <small class="proof-tile-s">风控版 ${escapeHtml(isNumber(volVar?.maxDrawdownPct) ? formatPct(-volVar.maxDrawdownPct, false) : '—')} · 沪深300 ${escapeHtml(hsDdText)} · 避险三宝护航</small>
+            <small class="proof-tile-s">${escapeHtml(runnerLabel)} ${escapeHtml(isNumber(runnerVar?.maxDrawdownPct) ? formatPct(-runnerVar.maxDrawdownPct, false) : '—')} · 沪深300 ${escapeHtml(hsDdText)} · 避险三宝护航</small>
           </article>
           <article class="proof-tile">
             <span class="proof-tile-k"><i class="fa-solid fa-clock" aria-hidden="true"></i> 省心操作节奏</span>

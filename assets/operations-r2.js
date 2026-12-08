@@ -1940,8 +1940,8 @@ function renderYearlyWinbarStrip() {
 
   const fullRef = window.__refChartFullBacktestRef || ref;
   const summary = (fullRef && window.DingyingBacktest?.summarizeBacktest) ? window.DingyingBacktest.summarizeBacktest(fullRef) : (typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null);
-  const leadKey = (summary?.bestKey && ['v4', 'v4v', 'v4m'].includes(summary.bestKey)) ? summary.bestKey : 'v4';
-  const leadLabel = leadKey === 'v4' ? '标准版' : (leadKey === 'v4v' ? '风控版' : '医药增强版');
+  const leadKey = (summary?.bestKey && ['v4', 'v4a', 'v4v', 'v4m'].includes(summary.bestKey)) ? summary.bestKey : 'v4';
+  const leadLabel = window.DingyingCatalog?.VARIANT_LABELS?.[leadKey] || (leadKey === 'v4a' ? 'AI 广度自适应版' : leadKey === 'v4' ? '标准版' : (leadKey === 'v4v' ? '风控版' : '医药增强版'));
 
   let host = byId('yearlyWinbarStrip');
   if (!host) {
@@ -2419,6 +2419,7 @@ function buildRebasedRefSlice(ref, sliceId) {
       v4: calcMetric(v4),
       v4v: calcMetric(v4v),
       v4m: calcMetric(v4m),
+      ...(v4a ? { v4a: calcMetric(v4a) } : {}),
       hs300: calcMetric(hs300)
     }
   };
@@ -2455,16 +2456,24 @@ function mountAndRenderRefSliceControls(fullRef, sliceInfo) {
   const tel = byId('refSliceTelemetry');
   if (tel && sliceInfo?.metrics) {
     const m = sliceInfo.metrics;
-    const v4Ret = m.v4.retPct;
-    const v4vRet = m.v4v.retPct;
-    const hsRet = m.hs300.retPct;
-    const alpha = (isNumber(v4Ret) && isNumber(hsRet)) ? Number((v4Ret - hsRet).toFixed(2)) : null;
+    const fullSum = (fullRef && window.DingyingBacktest?.summarizeBacktest) ? window.DingyingBacktest.summarizeBacktest(fullRef) : null;
+    const labels = window.DingyingCatalog?.VARIANT_LABELS || { v4: '标准版', v4a: 'AI 广度自适应版', v4v: '风控版', v4m: '医药增强版', hs300: '沪深300基准' };
+    const rawTop = Array.isArray(fullSum?.topKeys) && fullSum.topKeys.length ? fullSum.topKeys : ['v4', 'v4a', 'v4v'];
+    const topKeys = rawTop.filter(k => m[k] && isNumber(m[k].retPct)).slice(0, 3);
+    const leadKey = topKeys[0] || 'v4';
+    const leadRet = m[leadKey]?.retPct;
+    const hsRet = m.hs300?.retPct;
+    const alpha = (isNumber(leadRet) && isNumber(hsRet)) ? Number((leadRet - hsRet).toFixed(2)) : null;
     const tagTxt = currentRefChartSlice === 'all' ? '全周期净值' : '已归一至 ¥10 万起点';
+    const topHtml = topKeys.map(k => {
+      const item = m[k];
+      const lbl = labels[k] || k;
+      return '<span class="rst-item">' + escapeHtml(lbl) + ' <b class="' + directionClass(item.retPct) + '">' + escapeHtml(formatPct(item.retPct)) + '</b> <small>回撤 ' + (isNumber(item.maxDdPct) ? escapeHtml(formatPct(-item.maxDdPct, false)) : '—') + '</small></span>';
+    }).join('');
     tel.innerHTML =
       '<span class="rst-range"><strong>' + escapeHtml(sliceInfo.startDate) + ' → ' + escapeHtml(sliceInfo.endDate) + '</strong>（' + sliceInfo.tradingDays + ' 交易日 · ' + tagTxt + '）</span>' +
-      '<span class="rst-item">标准版 <b class="' + directionClass(v4Ret) + '">' + escapeHtml(formatPct(v4Ret)) + '</b> <small>回撤 ' + (isNumber(m.v4.maxDdPct) ? escapeHtml(formatPct(-m.v4.maxDdPct, false)) : '—') + '</small></span>' +
-      '<span class="rst-item">风控版 <b class="' + directionClass(v4vRet) + '">' + escapeHtml(formatPct(v4vRet)) + '</b> <small>回撤 ' + (isNumber(m.v4v.maxDdPct) ? escapeHtml(formatPct(-m.v4v.maxDdPct, false)) : '—') + '</small></span>' +
-      '<span class="rst-item">沪深300 <b class="' + directionClass(hsRet) + '">' + escapeHtml(formatPct(hsRet)) + '</b> <small>回撤 ' + (isNumber(m.hs300.maxDdPct) ? escapeHtml(formatPct(-m.hs300.maxDdPct, false)) : '—') + '</small></span>' +
+      topHtml +
+      '<span class="rst-item">沪深300 <b class="' + directionClass(hsRet) + '">' + escapeHtml(formatPct(hsRet)) + '</b> <small>回撤 ' + (isNumber(m.hs300?.maxDdPct) ? escapeHtml(formatPct(-m.hs300.maxDdPct, false)) : '—') + '</small></span>' +
       (alpha !== null ? '<span class="pill ' + (alpha >= 0 ? 'pill-ok' : 'pill-warn') + '">' + (alpha >= 0 ? '跑赢沪深300 ' : '暂落后 ') + escapeHtml(formatPct(alpha)) + '</span>' : '');
   }
 }
