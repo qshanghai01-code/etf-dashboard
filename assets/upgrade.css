@@ -4275,3 +4275,240 @@ body {
 @media (max-width: 768px) {
   .mobile-nav .mnav-btn span { white-space: nowrap; }
 }
+
+/* ==========================================================================
+   PHASE 45: INTRADAY RISK GUARD BAR & TAP-TO-EXPLAIN PLAIN GLOSSARY
+   ========================================================================== */
+
+/* 1. Intraday Risk Safety Lamp Bar & Collapsible 9-ETF Live Grid */
+.intraday-risk-bar {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-left-width: 3.5px;
+  background: linear-gradient(110deg, rgba(16, 28, 49, 0.94), rgba(11, 18, 33, 0.96));
+}
+.intraday-risk-bar.is-green {
+  border-left-color: #10b981;
+  border-color: rgba(52, 211, 153, 0.3);
+  background: linear-gradient(110deg, rgba(6, 78, 59, 0.22), rgba(12, 20, 36, 0.95));
+}
+.intraday-risk-bar.is-amber {
+  border-left-color: #f59e0b;
+  border-color: rgba(251, 191, 36, 0.38);
+  background: linear-gradient(110deg, rgba(120, 53, 15, 0.24), rgba(12, 20, 36, 0.95));
+}
+.intraday-risk-bar.is-red {
+  border-left-color: #ef4444;
+  border-color: rgba(248, 113, 113, 0.48);
+  background: linear-gradient(110deg, rgba(127, 29, 29, 0.3), rgba(12, 20, 36, 0.96));
+}
+.irg-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+.irg-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.irg-lamp {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+  background: #94a3b8;
+}
+.intraday-risk-bar.is-green .irg-lamp { background: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2); }
+.intraday-risk-bar.is-amber .irg-lamp { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22); }
+.intraday-risk-bar.is-red .irg-lamp { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.26); }
+.irg-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.irg-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 3px;
+}
+.irg-title-row strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.irg-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(148, 163, 184, 0.16);
+  color: #e2e8f0;
+  flex-shrink: 0;
+}
+.intraday-risk-bar.is-green .irg-badge { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; }
+.intraday-risk-bar.is-amber .irg-badge { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+.intraday-risk-bar.is-red .irg-badge { background: rgba(239, 68, 68, 0.24); color: #fecaca; }
+.irg-copy p {
+  margin: 0;
+  font-size: 12px;
+  color: #b8c7df;
+  line-height: 1.55;
+}
+.irg-hint {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+.irg-toggle-btn {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.irg-etf-grid {
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.2);
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 7px;
+}
+.irg-etf-tile {
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: rgba(8, 14, 27, 0.64);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.irg-etf-tile.is-held {
+  border-color: rgba(251, 191, 36, 0.5);
+  background: linear-gradient(155deg, rgba(180, 83, 9, 0.22), rgba(8, 14, 27, 0.78));
+}
+.irg-etf-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.irg-etf-top strong {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f1f5f9;
+  white-space: nowrap;
+}
+.irg-etf-top small {
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.irg-held-tag {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(245, 158, 11, 0.25);
+  color: #fde68a;
+}
+.irg-etf-chg {
+  font-size: 13.5px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.irg-etf-chg.up { color: #f87171; }
+.irg-etf-chg.down { color: #34d399; }
+.irg-etf-chg.flat { color: #94a3b8; }
+
+/* 2. Global Tap-to-Explain (?) Plain-Language Popover */
+.plain-help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  min-height: 17px !important;
+  margin-left: 5px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  background: rgba(148, 163, 184, 0.12);
+  color: #93c5fd;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.plain-help-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.62);
+  color: #e0f2fe;
+}
+.plain-help-popover {
+  position: fixed;
+  z-index: 1200;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0f1b33;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.78);
+  color: #e2e8f0;
+}
+.plain-help-popover[hidden] {
+  display: none !important;
+}
+.php-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.php-head strong {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #bae6fd;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.php-close {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.php-close:hover {
+  color: #f8fafc;
+}
+.plain-help-popover p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+
+@media (max-width: 1080px) {
+  .irg-etf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .irg-toggle-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

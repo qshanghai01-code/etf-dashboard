@@ -85,3 +85,181 @@ export function inspectMarketSnapshot(marketBars, codes, marketMeta = {}, now = 
     calendarVerified
   };
 }
+
+const INTRADAY_CORE_WATCHLIST = Object.freeze([
+  { code: '510300', shortName: '沪深300', group: 'equity' },
+  { code: '159915', shortName: '创业板', group: 'equity' },
+  { code: '588000', shortName: '科创50', group: 'equity' },
+  { code: '510880', shortName: '红利', group: 'equity' },
+  { code: '513100', shortName: '纳指', group: 'equity' },
+  { code: '513180', shortName: '恒生科技', group: 'equity' },
+  { code: '518880', shortName: '黄金', group: 'defense' },
+  { code: '159985', shortName: '豆粕', group: 'defense' },
+  { code: '511260', shortName: '十年国债', group: 'defense' }
+]);
+
+// Pure intraday risk & cross-market shock pulse evaluator (zero extra API requests).
+// Computes daily % changes from already-loaded bars + live spot quotes and emits
+// plain-Chinese traffic-light alerts (green / amber / red) so users never sit blind Mon-Thu.
+export function evaluateIntradayRiskGuard({
+  marketBars = {},
+  spotPrices = {},
+  heldCodes = [],
+  etfNames = {},
+  today = beijingDate()
+} = {}) {
+  const heldSet = new Set(Array.isArray(heldCodes) ? heldCodes.filter(Boolean) : []);
+  const defenseCodes = new Set(['511260', '511010', '518880', '159985']);
+  const items = [];
+
+  for (const meta of INTRADAY_CORE_WATCHLIST) {
+    const bars = Array.isArray(marketBars?.[meta.code]) ? marketBars[meta.code] : [];
+    const spot = Number(spotPrices?.[meta.code]);
+    const hasSpot = Number.isFinite(spot) && spot > 0;
+    let prevClose = null;
+    let curPrice = null;
+
+    if (bars.length >= 2) {
+      const lastBar = bars[bars.length - 1];
+      const prevBar = bars[bars.length - 2];
+      const lastDate = String(lastBar?.date || '');
+      const lastClose = Number(lastBar?.close);
+      const prevVal = Number(prevBar?.close);
+      if (hasSpot) {
+        curPrice = spot;
+        prevClose = (lastDate === today && Number.isFinite(prevVal) && prevVal > 0)
+          ? prevVal
+          : (Number.isFinite(lastClose) && lastClose > 0 ? lastClose : null);
+      } else if (Number.isFinite(lastClose) && lastClose > 0 && Number.isFinite(prevVal) && prevVal > 0) {
+        curPrice = lastClose;
+        prevClose = prevVal;
+      }
+    } else if (bars.length === 1 && hasSpot) {
+      const onlyClose = Number(bars[0]?.close);
+      if (Number.isFinite(onlyClose) && onlyClose > 0) {
+        prevClose = onlyClose;
+        curPrice = spot;
+      }
+    }
+
+    if (prevClose === null || curPrice === null || prevClose <= 0) continue;
+    const chgPct = Math.round(((curPrice / prevClose) - 1) * 10000) / 100;
+    items.push({
+      code: meta.code,
+      shortName: meta.shortName,
+      name: etfNames?.[meta.code] || (meta.shortName + 'ETF'),
+      group: meta.group,
+      price: Math.round(curPrice * 1000) / 1000,
+      chgPct,
+      isHeld: heldSet.has(meta.code)
+    });
+  }
+
+  if (items.length < 3) {
+    return {
+      level: 'idle',
+      badge: '等待行情',
+      headline: '正在同步 9 只核心 ETF 最新价格…',
+      detail: '价格就绪后会自动亮起绿/黄/红安全灯，告诉你今天盘面稳不稳。',
+      actionHint: '稍候自动刷新',
+      holdingDefenseShielded: false,
+      avgChgPct: null,
+      items
+    };
+  }
+
+  const equityItems = items.filter(i => i.group === 'equity');
+  const heldItems = items.filter(i => i.isHeld);
+  const equityDrop25 = equityItems.filter(i => i.chgPct <= -2.5);
+  const equityDrop15 = equityItems.filter(i => i.chgPct <= -1.5);
+  const worstHeld = heldItems.length
+    ? heldItems.slice().sort((a, b) => a.chgPct - b.chgPct)[0]
+    : null;
+  const biggestMover = items.slice().sort((a, b) => Math.abs(b.chgPct) - Math.abs(a.chgPct))[0];
+  const bondItem = items.find(i => i.code === '511260');
+  const avgChgPct = Math.round((items.reduce((s, i) => s + i.chgPct, 0) / items.length) * 100) / 100;
+  const fmtChg = (v) => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+
+  const allHeldDefensive = heldSet.size > 0 && [...heldSet].every(c => defenseCodes.has(c));
+  const holdingDefenseShielded = allHeldDefensive && (!worstHeld || worstHeld.chgPct > -1.2);
+  const heldSummary = heldItems.length
+    ? heldItems.map(h => h.shortName + ' ' + fmtChg(h.chgPct)).join('、')
+    : '';
+
+  const isHeldCrash = Boolean(worstHeld && worstHeld.chgPct <= -3.5);
+  const isSystemicPanic = equityDrop25.length >= 4;
+  const isStockBondShock = Boolean(bondItem && bondItem.chgPct <= -1.5 && equityDrop15.length >= 3);
+
+  if (isHeldCrash || isSystemicPanic || isStockBondShock) {
+    let headline = '盘中出现极端波动，建议重点留意';
+    let detail = '';
+    let actionHint = '先看清跌幅来源，避免恐慌追杀';
+    if (isStockBondShock) {
+      headline = '罕见股债同跌预警 · 流动性短期承压';
+      detail = '权益主线普遍回落且十年国债同步走弱（' + fmtChg(bondItem.chgPct) + '），属于少见的市场短期抽血波动。';
+      actionHint = '保持冷静观察尾盘企稳情况';
+    } else if (isSystemicPanic && holdingDefenseShielded) {
+      headline = '股市大面积急跌 · 避险仓正在稳稳护盘';
+      detail = '6 只股市宽基中有 ' + equityDrop25.length + ' 只跌超 2.5%，但您当前持有的避险仓（' + (heldSummary || '避险三宝') + '）未受重创。';
+      actionHint = '防守生效中，安心持有不用乱动';
+    } else if (isHeldCrash) {
+      headline = '在持品种急跌预警 · ' + worstHeld.shortName + ' ' + fmtChg(worstHeld.chgPct);
+      detail = '您当前持有的 ' + worstHeld.code + ' ' + worstHeld.name + ' 今日跌幅超过 3.5%，建议留意收盘前是否跌破趋势保护线。';
+      actionHint = '重点关注尾盘走势，必要时核对风控';
+    } else {
+      headline = '权益市场系统性普跌预警（' + equityDrop25.length + ' 只跌超 2.5%）';
+      detail = '多只宽基同步大跌（领跌：' + biggestMover.shortName + ' ' + fmtChg(biggestMover.chgPct) + '），市场短期避险情绪急剧升温。';
+      actionHint = '别盲目抄底，等收盘信号确认';
+    }
+    return {
+      level: 'red',
+      badge: holdingDefenseShielded ? '大跌护盘中' : '极端异动预警',
+      headline,
+      detail,
+      actionHint,
+      holdingDefenseShielded,
+      avgChgPct,
+      items
+    };
+  }
+
+  const isHeldDip = Boolean(worstHeld && worstHeld.chgPct <= -2.0);
+  const isLargeMover = Boolean(biggestMover && Math.abs(biggestMover.chgPct) >= 3.0);
+  const isBroadDip = equityDrop15.length >= 3;
+
+  if (isHeldDip || isLargeMover || isBroadDip) {
+    let headline = '盘面波动偏大 · 留意但别急着乱操作';
+    let detail = '';
+    if (isBroadDip && holdingDefenseShielded) {
+      headline = '股市偏弱震荡 · 避险仓帮你稳住本金';
+      detail = '今日有 ' + equityDrop15.length + ' 只股市宽基跌超 1.5%，手里的 ' + (heldSummary || '防守仓') + ' 走势平稳。';
+    } else if (isHeldDip) {
+      headline = '在持品种波动偏大 · ' + worstHeld.shortName + ' ' + fmtChg(worstHeld.chgPct);
+      detail = '属于正常波动放大区间，平时盘中波动不代表周趋势反转，避免追涨杀跌。';
+    } else {
+      headline = '板块分化加大 · ' + biggestMover.shortName + ' 今日 ' + fmtChg(biggestMover.chgPct);
+      detail = (heldSummary ? '当前持仓（' + heldSummary + '）运行正常；' : '') + '单日涨跌波动属正常现象，等周五收盘统一复核强弱。';
+    }
+    return {
+      level: 'amber',
+      badge: '波动偏大',
+      headline,
+      detail,
+      actionHint: '继续观察，不因盘中震荡情绪化交易',
+      holdingDefenseShielded,
+      avgChgPct,
+      items
+    };
+  }
+
+  return {
+    level: 'green',
+    badge: '盘面平稳',
+    headline: '今天盘面平稳，安心工作不用操作',
+    detail: '9 只核心 ETF 整体温和（均值 ' + fmtChg(avgChgPct) + '）' + (heldSummary ? '，当前持仓 ' + heldSummary + ' 运行稳健。' : '，无极端下跌或异常异动。'),
+    actionHint: '平时不用盯盘，周五尾盘自动复核',
+    holdingDefenseShielded,
+    avgChgPct,
+    items
+  };
+}

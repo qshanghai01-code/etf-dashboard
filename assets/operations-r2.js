@@ -3047,7 +3047,7 @@ function renderMarketNewsIntelData(data) {
     const toneCls = a.tone === 'bull' ? 'is-bull' : (a.tone === 'bear' ? 'is-bear' : (a.tone === 'neutral' ? 'is-neutral' : 'is-quiet'));
     const countTxt = a.count > 0
       ? (a.tone === 'bull' ? '偏多 ' + a.count : (a.tone === 'bear' ? '承压 ' + a.count : '关注 ' + a.count))
-      : '静默';
+      : '无大事';
     return '<button type="button" class="intel-heat-chip ' + toneCls + (active ? ' is-selected' : '') + '" onclick="toggleIntelAssetFilter(\'' + escapeHtml(a.code) + '\')">' +
       '<strong>' + escapeHtml(a.shortName) + '</strong>' +
       '<span>' + escapeHtml(countTxt) + '</span>' +
@@ -3059,7 +3059,7 @@ function renderMarketNewsIntelData(data) {
       '<div class="intel-radar-head">' +
         '<strong><i class="fa-solid fa-wave-square" aria-hidden="true"></i> 9 大核心 ETF 消息热度</strong>' +
         '<div class="intel-radar-meta">' +
-          '<span>点击任意标的筛选下方电报</span>' +
+          '<span>点一下只看该品种大事（红=偏多 · 绿=承压 · 灰=无大事）</span>' +
           (marketNewsEtfFilter !== 'ALL'
             ? '<button type="button" class="chip-btn intel-clear-filter" onclick="toggleIntelAssetFilter(\'ALL\')">查看全部</button>'
             : '') +
@@ -3076,7 +3076,7 @@ function renderMarketNewsIntelData(data) {
   if (!filtered.length) {
     rowsHtml = '<div class="news-empty-note">' +
       (allItems.length
-        ? '该标的今日暂无高权重宏观消息，属于正常静默状态（点击上方「查看全部」浏览其他标的）。'
+        ? '该品种今日没有影响定价的大事，属于正常平稳状态（点击上方「查看全部」浏览其他标的）。'
         : '今日暂无足以影响 9 大 ETF 定价的重大宏观突发，系统坚持宁缺毋滥，不塞边缘水文。') +
     '</div>';
   } else {
@@ -3206,4 +3206,254 @@ if (typeof window !== 'undefined') {
     renderMobileAdminAccountShortcut();
     loadMarketNewsIntel(false);
   }, 450);
+}
+
+// =========================================================================
+// PHASE45_INTRADAY_RISK_GUARD_AND_PLAIN_GLOSSARY_V1: Intraday Extreme Risk Safety Lamp + 9-ETF Live Pulse Grid + Tap-to-Explain Glossary
+// =========================================================================
+let intradayRiskGridOpen = false;
+
+const PLAIN_TERM_GLOSSARY = Object.freeze({
+  '逐日最大回撤': '每天按真实收盘价算下来，历史上最惨时从高点跌了多少。数字越小，拿着越安心、越不容易被洗下车。',
+  '最大回撤': '历史上最惨时从阶段高点跌下来多少。数字越小，说明大跌时护住本金的能力越强。',
+  '历史最大回撤底线': '近 6 年最惨一次回调的幅度。和沪深 300 动辄跌超 40% 比，控制得越小越拿得住。',
+  '净值收益率': '排除了中途加钱、取钱干扰后的真实赚钱能力，相当于 1 块钱本金一路复利滚成了多少钱。',
+  '复合年化增速': '如果每年按同样速度稳定利滚利，折合平均每一年赚多少。',
+  '资金在岗率': '账户里有多少比例的钱已经买成 ETF 在生息，剩下的是买不够 100 股整手的零钱。',
+  '跑赢沪深300': '同样时间里，比直接买沪深 300 指数多赚（或少亏）了多少个百分点。',
+  '逐日盯市': '每个交易日收盘后按真实收盘价重算一遍资产，不藏浮亏，涨跌实打实。',
+  '避险三宝': '股市转弱时系统用来护本金的三只低相关防守品种：黄金 ETF（518880）、豆粕 ETF（159985）、十年国债 ETF（511260）。',
+  '国债逆回购': '把证券账户里买不够 100 股 ETF 的闲钱借给市场 1 天赚稳健利息，A 股收盘后到 15:30 还能操作。',
+  '纳指溢价': '场内买价高出基金真实净值的幅度。溢价超过 5% 相当于多花冤枉钱接盘，系统会自动跳过换下一只。',
+  '传导链': '用一句话串起“发生了什么事 → 资金、利率或估值怎么变 → 为什么会影响这只 ETF”。'
+});
+
+function closePlainHelpPopover() {
+  const pop = byId('plainHelpPopover');
+  if (pop) pop.hidden = true;
+}
+window.closePlainHelpPopover = closePlainHelpPopover;
+
+function openPlainHelpPopover(term, anchorEl) {
+  const desc = PLAIN_TERM_GLOSSARY[term];
+  if (!desc) return;
+  let pop = byId('plainHelpPopover');
+  if (!pop) {
+    pop = document.createElement('div');
+    pop.id = 'plainHelpPopover';
+    pop.className = 'plain-help-popover';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-live', 'polite');
+    pop.hidden = true;
+    document.body.appendChild(pop);
+  }
+  pop.innerHTML =
+    '<div class="php-head">' +
+      '<strong><i class="fa-solid fa-circle-question" aria-hidden="true"></i> 什么是「' + escapeHtml(term) + '」？</strong>' +
+      '<button type="button" class="php-close" aria-label="关闭说明" onclick="closePlainHelpPopover()">×</button>' +
+    '</div>' +
+    '<p>' + escapeHtml(desc) + '</p>';
+  pop.hidden = false;
+
+  const vw = window.innerWidth || 390;
+  const vh = window.innerHeight || 700;
+  const popW = Math.min(310, vw - 24);
+  pop.style.width = popW + 'px';
+  const rect = anchorEl?.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
+  if (rect) {
+    const left = Math.max(12, Math.min(vw - popW - 12, rect.left + rect.width / 2 - popW / 2));
+    const popH = pop.offsetHeight || 110;
+    const placeBelow = (rect.bottom + popH + 14) < vh;
+    const top = placeBelow
+      ? Math.min(vh - popH - 12, rect.bottom + 8)
+      : Math.max(12, rect.top - popH - 8);
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  } else {
+    pop.style.left = Math.round((vw - popW) / 2) + 'px';
+    pop.style.top = '80px';
+  }
+}
+window.openPlainHelpPopover = openPlainHelpPopover;
+
+function attachPlainTermHelpButtons(root = document) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  const terms = Object.keys(PLAIN_TERM_GLOSSARY).sort((a, b) => b.length - a.length);
+  const selectors = '.kpi-label, .telemetry-k, .proof-tile-k, .attr-tile > span, .ibc-k, .intel-causal-row.is-chain > span';
+  root.querySelectorAll(selectors).forEach(el => {
+    if (el.dataset.plainHelpBound === '1' || el.querySelector('.plain-help-btn')) return;
+    const txt = (el.textContent || '').trim();
+    if (!txt) return;
+    const matched = terms.find(t => txt.includes(t));
+    if (!matched) return;
+    el.dataset.plainHelpBound = '1';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'plain-help-btn';
+    btn.textContent = '?';
+    btn.title = '点一下看「' + matched + '」大白话解释';
+    btn.setAttribute('aria-label', '解释 ' + matched);
+    btn.setAttribute('data-help-term', matched);
+    el.appendChild(btn);
+  });
+}
+window.attachPlainTermHelpButtons = attachPlainTermHelpButtons;
+
+function toggleIntradayRiskGrid() {
+  intradayRiskGridOpen = !intradayRiskGridOpen;
+  renderIntradayRiskGuardBar();
+}
+window.toggleIntradayRiskGrid = toggleIntradayRiskGrid;
+
+function computeCurrentIntradayRiskState() {
+  const fn = window.DingyingPlanning?.evaluateIntradayRiskGuard;
+  if (typeof fn !== 'function') return null;
+  const bars = typeof latestMarketBars === 'object' && latestMarketBars ? latestMarketBars : {};
+  const spots = typeof liveSpotPrices === 'object' && liveSpotPrices ? liveSpotPrices : {};
+  const snap = window.__lastMyLedgerMetrics;
+  const heldCodes = Array.isArray(snap?.metrics?.openPositions)
+    ? snap.metrics.openPositions.map(p => p.code)
+    : [];
+  const names = typeof ETF_NAMES === 'object' && ETF_NAMES ? ETF_NAMES : {};
+  return fn({ marketBars: bars, spotPrices: spots, heldCodes, etfNames: names });
+}
+
+function renderIntradayRiskGuardBar() {
+  const risk = computeCurrentIntradayRiskState();
+  if (!risk) return;
+
+  // 1. Mount inside VIP Auto Cockpit (#myPersonalLedger) right above #myCockpitRegimeStrip or #myWealthPulse
+  const ledgerCard = byId('myPersonalLedger');
+  if (ledgerCard && typeof hasVipAccess === 'function' && hasVipAccess()) {
+    let bar = byId('intradayRiskGuardBar');
+    if (!bar) {
+      bar = document.createElement('section');
+      bar.id = 'intradayRiskGuardBar';
+      bar.setAttribute('aria-label', '今日盘面安全灯与9只核心ETF涨跌');
+      const target = byId('myCockpitRegimeStrip') || byId('myWealthPulse') || byId('myLiveKpis');
+      if (target && target.parentNode === ledgerCard) {
+        ledgerCard.insertBefore(bar, target);
+      } else {
+        ledgerCard.appendChild(bar);
+      }
+    }
+
+    const toneCls = risk.level === 'red' ? 'is-red' : (risk.level === 'amber' ? 'is-amber' : (risk.level === 'green' ? 'is-green' : 'is-idle'));
+    const itemsHtml = (risk.items || []).map(it => {
+      const chgCls = it.chgPct > 0.005 ? 'up' : (it.chgPct < -0.005 ? 'down' : 'flat');
+      const sign = it.chgPct > 0 ? '+' : '';
+      return '<div class="irg-etf-tile' + (it.isHeld ? ' is-held' : '') + '">' +
+        '<div class="irg-etf-top"><strong>' + escapeHtml(it.shortName) + '</strong>' + (it.isHeld ? '<span class="irg-held-tag">在持</span>' : '<small>' + escapeHtml(it.code) + '</small>') + '</div>' +
+        '<div class="irg-etf-chg ' + chgCls + '">' + sign + it.chgPct.toFixed(2) + '%</div>' +
+      '</div>';
+    }).join('');
+
+    bar.className = 'intraday-risk-bar ' + toneCls + (intradayRiskGridOpen ? ' is-open' : '');
+    bar.innerHTML =
+      '<div class="irg-top">' +
+        '<div class="irg-left">' +
+          '<span class="irg-lamp" aria-hidden="true"></span>' +
+          '<div class="irg-copy">' +
+            '<div class="irg-title-row">' +
+              '<span class="irg-badge">' + escapeHtml(risk.badge) + '</span>' +
+              '<strong>' + escapeHtml(risk.headline) + '</strong>' +
+            '</div>' +
+            '<p>' + escapeHtml(risk.detail) + ' <span class="irg-hint">· ' + escapeHtml(risk.actionHint) + '</span></p>' +
+          '</div>' +
+        '</div>' +
+        (risk.items && risk.items.length
+          ? '<button type="button" class="chip-btn irg-toggle-btn" onclick="toggleIntradayRiskGrid()">' + (intradayRiskGridOpen ? '收起 9 只 ETF 涨跌 ▴' : '看 9 只 ETF 今日涨跌 ▾') + '</button>'
+          : '') +
+      '</div>' +
+      (intradayRiskGridOpen && itemsHtml
+        ? '<div class="irg-etf-grid" aria-label="9只核心ETF今日涨跌一览">' + itemsHtml + '</div>'
+        : '');
+  }
+
+  // 2. Mirror compact safety pill into Market Intel Layer 1 header if mounted
+  const intelActions = document.querySelector('#marketIntelHost .intel-exec-card .news-head-actions');
+  if (intelActions && risk.level !== 'idle') {
+    let pill = byId('intelLiveRiskPill');
+    if (!pill) {
+      pill = document.createElement('span');
+      pill.id = 'intelLiveRiskPill';
+      intelActions.insertBefore(pill, intelActions.firstChild);
+    }
+    const pCls = risk.level === 'red' ? 'pill-err' : (risk.level === 'amber' ? 'pill-warn' : 'pill-ok');
+    pill.className = 'pill ' + pCls;
+    pill.textContent = '盘面灯：' + risk.badge;
+    pill.title = risk.headline;
+  }
+}
+window.renderIntradayRiskGuardBar = renderIntradayRiskGuardBar;
+
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _prevP45Ledger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase45RenderPersonalLedger() {
+    const r = _prevP45Ledger.apply(this, arguments);
+    renderIntradayRiskGuardBar();
+    attachPlainTermHelpButtons(byId('tab-calc') || document);
+    return r;
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+if (typeof renderPublicOverviewV2 === 'function') {
+  const _prevP45Pub = renderPublicOverviewV2;
+  renderPublicOverviewV2 = function phase45RenderPublicOverview() {
+    const r = _prevP45Pub.apply(this, arguments);
+    attachPlainTermHelpButtons(byId('tab-overview') || document);
+    return r;
+  };
+  window.renderPublicOverviewV2 = renderPublicOverviewV2;
+}
+if (typeof updateStrategyNoticeV2 === 'function') {
+  const _prevP45Strat = updateStrategyNoticeV2;
+  updateStrategyNoticeV2 = function phase45UpdateStrategyNotice() {
+    const r = _prevP45Strat.apply(this, arguments);
+    attachPlainTermHelpButtons(byId('tab-tdx') || document);
+    attachPlainTermHelpButtons(byId('tab-overview') || document);
+    return r;
+  };
+  window.updateStrategyNoticeV2 = updateStrategyNoticeV2;
+}
+if (typeof renderMarketNewsIntelData === 'function') {
+  const _prevP45News = renderMarketNewsIntelData;
+  renderMarketNewsIntelData = function phase45RenderMarketNews() {
+    const r = _prevP45News.apply(this, arguments);
+    renderIntradayRiskGuardBar();
+    attachPlainTermHelpButtons(byId('tab-news') || document);
+    return r;
+  };
+  window.renderMarketNewsIntelData = renderMarketNewsIntelData;
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target?.closest ? ev.target.closest('.plain-help-btn') : null;
+    if (btn) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const term = btn.getAttribute('data-help-term') || '';
+      const pop = byId('plainHelpPopover');
+      if (pop && !pop.hidden && pop.dataset.activeTerm === term) {
+        closePlainHelpPopover();
+      } else {
+        openPlainHelpPopover(term, btn);
+        const p2 = byId('plainHelpPopover');
+        if (p2) p2.dataset.activeTerm = term;
+      }
+      return;
+    }
+    const pop = byId('plainHelpPopover');
+    if (pop && !pop.hidden && !pop.contains(ev.target)) {
+      closePlainHelpPopover();
+    }
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') closePlainHelpPopover();
+  });
+  setTimeout(() => {
+    attachPlainTermHelpButtons(document);
+    renderIntradayRiskGuardBar();
+  }, 700);
 }

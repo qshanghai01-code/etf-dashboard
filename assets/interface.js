@@ -67,7 +67,15 @@ function renderOverviewAutoMatrix() {
 
   const phaseTitle = phase?.isTradingSession
     ? (phase.isRebalanceDay ? '今日调仓盯盘中' : '盘中自动盯盘中')
-    : (phase?.badge === '周末复盘' || phase?.badge === '节假日休市' ? '休市待命 · 安心休息' : (phase?.badge || '云端 7×24 自动托管'));
+    : (phase?.badge === '周末复盘' || phase?.badge === '节假日休市'
+        ? '休市待命 · 安心休息'
+        : (phase?.badge === '观察日'
+            ? '平时观察 · 今天不用动'
+            : (phase?.badge === '收盘复盘'
+                ? '今日已收盘 · 安心休息'
+                : (phase?.badge === '尾盘执行窗口'
+                    ? '今日调仓窗口（14:45–14:56）'
+                    : (phase?.badge || '云端 7×24 自动托管')))));
   const phaseSub = phase?.isTradingSession
     ? '平时不用看盘 · 周五尾盘自动核对'
     : '内置 2025–2027 交易所休市日历 · 节前自动提前';
