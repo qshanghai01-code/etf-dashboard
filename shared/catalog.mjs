@@ -20,7 +20,7 @@ export const POOL_LABELS = {
   G7M: '7 大核心池 + 医药 ETF',
   A7: '纯境内宽基 + 黄金（不含纳指）'
 };
-export const VARIANT_LABELS = { v4: '标准版', v4m: '医药增强版', v4v: '风控版', hs300: '沪深300基准' };
+export const VARIANT_LABELS = { v4: '标准版', v4a: 'AI 广度自适应版', v4m: '医药增强版', v4v: '风控版', hs300: '沪深300基准' };
 export function resolvePreset(mode, pool) {
   return Object.values(STRATEGY_PRESETS).find(p => p.mode === mode && p.pool === pool) || {
     id: 'custom',

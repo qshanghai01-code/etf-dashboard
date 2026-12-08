@@ -2377,6 +2377,7 @@ function buildRebasedRefSlice(ref, sliceId) {
   const v4 = rebase(ref.v4);
   const v4v = rebase(ref.v4v);
   const v4m = rebase(ref.v4m);
+  const v4a = Array.isArray(ref.v4a) ? rebase(ref.v4a) : undefined;
   const hs300 = rebase(ref.hs300);
   const deriveSliceYearly = (ds, map) => {
     if (window.DingyingBacktest?.deriveYearly) {
@@ -2405,8 +2406,9 @@ function buildRebasedRefSlice(ref, sliceId) {
         v4,
         v4v,
         v4m,
+        ...(v4a ? { v4a } : {}),
         hs300,
-        yearly: deriveSliceYearly(slicedDates, { v4, v4m, v4v, hs300 })
+        yearly: deriveSliceYearly(slicedDates, { v4, v4m, v4v, ...(v4a ? { v4a } : {}), hs300 })
       };
   return {
     slicedRef,

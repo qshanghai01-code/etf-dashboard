@@ -804,6 +804,7 @@
                 <option value="v4v">风控版</option>
                 <option value="v4">标准版</option>
                 <option value="v4m">医药增强版</option>
+                <option value="v4a">AI 广度自适应版</option>
               </select>
             </div>
           </div>
@@ -920,7 +921,7 @@
         </div>
 
         <div class="preset-selector">
-          <div class="field"><label for="strategyPreset">跟单方案</label><select id="strategyPreset" onchange="applyStrategyPreset(this.value)"><option value="auto">智能自动（推荐 · 自动匹配最优方案）</option><option value="v4v">风控版 · 股债金动态控仓</option><option value="v4">标准版 · 顺势集中持仓</option><option value="v4m">医药增强版 · 6大核心 + 医药</option><option value="custom" disabled>自定义方案</option></select></div>
+          <div class="field"><label for="strategyPreset">跟单方案</label><select id="strategyPreset" onchange="applyStrategyPreset(this.value)"><option value="auto">智能自动（推荐 · 自动匹配最优方案）</option><option value="v4v">风控版 · 股债金动态控仓</option><option value="v4">标准版 · 顺势集中持仓</option><option value="v4m">医药增强版 · 6大核心 + 医药</option><option value="v4a">AI 广度自适应版 · 强牛满仓/弱市风控</option><option value="custom" disabled>自定义方案</option></select></div>
           <p id="presetDescription">按您的资金体量自动匹配最优方案，平时保持默认即可。</p>
         </div>
         <div class="controls-step2">
@@ -1055,9 +1056,10 @@
             <div class="card-sub" id="refSystemVersionNote" style="margin-top:4px;"></div>
           </div>
           <div class="legend-row">
-            <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('v4', this.checked)"><span class="dot" style="background:#dc2626"></span>标准版</label>
-            <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('v4m', this.checked)"><span class="dot" style="background:#2563eb"></span>医药增强版</label>
-            <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('v4v', this.checked)"><span class="dot" style="background:#059669"></span>风控版</label>
+            <label class="legend-item" data-ref-legend="v4"><input type="checkbox" checked onchange="toggleRefSeries('v4', this.checked)"><span class="dot" style="background:#dc2626"></span>标准版</label>
+            <label class="legend-item" data-ref-legend="v4a" style="display:none;"><input type="checkbox" checked onchange="toggleRefSeries('v4a', this.checked)"><span class="dot" style="background:#f59e0b"></span>AI 广度自适应版</label>
+            <label class="legend-item" data-ref-legend="v4m"><input type="checkbox" checked onchange="toggleRefSeries('v4m', this.checked)"><span class="dot" style="background:#2563eb"></span>医药增强版</label>
+            <label class="legend-item" data-ref-legend="v4v"><input type="checkbox" checked onchange="toggleRefSeries('v4v', this.checked)"><span class="dot" style="background:#059669"></span>风控版</label>
             <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('hs300', this.checked)"><span class="dot" style="background:#94a3b8"></span>沪深300基准</label>
             <button class="chip-btn" onclick="toggleRefLogScale()" id="refScaleBtn">对数坐标（当前线性）</button>
             <button class="chip-btn" onclick="syncLatestBacktestFromServer(true)" id="btnSyncBacktest">同步最新数据</button>
@@ -1577,7 +1579,7 @@ const POOL_PRESETS = {
 };
 
 let latestMarketBars = {}, latestMarketMeta = {}, latestDecisionSummary = null;
-let refSeries = { v4: true, v4m: true, v4v: true, hs300: true }, refLogScale = false;
+let refSeries = { v4: true, v4a: true, v4m: true, v4v: true, hs300: true }, refLogScale = false;
 let currentTab = "overview", adminSearchText = "", adminFilterMode = "all";
 
 function ensureVipMapsLoaded() {
@@ -1833,16 +1835,23 @@ function renderBacktestRefChart() {
   const dates = refData.dates, n = dates.length;
   const strategyMeta = [
     { key: "v4", name: "标准版", color: "#dc2626", w: 2.2 },
-    { key: "v4m", name: "医药增强版", color: "#2563eb", w: 2.0 },
-    { key: "v4v", name: "风控版", color: "#059669", w: 2.2 }
-  ];
-  const rankedStrategies = strategyMeta
+    { key: "v4a", name: "AI 广度自适应版", color: "#f59e0b", w: 2.3 },
+    { key: "v4v", name: "风控版", color: "#059669", w: 2.2 },
+    { key: "v4m", name: "医药增强版", color: "#2563eb", w: 2.0 }
+  ].filter(s => Array.isArray(refData[s.key]) && refData[s.key].length === n);
+  const allRanked = strategyMeta
     .map(s => ({
       ...s,
       totalRatio: (refData[s.key]?.length > 1 && refData[s.key][0] > 0) ? refData[s.key][refData[s.key].length - 1] / refData[s.key][0] : 0
     }))
     .sort((a, b) => b.totalRatio - a.totalRatio);
-  rankedStrategies[0].w = 2.6;
+  // Horse-racing leaderboard rule: all strategies compete, ONLY Top 3 + hs300 benchmark display on chart & legend
+  const rankedStrategies = allRanked.slice(0, 3);
+  if (rankedStrategies[0]) rankedStrategies[0].w = 2.6;
+  const topKeySet = new Set(rankedStrategies.map(s => s.key));
+  document.querySelectorAll('#tab-tdx [data-ref-legend]').forEach(el => {
+    el.style.display = topKeySet.has(el.getAttribute('data-ref-legend')) ? '' : 'none';
+  });
   const allSeriesMeta = [
     ...rankedStrategies,
     { key: "hs300", name: "沪深300基准", color: "#94a3b8", w: 1.5 }
@@ -1857,7 +1866,7 @@ function renderBacktestRefChart() {
   let vals = []; seriesDef.forEach(s => vals = vals.concat(refData[s.key]));
   let minV = Math.min(...vals), maxV = Math.max(...vals);
   if (refLogScale) { minV = Math.log10(Math.max(minV, 10000)); maxV = Math.log10(Math.max(maxV, 20000)); }
-  else { minV = Math.floor(minV / 100000) * 100000; maxV = Math.ceil(maxV / 100000) * 100000; }
+  else { const span = Math.max(maxV - minV, 1); const step = span < 120000 ? 20000 : (span < 300000 ? 50000 : 100000); minV = Math.floor(minV / step) * step; maxV = Math.ceil(maxV / step) * step; }
 
   const mapX = i => padL + (i / (n - 1)) * plotW;
   const mapY = v => { const val = refLogScale ? Math.log10(Math.max(v, 10000)) : v; return padT + plotH - ((val - minV) / Math.max(maxV - minV, 1e-6)) * plotH; };

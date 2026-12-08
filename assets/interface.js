@@ -1763,7 +1763,7 @@ function buildAutoReportData() {
 const snapshot = window.__lastMyLedgerMetrics;
 if (!snapshot?.metrics?.valid ||!snapshot?.ledger) return null;
 const { ledger, metrics: m} = snapshot;
-const presetNames = { auto: '智能自动', v4v: '风控版', v4: '标准版', v4m: '医药增强版'};
+const presetNames = { auto: '智能自动', v4v: '风控版', v4: '标准版', v4m: '医药增强版', v4a: 'AI 广度自适应版'};
 const presetLabel = presetNames[cloudAutoMeta?.strategyPreset] || '智能自动';
 const autoTradeDays = new Set(ledger.events.filter(e => String(e.id || '').startsWith('AUTO_')).map(e => e.date));
 const lastAutoDate = [...autoTradeDays].sort().at(-1) || ledger.startDate;

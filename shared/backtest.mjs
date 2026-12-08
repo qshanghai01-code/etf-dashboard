@@ -1,5 +1,14 @@
 import { isIsoDate, beijingDate } from './ledger.mjs';
 export const SERIES_KEYS = ['v4', 'v4m', 'v4v', 'hs300'];
+export const OPTIONAL_SERIES_KEYS = ['v4a'];
+
+export function selectTopStrategies(variants = {}, limit = 3) {
+  return Object.entries(variants || {})
+    .filter(([k, v]) => k !== 'hs300' && v && Number.isFinite(Number(v.totalReturnPct)))
+    .sort((a, b) => Number(b[1].totalReturnPct) - Number(a[1].totalReturnPct))
+    .slice(0, Math.max(1, limit))
+    .map(([k]) => k);
+}
 const roundPct = value => Math.round(value * 100) / 100;
 
 export function deriveYearly(dates, series) {
@@ -8,7 +17,8 @@ export function deriveYearly(dates, series) {
   let base = 0;
   return [...groups].map(([yr, end]) => {
     const row = { yr };
-    for (const key of SERIES_KEYS) row[key] = roundPct((series[key][end] / series[key][base] - 1) * 100);
+    const activeKeys = [...SERIES_KEYS, ...OPTIONAL_SERIES_KEYS.filter(k => Array.isArray(series[k]) && series[k].length === dates.length)];
+    for (const key of activeKeys) row[key] = roundPct((series[key][end] / series[key][base] - 1) * 100);
     base = end;
     return row;
   });
@@ -32,6 +42,12 @@ export function normalizeBacktestRef(input, { format = 'stored', verifyYearly = 
     if (!Array.isArray(arr) || arr.length !== dates.length || !arr.every(v => typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 1e15)) return fail(`${key} 曲线缺失或无效；四条曲线必须与日期数量一致，净值为有限正数。`);
     series[key] = arr.slice();
   }
+  for (const optKey of OPTIONAL_SERIES_KEYS) {
+    const arr = source[optKey];
+    if (Array.isArray(arr) && arr.length === dates.length && arr.every(v => typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 1e15)) {
+      series[optKey] = arr.slice();
+    }
+  }
   const yearly = deriveYearly(dates, series);
   if (verifyYearly) {
     if (!Array.isArray(input.yearly) || input.yearly.length !== yearly.length) return fail('年度表的年份范围与净值序列不一致。');
@@ -50,12 +66,14 @@ export function summarizeBacktest(input) {
   const ref = checked.ref, years = (Date.parse(ref.dates.at(-1)) - Date.parse(ref.dates[0])) / (365.25 * 86400000);
   const variants = {};
   let bestKey = null, bestReturn = -Infinity;
-  for (const key of SERIES_KEYS) {
+  const allKeys = [...SERIES_KEYS, ...OPTIONAL_SERIES_KEYS.filter(k => Array.isArray(ref[k]) && ref[k].length === ref.dates.length)];
+  for (const key of allKeys) {
     const values = ref[key], ratio = values.at(-1) / values[0];
     let peak = values[0], maxDD = 0;
     for (const value of values) { peak = Math.max(peak, value); maxDD = Math.max(maxDD, 1 - value / peak); }
     variants[key] = { totalReturnPct: roundPct((ratio - 1) * 100), cagrPct: years >= 1 ? roundPct((Math.pow(ratio, 1 / years) - 1) * 100) : null, maxDrawdownPct: roundPct(maxDD * 100) };
     if (key !== 'hs300' && ratio > bestReturn) { bestReturn = ratio; bestKey = key; }
   }
-  return { systemVersion: ref.systemVersion, startDate: ref.dates[0], endDate: ref.dates.at(-1), updatedAt: ref.updatedAt, points: ref.dates.length, bestKey, variants, methodology: ref.methodology };
+  const topKeys = selectTopStrategies(variants, 3);
+  return { systemVersion: ref.systemVersion, startDate: ref.dates[0], endDate: ref.dates.at(-1), updatedAt: ref.updatedAt, points: ref.dates.length, bestKey, topKeys, variants, methodology: ref.methodology };
 }
