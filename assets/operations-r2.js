@@ -3146,7 +3146,7 @@ function renderMarketNewsIntelData(data) {
           '<div class="intel-briefing-grid intel-frosted-blur" aria-hidden="true">' +
             '<article class="intel-brief-col"><span class="ibc-k"><i class="fa-solid fa-fire"></i> 今日市场主线</span><p class="ibc-v">AI 自动汇总当日央行货币操作、海外美债利率与重磅产业政策，一句话讲透今日盘面涨跌主因。</p></article>' +
             '<article class="intel-brief-col is-holding is-neutral"><div class="ibc-k-row"><span class="ibc-k"><i class="fa-solid fa-shield-halved"></i> 当前持仓体检</span><span class="ibc-tone-pill is-neutral">实时体检</span></div><p class="ibc-v">实时联动当前持仓，判断今日大事对在持 ETF 是偏多支撑、中性稳健还是需要留意波动。</p></article>' +
-            '<article class="intel-brief-col"><span class="ibc-k"><i class="fa-solid fa-binoculars"></i> 下次调仓前瞻</span><p class="ibc-v">提前点出进攻 6 虎与避险 3 宝中出现政策或资金催化的方向，周五换仓胸有成竹。</p></article>' +
+            '<article class="intel-brief-col"><span class="ibc-k"><i class="fa-solid fa-binoculars"></i> 下次调仓前瞻</span><p class="ibc-v">提前点出进攻 7 虎与避险 3 宝中出现政策或资金催化的方向，周五换仓胸有成竹。</p></article>' +
           '</div>' +
           '<div class="intel-frosted-overlay">' +
             '<div class="ifo-copy">' +
@@ -3478,7 +3478,7 @@ function renderIntradayRiskGuardBar() {
     if (!bar) {
       bar = document.createElement('section');
       bar.id = 'intradayRiskGuardBar';
-      bar.setAttribute('aria-label', '今日盘面安全灯与9只核心ETF涨跌');
+      bar.setAttribute('aria-label', '今日盘面安全灯与10只核心ETF涨跌');
       const target = byId('myCockpitRegimeStrip') || byId('myWealthPulse') || byId('myLiveKpis');
       if (target && target.parentNode === ledgerCard) {
         ledgerCard.insertBefore(bar, target);
@@ -3511,11 +3511,11 @@ function renderIntradayRiskGuardBar() {
           '</div>' +
         '</div>' +
         (risk.items && risk.items.length
-          ? '<button type="button" class="chip-btn irg-toggle-btn" onclick="toggleIntradayRiskGrid()">' + (intradayRiskGridOpen ? '收起 9 只 ETF 涨跌 ▴' : '看 9 只 ETF 今日涨跌 ▾') + '</button>'
+          ? '<button type="button" class="chip-btn irg-toggle-btn" onclick="toggleIntradayRiskGrid()">' + (intradayRiskGridOpen ? '收起 ' + risk.items.length + ' 只 ETF 涨跌 ▴' : '看 ' + risk.items.length + ' 只 ETF 今日涨跌 ▾') + '</button>'
           : '') +
       '</div>' +
       (intradayRiskGridOpen && itemsHtml
-        ? '<div class="irg-etf-grid" aria-label="9只核心ETF今日涨跌一览">' + itemsHtml + '</div>'
+        ? '<div class="irg-etf-grid" aria-label="10只核心ETF今日涨跌一览">' + itemsHtml + '</div>'
         : '');
   }
 
@@ -3922,7 +3922,7 @@ function buildIntelSentimentBarometerHtml(items = [], assetHeat = []) {
         '<span class="ib-c-bull">偏多 ' + bull + '</span>' +
         '<span class="ib-c-neu">中性 ' + neutral + '</span>' +
         '<span class="ib-c-bear">承压 ' + bear + '</span>' +
-        '<span class="ib-c-cov">涉及 ' + covered + '/9 只 ETF</span>' +
+        '<span class="ib-c-cov">涉及 ' + covered + '/' + (Array.isArray(assetHeat) && assetHeat.length ? assetHeat.length : 10) + ' 只 ETF</span>' +
       '</div>' +
     '</div>' +
     '<div class="ib-bar" role="presentation">' +
@@ -4175,12 +4175,12 @@ function renderOverviewVipShowcase() {
         '<p>填一次本金即可 7×24 云端托管，半圆仪表盘 + 5 天节奏轨一眼看懂今天用不用动，收益自动滚雪球。</p>' +
       '</article>' +
       '<article class="vs-card">' +
-        '<div class="vs-card-top"><span class="vs-num">03</span><strong>盘中极端风险安全灯 &amp; 9 只 ETF 透视</strong></div>' +
+        '<div class="vs-card-top"><span class="vs-num">03</span><strong>盘中极端风险安全灯 &amp; 10 只 ETF 透视</strong></div>' +
         '<div class="vs-mockup" aria-hidden="true">' +
           '<div class="vsm-lamp-bar"><span class="vsm-dot-ok"></span><b>盘面平稳 · 避险仓稳健护盘</b></div>' +
           '<div class="vsm-etf-pills"><span class="is-held">十年国债 +0.2%</span><span>黄金 +0.6%</span><span>纳指 +0.4%</span></div>' +
         '</div>' +
-        '<p>周一至周四突发大跌时绿/黄/红三色安全灯第一时间亮起，同屏看清 9 只核心 ETF 涨跌与护盘状态。</p>' +
+        '<p>周一至周四突发大跌时绿/黄/红三色安全灯第一时间亮起，同屏看清 10 只核心 ETF 涨跌与护盘状态。</p>' +
       '</article>' +
       '<article class="vs-card">' +
         '<div class="vs-card-top"><span class="vs-num">04</span><strong>零延迟调仓底牌 &amp; 先卖后买精确算股</strong></div>' +
@@ -4255,7 +4255,7 @@ function buildStrategyPipelineHtml({ isPublic = false } = {}) {
   const title = isPublic
     ? '先看懂原理再加入：鼎盈每周如何自动赚钱与避险'
     : '一图看懂：鼎盈每周如何自动赚钱与避险';
-  const sub = '每周五 14:45 机械扫描 9 只核心 ETF，顺风锁定最强龙头，逆风自动切入避险三宝';
+  const sub = '每周五 14:45 机械扫描 10 只核心 ETF，顺风锁定最强龙头，逆风自动切入避险三宝';
   const chip = isPublic ? '免费公开原理图' : '全自动纪律引擎';
 
   return '<div class="dy-pipe-header">' +
@@ -4269,7 +4269,7 @@ function buildStrategyPipelineHtml({ isPublic = false } = {}) {
       '<div class="dy-node dy-node-trigger">' +
         '<div class="dy-node-kicker">STEP 01 · 定时扫描</div>' +
         '<div class="dy-node-main">每周五 14:45</div>' +
-        '<div class="dy-node-desc">按收盘趋势与风控指标扫描 9 只核心 ETF</div>' +
+        '<div class="dy-node-desc">按收盘趋势与风控指标扫描 10 只核心 ETF</div>' +
         '<div class="dy-mini-tags">' +
           '<span class="is-atk">6 进攻龙头</span>' +
           '<span class="is-def">3 避险护盾</span>' +
@@ -4282,7 +4282,7 @@ function buildStrategyPipelineHtml({ isPublic = false } = {}) {
             '<strong>顺风 · 趋势走强</strong>' +
             '<span class="dy-branch-tag">进攻模式</span>' +
           '</div>' +
-          '<div class="dy-branch-body">锁定「进攻 6 虎」动量最强龙头，顺势吃足主升浪</div>' +
+          '<div class="dy-branch-body">锁定「进攻 7 虎」动量最强龙头，顺势吃足主升浪</div>' +
           '<div class="dy-fuse-pill">' +
             '<i class="fa-solid fa-bolt" aria-hidden="true"></i>' +
             '<span><strong>高溢价熔断：</strong>纳指溢价超 5% 自动绕行，绝不追高接盘</span>' +
@@ -4946,7 +4946,7 @@ function applyPhase58PlainCopyAndDualLayout() {
     // 1A. Radar card heading & hint
     const radarStrong = intelHost.querySelector('.intel-radar-card .intel-radar-head strong');
     if (radarStrong && radarStrong.textContent.includes('消息热度')) {
-      radarStrong.innerHTML = '<i class="fa-solid fa-wave-square" aria-hidden="true"></i> 9 只核心 ETF 今日热度';
+      radarStrong.innerHTML = '<i class="fa-solid fa-wave-square" aria-hidden="true"></i> 10 只核心 ETF 今日热度';
     }
     const radarHint = intelHost.querySelector('.intel-radar-card .intel-radar-meta > span');
     if (radarHint && radarHint.textContent.includes('电报')) {
@@ -4975,7 +4975,7 @@ function applyPhase58PlainCopyAndDualLayout() {
     if (foot && foot.textContent.includes('强相关的宏观大事')) {
       foot.innerHTML =
         '<i class="fa-solid fa-circle-info" aria-hidden="true"></i> ' +
-        '只挑影响这 9 只 ETF 的大事帮您看懂涨跌；真正换仓统一在周五 14:45 执行，盘中不用情绪化操作。';
+        '只挑影响这 10 只 ETF 的大事帮您看懂涨跌；真正换仓统一在周五 14:45 执行，盘中不用情绪化操作。';
     }
     const emptyNote = intelHost.querySelector('.intel-timeline .news-empty-note');
     if (emptyNote && emptyNote.textContent.includes('静默状态')) {
@@ -5121,7 +5121,7 @@ function applyPhase59VisualOverTextWave3() {
     const items = tldr.querySelectorAll('.mst-item');
     const visuals = [
       '<div class="mst-vis-week" aria-hidden="true"><i>一</i><i>二</i><i>三</i><i>四</i><i class="is-gold">★五</i></div>',
-      '<div class="mst-vis-split" aria-hidden="true"><span class="is-atk">↗ 进攻6虎</span><em>⇄</em><span class="is-def">🛡️ 避险3宝</span></div>',
+      '<div class="mst-vis-split" aria-hidden="true"><span class="is-atk">↗ 进攻7虎</span><em>⇄</em><span class="is-def">🛡️ 避险3宝</span></div>',
       '<div class="mst-vis-flow" aria-hidden="true"><span>鼎盈算股</span><em>➔</em><span class="is-safe">🔒 自己券商下单</span></div>'
     ];
     items.forEach((el, idx) => {

@@ -9239,3 +9239,36 @@ body {
     line-height: 1.45 !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-08.8 (PHASE 83): 10-ETF SYMMETRIC GRIDS + ZERO-ORPHAN MOBILE & CHART SCROLL GUARD
+   ========================================================================== */
+
+/* 1. Symmetric 5x2 desktop & 2x5 mobile layout for 10-ETF Intraday Risk Grid (eliminates 9+1 orphan) */
+.irg-etf-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .irg-etf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px;
+  }
+}
+
+/* 2. Eliminate lone 7th orphan card in Attack-7 intel heat strip on narrow phones */
+@media (max-width: 520px) {
+  .intel-heat-strip.is-zone-7 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .intel-heat-strip.is-zone-7 > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 3. Guarantee smooth horizontal scroll on wide SVG charts without breaking mobile viewport */
+.chart-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}

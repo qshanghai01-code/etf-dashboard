@@ -93,6 +93,7 @@ const INTRADAY_CORE_WATCHLIST = Object.freeze([
   { code: '510880', shortName: '红利', group: 'equity' },
   { code: '513100', shortName: '纳指', group: 'equity' },
   { code: '513180', shortName: '恒生科技', group: 'equity' },
+  { code: '159981', shortName: '能源化工', group: 'equity' },
   { code: '518880', shortName: '黄金', group: 'defense' },
   { code: '159985', shortName: '豆粕', group: 'defense' },
   { code: '511260', shortName: '十年国债', group: 'defense' }

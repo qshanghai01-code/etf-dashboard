@@ -50,48 +50,89 @@ function eventListHtml(events, deleteHandler) {
 
 function computeLiveBreadthSnapshot() {
   const coreCodes = ['510300', '159915', '588000', '510880', '518880', '513100', '513180', '159981'];
-  const rows = Array.isArray(window.DATA?.latest_etfs) ? window.DATA.latest_etfs : [];
-  const byCode = Object.fromEntries(rows.map(r => [String(r.code || ''), r]));
+  const barsMap = (typeof latestMarketBars === 'object' && latestMarketBars) ? latestMarketBars : {};
+  const spotsMap = (typeof liveSpotPrices === 'object' && liveSpotPrices) ? liveSpotPrices : {};
+  const namesMap = (typeof ETF_NAMES === 'object' && ETF_NAMES) ? ETF_NAMES : {};
+  const legacyRows = Array.isArray(window.DATA?.latest_etfs) ? window.DATA.latest_etfs : [];
+  const legacyByCode = Object.fromEntries(legacyRows.map(r => [String(r.code || ''), r]));
+
   let eligible = 0;
   let total = 0;
   const cells = [];
 
   for (const code of coreCodes) {
-    const row = byCode[code];
-    if (!row) continue;
+    let px = NaN, ma = NaN, ret20 = 0, ret10 = 0, vol20 = 20, downVol = 20, er20 = 0, dd20 = 0;
+    let displayName = String(namesMap[code] || code).replace(/ETF$/i, '');
+    const rawBars = Array.isArray(barsMap[code]) ? barsMap[code] : [];
+
+    if (rawBars.length >= 30) {
+      const closes = rawBars.map(b => Number(b?.close)).filter(v => Number.isFinite(v) && v > 0);
+      if (closes.length >= 30) {
+        const spot = Number(spotsMap[code]);
+        if (Number.isFinite(spot) && spot > 0) closes[closes.length - 1] = spot;
+        const n = closes.length;
+        px = closes[n - 1];
+        const maSlice = closes.slice(-30);
+        ma = maSlice.reduce((a, b) => a + b, 0) / maSlice.length;
+        ret20 = ((px / closes[n - 21]) - 1) * 100;
+        ret10 = ((px / closes[n - 11]) - 1) * 100;
+
+        const rets = [];
+        let pathSum = 0;
+        let peak20 = closes[n - 20];
+        for (let i = n - 20; i < n; i++) {
+          const prev = closes[i - 1];
+          const cur = closes[i];
+          if (cur > peak20) peak20 = cur;
+          pathSum += Math.abs(cur - prev);
+          if (prev > 0) rets.push((cur - prev) / prev);
+        }
+        const meanR = rets.length ? rets.reduce((a, b) => a + b, 0) / rets.length : 0;
+        const varR = rets.length ? rets.reduce((a, r) => a + (r - meanR) ** 2, 0) / rets.length : 0;
+        const downVar = rets.length ? rets.reduce((a, r) => a + (r < 0 ? r * r : 0), 0) / rets.length : 0;
+        vol20 = Math.sqrt(varR) * Math.sqrt(252) * 100;
+        downVol = Math.sqrt(downVar) * Math.sqrt(252) * 100;
+        er20 = pathSum > 0 ? Math.abs(px - closes[n - 21]) / pathSum : 0;
+        dd20 = peak20 > 0 ? ((px / peak20) - 1) * 100 : 0;
+      }
+    } else if (legacyByCode[code]) {
+      const row = legacyByCode[code];
+      displayName = String(row.name || displayName).replace(/ETF$/i, '');
+      px = Number(row.price);
+      ma = Number(row.ma30_px);
+      ret20 = Number(row.ret20) || 0;
+      ret10 = Number(row.ret10) || 0;
+      vol20 = Number(row.vol20) || 20;
+      downVol = Number.isFinite(Number(row.downVol20)) ? Number(row.downVol20) : vol20;
+      er20 = Math.max(Number(row.er20) || 0, 0);
+      dd20 = Number.isFinite(Number(row.dd20)) ? Number(row.dd20) : 0;
+    }
+
+    if (!Number.isFinite(px) || !Number.isFinite(ma) || ma <= 0) continue;
     total += 1;
-    const px = Number(row.price);
-    const ma = Number(row.ma30_px);
-    const ret20 = Number(row.ret20) || 0;
-    const ret10 = Number(row.ret10) || 0;
-    const vol20 = Number(row.vol20) || 20;
-    const downVol = Number.isFinite(Number(row.downVol20)) ? Number(row.downVol20) : vol20;
-    const er20 = Math.max(Number(row.er20) || 0, 0);
-    const dd20 = Number.isFinite(Number(row.dd20)) ? Number(row.dd20) : 0;
     const rawMom = (ret10 + ret20) / 2;
-    const ok = Number.isFinite(px) && Number.isFinite(ma) && ma > 0 &&
-      px >= ma && ((px / ma - 1) * 100) <= 13 &&
+    const ok = px >= ma && ((px / ma - 1) * 100) <= 13 &&
       dd20 >= -6 && downVol <= 28 && rawMom > 0 && ret20 > 0;
     const asymRisk = Math.max(0.6 * downVol + 0.4 * vol20, 8);
     const score = (rawMom / asymRisk) * (0.5 + er20);
     if (ok) eligible += 1;
-    // Map ret20 (-8%..+12%) to visual equalizer bar height (5px..18px)
     const barPx = Math.round(Math.max(5, Math.min(18, 8 + ret20 * 0.85)));
-    cells.push({ code, name: String(row.name || code).replace(/ETF$/i, ''), ok, ret20, score, barPx });
+    cells.push({ code, name: displayName, ok, ret20, score, barPx });
   }
 
   const ranked = cells.filter(c => c.ok).sort((a, b) => b.score - a.score);
   const topLeader = ranked[0] || null;
 
   if (total < 3) {
+    const isVip = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
     return {
       ready: false,
       gear: 'balanced',
-      badge: 'AI 感知同步中',
+      badge: isVip ? 'AI 感知同步中' : 'VIP 解锁实时雷达',
       topLeader: null,
       eligible: 0,
       total: 8,
-      cells: coreCodes.map(code => ({ code, name: code, ok: false, ret20: 0, score: 0, barPx: 6 }))
+      cells: coreCodes.map(code => ({ code, name: String(namesMap[code] || code).replace(/ETF$/i, ''), ok: false, ret20: 0, score: 0, barPx: 6 }))
     };
   }
   if (eligible >= 4) {
@@ -102,7 +143,6 @@ function computeLiveBreadthSnapshot() {
   }
   return { ready: true, gear: 'defense', badge: '弱市防守 · 避险护盾', topLeader: null, eligible: 0, total, cells };
 }
-
 
 function buildHeroSparklineSvg(summary, bestKey) {
   try {
@@ -985,6 +1025,7 @@ async function fetchMarketDataV2(silent = false) {
     setStatus(`<strong>${statusHead}</strong> · ${escapeHtml(liveSpotStamp)}（北京时间）<br>${escapeHtml([...sources].join(' / '))}${usedServerFeed ? '（云端聚合加速）' : ''} · ${autoNote} · 所需 ${activeCodes.length}/${activeCodes.length} 只齐全。${modeHint}`, 'ok');
     renderMyLiveDashboard();
     renderPublicLiveOverview();
+    if (typeof renderOverviewAdaptiveRegimeBar === 'function') renderOverviewAdaptiveRegimeBar();
     if (typeof renderLedgerTradeAssist === 'function') {
       renderLedgerTradeAssist('my', false);
       renderLedgerTradeAssist('pub', false);
