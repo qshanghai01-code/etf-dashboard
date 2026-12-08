@@ -4826,3 +4826,98 @@ if (typeof renderPersonalLedgerV2 === 'function') {
 if (typeof window !== 'undefined') {
   setTimeout(applyPhase57LayoutFixes, 700);
 }
+
+// =========================================================================
+// PHASE58_PLAIN_COPY_AND_DUAL_LAYOUT_V1: Dual-End Plain-Language Copy Simplification (Zero Jargon, 1-Second Clarity)
+// =========================================================================
+function applyPhase58PlainCopyAndDualLayout() {
+  // 1. Market Intel (#tab-news): Simplify technical headers & labels for everyday investors
+  const intelHost = byId('marketIntelHost');
+  if (intelHost) {
+    // 1A. Radar card heading & hint
+    const radarStrong = intelHost.querySelector('.intel-radar-card .intel-radar-head strong');
+    if (radarStrong && radarStrong.textContent.includes('消息热度')) {
+      radarStrong.innerHTML = '<i class="fa-solid fa-wave-square" aria-hidden="true"></i> 9 只核心 ETF 今日热度';
+    }
+    const radarHint = intelHost.querySelector('.intel-radar-card .intel-radar-meta > span');
+    if (radarHint && radarHint.textContent.includes('电报')) {
+      radarHint.textContent = '点任意一只，只看相关消息';
+    }
+
+    // 1B. Timeline heading (friendly desktop + ultra-crisp mobile)
+    const deskTitle = intelHost.querySelector('.intel-timeline-card .imth-desk');
+    if (deskTitle) {
+      const m = (deskTitle.textContent || '').match(/(\d+)/);
+      const cnt = m ? m[1] : String(intelHost.querySelectorAll('.intel-row').length);
+      deskTitle.textContent = ' 今日大事解读（共 ' + cnt + ' 条 · 点开看对 ETF 影响）';
+    }
+    const mobTitle = intelHost.querySelector('.intel-timeline-card .imth-mob');
+    if (mobTitle) {
+      const m = (mobTitle.textContent || '').match(/(\d+)/);
+      const cnt = m ? m[1] : String(intelHost.querySelectorAll('.intel-row').length);
+      mobTitle.textContent = ' 今日大事 · ' + cnt + ' 条';
+    }
+
+    // 1C. Causal chain label ("传导链" -> "影响逻辑") & concise plain footer
+    intelHost.querySelectorAll('.intel-causal-row.is-chain span').forEach(el => {
+      if ((el.textContent || '').trim() === '传导链') el.textContent = '影响逻辑';
+    });
+    const foot = intelHost.querySelector('.intel-timeline-card .news-intel-foot');
+    if (foot && foot.textContent.includes('强相关的宏观大事')) {
+      foot.innerHTML =
+        '<i class="fa-solid fa-circle-info" aria-hidden="true"></i> ' +
+        '只挑影响这 9 只 ETF 的大事帮您看懂涨跌；真正换仓统一在周五 14:45 执行，盘中不用情绪化操作。';
+    }
+    const emptyNote = intelHost.querySelector('.intel-timeline .news-empty-note');
+    if (emptyNote && emptyNote.textContent.includes('静默状态')) {
+      emptyNote.textContent = '这只 ETF 今天风平浪静，暂无突发大事（点上方「查看全部」看其他标的）。';
+    }
+  }
+
+  // 2. Auto Cockpit (#tab-calc): Friendlier drawer button label ("导出与管理" -> "账单与设置")
+  const toolsBtn = byId('btnToggleCockpitTools');
+  if (toolsBtn) {
+    const isOpen = toolsBtn.getAttribute('aria-expanded') === 'true';
+    toolsBtn.innerHTML = isOpen
+      ? '<i class="fa-solid fa-sliders" aria-hidden="true"></i> 收起设置 ▴'
+      : '<i class="fa-solid fa-sliders" aria-hidden="true"></i> 账单与设置 ▾';
+  }
+
+  // 3. Overview Briefing Strip: Shorter, cleaner CTA button text
+  const obsBtn = document.querySelector('#overviewBriefingStrip .obs-enter-btn');
+  if (obsBtn && obsBtn.textContent.includes('进入盘面情报')) {
+    obsBtn.innerHTML = '<span class="obs-btn-desk">查看今日情报 →</span><span class="obs-btn-mob">查看 →</span>';
+  }
+}
+window.applyPhase58PlainCopyAndDualLayout = applyPhase58PlainCopyAndDualLayout;
+
+if (typeof renderMarketNewsIntelData === 'function') {
+  const _prevP58News = renderMarketNewsIntelData;
+  renderMarketNewsIntelData = function phase58RenderMarketNews() {
+    const r = _prevP58News.apply(this, arguments);
+    applyPhase58PlainCopyAndDualLayout();
+    return r;
+  };
+  window.renderMarketNewsIntelData = renderMarketNewsIntelData;
+}
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _prevP58Ledger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase58RenderLedger() {
+    const r = _prevP58Ledger.apply(this, arguments);
+    applyPhase58PlainCopyAndDualLayout();
+    return r;
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+if (typeof toggleCockpitExtraTools === 'function') {
+  const _prevP58Tools = toggleCockpitExtraTools;
+  toggleCockpitExtraTools = function phase58ToggleTools() {
+    const r = _prevP58Tools.apply(this, arguments);
+    applyPhase58PlainCopyAndDualLayout();
+    return r;
+  };
+  window.toggleCockpitExtraTools = toggleCockpitExtraTools;
+}
+if (typeof window !== 'undefined') {
+  setTimeout(applyPhase58PlainCopyAndDualLayout, 750);
+}

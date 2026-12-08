@@ -7336,3 +7336,190 @@ body {
     height: auto;
   }
 }
+
+/* ==========================================================================
+   PHASE 58: DUAL-END COPY CLARITY & LAYOUT ELEVATION (DESKTOP + MOBILE)
+   ========================================================================== */
+
+/* 1. Shared Responsive Button Labels */
+.obs-btn-mob {
+  display: none;
+}
+
+/* 2. Desktop Layout Elevation (> 768px): Apple + TradingView Polish */
+@media (min-width: 769px) {
+  /* Subtle glass elevation & top hairline specular highlight on cards */
+  .card {
+    border-color: rgba(148, 163, 184, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 26px rgba(2, 6, 23, 0.28);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  /* Show sleek single-line "Today Action" banner on Desktop Auto Cockpit too! */
+  #myPersonalLedger > #mobileActionGuideStrip:not(.is-onboarding-hidden) {
+    order: 1 !important;
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.09);
+    border: 1px solid rgba(52, 211, 153, 0.24);
+  }
+  #mobileActionGuideStrip.is-rebal {
+    background: rgba(245, 158, 11, 0.12) !important;
+    border-color: rgba(251, 191, 36, 0.34) !important;
+  }
+  #mobileActionGuideStrip.is-warn {
+    background: rgba(239, 68, 68, 0.12) !important;
+    border-color: rgba(248, 113, 113, 0.36) !important;
+  }
+  #mobileActionGuideStrip .mags-ico {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    font-size: 13px;
+  }
+  #mobileActionGuideStrip.is-rebal .mags-ico {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+  }
+  #mobileActionGuideStrip.is-warn .mags-ico {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fecaca;
+  }
+  #mobileActionGuideStrip .mags-copy {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  #mobileActionGuideStrip .mags-copy strong {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  #mobileActionGuideStrip .mags-copy span {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Show 3-Column Bento "10-Second Strategy TL;DR" on Desktop Strategy Tab too! */
+  #mobileStrategyTldrCard {
+    display: block !important;
+    margin-bottom: 14px !important;
+    padding: 16px 18px !important;
+    border: 1px solid rgba(56, 189, 248, 0.26) !important;
+    background: linear-gradient(155deg, rgba(17, 30, 56, 0.94), rgba(10, 17, 32, 0.98)) !important;
+  }
+  #mobileStrategyTldrCard .mst-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  #mobileStrategyTldrCard .mst-head strong {
+    font-size: 15px;
+    font-weight: 800;
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #mobileStrategyTldrCard .mst-head strong i {
+    color: #fbbf24;
+  }
+  #mobileStrategyTldrCard .mst-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #mobileStrategyTldrCard .mst-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: rgba(8, 14, 27, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  #mobileStrategyTldrCard .mst-item b {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 850;
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+  }
+  #mobileStrategyTldrCard .mst-item strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #f8fafc;
+    margin-bottom: 3px;
+  }
+  #mobileStrategyTldrCard .mst-item span {
+    display: block;
+    font-size: 12px;
+    color: #aebfd8;
+    line-height: 1.55;
+  }
+
+  /* Desktop Market Intel: Crisp hover polish & spotlight on Holding Check column */
+  #marketIntelHost .intel-brief-col.is-holding {
+    background: linear-gradient(155deg, rgba(16, 30, 54, 0.88), rgba(8, 14, 27, 0.82));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  #marketIntelHost .intel-row:hover {
+    border-color: rgba(56, 189, 248, 0.34);
+    background: rgba(15, 24, 44, 0.9);
+  }
+}
+
+/* 3. Mobile Layout Elevation (<= 768px) */
+@media (max-width: 768px) {
+  .obs-btn-desk {
+    display: none !important;
+  }
+  .obs-btn-mob {
+    display: inline !important;
+  }
+
+  /* Consistent vertical rhythm between cards on mobile */
+  .tab-panel > .card,
+  .tab-panel > section {
+    margin-bottom: 11px !important;
+  }
+
+  /* Subtle right-edge fade mask on horizontal scrollable 9-ETF rail so users know it scrolls */
+  #marketIntelHost .intel-heat-zones {
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+    padding-right: 18px !important;
+  }
+
+  /* Crisper iOS segmented control feel for 3-pill Intel switcher */
+  .intel-mobile-brief-nav {
+    background: rgba(8, 14, 27, 0.82) !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+  .intel-mobile-brief-nav .imbn-pill.is-active {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.24), rgba(37, 99, 235, 0.2)) !important;
+    box-shadow: 0 2px 8px rgba(2, 6, 23, 0.3), inset 0 0 0 1px rgba(56, 189, 248, 0.42) !important;
+  }
+
+  /* Cleaner right-edge peek on Overview VIP Showcase horizontal carousel */
+  #overviewVipShowcaseCard .vs-card {
+    flex: 0 0 84% !important;
+  }
+}
