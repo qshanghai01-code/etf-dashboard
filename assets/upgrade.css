@@ -8665,3 +8665,23 @@ body {
   border-radius: 999px;
   background: linear-gradient(90deg, #38bdf8, #34d399);
 }
+
+/* ==========================================================================
+   PHASE 70: RESTORE OVERVIEW HERO, BRAND PILLS & COMPACT TRUST STRIP
+   ========================================================================== */
+
+.brand-row {
+  display: flex !important;
+}
+.overview-next p {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  overflow: visible !important;
+  max-width: none !important;
+}
+.overview-next-steps {
+  display: flex !important;
+}
+#overviewTrustRail {
+  display: grid !important;
+}

@@ -2378,9 +2378,36 @@ function buildRebasedRefSlice(ref, sliceId) {
   const v4v = rebase(ref.v4v);
   const v4m = rebase(ref.v4m);
   const hs300 = rebase(ref.hs300);
+  const deriveSliceYearly = (ds, map) => {
+    if (window.DingyingBacktest?.deriveYearly) {
+      return window.DingyingBacktest.deriveYearly(ds, map);
+    }
+    const groups = new Map();
+    ds.forEach((d, idx) => groups.set(String(d).slice(0, 4), idx));
+    let base = 0;
+    return [...groups].map(([yr, end]) => {
+      const row = { yr };
+      for (const k of ['v4', 'v4m', 'v4v', 'hs300']) {
+        const arr = map[k];
+        row[k] = (Array.isArray(arr) && Number(arr[base]) > 0)
+          ? Math.round((Number(arr[end]) / Number(arr[base]) - 1) * 10000) / 100
+          : 0;
+      }
+      base = end;
+      return row;
+    });
+  };
   const slicedRef = sliceId === 'all'
     ? ref
-    : { ...ref, dates: slicedDates, v4, v4v, v4m, hs300, yearly: undefined };
+    : {
+        ...ref,
+        dates: slicedDates,
+        v4,
+        v4v,
+        v4m,
+        hs300,
+        yearly: deriveSliceYearly(slicedDates, { v4, v4m, v4v, hs300 })
+      };
   return {
     slicedRef,
     startDate: slicedDates[0] || '',
