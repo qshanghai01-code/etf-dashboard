@@ -103,6 +103,71 @@ function computeLiveBreadthSnapshot() {
   return { ready: true, gear: 'defense', badge: '弱市防守 · 避险护盾', topLeader: null, eligible: 0, total, cells };
 }
 
+
+function buildHeroSparklineSvg(summary, bestKey) {
+  let leadPts = [];
+  let hsPts = [];
+  const fullRef = typeof decodedVipPayload === 'object' ? decodedVipPayload?.backtest_ref : null;
+  const rawLead = fullRef?.[bestKey] || fullRef?.series?.[bestKey];
+  const rawHs = fullRef?.hs300 || fullRef?.series?.hs300;
+  if (Array.isArray(rawLead) && rawLead.length >= 10) {
+    const step = Math.max(1, Math.floor(rawLead.length / 44));
+    for (let i = 0; i < rawLead.length; i += step) {
+      leadPts.push(Number(rawLead[i]) || 100000);
+      hsPts.push(Array.isArray(rawHs) && rawHs[i] ? Number(rawHs[i]) : 100000);
+    }
+    if ((rawLead.length - 1) % step !== 0) {
+      leadPts.push(Number(rawLead[rawLead.length - 1]) || 100000);
+      hsPts.push(Array.isArray(rawHs) ? Number(rawHs[rawHs.length - 1]) : 100000);
+    }
+  } else if (Array.isArray(summary?.yearly) && summary.yearly.length >= 2) {
+    let lv = 100, hv = 100;
+    leadPts.push(lv);
+    hsPts.push(hv);
+    for (const r of summary.yearly) {
+      const lr = Number(r[bestKey] ?? r.v4a ?? r.v4) || 0;
+      const hr = Number(r.hs300) || 0;
+      lv *= (1 + lr / 100);
+      hv *= (1 + hr / 100);
+      leadPts.push(lv);
+      hsPts.push(hv);
+    }
+  }
+  if (leadPts.length < 2) return '';
+  const all = [...leadPts, ...hsPts];
+  const minV = Math.min(...all) * 0.94;
+  const maxV = Math.max(...all) * 1.03;
+  const span = Math.max(maxV - minV, 1);
+  const W = 210, H = 40, padY = 4;
+  const toXY = (arr) => arr.map((v, idx) => {
+    const x = (idx / Math.max(arr.length - 1, 1)) * W;
+    const y = H - padY - ((v - minV) / span) * (H - padY * 2);
+    return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+  });
+  const lxy = toXY(leadPts);
+  const hxy = toXY(hsPts);
+  const lLine = lxy.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ' ' + p[1]).join(' ');
+  const lArea = lLine + ` L ${W} ${H} L 0 ${H} Z`;
+  const hLine = hxy.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ' ' + p[1]).join(' ');
+  const endP = lxy[lxy.length - 1];
+  return `<div class="hero-spark-wrap" aria-hidden="true">
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="hero-spark-svg">
+      <defs>
+        <linearGradient id="heroSparkGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+          <stop offset="65%" stop-color="#34d399" stop-opacity="0.10"/>
+          <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="${hLine}" fill="none" stroke="rgba(148,163,184,0.38)" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+      <path d="${lArea}" fill="url(#heroSparkGrad)"/>
+      <path d="${lLine}" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${endP[0]}" cy="${endP[1]}" r="2.8" fill="#fbbf24"/>
+      <circle cx="${endP[0]}" cy="${endP[1]}" r="5.5" fill="rgba(251,191,36,0.28)"/>
+    </svg>
+  </div>`;
+}
+
 function renderOverviewAdaptiveRegimeBar() {
   const host = byId('overviewAutoMatrix')?.closest('.overview-hero-bento');
   if (!host) return;
@@ -115,6 +180,8 @@ function renderOverviewAdaptiveRegimeBar() {
     host.insertAdjacentElement('afterend', bar);
   }
   const snap = computeLiveBreadthSnapshot();
+  const ovTab = byId('tab-overview');
+  if (ovTab && ovTab.getAttribute('data-regime-gear') !== snap.gear) ovTab.setAttribute('data-regime-gear', snap.gear);
   const shortMap = {
     '510300': '300',
     '159915': '创',
@@ -272,9 +339,10 @@ function renderOverviewAutoMatrix() {
       <strong class="telemetry-v">${escapeHtml(nextAuto.date)}</strong>
       <small class="telemetry-s">${escapeHtml(nextAuto.weekdayLabel)} 15:15 自动换仓 · ${escapeHtml(nextAuto.countdownText || '自动执行')}</small>
     </article>
-    <article class="telemetry-tile">
+    <article class="telemetry-tile is-hero-spark">
       <span class="telemetry-k"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> 近 6 年历史表现</span>
       <strong class="telemetry-v ${bestVar ? directionClass(bestVar.totalReturnPct) : ''}">${escapeHtml(bestReturnText)}</strong>
+      ${buildHeroSparklineSvg(summary, bestKey)}
       <small class="telemetry-s">${escapeHtml(bestMultipleSub)}</small>
     </article>
     <article class="telemetry-tile">

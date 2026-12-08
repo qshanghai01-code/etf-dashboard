@@ -8815,3 +8815,138 @@ body {
     display: none;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-08.3: DATA-AS-HERO-ART, DYNAMIC AMBIENT GLOW & APPLE PRO CRAFT
+   ========================================================================== */
+
+/* 1. Dynamic Ambient Silk Glow on Overview (zero fixed attachment, 120fps safe) */
+#tab-overview {
+  position: relative;
+  isolation: isolate;
+}
+#tab-overview::before {
+  content: '';
+  position: absolute;
+  top: -28px;
+  left: -16px;
+  right: -16px;
+  height: 300px;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: 28px;
+  background:
+    radial-gradient(60% 90% at 22% 15%, rgba(245, 158, 11, 0.13) 0%, rgba(245, 158, 11, 0) 70%),
+    radial-gradient(50% 80% at 82% 20%, rgba(56, 189, 248, 0.10) 0%, rgba(56, 189, 248, 0) 70%);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#tab-overview[data-regime-gear="bull"]::before {
+  background:
+    radial-gradient(60% 90% at 22% 15%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 70%),
+    radial-gradient(50% 80% at 82% 20%, rgba(245, 158, 11, 0.11) 0%, rgba(245, 158, 11, 0) 70%);
+}
+#tab-overview[data-regime-gear="defense"]::before {
+  background:
+    radial-gradient(60% 90% at 22% 15%, rgba(56, 189, 248, 0.15) 0%, rgba(56, 189, 248, 0) 70%),
+    radial-gradient(50% 80% at 82% 20%, rgba(99, 102, 241, 0.11) 0%, rgba(99, 102, 241, 0) 70%);
+}
+
+/* 2. Hero Real 6-Year Glowing Area Sparkline */
+.telemetry-tile.is-hero-spark {
+  overflow: hidden;
+}
+.hero-spark-wrap {
+  width: 100%;
+  height: 38px;
+  margin: 2px 0 3px;
+}
+.hero-spark-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* 3. Wealth Simulator Visual Compounding Ratio Bar */
+.sim-ratio-bar {
+  margin: 14px 0 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(10, 15, 28, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.srb-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.srb-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+.srb-meta strong {
+  color: #f8fafc;
+  font-weight: 600;
+}
+.srb-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  overflow: hidden;
+}
+.srb-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.srb-fill.is-champion {
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 55%, #34d399 100%);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.32);
+}
+.srb-fill.is-bench {
+  background: linear-gradient(90deg, #475569 0%, #64748b 100%);
+}
+
+/* 4. Luminous 8-Bar AI Momentum Spectrum Equalizer */
+.regime-cell.is-on {
+  background: linear-gradient(180deg, #34d399 0%, #0ea5e9 100%);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.35);
+}
+.regime-cell.is-top {
+  background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+}
+
+/* 5. Apple-Grade Native 700 Typography & Tactile Spring Feedback */
+.brand-copy h1,
+.telemetry-v,
+.proof-tile-v,
+.sim-result-val,
+.kpi-val {
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.btn,
+.sim-seg-btn,
+.chip-btn,
+.tab-btn {
+  transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn:active,
+.sim-seg-btn:active,
+.chip-btn:active {
+  transform: scale(0.985);
+}

@@ -1183,6 +1183,7 @@ function renderOverviewWealthSimulator(opts = {}) {
           <button type="button" class="btn btn-gold btn-sm sim-cta-btn" id="simCtaBtn" onclick="applyOverviewSimToAction()"></button>
         </article>
       </div>
+      <div id="simRatioBar" class="sim-ratio-bar" aria-label="复利资产规模直观比例对比"></div>
       <div class="wealth-sim-foot">提示：以上为历史数据真实口径模拟测算，与公开示范实盘账本严格分账；历史表现不代表未来收益保证，投资决策以个人风险承受能力为准。</div>`;
     host.dataset.simSkeleton = '1';
   }
@@ -1226,6 +1227,23 @@ function renderOverviewWealthSimulator(opts = {}) {
   if (deltaMeta) deltaMeta.innerHTML = `<span>${ddSaved !== null ? `熊市最大回撤比大盘少扛 <b>${ddSaved.toFixed(1)} 个百分点</b>` : '攻守兼备，让本金少坐过山车'}</span>`;
   const ctaBtn = byId('simCtaBtn');
   if (ctaBtn) ctaBtn.textContent = ctaText;
+
+  const ratioBar = byId('simRatioBar');
+  if (ratioBar && hasBench && stratEnd > 0) {
+    const maxEnd = Math.max(stratEnd, benchEnd, 1);
+    const stratW = Math.max(8, Math.min(100, (stratEnd / maxEnd) * 100));
+    const benchW = Math.max(4, Math.min(100, (benchEnd / maxEnd) * 100));
+    const benchMult = benchEnd / cap;
+    ratioBar.innerHTML =
+      '<div class="srb-row">' +
+        '<div class="srb-meta"><strong>' + escapeHtml(variantTitle) + '</strong><span class="up">' + escapeHtml(formatCompactYuan(stratEnd)) + '（' + stratMult.toFixed(2) + ' 倍）</span></div>' +
+        '<div class="srb-track"><div class="srb-fill is-champion" style="width:' + stratW.toFixed(1) + '%"></div></div>' +
+      '</div>' +
+      '<div class="srb-row">' +
+        '<div class="srb-meta"><span>同期沪深 300 指数</span><span class="' + directionClass(bench.totalReturnPct) + '">' + escapeHtml(formatCompactYuan(benchEnd)) + '（' + benchMult.toFixed(2) + ' 倍）</span></div>' +
+        '<div class="srb-track"><div class="srb-fill is-bench" style="width:' + benchW.toFixed(1) + '%"></div></div>' +
+      '</div>';
+  }
 
   if (opts.animateNums) {
     [heroVal, benchVal, deltaVal].forEach(el => {
