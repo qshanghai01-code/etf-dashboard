@@ -8057,3 +8057,170 @@ svg.chart-svg path[stroke="#fbbf24"] {
     font-size: 18px !important;
   }
 }
+
+/* ==========================================================================
+   PHASE 63: UNIFIED TYPOGRAPHY & COHESIVE SURFACE SYSTEM (ZERO FAUX-BOLD, ZERO BORDER CLASH)
+   ========================================================================== */
+
+:root {
+  --dy-surface-unified: linear-gradient(180deg, rgba(17, 24, 39, 0.94) 0%, rgba(12, 18, 31, 0.98) 100%);
+  --dy-border-unified: rgba(148, 163, 184, 0.14);
+  --dy-border-hover: rgba(148, 163, 184, 0.28);
+}
+
+/* 1. Crisp Native Typography Across Windows & macOS (No Faux-Bold 850/900, No Hollow Gradient Text) */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4,
+.card-title,
+.telemetry-v,
+.kpi-val,
+.overview-next h2 {
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+.btn,
+.tab-btn,
+.brand-pill,
+.pill,
+.chip-btn {
+  font-weight: 600 !important;
+}
+
+/* 2. Unified Obsidian Glass Surface & Hairline Border Across Overview (Eliminates 5-Color Patchwork) */
+.overview-hero-bento {
+  align-items: stretch !important;
+  gap: 12px !important;
+}
+
+.overview-next {
+  border-radius: 16px !important;
+  border: 1px solid var(--dy-border-unified) !important;
+  background: var(--dy-surface-unified) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 10px 28px rgba(2, 6, 23, 0.34) !important;
+  padding: 22px 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 14px !important;
+}
+.overview-next h2 {
+  margin: 0 !important;
+  font-size: 24px !important;
+  line-height: 1.32 !important;
+  letter-spacing: -0.2px !important;
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: #f8fafc !important;
+}
+.overview-next p {
+  margin: 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.68 !important;
+  color: #94a3b8 !important;
+}
+.overview-next .btn-primary,
+.overview-next button.btn-primary {
+  background: #2563eb !important;
+  border: 1px solid rgba(96, 165, 250, 0.45) !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32) !important;
+  border-radius: 10px !important;
+  padding: 9px 18px !important;
+  font-size: 13.5px !important;
+}
+.overview-next .btn-primary:hover {
+  background: #1d4ed8 !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.42) !important;
+}
+.overview-next .btn-ghost {
+  background: rgba(30, 41, 59, 0.55) !important;
+  border: 1px solid var(--dy-border-unified) !important;
+  border-radius: 10px !important;
+  padding: 9px 16px !important;
+  font-size: 13.5px !important;
+}
+
+/* 3. Right 2x2 Bento Tiles: 100% Unified Surface, Border & Symmetrical Typography (No Awkward Wrap) */
+.overview-hero-bento .telemetry-grid {
+  gap: 12px !important;
+}
+.overview-hero-bento .telemetry-tile,
+.overview-hero-bento .telemetry-tile:nth-child(1),
+.overview-hero-bento .telemetry-tile:nth-child(2),
+.overview-hero-bento .telemetry-tile:nth-child(3),
+.overview-hero-bento .telemetry-tile:nth-child(4) {
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+  background: var(--dy-surface-unified) !important;
+  border: 1px solid var(--dy-border-unified) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 22px rgba(2, 6, 23, 0.26) !important;
+  justify-content: center !important;
+}
+.overview-hero-bento .telemetry-tile:hover {
+  border-color: var(--dy-border-hover) !important;
+  transform: none !important;
+}
+.overview-hero-bento .telemetry-v {
+  font-size: 24px !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.2px !important;
+  margin: 6px 0 4px !important;
+  color: #f8fafc;
+}
+/* Tile 1 Chinese status text: keep crisp single-line/clean size so it never breaks "今天不 / 用动" */
+.overview-hero-bento .telemetry-tile:nth-child(1) .telemetry-v {
+  font-size: 19px !important;
+  line-height: 1.35 !important;
+}
+/* Tile 3 (+847.23%): Stand out via clean coral-red number weight, NOT a clashing red box border */
+.overview-hero-bento .telemetry-tile:nth-child(3) .telemetry-v {
+  font-size: 26px !important;
+  color: #f87171 !important;
+}
+
+/* 4. Overview Briefing Strip & 6Y Wealth Simulator: Match Exact Same Unified Surface & Border */
+#overviewBriefingStrip.overview-briefing-strip {
+  border-radius: 14px !important;
+  border: 1px solid var(--dy-border-unified) !important;
+  border-left: 1px solid var(--dy-border-unified) !important;
+  background: var(--dy-surface-unified) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 18px rgba(2, 6, 23, 0.22) !important;
+  padding: 11px 16px !important;
+}
+#overviewWealthSimCard {
+  border-radius: 16px !important;
+  border: 1px solid var(--dy-border-unified) !important;
+  background: var(--dy-surface-unified) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 26px rgba(2, 6, 23, 0.28) !important;
+}
+#overviewWealthSimCard .sim-seg-btn.active,
+#overviewWealthSimCard .chip-btn.is-selected {
+  background: rgba(37, 99, 235, 0.26) !important;
+  border-color: rgba(96, 165, 250, 0.55) !important;
+  color: #f8fafc !important;
+  box-shadow: none !important;
+}
+
+/* 5. Mobile Consistency (<= 768px) */
+@media (max-width: 768px) {
+  .overview-next {
+    padding: 16px 15px !important;
+    gap: 10px !important;
+  }
+  .overview-next h2 {
+    font-size: 19px !important;
+  }
+  .overview-hero-bento .telemetry-tile:nth-child(1) .telemetry-v {
+    font-size: 15.5px !important;
+  }
+  .overview-hero-bento .telemetry-tile:nth-child(3) .telemetry-v {
+    font-size: 20px !important;
+  }
+  .overview-hero-bento .telemetry-v {
+    font-size: 17px !important;
+  }
+}
