@@ -7708,3 +7708,157 @@ body {
     padding: 3px 2px;
   }
 }
+
+/* ==========================================================================
+   PHASE 60: IPHONE 5-COL SINGLE-ROW DOCK FIX + NEON FINTECH VISUAL MODEL
+   ========================================================================== */
+
+@keyframes dyNeonPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25), 0 0 8px rgba(52, 211, 153, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12), 0 0 14px rgba(52, 211, 153, 0.7);
+  }
+}
+
+/* 1. Neon FinTech Visual Model (Desktop + Mobile — Restrained Obsidian + Luminous Rim) */
+:root {
+  --neon-cyan: #38bdf8;
+  --neon-emerald: #34d399;
+  --neon-rose: #f87171;
+  --neon-gold: #fbbf24;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 340px at 50% -120px, rgba(56, 189, 248, 0.11), transparent 72%),
+    radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.05), transparent 36%);
+}
+
+/* Luminous Neon Equity Curve & Chart Polish */
+svg.chart-svg path[stroke="#3b82f6"],
+svg.chart-svg path[stroke="#38bdf8"],
+svg.chart-svg path[stroke="#60a5fa"] {
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.48));
+}
+svg.chart-svg path[stroke="#f59e0b"],
+svg.chart-svg path[stroke="#fbbf24"] {
+  filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.35));
+}
+
+/* Neon Live Sync Dot & Active Weekly Progress Glow */
+.intel-autosync-badge .ias-dot {
+  animation: dyNeonPulse 2.4s ease-in-out infinite;
+}
+.mwm-seg.is-now {
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.38), inset 0 0 0 1px rgba(125, 211, 252, 0.45) !important;
+}
+.mwm-seg.is-fri.is-now {
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.45) !important;
+}
+
+/* Neon Sentiment Balance Bar & Signal Strength Glow */
+.isb-seg.is-bull {
+  box-shadow: 0 0 8px rgba(248, 113, 113, 0.45);
+}
+.isb-seg.is-neu {
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+.isb-seg.is-bear {
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
+}
+.intel-heat-chip.is-bull .ihc-bars i.on {
+  box-shadow: 0 0 5px rgba(248, 113, 113, 0.55);
+}
+.intel-heat-chip.is-bear .ihc-bars i.on {
+  box-shadow: 0 0 5px rgba(52, 211, 153, 0.55);
+}
+.intel-heat-chip.is-neutral .ihc-bars i.on {
+  box-shadow: 0 0 5px rgba(56, 189, 248, 0.55);
+}
+
+/* Neon Rim Sheen on Active Holding Cards */
+.position-row {
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: inset 0 1px 0 rgba(56, 189, 248, 0.14), 0 6px 18px rgba(2, 6, 23, 0.32);
+}
+
+/* 2. CRITICAL iPhone / Mobile Fixes (<= 768px ONLY) */
+@media (max-width: 768px) {
+  /* BUG FIX: Strict 5-column single-row bottom dock (fixes "账号" wrapping onto Row 2 on iPhone!) */
+  .mobile-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-auto-flow: column !important;
+    align-items: stretch !important;
+    gap: 2px !important;
+    padding: 6px 6px max(8px, env(safe-area-inset-bottom)) !important;
+    background: rgba(8, 13, 25, 0.92) !important;
+    border-top: 1px solid rgba(56, 189, 248, 0.22) !important;
+    box-shadow: 0 -8px 26px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(56, 189, 248, 0.14) !important;
+  }
+  .mobile-nav .mnav-btn[data-tab="admin"] {
+    display: none !important;
+  }
+  .mobile-nav .mnav-btn {
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 5px 2px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    border-radius: 10px !important;
+    position: relative;
+  }
+  .mobile-nav .mnav-btn .ico {
+    font-size: 16px !important;
+    line-height: 1 !important;
+  }
+  .mobile-nav .mnav-btn span:not(.ico) {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  /* Neon Active Tab Highlight on iPhone Bottom Dock */
+  .mobile-nav .mnav-btn.active {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(37, 99, 235, 0.08)) !important;
+    color: #7dd3fc !important;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.34), 0 0 14px rgba(56, 189, 248, 0.18) !important;
+  }
+  .mobile-nav .mnav-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 24%;
+    right: 24%;
+    height: 2px;
+    border-radius: 999px;
+    background: #38bdf8 !important;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.85) !important;
+  }
+
+  /* Ensure bottom card is never obscured by the dock */
+  body {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Polish iPhone Holding Position Card spacing (prevents 占比 & 实时盘口 crowding on 375px) */
+  .position-row {
+    gap: 8px 12px !important;
+    padding: 12px 12px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intel-autosync-badge .ias-dot {
+    animation: none !important;
+  }
+}
