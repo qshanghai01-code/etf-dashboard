@@ -1007,7 +1007,8 @@ if (typeof window !== 'undefined') {
 // =========================================================================
 const overviewWealthSimState = {
   capital: 100000,
-  variant: 'v4a' // 'v4a' (AI 广度自适应版) | 'v4' (进取标准版) | 'v4v' (稳健风控版)
+  variant: 'v4a',
+  userPicked: false // 'v4a' (AI 广度自适应版) | 'v4' (进取标准版) | 'v4v' (稳健风控版)
 };
 
 function formatCompactYuan(val) {
@@ -1039,6 +1040,7 @@ function onOverviewSimCapitalInput(raw) {
 }
 
 function setOverviewSimVariant(key) {
+  overviewWealthSimState.userPicked = true;
   overviewWealthSimState.variant = ['v4a', 'v4', 'v4v'].includes(key) ? key : 'v4a';
   renderOverviewWealthSimulator({ animateNums: true });
 }
@@ -1085,7 +1087,8 @@ function renderOverviewWealthSimulator(opts = {}) {
   }
 
   const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
-  const variantKey = ['v4a', 'v4', 'v4v'].includes(overviewWealthSimState.variant) ? overviewWealthSimState.variant : 'v4a';
+  if (!overviewWealthSimState.userPicked && s?.bestKey && ['v4a', 'v4', 'v4v'].includes(s.bestKey)) { overviewWealthSimState.variant = s.bestKey; }
+  const variantKey = ['v4a', 'v4', 'v4v'].includes(overviewWealthSimState.variant) ? overviewWealthSimState.variant : (s?.bestKey && ['v4a', 'v4', 'v4v'].includes(s.bestKey) ? s.bestKey : 'v4a');
   const strat = s?.variants?.[variantKey] || s?.variants?.v4v || s?.variants?.v4;
   const bench = s?.variants?.hs300;
   const cap = overviewWealthSimState.capital;
@@ -1802,6 +1805,17 @@ function computeInvestorPlanRecommendation() {
     };
   }
   if (riskPref === 'growth') {
+    const liveSum = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
+    const topKey = liveSum?.bestKey === 'v4a' ? 'v4a' : 'v4';
+    if (topKey === 'v4a') {
+      return {
+        presetId: 'v4a',
+        badge: '实时第 1 冠军推荐',
+        title: '推荐方案：AI 广度自适应版（强牛满仓 · 弱市自动控仓）',
+        reason: '实时扫描 8 大跨市场与能源化工宽基广度自动换挡：强牛共振满仓吃足主升浪，结构分化与弱市自动降仓并切入黄金/豆粕/十年国债避险三宝，实现收益与回撤双料领跑。',
+        tags: ['实时赛马第 1', '8 大跨市场+能源化工', '自动换挡控回撤']
+      };
+    }
     return {
       presetId: 'v4',
       badge: '高弹性复利推荐',

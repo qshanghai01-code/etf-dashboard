@@ -302,7 +302,7 @@ function updateOnboardingPreview() {
   }
   const splitCapable = cap >= 35000;
   const presetNames = {
-    auto: '智能自动（自动匹配最优方案）',
+    auto: `智能自动（实时同步第 1 名「${window.DingyingCatalog?.VARIANT_LABELS?.[currentBacktestSummary()?.bestKey] || 'AI 广度自适应版'}」）`,
     v4v: '稳健风控版（攻守兼备 · 回撤更小）',
     v4: '进取标准版（集中火力 · 紧跟龙头）',
     v4m: '医药增强版（7大核心 + 医药）',
@@ -352,7 +352,7 @@ function renderPublicOverviewV2() {
   updateEmptyPublicPresentation(m);
   const returnValue = m.hasTrades && m.returnAvailable ? formatPct(m.liveTwrPct) : m.valuationBlocked ? '待截止日估值' : m.hasTrades ? '待估值核对' : '—';
   const pnlShown = delayed ? (m.returnAvailable ? m.totalPnl : m.realizedPnl) : m.totalPnl;
-  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）` : m.estimated ? '部分行情缺失，含最近成交价估值' : '跟随最佳决策自动调仓，实时估值', { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
+  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）` : m.estimated ? '部分行情缺失，含最近成交价估值' : `实时跟随第 1 名「${(window.DingyingCatalog?.VARIANT_LABELS?.[currentBacktestSummary()?.bestKey] || 'AI 广度自适应版')}」自动调仓`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
     + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
     + metricCard('卖出记录盈利占比', m.closedCount ? formatPct(m.winRatePct, false) : '待卖出记录', m.closedCount ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；小样本不代表稳定性` : '没有卖出样本，不计算胜率', { small: !m.closedCount })
     + metricCard(delayed ? '公示截止日' : (m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '记账采样点回撤'), delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '游客及非 VIP 延迟 7 天公示；VIP 实时可见' : (m.drawdownMethod === 'daily-mtm' ? `超额收益 ${formatPct(m.excessReturnPct)}` : '非逐日最大回撤，不能代替完整风险指标'), { small: delayed });
@@ -736,7 +736,8 @@ function getMarketCodes() {
   const pool = POOL_PRESETS[byId('poolType').value] || POOL_PRESETS.G7M;
   const posDetails = typeof getActiveLedgerPositionDetails === 'function' ? getActiveLedgerPositionDetails() : null;
   const heldCodes = posDetails ? posDetails.positions.map(p => p.code) : (byId('curHold').value === 'NONE' ? [] : [byId('curHold').value]);
-  return [...new Set([...pool.filter(c => !(byId('skipQdii').checked && c === '513100')), '511260', '159985', '511010', ...heldCodes])];
+  const extraChamp = (byId('poolType')?.value === 'AUTO' || byId('poolType')?.value === 'G8A') ? ['159981'] : [];
+  return [...new Set([...pool.filter(c => !(byId('skipQdii').checked && c === '513100')), ...extraChamp, '511260', '159985', '511010', ...heldCodes])];
 }
 function planInputs() {
   const posDetails = typeof getActiveLedgerPositionDetails === 'function' ? getActiveLedgerPositionDetails() : null;
