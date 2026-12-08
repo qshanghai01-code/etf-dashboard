@@ -3068,7 +3068,7 @@ function renderMarketNewsIntelData(data) {
         '<div class="card-head">' +
           '<div>' +
             '<div class="card-title"><i class="fa-solid fa-compass" aria-hidden="true"></i> 今日持仓体检与盘面定调</div>' +
-            '<div class="card-sub">' + escapeHtml(briefing.headline || '围绕鼎盈 9 只核心 ETF 与当前真实持仓提炼') + '</div>' +
+            '<div class="card-sub">' + escapeHtml(briefing.headline || '围绕鼎盈 10 只核心 ETF 与当前真实持仓提炼') + '</div>' +
           '</div>' +
           '<div class="news-head-actions">' +
             '<span class="pill ' + (data.aiPowered ? 'pill-ok' : 'pill-top') + '">' + (stamp ? stamp + ' 更新 · ' : '') + (data.aiPowered ? 'AI 投研简报' : '规则简报') + '</span>' +
@@ -3116,7 +3116,7 @@ function renderMarketNewsIntelData(data) {
             '<div class="ifo-copy">' +
               '<span class="pill pill-gold">VIP 实景样板</span>' +
               '<strong>开通 VIP，每天 30 秒直看 AI 持仓体检 + 3 格因果传导图</strong>' +
-              '<small>下方 9 大 ETF 攻守热度与高纯度宏观时间轴已为您免费开放；开通 VIP 立即解锁实时持仓体检与每条新闻的因果拆解。</small>' +
+              '<small>下方 10 大 ETF 攻守热度与高纯度宏观时间轴已为您免费开放；开通 VIP 立即解锁实时持仓体检与每条新闻的因果拆解。</small>' +
             '</div>' +
             '<div class="ifo-actions">' +
               (userLoggedIn
@@ -3144,8 +3144,8 @@ function renderMarketNewsIntelData(data) {
   const heatZonesHtml =
     '<div class="intel-heat-zones">' +
       '<div class="intel-heat-zone is-attack-zone">' +
-        '<div class="ihz-label"><i class="fa-solid fa-fire" aria-hidden="true"></i> 进攻 6 虎（顺风吃肉）</div>' +
-        '<div class="intel-heat-strip is-zone-6">' + attackHeat.map(renderHeatChip).join('') + '</div>' +
+        '<div class="ihz-label"><i class="fa-solid fa-fire" aria-hidden="true"></i> 进攻 7 虎（顺风吃肉）</div>' +
+        '<div class="intel-heat-strip is-zone-7">' + attackHeat.map(renderHeatChip).join('') + '</div>' +
       '</div>' +
       '<div class="intel-heat-zone is-defense-zone">' +
         '<div class="ihz-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 避险 3 宝（弱市护本金）</div>' +
@@ -3154,9 +3154,9 @@ function renderMarketNewsIntelData(data) {
     '</div>';
 
   const layer2Html =
-    '<section class="card intel-radar-card" aria-label="9大ETF消息热度条">' +
+    '<section class="card intel-radar-card" aria-label="10大ETF消息热度条">' +
       '<div class="intel-radar-head">' +
-        '<strong><i class="fa-solid fa-wave-square" aria-hidden="true"></i> 9 大核心 ETF 攻守消息热度</strong>' +
+        '<strong><i class="fa-solid fa-wave-square" aria-hidden="true"></i> 10 大核心 ETF 攻守消息热度</strong>' +
         '<div class="intel-radar-meta">' +
           '<span>点一下只看该品种大事（红=偏多 · 绿=承压 · 灰=无大事）</span>' +
           (marketNewsEtfFilter !== 'ALL'
@@ -3181,7 +3181,7 @@ function renderMarketNewsIntelData(data) {
     rowsHtml = '<div class="news-empty-note">' +
       (allItems.length
         ? '该品种今日没有影响定价的大事，属于正常平稳状态（点击上方「查看全部」浏览其他标的）。'
-        : '今日暂无足以影响 9 大 ETF 定价的重大宏观突发，系统坚持宁缺毋滥，不塞边缘水文。') +
+        : '今日暂无足以影响 10 大 ETF 定价的重大宏观突发，系统坚持宁缺毋滥，不塞边缘水文。') +
     '</div>';
   } else {
     rowsHtml = filtered.map(it => {
@@ -3236,7 +3236,7 @@ function renderMarketNewsIntelData(data) {
         '<span class="intel-source-meta">来源：' + escapeHtml(data.sourceLabel || '公开财经快讯') + '</span>' +
       '</div>' +
       '<div class="intel-timeline">' + rowsHtml + '</div>' +
-      '<div class="news-intel-foot"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 以上仅收录与鼎盈 9 大 ETF 强相关的宏观大事，用于看懂盘面涨跌原因；系统调仓仍统一严守周五收盘纪律，不因单条快讯盘中情绪化买卖。</div>' +
+      '<div class="news-intel-foot"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 以上仅收录与鼎盈 10 大 ETF 强相关的宏观大事，用于看懂盘面涨跌原因；系统调仓仍统一严守周五收盘纪律，不因单条快讯盘中情绪化买卖。</div>' +
     '</section>';
 
   host.innerHTML = layer1Html + layer2Html + layer3Html;

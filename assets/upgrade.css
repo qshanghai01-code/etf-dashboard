@@ -8950,3 +8950,60 @@ body {
 .chip-btn:active {
   transform: scale(0.985);
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-08.5 (PHASE 80): HERO VERTICAL RHYTHM TIGHTEN + 10-ETF INTEL 7:3 GRID
+   ========================================================================== */
+
+/* 1. Eliminate top/bottom dead void in left Hero card & compact right 2x2 tiles */
+@media (min-width: 1040px) {
+  .overview-hero-bento > .overview-next {
+    justify-content: space-between;
+    padding: 20px 24px;
+    gap: 14px;
+  }
+  .overview-hero-bento .overview-next-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .overview-hero-bento .overview-next-copy h2 {
+    margin: 0;
+  }
+  .overview-hero-bento .overview-next-copy p {
+    margin: 0;
+  }
+  .overview-hero-bento .overview-next-actions {
+    margin-top: 0;
+    padding-top: 13px;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .overview-hero-bento .telemetry-tile {
+    padding: 13px 16px;
+  }
+}
+.hero-spark-wrap {
+  height: 30px;
+  margin: 2px 0 2px;
+}
+
+/* 2. Market Intel 10-ETF Heat Grid (Attack 7 : Defense 3) */
+.intel-heat-zones {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+}
+.intel-heat-strip.is-zone-7 {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+@media (max-width: 1120px) {
+  .intel-heat-zones {
+    grid-template-columns: 1fr;
+  }
+  .intel-heat-strip.is-zone-7 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .intel-heat-strip.is-zone-7 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
