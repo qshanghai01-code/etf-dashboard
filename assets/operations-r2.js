@@ -4698,3 +4698,131 @@ if (typeof renderPersonalLedgerV2 === 'function') {
 if (typeof window !== 'undefined') {
   setTimeout(enhanceMobileTimelineAndGuides, 650);
 }
+
+// =========================================================================
+// PHASE57_BUGFIX_AND_MOBILE_LAYOUT_POLISH_V1: Fix Horizontal Carousel Jank, Scroll-Sync Drift, Onboarding Guard & Timeline Filter Pill
+// =========================================================================
+
+// Bug #1 Fix: Horizontal-only smooth scroll (zero vertical page jank on iOS Safari)
+function scrollIntelBriefColHorizontalSafe(targetIndex) {
+  const grid = document.querySelector('#marketIntelHost .intel-briefing-grid:not(.intel-frosted-blur)');
+  if (!grid) return;
+  const cols = [...grid.querySelectorAll('.intel-brief-col')];
+  if (!cols.length) return;
+  const ordered = [
+    ...cols.filter(c => c.classList.contains('is-holding')),
+    ...cols.filter(c => !c.classList.contains('is-holding'))
+  ];
+  const idx = Math.max(0, Math.min(ordered.length - 1, Number(targetIndex) || 0));
+  const target = ordered[idx];
+  if (target) {
+    const left = Math.max(0, target.offsetLeft - grid.offsetLeft);
+    if (typeof grid.scrollTo === 'function') {
+      grid.scrollTo({ left, behavior: 'smooth' });
+    } else {
+      grid.scrollLeft = left;
+    }
+  }
+  const nav = byId('intelMobileBriefNav');
+  if (nav) {
+    nav.querySelectorAll('.imbn-pill').forEach((btn, i) => {
+      btn.classList.toggle('is-active', i === idx);
+      btn.setAttribute('aria-selected', String(i === idx));
+    });
+  }
+}
+scrollIntelBriefCol = scrollIntelBriefColHorizontalSafe;
+window.scrollIntelBriefCol = scrollIntelBriefColHorizontalSafe;
+
+function applyPhase57LayoutFixes() {
+  // 1. Bind exact card-width scroll-sync on Market Intel briefing carousel (fixes w*0.8 drift)
+  const briefGrid = document.querySelector('#marketIntelHost .intel-briefing-grid:not(.intel-frosted-blur)');
+  const briefNav = byId('intelMobileBriefNav');
+  if (briefGrid && briefNav && !briefGrid.dataset.p57ExactSync) {
+    briefGrid.dataset.p57ExactSync = '1';
+    let t = 0;
+    briefGrid.addEventListener('scroll', () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const firstCol = briefGrid.querySelector('.intel-brief-col');
+        const step = (firstCol ? firstCol.offsetWidth : briefGrid.clientWidth * 0.92) + 10;
+        if (step <= 0) return;
+        const idx = Math.max(0, Math.min(2, Math.round(briefGrid.scrollLeft / step)));
+        briefNav.querySelectorAll('.imbn-pill').forEach((btn, i) => {
+          btn.classList.toggle('is-active', i === idx);
+          btn.setAttribute('aria-selected', String(i === idx));
+        });
+      }, 50);
+    }, { passive: true });
+  }
+
+  // 2. Bug #3 Fix: Crisp short mobile title + explicit active-ETF filter badge inside Timeline card
+  const timelineCard = document.querySelector('#marketIntelHost .intel-timeline-card');
+  if (timelineCard) {
+    const headStrong = timelineCard.querySelector('.intel-radar-head strong');
+    if (headStrong && !headStrong.querySelector('.imth-mob')) {
+      const fullTxt = (headStrong.textContent || '').trim();
+      const m = fullTxt.match(/共\s*(\d+)\s*条/);
+      const cnt = m ? m[1] : String(timelineCard.querySelectorAll('.intel-row').length);
+      headStrong.innerHTML =
+        '<i class="fa-solid fa-timeline" aria-hidden="true"></i>' +
+        '<span class="imth-desk"> ' + escapeHtml(fullTxt) + '</span>' +
+        '<span class="imth-mob"> 宏观时间轴 · ' + escapeHtml(cnt) + ' 条</span>';
+    }
+
+    // Active ETF filter pill right above the timeline list (Desktop & Mobile)
+    const activeFilter = typeof marketNewsEtfFilter !== 'undefined' ? marketNewsEtfFilter : 'ALL';
+    const existingBar = byId('intelActiveFilterBar');
+    if (activeFilter && activeFilter !== 'ALL') {
+      const activeChip = document.querySelector('#marketIntelHost .intel-heat-chip.is-selected strong');
+      const label = activeChip ? (activeFilter + ' ' + activeChip.textContent.trim()) : activeFilter;
+      let bar = existingBar;
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'intelActiveFilterBar';
+        bar.className = 'intel-active-filter-bar';
+        const listEl = timelineCard.querySelector('.intel-timeline');
+        if (listEl && listEl.parentNode) listEl.parentNode.insertBefore(bar, listEl);
+      }
+      bar.innerHTML =
+        '<span><i class="fa-solid fa-filter" aria-hidden="true"></i> 当前仅看：<b>' + escapeHtml(label) + '</b></span>' +
+        '<button type="button" class="chip-btn" onclick="toggleIntelAssetFilter(\'ALL\')">✕ 查看全部</button>';
+    } else if (existingBar) {
+      existingBar.remove();
+    }
+  }
+
+  // 3. Bug #4 Fix: Hide #mobileActionGuideStrip when onboarding setup is visible (prevents contradictory copy)
+  const onboarding = byId('myLedgerOnboarding');
+  const guideStrip = byId('mobileActionGuideStrip');
+  if (guideStrip && onboarding) {
+    const isOnboardingVisible =
+      !onboarding.classList.contains('hidden') &&
+      onboarding.style.display !== 'none' &&
+      (onboarding.innerHTML || '').trim().length > 0;
+    guideStrip.classList.toggle('is-onboarding-hidden', isOnboardingVisible);
+  }
+}
+window.applyPhase57LayoutFixes = applyPhase57LayoutFixes;
+
+if (typeof renderMarketNewsIntelData === 'function') {
+  const _prevP57News = renderMarketNewsIntelData;
+  renderMarketNewsIntelData = function phase57RenderMarketNews() {
+    const r = _prevP57News.apply(this, arguments);
+    applyPhase57LayoutFixes();
+    return r;
+  };
+  window.renderMarketNewsIntelData = renderMarketNewsIntelData;
+}
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _prevP57Ledger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase57RenderLedger() {
+    const r = _prevP57Ledger.apply(this, arguments);
+    applyPhase57LayoutFixes();
+    return r;
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+if (typeof window !== 'undefined') {
+  setTimeout(applyPhase57LayoutFixes, 700);
+}
