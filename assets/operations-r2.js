@@ -3042,7 +3042,7 @@ function renderMarketNewsIntelData(data) {
       '</section>';
   }
 
-  const heatChipsHtml = assetHeat.map(a => {
+  const renderHeatChip = (a) => {
     const active = marketNewsEtfFilter === a.code;
     const toneCls = a.tone === 'bull' ? 'is-bull' : (a.tone === 'bear' ? 'is-bear' : (a.tone === 'neutral' ? 'is-neutral' : 'is-quiet'));
     const countTxt = a.count > 0
@@ -3052,12 +3052,25 @@ function renderMarketNewsIntelData(data) {
       '<strong>' + escapeHtml(a.shortName) + '</strong>' +
       '<span>' + escapeHtml(countTxt) + '</span>' +
     '</button>';
-  }).join('');
+  };
+  const attackHeat = assetHeat.filter(a => a.group !== 'defense');
+  const defenseHeat = assetHeat.filter(a => a.group === 'defense');
+  const heatZonesHtml =
+    '<div class="intel-heat-zones">' +
+      '<div class="intel-heat-zone is-attack-zone">' +
+        '<div class="ihz-label"><i class="fa-solid fa-fire" aria-hidden="true"></i> 进攻 6 虎（顺风吃肉）</div>' +
+        '<div class="intel-heat-strip is-zone-6">' + attackHeat.map(renderHeatChip).join('') + '</div>' +
+      '</div>' +
+      '<div class="intel-heat-zone is-defense-zone">' +
+        '<div class="ihz-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 避险 3 宝（弱市护本金）</div>' +
+        '<div class="intel-heat-strip is-zone-3">' + defenseHeat.map(renderHeatChip).join('') + '</div>' +
+      '</div>' +
+    '</div>';
 
   const layer2Html =
     '<section class="card intel-radar-card" aria-label="9大ETF消息热度条">' +
       '<div class="intel-radar-head">' +
-        '<strong><i class="fa-solid fa-wave-square" aria-hidden="true"></i> 9 大核心 ETF 消息热度</strong>' +
+        '<strong><i class="fa-solid fa-wave-square" aria-hidden="true"></i> 9 大核心 ETF 攻守消息热度</strong>' +
         '<div class="intel-radar-meta">' +
           '<span>点一下只看该品种大事（红=偏多 · 绿=承压 · 灰=无大事）</span>' +
           (marketNewsEtfFilter !== 'ALL'
@@ -3065,7 +3078,7 @@ function renderMarketNewsIntelData(data) {
             : '') +
         '</div>' +
       '</div>' +
-      '<div class="intel-heat-strip">' + heatChipsHtml + '</div>' +
+      heatZonesHtml +
     '</section>';
 
   const filtered = marketNewsEtfFilter === 'ALL'
@@ -3091,7 +3104,7 @@ function renderMarketNewsIntelData(data) {
       const detailHtml = !it.aiLocked
         ? '<div class="intel-causal-box">' +
             '<div class="intel-causal-row"><span>结论</span><p>' + escapeHtml(it.aiSummary || it.title) + '</p></div>' +
-            '<div class="intel-causal-row is-chain"><span>传导链</span><p>' + escapeHtml(it.causalChain || it.dingyingNote || '') + '</p></div>' +
+            '<div class="intel-causal-row is-chain"><span>传导链</span>' + buildCausalMetroHtml(it.causalChain || it.dingyingNote || '') + '</div>' +
           '</div>'
         : '<div class="news-ai-locked">' +
             '<span><i class="fa-solid fa-lock" aria-hidden="true"></i> 开通 VIP 展开金融因果传导链拆解</span>' +
@@ -3401,6 +3414,7 @@ if (typeof renderPublicOverviewV2 === 'function') {
   const _prevP45Pub = renderPublicOverviewV2;
   renderPublicOverviewV2 = function phase45RenderPublicOverview() {
     const r = _prevP45Pub.apply(this, arguments);
+    renderIntradayRiskGuardBar();
     attachPlainTermHelpButtons(byId('tab-overview') || document);
     return r;
   };
@@ -3456,4 +3470,277 @@ if (typeof document !== 'undefined') {
     attachPlainTermHelpButtons(document);
     renderIntradayRiskGuardBar();
   }, 700);
+}
+
+// =========================================================================
+// PHASE46_VISUAL_METAPHORS_WAVE1_V1: Semicircle Posture Gauge + 5-Day Rhythm Track + Broker Flow Diagram + Metro Causal Cards
+// =========================================================================
+function buildCausalMetroHtml(rawText) {
+  const clean = String(rawText || '').trim();
+  if (!clean) return '<p>暂无传导说明</p>';
+  const parts = clean.split(/\s*(?:→|➔|->|=>|⇒)\s*/).map(s => s.trim()).filter(Boolean);
+  if (parts.length < 2) {
+    return '<p>' + escapeHtml(clean) + '</p>';
+  }
+  const labels = parts.length >= 3
+    ? ['① 发生了什么', '② 市场怎么变', '③ 怎么影响 ETF']
+    : ['① 市场变化', '② 对 ETF 影响'];
+  const nodes = parts.slice(0, 3).map((seg, idx) => {
+    const stepCls = idx === 0 ? 'is-step-1' : (idx === parts.slice(0, 3).length - 1 ? 'is-step-3' : 'is-step-2');
+    const arrow = idx < parts.slice(0, 3).length - 1
+      ? '<span class="cm-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>'
+      : '';
+    return '<div class="cm-node ' + stepCls + '"><small>' + labels[idx] + '</small><b>' + escapeHtml(seg) + '</b></div>' + arrow;
+  }).join('');
+  return '<div class="causal-metro-flow" aria-label="因果传导步骤图">' + nodes + '</div>';
+}
+window.buildCausalMetroHtml = buildCausalMetroHtml;
+
+function buildCockpitPostureGaugeSvg(m, info) {
+  const positions = Array.isArray(m?.openPositions) ? m.openPositions : [];
+  const totalEq = isNumber(m?.totalEquity) && m.totalEquity > 0 ? m.totalEquity : 1;
+  const defenseSet = new Set(['511010', '511260', '518880', '159985']);
+  const attackVal = positions.filter(p => !defenseSet.has(p.code)).reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
+  const attackRatio = Math.max(0, Math.min(1, attackVal / totalEq));
+
+  // Map posture to semicircle angle: 0° = far left (pure defense), 90° = top (balanced), 180° = far right (full attack)
+  let deg = 22;
+  let zoneText = '避险防守中';
+  let needleColor = '#34d399';
+  if (info?.tone === 'is-attack') {
+    deg = Math.round(136 + attackRatio * 24);
+    zoneText = '顺风进攻中';
+    needleColor = '#f87171';
+  } else if (info?.tone === 'is-balanced') {
+    deg = Math.round(68 + attackRatio * 44);
+    zoneText = '攻守平衡中';
+    needleColor = '#38bdf8';
+  } else if (info?.tone === 'is-gold') {
+    deg = 48;
+    zoneText = '商品避险中';
+    needleColor = '#f59e0b';
+  } else {
+    deg = positions.length ? 24 : 16;
+    zoneText = positions.length ? '国债护盘中' : '现金待命中';
+    needleColor = '#34d399';
+  }
+
+  const rad = (Math.PI * (180 - deg)) / 180;
+  const cx = 100, cy = 92, r = 60;
+  const nx = (cx + Math.cos(rad) * r).toFixed(1);
+  const ny = (cy - Math.sin(rad) * r).toFixed(1);
+
+  return '<div class="posture-gauge-box">' +
+    '<svg class="posture-gauge-svg" viewBox="0 0 200 112" role="img" aria-label="当前攻守姿态仪表盘：' + escapeHtml(zoneText) + '">' +
+      '<!-- Left Green Arc (Defense 0..60 deg) -->' +
+      '<path d="M 24 92 A 76 76 0 0 1 62 26.2" fill="none" stroke="rgba(16,185,129,0.78)" stroke-width="11" stroke-linecap="round" />' +
+      '<!-- Middle Blue Arc (Balanced 60..120 deg) -->' +
+      '<path d="M 67 23.5 A 76 76 0 0 1 133 23.5" fill="none" stroke="rgba(56,189,248,0.75)" stroke-width="11" stroke-linecap="round" />' +
+      '<!-- Right Red Arc (Attack 120..180 deg) -->' +
+      '<path d="M 138 26.2 A 76 76 0 0 1 176 92" fill="none" stroke="rgba(248,113,113,0.82)" stroke-width="11" stroke-linecap="round" />' +
+      '<text x="20" y="108" fill="#6ee7b7" font-size="10.5" font-weight="700" text-anchor="middle">防守</text>' +
+      '<text x="100" y="12" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle">平衡</text>' +
+      '<text x="180" y="108" fill="#fca5a5" font-size="10.5" font-weight="700" text-anchor="middle">进攻</text>' +
+      '<line x1="100" y1="92" x2="' + nx + '" y2="' + ny + '" stroke="' + needleColor + '" stroke-width="3.6" stroke-linecap="round" />' +
+      '<circle cx="100" cy="92" r="6" fill="' + needleColor + '" stroke="#0f172a" stroke-width="2.2" />' +
+    '</svg>' +
+    '<div class="posture-gauge-caption">' +
+      '<span class="regime-pill"><i class="fa-solid ' + escapeHtml(info?.icon || 'fa-shield-halved') + '" aria-hidden="true"></i> ' + escapeHtml(zoneText) + '</span>' +
+    '</div>' +
+  '</div>';
+}
+
+function buildWeeklyRhythmTrackHtml(nowDate = new Date()) {
+  const cal = window.DingyingCalendar;
+  const todayIso = window.DingyingLedger?.beijingDate ? window.DingyingLedger.beijingDate(nowDate) : new Date(nowDate.getTime() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  const todayMs = Date.parse(todayIso + 'T00:00:00Z');
+  const jsDay = new Date(todayMs).getUTCDay(); // 0=Sun..6=Sat
+  const offsetToMon = jsDay === 0 ? -6 : (1 - jsDay);
+  const monMs = todayMs + offsetToMon * 86400000;
+  const wdNames = ['周一', '周二', '周三', '周四', '周五'];
+  const days = [];
+  for (let i = 0; i < 5; i++) {
+    const iso = new Date(monMs + i * 86400000).toISOString().slice(0, 10);
+    const trading = cal?.isTradingDay ? cal.isTradingDay(iso) : true;
+    days.push({ idx: i, iso, label: wdNames[i], trading, isToday: iso === todayIso });
+  }
+  let rebalIso = '';
+  for (let i = 4; i >= 0; i--) {
+    if (days[i].trading) { rebalIso = days[i].iso; break; }
+  }
+  const isWeekend = jsDay === 0 || jsDay === 6;
+  const minsBj = cal?.getBeijingMinutes ? cal.getBeijingMinutes(nowDate) : 600;
+
+  let footNote = '今天安心工作，不用盯盘操作';
+  if (isWeekend) {
+    footNote = '周末休市 · 安心休息，下周再自动复核';
+  } else if (todayIso === rebalIso) {
+    footNote = minsBj < 14 * 60 + 45
+      ? '今天是本周换仓日 · 下午 14:45 核对信号'
+      : (minsBj <= 15 * 60 ? '换仓窗口进行中（14:45–14:56）' : '本周收盘换仓已完成 · 安心休息');
+  } else if (rebalIso && todayIso < rebalIso) {
+    const diff = Math.max(1, Math.round((Date.parse(rebalIso + 'T00:00:00Z') - todayMs) / 86400000));
+    footNote = '今天不用操作 · 距本周 14:45 换仓还有 ' + diff + ' 天';
+  } else {
+    footNote = '本周交易日已收官 · 安心等待下周';
+  }
+
+  const nodesHtml = days.map(d => {
+    const isRebal = d.iso === rebalIso;
+    const isPast = d.iso < todayIso;
+    const cls = [
+      'wrt-node',
+      d.isToday ? 'is-today' : '',
+      isRebal ? 'is-rebal' : '',
+      !d.trading ? 'is-holiday' : '',
+      isPast && !d.isToday ? 'is-past' : ''
+    ].filter(Boolean).join(' ');
+    const dotContent = !d.trading
+      ? '休'
+      : (isRebal ? '★' : (d.isToday ? '今' : (isPast ? '✓' : '·')));
+    const subTxt = !d.trading
+      ? '休市'
+      : (isRebal ? '14:45换仓' : (d.isToday ? '今日·不动' : '安心不动'));
+    return '<div class="' + cls + '">' +
+      '<span class="wrt-dot">' + dotContent + '</span>' +
+      '<b>' + d.label + '</b>' +
+      '<small>' + subTxt + '</small>' +
+    '</div>';
+  }).join('');
+
+  return '<div class="weekly-rhythm-box" aria-label="本周5天调仓节奏轨道">' +
+    '<div class="wrt-head">' +
+      '<span><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> 本周节奏轨</span>' +
+      '<strong>' + escapeHtml(footNote) + '</strong>' +
+    '</div>' +
+    '<div class="wrt-track">' + nodesHtml + '</div>' +
+  '</div>';
+}
+window.buildWeeklyRhythmTrackHtml = buildWeeklyRhythmTrackHtml;
+
+if (typeof renderCockpitRegimeStrip === 'function') {
+  const _prevP46Regime = renderCockpitRegimeStrip;
+  renderCockpitRegimeStrip = function phase46VisualRegimeStrip(m) {
+    _prevP46Regime.apply(this, arguments);
+    const strip = byId('myCockpitRegimeStrip');
+    if (!strip || !m || !m.valid || !m.hasTrades) return;
+    const info = classifyCockpitRegime(m);
+    const holdText = (m.openPositions || []).length
+      ? (m.openPositions || []).map(p => (p.name || p.code).replace(/ETF$/i, '') + ' ' + (m.totalEquity > 0 ? Math.round((Number(p.marketValue) || 0) / m.totalEquity * 100) + '%' : '')).join(' + ')
+      : '现金待命';
+
+    strip.className = 'cockpit-regime-strip is-visual-deck ' + info.tone;
+    strip.innerHTML =
+      '<div class="cvd-left">' +
+        buildCockpitPostureGaugeSvg(m, info) +
+        '<div class="cvd-status-copy">' +
+          '<strong>' + escapeHtml(info.title) + '</strong>' +
+          '<small>当前持仓：' + escapeHtml(holdText) + '</small>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cvd-right">' +
+        buildWeeklyRhythmTrackHtml() +
+      '</div>';
+  };
+  window.renderCockpitRegimeStrip = renderCockpitRegimeStrip;
+}
+
+function buildBrokerCapitalFlowHtml(decision) {
+  if (!decision) return '';
+  const sellList = Array.isArray(decision.sells) && decision.sells.length ? decision.sells : (decision.sell ? [decision.sell] : []);
+  const buys = Array.isArray(decision.buys) ? decision.buys : [];
+  const realBuys = buys.filter(b => !b.kept && Number(b.shares) > 0);
+  const isHold = decision.action === 'HOLD' || (sellList.length === 0 && realBuys.length === 0);
+
+  if (isHold) {
+    const holdName = decision.currentName || '当前持仓';
+    return '<div class="bflow-hold-shield">' +
+      '<span class="bflow-shield-ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>' +
+      '<div><strong>持仓已对齐 · 本周零操作</strong><small>继续安心持有「' + escapeHtml(holdName) + '」，0 手续费、不折腾。</small></div>' +
+      '<span class="pill pill-ok">安心持股</span>' +
+    '</div>';
+  }
+
+  const sellAmt = sellList.reduce((s, x) => s + (Number(x.amount) || (Number(x.price) || 0) * (Number(x.shares) || 0)), 0);
+  const buyAmt = realBuys.reduce((s, x) => s + (Number(x.amount) || (Number(x.price) || 0) * (Number(x.shares) || 0)), 0);
+  const fmtWan = (v) => (v >= 10000 ? ('¥' + (v / 10000).toFixed(2) + '万') : ('¥' + Math.round(v).toLocaleString()));
+  const sellLabel = sellList.map(s => s.code + ' ' + (s.name || '').replace(/ETF$/i, '')).join(' + ');
+  const buyLabel = realBuys.map(b => b.code + ' ' + (b.name || '').replace(/ETF$/i, '')).join(' + ');
+
+  if (sellList.length > 0 && realBuys.length > 0) {
+    return '<div class="bflow-diagram" aria-label="先卖后买资金流向图">' +
+      '<div class="bflow-card is-sell">' +
+        '<span class="bflow-step">第 1 步 · 先卖出</span>' +
+        '<strong>' + escapeHtml(sellLabel) + '</strong>' +
+        '<small>预计回笼 ' + fmtWan(sellAmt) + '</small>' +
+      '</div>' +
+      '<div class="bflow-bridge" aria-hidden="true">' +
+        '<span>资金秒回可用</span>' +
+        '<i class="fa-solid fa-angles-right"></i>' +
+      '</div>' +
+      '<div class="bflow-card is-buy">' +
+        '<span class="bflow-step">第 2 步 · 再买入</span>' +
+        '<strong>' + escapeHtml(buyLabel) + '</strong>' +
+        '<small>计划投入 ' + fmtWan(buyAmt) + ' · 整百股</small>' +
+      '</div>' +
+    '</div>';
+  }
+
+  if (realBuys.length > 0) {
+    return '<div class="bflow-diagram" aria-label="可用资金买入流向图">' +
+      '<div class="bflow-card is-cash">' +
+        '<span class="bflow-step">第 1 步 · 核对余额</span>' +
+        '<strong>券商可用资金</strong>' +
+        '<small>核算本金 ' + fmtWan(Number(decision.capital) || buyAmt) + '</small>' +
+      '</div>' +
+      '<div class="bflow-bridge" aria-hidden="true">' +
+        '<span>14:45 整百股委托</span>' +
+        '<i class="fa-solid fa-angles-right"></i>' +
+      '</div>' +
+      '<div class="bflow-card is-buy">' +
+        '<span class="bflow-step">第 2 步 · 买入目标</span>' +
+        '<strong>' + escapeHtml(buyLabel) + '</strong>' +
+        '<small>计划投入 ' + fmtWan(buyAmt) + '</small>' +
+      '</div>' +
+    '</div>';
+  }
+
+  return '<div class="bflow-diagram" aria-label="卖出回笼现金流向图">' +
+    '<div class="bflow-card is-sell">' +
+      '<span class="bflow-step">第 1 步 · 卖出减仓</span>' +
+      '<strong>' + escapeHtml(sellLabel) + '</strong>' +
+      '<small>预计回笼 ' + fmtWan(sellAmt) + '</small>' +
+    '</div>' +
+    '<div class="bflow-bridge" aria-hidden="true">' +
+      '<span>落袋留作可用</span>' +
+      '<i class="fa-solid fa-angles-right"></i>' +
+    '</div>' +
+    '<div class="bflow-card is-cash">' +
+      '<span class="bflow-step">第 2 步 · 现金待命</span>' +
+      '<strong>留存现金 / 逆回购</strong>' +
+      '<small>15:30 前可做 1 天国债逆回购</small>' +
+    '</div>' +
+  '</div>';
+}
+window.buildBrokerCapitalFlowHtml = buildBrokerCapitalFlowHtml;
+
+if (typeof renderServerDecision === 'function') {
+  const _prevP46Dec = renderServerDecision;
+  renderServerDecision = function phase46VisualBrokerFlow(decision) {
+    _prevP46Dec.apply(this, arguments);
+    const banner = byId('decisionVerdictBanner');
+    if (!banner || !decision) return;
+    banner.classList.add('is-visual-flow');
+    banner.innerHTML = buildBrokerCapitalFlowHtml(decision);
+  };
+  window.renderServerDecision = renderServerDecision;
+}
+
+if (typeof window !== 'undefined') {
+  setTimeout(() => {
+    const snap = window.__lastMyLedgerMetrics;
+    if (snap?.metrics && typeof renderCockpitRegimeStrip === 'function') {
+      renderCockpitRegimeStrip(snap.metrics);
+    }
+  }, 600);
 }

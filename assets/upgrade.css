@@ -4512,3 +4512,368 @@ body {
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   PHASE 46: VISUAL-OVER-TEXT WAVE 1 (GAUGE + 5-DAY TRACK + CAPITAL FLOW + METRO CAUSAL)
+   ========================================================================== */
+
+/* 1. Cockpit Visual Deck: Semicircle Posture Gauge + 5-Day Rhythm Track */
+.cockpit-regime-strip.is-visual-deck {
+  display: grid;
+  grid-template-columns: minmax(250px, 1.05fr) minmax(280px, 1.35fr);
+  gap: 14px 18px;
+  align-items: center;
+  padding: 13px 16px;
+}
+.cvd-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.posture-gauge-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 124px;
+}
+.posture-gauge-svg {
+  width: 124px;
+  height: 70px;
+  display: block;
+}
+.posture-gauge-caption {
+  margin-top: 2px;
+}
+.cvd-status-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.cvd-status-copy strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.42;
+  margin-bottom: 4px;
+}
+.cvd-status-copy small {
+  display: block;
+  font-size: 11.5px;
+  color: #aebfd8;
+  line-height: 1.45;
+}
+
+.cvd-right {
+  min-width: 0;
+}
+.weekly-rhythm-box {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(7, 13, 26, 0.52);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.wrt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+  font-size: 11.5px;
+}
+.wrt-head span {
+  color: #7dd3fc;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.wrt-head strong {
+  color: #e2e8f0;
+  font-weight: 700;
+}
+.wrt-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.wrt-track::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: rgba(148, 163, 184, 0.22);
+  z-index: 0;
+}
+.wrt-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+.wrt-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 850;
+  background: #132038;
+  border: 1.5px solid rgba(148, 163, 184, 0.34);
+  color: #94a3b8;
+}
+.wrt-node b {
+  font-size: 11px;
+  font-weight: 750;
+  color: #cbd5e1;
+}
+.wrt-node small {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.wrt-node.is-past .wrt-dot {
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+}
+.wrt-node.is-today .wrt-dot {
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  border-color: #bae6fd;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22);
+}
+.wrt-node.is-today b { color: #e0f2fe; }
+.wrt-node.is-today small { color: #7dd3fc; font-weight: 700; }
+.wrt-node.is-rebal .wrt-dot {
+  background: linear-gradient(135deg, #d97706, #fbbf24);
+  border-color: #fef08a;
+  color: #2b1903;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+}
+.wrt-node.is-rebal small { color: #fde68a; font-weight: 750; }
+.wrt-node.is-holiday { opacity: 0.48; }
+
+/* 2. Broker Workbench Visual Capital Flow Diagram */
+.decision-verdict-banner.is-visual-flow {
+  display: block !important;
+  padding: 12px 14px;
+}
+.bflow-hold-shield {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px 14px;
+}
+.bflow-shield-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+  flex-shrink: 0;
+}
+.bflow-hold-shield > div {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.bflow-hold-shield strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.bflow-hold-shield small {
+  display: block;
+  font-size: 12px;
+  color: #a7f3d0;
+  margin-top: 2px;
+}
+.bflow-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.bflow-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(8, 14, 27, 0.68);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bflow-card.is-sell {
+  border-color: rgba(52, 211, 153, 0.44);
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.24), rgba(8, 14, 27, 0.78));
+}
+.bflow-card.is-buy {
+  border-color: rgba(248, 113, 113, 0.46);
+  background: linear-gradient(145deg, rgba(127, 29, 29, 0.24), rgba(8, 14, 27, 0.78));
+}
+.bflow-card.is-cash {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: linear-gradient(145deg, rgba(12, 74, 110, 0.22), rgba(8, 14, 27, 0.78));
+}
+.bflow-step {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+.bflow-card.is-sell .bflow-step { color: #6ee7b7; }
+.bflow-card.is-buy .bflow-step { color: #fca5a5; }
+.bflow-card.is-cash .bflow-step { color: #7dd3fc; }
+.bflow-card strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.bflow-card small {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+.bflow-bridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bflow-bridge i {
+  font-size: 15px;
+  color: #38bdf8;
+}
+
+/* 3. Market Intel: Attack-6 vs Defense-3 Zones + 3-Station Metro Causal Chain Cards */
+.intel-heat-zones {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.intel-heat-zone {
+  padding: 10px 11px;
+  border-radius: 11px;
+  background: rgba(8, 14, 27, 0.5);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+.intel-heat-zone.is-attack-zone { border-top: 2px solid rgba(248, 113, 113, 0.45); }
+.intel-heat-zone.is-defense-zone { border-top: 2px solid rgba(52, 211, 153, 0.48); }
+.ihz-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #cbd5e1;
+  margin-bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.intel-heat-zone.is-attack-zone .ihz-label i { color: #f87171; }
+.intel-heat-zone.is-defense-zone .ihz-label i { color: #34d399; }
+.intel-heat-strip.is-zone-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.intel-heat-strip.is-zone-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.causal-metro-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.cm-node {
+  flex: 1 1 130px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cm-node.is-step-1 { border-left: 2.5px solid #38bdf8; }
+.cm-node.is-step-2 { border-left: 2.5px solid #f59e0b; }
+.cm-node.is-step-3 { border-left: 2.5px solid #34d399; }
+.cm-node small {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+.cm-node.is-step-1 small { color: #7dd3fc; }
+.cm-node.is-step-2 small { color: #fde68a; }
+.cm-node.is-step-3 small { color: #6ee7b7; }
+.cm-node b {
+  font-size: 12px;
+  font-weight: 650;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+.cm-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 980px) {
+  .cockpit-regime-strip.is-visual-deck {
+    grid-template-columns: 1fr;
+  }
+  .intel-heat-zones {
+    grid-template-columns: 1fr;
+  }
+  .intel-heat-strip.is-zone-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .cvd-left {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .bflow-diagram {
+    grid-template-columns: 1fr;
+  }
+  .bflow-bridge {
+    flex-direction: row;
+    justify-content: center;
+    padding: 2px 0;
+  }
+  .bflow-bridge i {
+    transform: rotate(90deg);
+  }
+  .causal-metro-flow {
+    flex-direction: column;
+  }
+  .cm-arrow {
+    transform: rotate(90deg);
+    padding: 1px 0;
+  }
+}
