@@ -4921,3 +4921,131 @@ if (typeof toggleCockpitExtraTools === 'function') {
 if (typeof window !== 'undefined') {
   setTimeout(applyPhase58PlainCopyAndDualLayout, 750);
 }
+
+// =========================================================================
+// PHASE59_VISUAL_OVER_TEXT_WAVE3_V1: Visual-Over-Text Wave 3 (Weekly Progress Meter, Sentiment Balance Bar, ETF Signal Bars & Micro-Graphics)
+// =========================================================================
+function applyPhase59VisualOverTextWave3() {
+  // 1. Auto Cockpit (#mobileActionGuideStrip): Visual 5-segment weekly progress track
+  const guideStrip = byId('mobileActionGuideStrip');
+  if (guideStrip && !guideStrip.querySelector('.mags-week-meter')) {
+    const bjNow = new Date(Date.now() + 8 * 3600 * 1000);
+    const dow = bjNow.getUTCDay(); // 1..5 trading days, 0/6 weekend
+    const activeDay = dow >= 1 && dow <= 5 ? dow : 0;
+    const labels = ['一', '二', '三', '四', '★五'];
+    const dotsHtml = labels.map((lbl, idx) => {
+      const dayNum = idx + 1;
+      const cls = [
+        'mwm-seg',
+        dayNum === 5 ? 'is-fri' : '',
+        activeDay > 0 && dayNum < activeDay ? 'is-done' : '',
+        activeDay === dayNum ? 'is-now' : ''
+      ].filter(Boolean).join(' ');
+      return '<span class="' + cls + '">' + lbl + '</span>';
+    }).join('');
+    const meter = document.createElement('div');
+    meter.className = 'mags-week-meter';
+    meter.setAttribute('aria-hidden', 'true');
+    meter.innerHTML = dotsHtml;
+    guideStrip.appendChild(meter);
+  }
+
+  // 2. Market Intel (#marketIntelHost): Sentiment Balance Bar + 3-Bar Signal Meters on 9 ETF Chips
+  const intelHost = byId('marketIntelHost');
+  if (intelHost) {
+    const radarCard = intelHost.querySelector('.intel-radar-card');
+    const items = Array.isArray(marketNewsCache?.data?.items) ? marketNewsCache.data.items : [];
+    if (radarCard && !byId('intelSentimentBalanceBar')) {
+      const bull = items.filter(i => i.impact === '利好').length;
+      const bear = items.filter(i => i.impact === '利空').length;
+      const neu = Math.max(0, items.length - bull - bear);
+      const total = Math.max(1, bull + bear + neu);
+      const bullPct = Math.round((bull / total) * 100);
+      const bearPct = Math.round((bear / total) * 100);
+      const neuPct = Math.max(0, 100 - bullPct - bearPct);
+      const moodTxt = items.length === 0
+        ? '今日盘面平稳'
+        : (bull > bear ? '今日偏暖' : (bear > bull ? '今日偏谨慎' : '多空均衡'));
+
+      const bar = document.createElement('div');
+      bar.id = 'intelSentimentBalanceBar';
+      bar.className = 'intel-sentiment-balance';
+      bar.innerHTML =
+        '<div class="isb-top">' +
+          '<span class="isb-mood">' + moodTxt + '</span>' +
+          '<span class="isb-counts">' +
+            '<i class="is-b">偏多 ' + bull + '</i>' +
+            '<i class="is-n">中性 ' + neu + '</i>' +
+            '<i class="is-r">承压 ' + bear + '</i>' +
+          '</span>' +
+        '</div>' +
+        '<div class="isb-track" aria-hidden="true">' +
+          (bullPct > 0 ? '<span class="isb-seg is-bull" style="width:' + bullPct + '%"></span>' : '') +
+          (neuPct > 0 ? '<span class="isb-seg is-neu" style="width:' + neuPct + '%"></span>' : '') +
+          (bearPct > 0 ? '<span class="isb-seg is-bear" style="width:' + bearPct + '%"></span>' : '') +
+        '</div>';
+      const head = radarCard.querySelector('.intel-radar-head');
+      if (head && head.nextSibling) radarCard.insertBefore(bar, head.nextSibling);
+    }
+
+    // 3-Bar Signal Strength Meter inside each ETF heat chip
+    intelHost.querySelectorAll('.intel-heat-chip').forEach(chip => {
+      if (chip.querySelector('.ihc-bars')) return;
+      const spanTxt = (chip.querySelector('span')?.textContent || '').trim();
+      const m = spanTxt.match(/(\d+)/);
+      const level = m ? Math.min(3, Math.max(1, Number(m[1]))) : 0;
+      const bars = document.createElement('div');
+      bars.className = 'ihc-bars';
+      bars.setAttribute('aria-hidden', 'true');
+      bars.innerHTML =
+        '<i class="b1' + (level >= 1 ? ' on' : '') + '"></i>' +
+        '<i class="b2' + (level >= 2 ? ' on' : '') + '"></i>' +
+        '<i class="b3' + (level >= 3 ? ' on' : '') + '"></i>';
+      chip.appendChild(bars);
+    });
+  }
+
+  // 3. Strategy TL;DR (#mobileStrategyTldrCard): Inject clean visual micro-graphics into the 3 cards
+  const tldr = byId('mobileStrategyTldrCard');
+  if (tldr && !tldr.dataset.p59Visualized) {
+    tldr.dataset.p59Visualized = '1';
+    const items = tldr.querySelectorAll('.mst-item');
+    const visuals = [
+      '<div class="mst-vis-week" aria-hidden="true"><i>一</i><i>二</i><i>三</i><i>四</i><i class="is-gold">★五</i></div>',
+      '<div class="mst-vis-split" aria-hidden="true"><span class="is-atk">↗ 进攻6虎</span><em>⇄</em><span class="is-def">🛡️ 避险3宝</span></div>',
+      '<div class="mst-vis-flow" aria-hidden="true"><span>鼎盈算股</span><em>➔</em><span class="is-safe">🔒 自己券商下单</span></div>'
+    ];
+    items.forEach((el, idx) => {
+      const box = el.querySelector('div');
+      if (box && visuals[idx] && !box.querySelector('.mst-vis-wrap')) {
+        const wrap = document.createElement('div');
+        wrap.className = 'mst-vis-wrap';
+        wrap.innerHTML = visuals[idx];
+        box.appendChild(wrap);
+      }
+    });
+  }
+}
+window.applyPhase59VisualOverTextWave3 = applyPhase59VisualOverTextWave3;
+
+if (typeof renderMarketNewsIntelData === 'function') {
+  const _prevP59News = renderMarketNewsIntelData;
+  renderMarketNewsIntelData = function phase59RenderMarketNews() {
+    const r = _prevP59News.apply(this, arguments);
+    applyPhase59VisualOverTextWave3();
+    return r;
+  };
+  window.renderMarketNewsIntelData = renderMarketNewsIntelData;
+}
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _prevP59Ledger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase59RenderLedger() {
+    const r = _prevP59Ledger.apply(this, arguments);
+    applyPhase59VisualOverTextWave3();
+    return r;
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+if (typeof window !== 'undefined') {
+  setTimeout(applyPhase59VisualOverTextWave3, 820);
+}

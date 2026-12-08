@@ -7523,3 +7523,188 @@ body {
     flex: 0 0 84% !important;
   }
 }
+
+/* ==========================================================================
+   PHASE 59: VISUAL-OVER-TEXT WAVE 3 (WEEKLY METER, SENTIMENT BAR, SIGNAL BARS & MICRO-GRAPHICS)
+   ========================================================================== */
+
+/* 1. Weekly 5-Segment Progress Meter inside Today Action Strip */
+.mags-week-meter {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.mwm-seg {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #64748b;
+  white-space: nowrap;
+}
+.mwm-seg.is-done {
+  color: #94a3b8;
+  border-color: rgba(52, 211, 153, 0.28);
+}
+.mwm-seg.is-now {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+}
+.mwm-seg.is-fri {
+  border-color: rgba(251, 191, 36, 0.36);
+  color: #fde68a;
+}
+.mwm-seg.is-fri.is-now {
+  background: linear-gradient(135deg, #d97706, #fbbf24);
+  color: #1f1302;
+  border-color: #fbbf24;
+}
+
+/* 2. Market Intel Sentiment Balance Bar */
+.intel-sentiment-balance {
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(8, 14, 27, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+.isb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+}
+.isb-mood {
+  font-weight: 800;
+  color: #f8fafc;
+}
+.isb-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.isb-counts i {
+  font-style: normal;
+  font-size: 11px;
+}
+.isb-counts .is-b { color: #fca5a5; }
+.isb-counts .is-n { color: #93c5fd; }
+.isb-counts .is-r { color: #6ee7b7; }
+.isb-track {
+  display: flex;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+  background: rgba(148, 163, 184, 0.14);
+}
+.isb-seg {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+.isb-seg.is-bull { background: linear-gradient(90deg, #ef4444, #f87171); }
+.isb-seg.is-neu { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.isb-seg.is-bear { background: linear-gradient(90deg, #10b981, #34d399); }
+
+/* 3. 3-Bar Signal Strength Indicator inside 9-ETF Heat Chips */
+.intel-heat-chip {
+  position: relative;
+}
+.ihc-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+  margin-top: 2px;
+}
+.ihc-bars i {
+  display: block;
+  width: 4px;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.22);
+}
+.ihc-bars .b1 { height: 4px; }
+.ihc-bars .b2 { height: 7px; }
+.ihc-bars .b3 { height: 10px; }
+.intel-heat-chip.is-bull .ihc-bars i.on { background: #f87171; }
+.intel-heat-chip.is-bear .ihc-bars i.on { background: #34d399; }
+.intel-heat-chip.is-neutral .ihc-bars i.on { background: #60a5fa; }
+
+/* 4. Strategy TL;DR Micro-Graphics */
+.mst-vis-wrap {
+  margin-top: 7px;
+}
+.mst-vis-week,
+.mst-vis-split,
+.mst-vis-flow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.mst-vis-week i {
+  font-style: normal;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.85);
+  color: #94a3b8;
+}
+.mst-vis-week i.is-gold {
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+}
+.mst-vis-split span,
+.mst-vis-flow span {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+}
+.mst-vis-split .is-atk {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
+}
+.mst-vis-split .is-def,
+.mst-vis-flow .is-safe {
+  background: rgba(16, 185, 129, 0.16);
+  color: #a7f3d0;
+}
+.mst-vis-split em,
+.mst-vis-flow em {
+  font-style: normal;
+  color: #64748b;
+  font-size: 10px;
+}
+
+@media (max-width: 768px) {
+  #mobileActionGuideStrip {
+    flex-wrap: wrap !important;
+  }
+  .mags-week-meter {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.16);
+    justify-content: space-between;
+  }
+  .mwm-seg {
+    flex: 1 1 0;
+    text-align: center;
+    padding: 3px 2px;
+  }
+}
