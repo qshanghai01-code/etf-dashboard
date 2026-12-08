@@ -1,4 +1,5 @@
-// Personal ledger browsing workbench (Read-only Full-Auto Execution Log).
+// Personal ledger browsing workbench (Read-only Full-Auto Execution Log — Phase 47 Clean UX).
+// Auto-hides filter inputs & pagination when records <= 5 so the read-only log never looks like a manual trade form.
 let ledgerViewState = { owner: '', query: '', type: 'ALL', from: '', to: '', page: 1, pageSize: 20 };
 let ledgerFilterTimer = 0;
 let mobileLedgerFilterOpen = false;
@@ -29,9 +30,38 @@ function renderLedgerWorkbench(ledger) {
   const box = byId('ledgerWorkbench');
   if (!box) return;
   const f = ledgerViewState;
+  const totalCount = Array.isArray(ledger?.events) ? ledger.events.length : 0;
   const activeFilter = hasActiveLedgerFilters(f);
-  const showFilters = mobileLedgerFilterOpen || activeFilter;
-  box.innerHTML = `<div class="ledger-list-title"><div><strong>全自动交易与资金流水</strong><span>系统每个调仓日按比例自动买卖并记录，无需手动操作</span></div><button type="button" id="btnToggleLedgerFilter" class="chip-btn ledger-filter-toggle ${activeFilter ? 'is-filtered' : ''}" aria-expanded="${showFilters}" onclick="toggleMobileLedgerFilters()"><i class="fa-solid fa-sliders" aria-hidden="true"></i> ${activeFilter ? '筛选中' : '筛选流水'}</button></div><div id="ledgerFilterPanel" class="ledger-filters ${showFilters ? 'is-open' : ''}"><div class="field ledger-search"><label for="ledgerSearch">标的 / 备注</label><input id="ledgerSearch" type="search" maxlength="100" placeholder="代码、名称或备注" value="${escapeHtml(f.query)}" oninput="setLedgerFilter('query',this.value)" /></div><div class="field"><label for="ledgerTypeFilter">流水类型</label><select id="ledgerTypeFilter" onchange="setLedgerFilter('type',this.value)">${[['ALL','全部类型'],['BUY','自动买入'],['SELL','自动卖出'],['DEPOSIT','追加本金'],['WITHDRAW','转出资金']].map(([v,label])=>`<option value="${v}" ${f.type===v?'selected':''}>${label}</option>`).join('')}</select></div><div class="field"><label for="ledgerFrom">起始日期</label><input id="ledgerFrom" type="date" value="${escapeHtml(f.from)}" onchange="setLedgerFilter('from',this.value)" /></div><div class="field"><label for="ledgerTo">截止日期</label><input id="ledgerTo" type="date" value="${escapeHtml(f.to)}" onchange="setLedgerFilter('to',this.value)" /></div><button class="btn btn-ghost btn-sm" onclick="clearLedgerFilters()">清除筛选</button></div><div id="ledgerFilterMessage" role="status"></div><div id="ledgerRows"></div><div class="ledger-pagination"><span id="ledgerPageInfo" aria-live="polite"></span><div><label for="ledgerPageSize">每页</label><select id="ledgerPageSize" onchange="setLedgerFilter('pageSize',this.value)">${[10,20,50].map(n=>`<option value="${n}" ${f.pageSize===n?'selected':''}>${n} 条</option>`).join('')}</select><button id="ledgerPrevPage" class="btn btn-ghost btn-sm" onclick="goLedgerPage(-1)">上一页</button><button id="ledgerNextPage" class="btn btn-ghost btn-sm" onclick="goLedgerPage(1)">下一页</button></div></div>`;
+  const needFilterUi = totalCount > 5 || activeFilter;
+  const showFilters = needFilterUi && (mobileLedgerFilterOpen || activeFilter);
+
+  box.innerHTML = `<div class="ledger-list-title">
+      <div>
+        <strong>全自动交易与资金流水 <span class="pill pill-ok ledger-readonly-pill">只读记录 · 共 ${totalCount} 笔</span></strong>
+        <span>系统每个调仓日按比例自动买卖并记账，下方仅展示历史成交，无需也不能手动改单</span>
+      </div>
+      <button type="button" id="btnToggleLedgerFilter" class="chip-btn ledger-filter-toggle ${activeFilter ? 'is-filtered' : ''} ${needFilterUi ? '' : 'is-compact-hidden'}" aria-expanded="${showFilters}" onclick="toggleMobileLedgerFilters()">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> ${activeFilter ? '筛选中' : '筛选流水'}
+      </button>
+    </div>
+    <div id="ledgerFilterPanel" class="ledger-filters ${showFilters ? 'is-open' : ''} ${needFilterUi ? '' : 'is-compact-hidden'}">
+      <div class="field ledger-search"><label for="ledgerSearch">标的 / 备注</label><input id="ledgerSearch" type="search" maxlength="100" placeholder="代码、名称或备注" value="${escapeHtml(f.query)}" oninput="setLedgerFilter('query',this.value)" /></div>
+      <div class="field"><label for="ledgerTypeFilter">流水类型</label><select id="ledgerTypeFilter" onchange="setLedgerFilter('type',this.value)">${[['ALL','全部类型'],['BUY','自动买入'],['SELL','自动卖出'],['DEPOSIT','追加本金'],['WITHDRAW','转出资金']].map(([v,label])=>`<option value="${v}" ${f.type===v?'selected':''}>${label}</option>`).join('')}</select></div>
+      <div class="field"><label for="ledgerFrom">起始日期</label><input id="ledgerFrom" type="date" value="${escapeHtml(f.from)}" onchange="setLedgerFilter('from',this.value)" /></div>
+      <div class="field"><label for="ledgerTo">截止日期</label><input id="ledgerTo" type="date" value="${escapeHtml(f.to)}" onchange="setLedgerFilter('to',this.value)" /></div>
+      <button class="btn btn-ghost btn-sm" onclick="clearLedgerFilters()">清除筛选</button>
+    </div>
+    <div id="ledgerFilterMessage" role="status"></div>
+    <div id="ledgerRows"></div>
+    <div id="ledgerPaginationBar" class="ledger-pagination ${totalCount > 5 ? '' : 'is-compact-hidden'}">
+      <span id="ledgerPageInfo" aria-live="polite"></span>
+      <div>
+        <label for="ledgerPageSize">每页</label>
+        <select id="ledgerPageSize" onchange="setLedgerFilter('pageSize',this.value)">${[10,20,50].map(n=>`<option value="${n}" ${f.pageSize===n?'selected':''}>${n} 条</option>`).join('')}</select>
+        <button id="ledgerPrevPage" class="btn btn-ghost btn-sm" onclick="goLedgerPage(-1)">上一页</button>
+        <button id="ledgerNextPage" class="btn btn-ghost btn-sm" onclick="goLedgerPage(1)">下一页</button>
+      </div>
+    </div>`;
   renderLedgerRows(ledger);
 }
 
@@ -42,7 +72,8 @@ function renderLedgerRows(ledger = loadMyLiveLedger()) {
   if (!checked.ok) { box.innerHTML = ledgerErrorHtml(checked.issues); return; }
   const result = window.DingyingWorkbench.selectLedgerEvents(checked.ledger, ledgerViewState);
   ledgerViewState.page = result.page;
-  byId('ledgerFilterMessage').innerHTML = result.error ? `<div class="alert alert-warn">${escapeHtml(result.error)}</div>` : '';
+  const msgEl = byId('ledgerFilterMessage');
+  if (msgEl) msgEl.innerHTML = result.error ? `<div class="alert alert-warn">${escapeHtml(result.error)}</div>` : '';
   const sourcePill = ev => String(ev.id || '').startsWith('AUTO_')
     ? '<span class="pill pill-ok">系统全自动</span>'
     : (ev.type === 'DEPOSIT' || ev.type === 'WITHDRAW')
@@ -58,9 +89,15 @@ function renderLedgerRows(ledger = loadMyLiveLedger()) {
   }).join('');
   const empty = result.total ? '当前筛选下没有记录，可清除筛选查看全部。' : '尚无交易流水，开启全自动交易后系统将自动建仓并记录每笔买卖。';
   box.innerHTML = `<div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>成交明细 / 备注</th><th>执行方式</th></tr></thead><tbody>${rows || `<tr><td colspan="4" class="muted-copy">${empty}</td></tr>`}</tbody></table></div><div class="mobile-cards-wrap">${cards || `<div class="empty-live">${empty}</div>`}</div>`;
-  byId('ledgerPageInfo').textContent = `共 ${result.total} 条 · 筛选 ${result.matched} 条 · 第 ${result.page} / ${result.pages} 页`;
-  byId('ledgerPrevPage').disabled = result.page <= 1;
-  byId('ledgerNextPage').disabled = result.page >= result.pages;
+
+  const pageInfo = byId('ledgerPageInfo');
+  if (pageInfo) pageInfo.textContent = `共 ${result.total} 条 · 筛选 ${result.matched} 条 · 第 ${result.page} / ${result.pages} 页`;
+  const prevBtn = byId('ledgerPrevPage');
+  if (prevBtn) prevBtn.disabled = result.page <= 1;
+  const nextBtn = byId('ledgerNextPage');
+  if (nextBtn) nextBtn.disabled = result.page >= result.pages;
+  const pager = byId('ledgerPaginationBar');
+  if (pager) pager.classList.toggle('is-compact-hidden', result.total <= 5 && result.pages <= 1);
 }
 
 function setLedgerFilter(key, value) {
@@ -74,6 +111,7 @@ function setLedgerFilter(key, value) {
 function clearLedgerFilters() {
   const owner = getMyLedgerKey();
   ledgerViewState = { owner, query: '', type: 'ALL', from: '', to: '', page: 1, pageSize: 20 };
+  mobileLedgerFilterOpen = false;
   renderLedgerWorkbench(loadMyLiveLedger());
 }
 

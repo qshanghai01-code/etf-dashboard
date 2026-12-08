@@ -2876,6 +2876,7 @@ let marketNewsCache = null; // { data, at, vip }
 let marketNewsInFlight = false;
 let marketNewsEtfFilter = 'ALL'; // 'ALL' or 6-digit ETF code
 const marketNewsExpandedIds = new Set();
+let marketNewsAutoExpandedOnce = false;
 
 function formatNewsBjHm(ms) {
   const n = Number(ms);
@@ -2984,6 +2985,7 @@ function renderMarketNewsIntelData(data) {
   if (!host) return;
   const userLoggedIn = Boolean(typeof getCurrentUser === 'function' && getCurrentUser());
 
+  const barometerHtml = typeof buildIntelSentimentBarometerHtml === 'function' ? buildIntelSentimentBarometerHtml(allItems, assetHeat) : '';
   let layer1Html = '';
   if (isVip && briefing) {
     const hToneCls = briefing.holdingTone === 'bull' ? 'is-bull' : (briefing.holdingTone === 'watch' ? 'is-watch' : 'is-neutral');
@@ -3000,7 +3002,7 @@ function renderMarketNewsIntelData(data) {
             '<button type="button" class="btn btn-ghost btn-sm" id="btnRefreshMarketNews" onclick="loadMarketNewsIntel(true)">刷新情报</button>' +
           '</div>' +
         '</div>' +
-        '<div class="intel-briefing-grid">' +
+        barometerHtml + '<div class="intel-briefing-grid">' +
           '<article class="intel-brief-col">' +
             '<span class="ibc-k"><i class="fa-solid fa-fire" aria-hidden="true"></i> 今日市场主线</span>' +
             '<p class="ibc-v">' + escapeHtml(briefing.marketMainline || '暂无显著宏观主线。') + '</p>' +
@@ -3030,7 +3032,7 @@ function renderMarketNewsIntelData(data) {
             '<button type="button" class="btn btn-ghost btn-sm" id="btnRefreshMarketNews" onclick="loadMarketNewsIntel(true)">刷新</button>' +
           '</div>' +
         '</div>' +
-        '<div class="intel-locked-banner">' +
+        barometerHtml + '<div class="intel-locked-banner">' +
           '<div>' +
             '<strong><i class="fa-solid fa-lock" aria-hidden="true"></i> 开通 VIP 解锁实时持仓体检与 AI 金融因果传导拆解</strong>' +
             '<span>下方 9 大 ETF 热度雷达与高纯度宏观时间轴已向全部用户开放浏览。</span>' +
@@ -3081,6 +3083,11 @@ function renderMarketNewsIntelData(data) {
       heatZonesHtml +
     '</section>';
 
+  if (isVip && !marketNewsAutoExpandedOnce && allItems.length > 0 && marketNewsExpandedIds.size === 0) {
+    const firstHero = allItems.find(i => i.importance === 'high') || allItems[0];
+    if (firstHero?.id) marketNewsExpandedIds.add(String(firstHero.id));
+    marketNewsAutoExpandedOnce = true;
+  }
   const filtered = marketNewsEtfFilter === 'ALL'
     ? allItems
     : allItems.filter(it => (it.tags || []).some(t => t.code === marketNewsEtfFilter));
@@ -3098,8 +3105,8 @@ function renderMarketNewsIntelData(data) {
       const open = marketNewsExpandedIds.has(idStr);
       const impCls = it.impact === '利好' ? 'is-bull' : (it.impact === '利空' ? 'is-bear' : 'is-neutral');
       const starBadge = it.importance === 'high'
-        ? '<span class="intel-star is-high">重要</span>'
-        : '<span class="intel-star">关注</span>';
+        ? '<span class="intel-star is-high" title="高权重宏观事件"><i class="sig-bars" aria-hidden="true"><b></b><b></b><b></b></i>重要</span>'
+        : '<span class="intel-star" title="中权重宏观关注"><i class="sig-bars is-mid" aria-hidden="true"><b></b><b></b><b></b></i>关注</span>';
       const tagsHtml = (it.tags || []).map(t => '<span class="news-etf-tag">' + escapeHtml(t.label) + '</span>').join('');
       const detailHtml = !it.aiLocked
         ? '<div class="intel-causal-box">' +
@@ -3555,7 +3562,8 @@ function buildWeeklyRhythmTrackHtml(nowDate = new Date()) {
   const todayIso = window.DingyingLedger?.beijingDate ? window.DingyingLedger.beijingDate(nowDate) : new Date(nowDate.getTime() + 8 * 3600 * 1000).toISOString().slice(0, 10);
   const todayMs = Date.parse(todayIso + 'T00:00:00Z');
   const jsDay = new Date(todayMs).getUTCDay(); // 0=Sun..6=Sat
-  const offsetToMon = jsDay === 0 ? -6 : (1 - jsDay);
+  const isWeekend = jsDay === 0 || jsDay === 6;
+  const offsetToMon = jsDay === 6 ? 2 : (jsDay === 0 ? 1 : (1 - jsDay));
   const monMs = todayMs + offsetToMon * 86400000;
   const wdNames = ['周一', '周二', '周三', '周四', '周五'];
   const days = [];
@@ -3568,12 +3576,11 @@ function buildWeeklyRhythmTrackHtml(nowDate = new Date()) {
   for (let i = 4; i >= 0; i--) {
     if (days[i].trading) { rebalIso = days[i].iso; break; }
   }
-  const isWeekend = jsDay === 0 || jsDay === 6;
   const minsBj = cal?.getBeijingMinutes ? cal.getBeijingMinutes(nowDate) : 600;
 
   let footNote = '今天安心工作，不用盯盘操作';
   if (isWeekend) {
-    footNote = '周末休市 · 安心休息，下周再自动复核';
+    footNote = '周末休市 · 已为您提前预览下周换仓节奏';
   } else if (todayIso === rebalIso) {
     footNote = minsBj < 14 * 60 + 45
       ? '今天是本周换仓日 · 下午 14:45 核对信号'
@@ -3610,7 +3617,7 @@ function buildWeeklyRhythmTrackHtml(nowDate = new Date()) {
 
   return '<div class="weekly-rhythm-box" aria-label="本周5天调仓节奏轨道">' +
     '<div class="wrt-head">' +
-      '<span><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> 本周节奏轨</span>' +
+      '<span><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> ' + (isWeekend ? '下周节奏预览' : '本周节奏轨') + '</span>' +
       '<strong>' + escapeHtml(footNote) + '</strong>' +
     '</div>' +
     '<div class="wrt-track">' + nodesHtml + '</div>' +
@@ -3743,4 +3750,283 @@ if (typeof window !== 'undefined') {
       renderCockpitRegimeStrip(snap.metrics);
     }
   }, 600);
+}
+
+// =========================================================================
+// PHASE47_VISUAL_WAVE2_AND_INTEL_BAROMETER_V1: Intel Sentiment Barometer + Overview Money Pillars & Drawdown Depth Ruler + Strategy Decision Flowchart + Era Bars
+// =========================================================================
+function buildIntelSentimentBarometerHtml(items = [], assetHeat = []) {
+  const list = Array.isArray(items) ? items : [];
+  const total = list.length;
+  const bull = list.filter(i => i.impact === '利好').length;
+  const bear = list.filter(i => i.impact === '利空').length;
+  const neutral = Math.max(0, total - bull - bear);
+  const covered = (Array.isArray(assetHeat) ? assetHeat : []).filter(a => Number(a.count) > 0).length;
+
+  let moodIcon = 'fa-sun';
+  let moodLabel = '平静无波';
+  let moodTone = 'is-calm';
+  if (total > 0) {
+    if (bull > bear) {
+      moodIcon = 'fa-sun';
+      moodLabel = '偏暖催化';
+      moodTone = 'is-bull';
+    } else if (bear > bull) {
+      moodIcon = 'fa-cloud-rain';
+      moodLabel = '外部承压';
+      moodTone = 'is-bear';
+    } else {
+      moodIcon = 'fa-scale-balanced';
+      moodLabel = '多空均衡';
+      moodTone = 'is-neutral';
+    }
+  }
+
+  const bullW = total > 0 ? Math.round((bull / total) * 100) : 0;
+  const bearW = total > 0 ? Math.round((bear / total) * 100) : 0;
+  const neuW = total > 0 ? Math.max(0, 100 - bullW - bearW) : 100;
+
+  return '<div class="intel-barometer ' + moodTone + '" aria-label="今日宏观多空风向标">' +
+    '<div class="ib-head">' +
+      '<div class="ib-mood"><i class="fa-solid ' + moodIcon + '" aria-hidden="true"></i> <strong>今日风向：' + moodLabel + '</strong></div>' +
+      '<div class="ib-counts">' +
+        '<span class="ib-c-bull">偏多 ' + bull + '</span>' +
+        '<span class="ib-c-neu">中性 ' + neutral + '</span>' +
+        '<span class="ib-c-bear">承压 ' + bear + '</span>' +
+        '<span class="ib-c-cov">涉及 ' + covered + '/9 只 ETF</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="ib-bar" role="presentation">' +
+      (bullW > 0 ? '<span class="ib-seg-bull" style="width:' + bullW + '%"></span>' : '') +
+      (neuW > 0 ? '<span class="ib-seg-neu" style="width:' + neuW + '%"></span>' : '') +
+      (bearW > 0 ? '<span class="ib-seg-bear" style="width:' + bearW + '%"></span>' : '') +
+    '</div>' +
+  '</div>';
+}
+window.buildIntelSentimentBarometerHtml = buildIntelSentimentBarometerHtml;
+
+function renderOverviewSimVisualDuet() {
+  const host = byId('overviewWealthSimCard');
+  if (!host || host.dataset.simSkeleton !== '1') return;
+  const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
+  if (!s?.variants) return;
+  const variantKey = (typeof overviewWealthSimState === 'object' && overviewWealthSimState?.variant === 'v4') ? 'v4' : 'v4v';
+  const strat = s.variants[variantKey] || s.variants.v4v || s.variants.v4;
+  const bench = s.variants.hs300;
+  if (!strat || !isNumber(strat.totalReturnPct)) return;
+
+  const cap = (typeof overviewWealthSimState === 'object' && Number(overviewWealthSimState?.capital) >= 1000)
+    ? Number(overviewWealthSimState.capital)
+    : 100000;
+  const stratEnd = cap * (1 + strat.totalReturnPct / 100);
+  const hasBench = Boolean(bench && isNumber(bench.totalReturnPct));
+  const benchEnd = hasBench ? cap * (1 + bench.totalReturnPct / 100) : cap;
+  const stratMult = stratEnd / cap;
+  const variantLabel = variantKey === 'v4' ? '进取标准版' : '稳健风控版';
+
+  let duet = byId('simVisualDuet');
+  if (!duet) {
+    duet = document.createElement('div');
+    duet.id = 'simVisualDuet';
+    duet.className = 'sim-visual-duet';
+    duet.setAttribute('aria-label', '期末资金钱柱对比与熊市跌坑深度尺');
+    const foot = host.querySelector('.wealth-sim-foot');
+    if (foot && foot.parentNode === host) host.insertBefore(duet, foot);
+    else host.appendChild(duet);
+  }
+
+  const maxMoney = Math.max(stratEnd, benchEnd, cap, 1);
+  const stratH = Math.max(22, Math.round((stratEnd / maxMoney) * 100));
+  const benchH = Math.max(10, Math.round((benchEnd / maxMoney) * 100));
+  const capLinePct = Math.min(88, Math.max(8, Math.round((cap / maxMoney) * 100)));
+  const extraYuan = hasBench ? (stratEnd - benchEnd) : (stratEnd - cap);
+
+  const stratDd = isNumber(strat.maxDrawdownPct) ? Math.abs(strat.maxDrawdownPct) : 0;
+  const benchDd = hasBench && isNumber(bench.maxDrawdownPct) ? Math.abs(bench.maxDrawdownPct) : 40;
+  const maxDdScale = Math.max(stratDd, benchDd, 45);
+  const stratPitH = Math.max(16, Math.round((stratDd / maxDdScale) * 100));
+  const benchPitH = Math.max(20, Math.round((benchDd / maxDdScale) * 100));
+  const savedDd = Math.max(0, benchDd - stratDd);
+  const fmtMoney = (v) => (typeof formatCompactYuan === 'function' ? formatCompactYuan(v) : ('¥' + (v / 10000).toFixed(2) + '万'));
+  const fmtSignMoney = (v) => (typeof formatSignedCompactYuan === 'function' ? formatSignedCompactYuan(v) : ('+¥' + (v / 10000).toFixed(2) + '万'));
+
+  duet.innerHTML =
+    '<div class="dy-vduet-card">' +
+      '<div class="dy-vduet-head">' +
+        '<span class="dy-vduet-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 钱柱高低直观对比</span>' +
+        '<span class="dy-vduet-badge is-hot">同期多赚 ' + escapeHtml(fmtSignMoney(extraYuan)) + '</span>' +
+      '</div>' +
+      '<div class="dy-pillar-stage">' +
+        '<div class="dy-cap-baseline" style="bottom:' + capLinePct + '%"><span>投入本金 ' + escapeHtml(fmtMoney(cap)) + '</span></div>' +
+        '<div class="dy-pillar-col">' +
+          '<div class="dy-pillar-val is-muted">' + escapeHtml(fmtMoney(benchEnd)) + '</div>' +
+          '<div class="dy-pillar-track"><div class="dy-pillar-bar is-bench" style="height:' + benchH + '%"></div></div>' +
+          '<div class="dy-pillar-lbl">同期沪深 300</div>' +
+        '</div>' +
+        '<div class="dy-pillar-col">' +
+          '<div class="dy-pillar-val is-accent">' + escapeHtml(fmtMoney(stratEnd)) + ' <small>(' + stratMult.toFixed(2) + '倍)</small></div>' +
+          '<div class="dy-pillar-track"><div class="dy-pillar-bar is-strat" style="height:' + stratH + '%"></div></div>' +
+          '<div class="dy-pillar-lbl">鼎盈 · ' + escapeHtml(variantLabel) + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="dy-vduet-card">' +
+      '<div class="dy-vduet-head">' +
+        '<span class="dy-vduet-title"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 熊市跌坑深度尺（越浅越拿得住）</span>' +
+        '<span class="dy-vduet-badge is-safe">少扛 ' + savedDd.toFixed(1) + '% 深坑</span>' +
+      '</div>' +
+      '<div class="dy-pit-waterline">0% 盈利高点水面线（向下越深 = 跌得越惨）</div>' +
+      '<div class="dy-pit-stage">' +
+        '<div class="dy-pit-col">' +
+          '<div class="dy-pit-track"><div class="dy-pit-bar is-strat-pit" style="height:' + stratPitH + '%"><span>-' + stratDd.toFixed(1) + '%</span></div></div>' +
+          '<div class="dy-pillar-lbl">鼎盈（浅坑 · 拿得住）</div>' +
+        '</div>' +
+        '<div class="dy-pit-col">' +
+          '<div class="dy-pit-track"><div class="dy-pit-bar is-bench-pit" style="height:' + benchPitH + '%"><span>-' + benchDd.toFixed(1) + '%</span></div></div>' +
+          '<div class="dy-pillar-lbl">沪深 300（深坑 · 易被洗出局）</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+window.renderOverviewSimVisualDuet = renderOverviewSimVisualDuet;
+
+if (typeof renderOverviewWealthSimulator === 'function') {
+  const _prevP47Sim = renderOverviewWealthSimulator;
+  renderOverviewWealthSimulator = function phase47VisualWealthSim() {
+    const r = _prevP47Sim.apply(this, arguments);
+    renderOverviewSimVisualDuet();
+    return r;
+  };
+  window.renderOverviewWealthSimulator = renderOverviewWealthSimulator;
+}
+
+function renderStrategyDecisionFlowAndEraBars() {
+  const tdxContent = byId('vipTdxContent');
+  if (!tdxContent) return;
+
+  // 1. Mount 1-Chart All-Weather Rotation Decision Flowchart right above the 6-year chart card
+  let flowCard = byId('strategyDecisionFlowCard');
+  if (!flowCard) {
+    flowCard = document.createElement('section');
+    flowCard.id = 'strategyDecisionFlowCard';
+    flowCard.className = 'card strategy-flow-card';
+    flowCard.setAttribute('aria-label', '一图看懂鼎盈全天候轮动决策流转图');
+    flowCard.innerHTML =
+      '<div class="card-head">' +
+        '<div>' +
+          '<div class="card-title"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> 一图看懂：鼎盈每周如何自动赚钱与避险？</div>' +
+          '<div class="card-sub">每周五 14:45 机械扫描 9 只核心 ETF，顺风紧跟领涨龙头、逆风自动切入避险三宝，彻底告别凭感觉追涨杀跌</div>' +
+        '</div>' +
+        '<span class="pill pill-top">一图顶 500 字</span>' +
+      '</div>' +
+      '<div class="dy-flow-desktop" aria-hidden="false">' +
+        '<svg viewBox="0 0 760 264" width="100%" role="img" aria-label="鼎盈全天候轮动决策流转图">' +
+          '<defs>' +
+            '<marker id="dyArrRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f87171" /></marker>' +
+            '<marker id="dyArrGrn" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#34d399" /></marker>' +
+            '<marker id="dyArrBlu" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8" /></marker>' +
+          '</defs>' +
+          '<rect x="12" y="92" width="144" height="80" rx="14" fill="#13223d" stroke="#38bdf8" stroke-width="1.6" />' +
+          '<text x="84" y="124" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800">每周五 14:45</text>' +
+          '<text x="84" y="148" text-anchor="middle" fill="#93c5fd" font-size="12">扫描 9 只核心 ETF</text>' +
+
+          '<path d="M156,114 C194,114 194,58 232,58" fill="none" stroke="#f87171" stroke-width="2.2" marker-end="url(#dyArrRed)" />' +
+          '<rect x="236" y="18" width="174" height="80" rx="14" fill="rgba(239,68,68,0.14)" stroke="#f87171" stroke-width="1.5" />' +
+          '<text x="323" y="48" text-anchor="middle" fill="#fecaca" font-size="13.5" font-weight="800">顺风 · 趋势走强</text>' +
+          '<text x="323" y="72" text-anchor="middle" fill="#f8fafc" font-size="12">锁定「进攻 6 虎」最强龙头</text>' +
+
+          '<path d="M410,58 L444,58" fill="none" stroke="#f87171" stroke-width="2.2" marker-end="url(#dyArrRed)" />' +
+          '<rect x="448" y="22" width="142" height="72" rx="12" fill="#152136" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4 3" />' +
+          '<text x="519" y="50" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="800">高溢价熔断保护</text>' +
+          '<text x="519" y="72" text-anchor="middle" fill="#cbd5e1" font-size="11.5">纳指溢价超 5% 自动绕行</text>' +
+
+          '<path d="M156,150 C194,150 194,204 232,204" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#dyArrGrn)" />' +
+          '<rect x="236" y="164" width="354" height="80" rx="14" fill="rgba(16,185,129,0.14)" stroke="#34d399" stroke-width="1.5" />' +
+          '<text x="413" y="194" text-anchor="middle" fill="#a7f3d0" font-size="13.5" font-weight="800">逆风 · 大盘转弱或波动放大</text>' +
+          '<text x="413" y="218" text-anchor="middle" fill="#f8fafc" font-size="12">自动切入「避险 3 宝」（黄金 / 豆粕 / 十年国债）稳健护盘</text>' +
+
+          '<path d="M590,58 C614,58 614,114 630,114" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#dyArrBlu)" />' +
+          '<path d="M590,204 C614,204 614,150 630,150" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#dyArrBlu)" />' +
+          '<rect x="634" y="92" width="114" height="80" rx="14" fill="#13223d" stroke="#38bdf8" stroke-width="1.6" />' +
+          '<text x="691" y="124" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="800">15:15 复利</text>' +
+          '<text x="691" y="148" text-anchor="middle" fill="#93c5fd" font-size="11.5">利润滚入下期</text>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="dy-flow-mobile">' +
+        '<div class="dfm-node is-start"><span>第 1 步</span><strong>每周五 14:45 扫描 9 只核心 ETF</strong></div>' +
+        '<div class="dfm-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>' +
+        '<div class="dfm-branch">' +
+          '<div class="dfm-node is-bull"><span>顺风走强</span><strong>锁定「进攻 6 虎」最强龙头</strong><small>纳指溢价超 5% 自动熔断绕行</small></div>' +
+          '<div class="dfm-node is-safe"><span>逆风转弱</span><strong>切入「避险 3 宝」护本金</strong><small>黄金 / 豆粕 / 十年国债稳健生息</small></div>' +
+        '</div>' +
+        '<div class="dfm-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>' +
+        '<div class="dfm-node is-end"><span>闭环复利</span><strong>15:15 收盘自动记账 · 利润滚入下期</strong></div>' +
+      '</div>';
+
+    const chartCard = tdxContent.querySelector('.tdx-card');
+    if (chartCard && chartCard.parentNode === tdxContent) {
+      tdxContent.insertBefore(flowCard, chartCard);
+    } else {
+      tdxContent.insertBefore(flowCard, tdxContent.firstChild);
+    }
+  }
+
+  // 2. Add compact horizontal visual comparison bars inside the 3-Regime Proof Cards (#strategyMarketProofCard)
+  const proofCard = byId('strategyMarketProofCard');
+  if (proofCard && typeof decodedVipPayload === 'object' && decodedVipPayload?.backtest_ref?.yearly) {
+    const yearly = decodedVipPayload.backtest_ref.yearly;
+    const findYr = (yr) => yearly.find(r => String(r?.yr) === String(yr));
+    const y22 = findYr('2022');
+    const y24 = findYr('2024');
+    const y25 = findYr('2025');
+    const yLatest = yearly.length ? yearly[yearly.length - 1] : null;
+    if (y22 && y24 && y25 && yLatest) {
+      const bullV4v = ((1 + Number(y24.v4v) / 100) * (1 + Number(y25.v4v) / 100) - 1) * 100;
+      const bullHs = ((1 + Number(y24.hs300) / 100) * (1 + Number(y25.hs300) / 100) - 1) * 100;
+      const pairs = [
+        [Number(y22.v4v), Number(y22.hs300)],
+        [bullV4v, bullHs],
+        [Number(yLatest.v4v), Number(yLatest.hs300)]
+      ];
+      const eraCards = [...proofCard.querySelectorAll('.proof-era-card')];
+      eraCards.forEach((card, idx) => {
+        if (!pairs[idx] || card.querySelector('.era-vis-bars')) return;
+        const [stratV, hsV] = pairs[idx];
+        const maxAbs = Math.max(Math.abs(stratV), Math.abs(hsV), 15);
+        const mkRow = (lbl, val, isStrat) => {
+          const w = Math.max(6, Math.round((Math.abs(val) / maxAbs) * 100));
+          const tone = val >= 0 ? 'is-up' : 'is-down';
+          return '<div class="evb-row">' +
+            '<span class="evb-lbl">' + lbl + '</span>' +
+            '<div class="evb-track"><div class="evb-fill ' + tone + (isStrat ? ' is-strat' : '') + '" style="width:' + w + '%"></div></div>' +
+            '<b class="evb-val ' + (val >= 0 ? 'up' : 'down') + '">' + (val >= 0 ? '+' : '') + val.toFixed(1) + '%</b>' +
+          '</div>';
+        };
+        const barsEl = document.createElement('div');
+        barsEl.className = 'era-vis-bars';
+        barsEl.innerHTML = mkRow('鼎盈', stratV, true) + mkRow('沪深300', hsV, false);
+        const numsEl = card.querySelector('.era-nums');
+        if (numsEl && numsEl.nextSibling) card.insertBefore(barsEl, numsEl.nextSibling);
+        else card.appendChild(barsEl);
+      });
+    }
+  }
+}
+window.renderStrategyDecisionFlowAndEraBars = renderStrategyDecisionFlowAndEraBars;
+
+if (typeof renderStrategyMarketProofAndFaq === 'function') {
+  const _prevP47Strat = renderStrategyMarketProofAndFaq;
+  renderStrategyMarketProofAndFaq = function phase47StrategyVisuals() {
+    const r = _prevP47Strat.apply(this, arguments);
+    renderStrategyDecisionFlowAndEraBars();
+    return r;
+  };
+  window.renderStrategyMarketProofAndFaq = renderStrategyMarketProofAndFaq;
+}
+
+if (typeof window !== 'undefined') {
+  setTimeout(() => {
+    renderOverviewSimVisualDuet();
+    renderStrategyDecisionFlowAndEraBars();
+  }, 650);
 }
