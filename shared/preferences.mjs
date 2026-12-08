@@ -1,5 +1,5 @@
 export const DEFAULT_TRADING_STATE = Object.freeze({ capital:100000, poolType:'AUTO', stratMode:'v4_auto', curHold:'NONE', commRate:0.00015, minComm:5, skipQdii:false });
-const holds = ['NONE','510300','159915','588000','510880','518880','513100','512010','510500','512480','511260', '511010', '513180', '159985'];
+const holds = ['NONE','510300','159915','588000','510880','518880','513100','512010','510500','512480','511260', '511010', '513180', '159985', '159981'];
 
 export function parseTradingPreferences(raw) {
   const state = { ...DEFAULT_TRADING_STATE }, issues = [];
@@ -14,7 +14,7 @@ export function parseTradingPreferences(raw) {
     if (!Number.isFinite(value) || value < min || value > max) issues.push(`${label}无效，已恢复默认值。`);
     else state[key] = value;
   }
-  const choices = { poolType:['AUTO','G6','G7M','A7'], stratMode:['v4_auto','v4_flagship','v4_volctrl','v4_basic'], curHold:holds };
+  const choices = { poolType:['AUTO','G8A','G6','G7M','A7'], stratMode:['v4_auto','v4_adaptive','v4_flagship','v4_volctrl','v4_basic'], curHold:holds };
   const labels = { poolType:'候选范围', stratMode:'评分引擎', curHold:'主要持仓' };
   for (const [key,allowed] of Object.entries(choices)) {
     if (!(key in saved)) continue;

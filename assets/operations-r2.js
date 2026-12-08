@@ -1007,7 +1007,7 @@ if (typeof window !== 'undefined') {
 // =========================================================================
 const overviewWealthSimState = {
   capital: 100000,
-  variant: 'v4v' // 'v4v' (稳健风控版) | 'v4' (进取标准版)
+  variant: 'v4a' // 'v4a' (AI 广度自适应版) | 'v4' (进取标准版) | 'v4v' (稳健风控版)
 };
 
 function formatCompactYuan(val) {
@@ -1039,7 +1039,7 @@ function onOverviewSimCapitalInput(raw) {
 }
 
 function setOverviewSimVariant(key) {
-  overviewWealthSimState.variant = key === 'v4' ? 'v4' : 'v4v';
+  overviewWealthSimState.variant = ['v4a', 'v4', 'v4v'].includes(key) ? key : 'v4a';
   renderOverviewWealthSimulator({ animateNums: true });
 }
 
@@ -1085,7 +1085,7 @@ function renderOverviewWealthSimulator(opts = {}) {
   }
 
   const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
-  const variantKey = overviewWealthSimState.variant === 'v4' ? 'v4' : 'v4v';
+  const variantKey = ['v4a', 'v4', 'v4v'].includes(overviewWealthSimState.variant) ? overviewWealthSimState.variant : 'v4a';
   const strat = s?.variants?.[variantKey] || s?.variants?.v4v || s?.variants?.v4;
   const bench = s?.variants?.hs300;
   const cap = overviewWealthSimState.capital;
@@ -1112,7 +1112,7 @@ function renderOverviewWealthSimulator(opts = {}) {
   const ddSaved = (hasBench && isNumber(bench.maxDrawdownPct) && isNumber(strat.maxDrawdownPct))
     ? Math.max(0, bench.maxDrawdownPct - strat.maxDrawdownPct)
     : null;
-  const variantTitle = variantKey === 'v4' ? '鼎盈进取标准版' : '鼎盈稳健风控版';
+  const variantTitle = variantKey === 'v4a' ? '鼎盈 AI 广度自适应版' : (variantKey === 'v4' ? '鼎盈进取标准版' : '鼎盈稳健风控版');
   const vip = hasVipAccess();
   const user = getCurrentUser();
   const ctaText = vip
@@ -1138,6 +1138,7 @@ function renderOverviewWealthSimulator(opts = {}) {
           <div class="card-sub" id="simSubText"></div>
         </div>
         <div class="wealth-sim-toggle" role="tablist" aria-label="试算方案切换">
+          <button type="button" class="sim-seg-btn" data-sim-var="v4a" onclick="setOverviewSimVariant('v4a')">AI 广度自适应（收益最高）</button>
           <button type="button" class="sim-seg-btn" data-sim-var="v4v" onclick="setOverviewSimVariant('v4v')">稳健风控版（回撤更小）</button>
           <button type="button" class="sim-seg-btn" data-sim-var="v4" onclick="setOverviewSimVariant('v4')">进取标准版（收益更高）</button>
         </div>
@@ -2388,7 +2389,7 @@ function buildRebasedRefSlice(ref, sliceId) {
     let base = 0;
     return [...groups].map(([yr, end]) => {
       const row = { yr };
-      for (const k of ['v4', 'v4m', 'v4v', 'hs300']) {
+      for (const k of ['v4', 'v4a', 'v4m', 'v4v', 'hs300']) {
         const arr = map[k];
         row[k] = (Array.isArray(arr) && Number(arr[base]) > 0)
           ? Math.round((Number(arr[end]) / Number(arr[base]) - 1) * 10000) / 100
@@ -3868,7 +3869,7 @@ function renderOverviewSimVisualDuet() {
   if (!host || host.dataset.simSkeleton !== '1') return;
   const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
   if (!s?.variants) return;
-  const variantKey = (typeof overviewWealthSimState === 'object' && overviewWealthSimState?.variant === 'v4') ? 'v4' : 'v4v';
+  const variantKey = (typeof overviewWealthSimState === 'object' && ['v4a', 'v4', 'v4v'].includes(overviewWealthSimState?.variant)) ? overviewWealthSimState.variant : 'v4a';
   const strat = s.variants[variantKey] || s.variants.v4v || s.variants.v4;
   const bench = s.variants.hs300;
   if (!strat || !isNumber(strat.totalReturnPct)) return;
