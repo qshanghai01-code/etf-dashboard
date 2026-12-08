@@ -2940,9 +2940,13 @@ function toggleIntelTimelineRow(itemId) {
 window.toggleIntelTimelineRow = toggleIntelTimelineRow;
 
 function renderMobileAdminAccountShortcut() {
+  const existing = byId('mobileAdminJumpCard');
   const box = byId('accountPanelBody');
-  if (!box || typeof isAdminUser !== 'function' || !isAdminUser()) return;
-  if (byId('mobileAdminJumpCard')) return;
+  if (typeof isAdminUser !== 'function' || !isAdminUser()) {
+    if (existing) existing.remove();
+    return;
+  }
+  if (!box || existing) return;
   const card = document.createElement('div');
   card.id = 'mobileAdminJumpCard';
   card.className = 'card mobile-admin-jump-card';
@@ -2968,7 +2972,7 @@ function renderMarketNewsIntelData(data) {
       const toneLabel = briefing.holdingTone === 'bull' ? '偏多支撑' : (briefing.holdingTone === 'watch' ? '留意波动' : '稳健无冲击');
       const toneCls = briefing.holdingTone === 'bull' ? 'is-bull' : (briefing.holdingTone === 'watch' ? 'is-watch' : 'is-neutral');
       const holdChip = briefing.holdingDisplay
-        ? '<span class="obs-hold-pill ' + toneCls + '">当前持仓 ' + escapeHtml(briefing.holdingDisplay) + ' · ' + toneLabel + '</span>'
+        ? '<span class="obs-hold-pill ' + toneCls + '">示范持仓 ' + escapeHtml(briefing.holdingDisplay) + ' · ' + toneLabel + '</span>'
         : '';
       hlEl.innerHTML = '<strong>' + escapeHtml(briefing.headline || '今日宏观简报已更新') + '</strong>' + holdChip;
     } else {
@@ -3142,7 +3146,7 @@ async function loadMarketNewsIntel(manual = false) {
     if (res && res.ok) {
       marketNewsCache = { data: res, at: Date.now(), vip: Boolean(res.isVip) };
       renderMarketNewsIntelData(res);
-      if (manual) showToast(res.isVip ? '已刷新盘面定调与高纯度宏观情报。' : '已刷新今日盘面情报。');
+      if (manual) showToast(res.cooldownReused ? '刚更新过，3 分钟内复用最新投研简报。' : (res.isVip ? '已刷新盘面定调与高纯度宏观情报。' : '已刷新今日盘面情报。'));
     }
   } catch (e) {
     const hlEl = byId('overviewBriefingHeadline');

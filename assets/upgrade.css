@@ -4270,3 +4270,8 @@ body {
     padding: 11px 11px;
   }
 }
+
+/* PHASE 44: MOBILE 5-SLOT DOCK NOWRAP POLISH */
+@media (max-width: 768px) {
+  .mobile-nav .mnav-btn span { white-space: nowrap; }
+}
