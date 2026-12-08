@@ -3042,16 +3042,52 @@ function renderMarketNewsIntelData(data) {
 
   const hlEl = byId('overviewBriefingHeadline');
   if (hlEl) {
+    const tickerSegments = [];
     if (isVip && briefing) {
       const toneLabel = briefing.holdingTone === 'bull' ? '偏多支撑' : (briefing.holdingTone === 'watch' ? '留意波动' : '稳健无冲击');
       const toneCls = briefing.holdingTone === 'bull' ? 'is-bull' : (briefing.holdingTone === 'watch' ? 'is-watch' : 'is-neutral');
       const holdChip = briefing.holdingDisplay
         ? '<span class="obs-hold-pill ' + toneCls + '">示范持仓 ' + escapeHtml(briefing.holdingDisplay) + ' · ' + toneLabel + '</span>'
         : '';
-      hlEl.innerHTML = '<strong>' + escapeHtml(briefing.headline || '今日宏观简报已更新') + '</strong>' + holdChip;
+      tickerSegments.push(
+        '<span class="obs-ticker-item is-lead" onclick="switchTab(\'news\')">' +
+          '<strong>' + escapeHtml(briefing.headline || '今日宏观简报已更新') + '</strong>' +
+          holdChip +
+        '</span>'
+      );
     } else {
-      hlEl.innerHTML = '<strong>' + escapeHtml(data?.briefingTeaser || '今日高纯度宏观情报已同步') + '</strong><span class="obs-hold-pill is-gold">VIP 含持仓体检</span>';
+      tickerSegments.push(
+        '<span class="obs-ticker-item is-lead" onclick="switchTab(\'news\')">' +
+          '<strong>' + escapeHtml(data?.briefingTeaser || '今日高纯度宏观情报已同步') + '</strong>' +
+          '<span class="obs-hold-pill is-gold">VIP 含持仓体检</span>' +
+        '</span>'
+      );
     }
+
+    for (const it of allItems.slice(0, 8)) {
+      const impCls = it.impact === '利好' ? 'is-bull' : (it.impact === '利空' ? 'is-bear' : 'is-neutral');
+      const tagTxt = it.tags?.[0]?.label ? '<span class="obs-ticker-tag">' + escapeHtml(it.tags[0].label) + '</span>' : '';
+      const timeTxt = it.time ? '<span class="obs-ticker-time">' + escapeHtml(it.time) + '</span>' : '';
+      tickerSegments.push(
+        '<span class="obs-ticker-item" onclick="switchTab(\'news\')">' +
+          timeTxt +
+          '<span class="obs-ticker-dot ' + impCls + '" aria-hidden="true"></span>' +
+          '<span class="obs-ticker-title">' + escapeHtml(it.title || '') + '</span>' +
+          tagTxt +
+        '</span>'
+      );
+    }
+
+    const durSec = Math.max(20, Math.min(56, tickerSegments.length * 11));
+    const groupHtml = '<div class="obs-ticker-group">' + tickerSegments.join('<span class="obs-ticker-sep" aria-hidden="true">·</span>') + '</div>';
+    hlEl.classList.add('is-ticker');
+    hlEl.innerHTML =
+      '<div class="obs-ticker-viewport" title="悬停暂停滚动 · 点击进入盘面情报">' +
+        '<div class="obs-ticker-track" style="--obs-ticker-dur:' + durSec + 's">' +
+          groupHtml +
+          '<div class="obs-ticker-group" aria-hidden="true">' + tickerSegments.join('<span class="obs-ticker-sep" aria-hidden="true">·</span>') + '</div>' +
+        '</div>' +
+      '</div>';
   }
 
   const host = byId('marketIntelHost');
