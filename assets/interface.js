@@ -47,6 +47,115 @@ function eventListHtml(events, deleteHandler) {
   return `<div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>成交 / 资金明细</th><th>操作</th></tr></thead><tbody>${rows || '<tr><td colspan="4">暂无记录</td></tr>'}</tbody></table></div><div class="mobile-cards-wrap">${cards || '<div class="empty-live">暂无记录</div>'}</div>`;
 }
 
+
+function computeLiveBreadthSnapshot() {
+  const coreCodes = ['510300', '159915', '588000', '510880', '518880', '513100', '513180'];
+  const rows = Array.isArray(window.DATA?.latest_etfs) ? window.DATA.latest_etfs : [];
+  const byCode = Object.fromEntries(rows.map(r => [String(r.code || ''), r]));
+  let eligible = 0;
+  let total = 0;
+  const cells = [];
+
+  for (const code of coreCodes) {
+    const row = byCode[code];
+    if (!row) continue;
+    total += 1;
+    const px = Number(row.price);
+    const ma = Number(row.ma30_px);
+    const ret20 = Number(row.ret20);
+    const ret10 = Number(row.ret10);
+    const dd20 = Number.isFinite(Number(row.dd20)) ? Number(row.dd20) : 0;
+    const downVol = Number.isFinite(Number(row.downVol20)) ? Number(row.downVol20) : 0;
+    const rawMom = (ret10 + ret20) / 2;
+    const ok = Number.isFinite(px) && Number.isFinite(ma) && ma > 0 &&
+      px >= ma && ((px / ma - 1) * 100) <= 13 &&
+      dd20 >= -6 && downVol <= 28 && rawMom > 0 && ret20 > 0;
+    if (ok) eligible += 1;
+    cells.push({ code, name: String(row.name || code).replace(/ETF$/i, ''), ok });
+  }
+
+  if (total < 3) {
+    return {
+      ready: false,
+      gear: 'balanced',
+      badge: 'AI 环境感知同步中',
+      summary: '正在扫描 7 大跨市场核心资产趋势广度，就绪后实时亮起当前应对档位。',
+      eligible: 0,
+      total: 7,
+      cells: coreCodes.map(code => ({ code, name: code, ok: false }))
+    };
+  }
+  if (eligible >= 4) {
+    return {
+      ready: true,
+      gear: 'bull',
+      badge: '强牛共振 · 满仓进攻态',
+      summary: `当前 ${eligible}/${total} 只核心主线同步走强，AI 引擎自动切入顺势满仓进攻档。`,
+      eligible,
+      total,
+      cells
+    };
+  }
+  if (eligible > 0) {
+    return {
+      ready: true,
+      gear: 'balanced',
+      badge: '结构分化 · 控仓风控态',
+      summary: `当前 ${eligible}/${total} 只主线达标，AI 引擎自动控仓并协同黄金/豆粕/国债平滑波动。`,
+      eligible,
+      total,
+      cells
+    };
+  }
+  return {
+    ready: true,
+    gear: 'defense',
+    badge: '弱市防守 · 避险护盾全开',
+    summary: `权益主线 0/${total} 达标，AI 引擎自动切入黄金/豆粕/十年国债守护本金。`,
+    eligible: 0,
+    total,
+    cells
+  };
+}
+
+function renderOverviewAdaptiveRegimeBar() {
+  const host = byId('overviewAutoMatrix')?.closest('.overview-hero-bento');
+  if (!host) return;
+  let bar = byId('overviewRegimeBar');
+  if (!bar) {
+    bar = document.createElement('section');
+    bar.id = 'overviewRegimeBar';
+    bar.className = 'overview-regime-bar';
+    bar.setAttribute('aria-label', 'AI 实时环境自适应状态');
+    host.insertAdjacentElement('afterend', bar);
+  }
+  const snap = computeLiveBreadthSnapshot();
+  const cellHtml = snap.cells.map(c =>
+    `<span class="regime-cell ${c.ok ? 'is-on' : ''}" title="${escapeHtml(c.name)}：${c.ok ? '趋势达标' : '观望/未达标'}"></span>`
+  ).join('');
+  const nextHtml = `
+    <div class="regime-left">
+      <span class="regime-kicker"><span class="regime-dot is-${snap.gear}" aria-hidden="true"></span>AI 环境自适应</span>
+      <strong class="regime-state">${escapeHtml(snap.badge)}</strong>
+      <span class="regime-desc">${escapeHtml(snap.summary)}</span>
+    </div>
+    <div class="regime-right">
+      <div class="regime-meter" aria-label="跨市场广度 ${snap.eligible}/${snap.total}">
+        <span class="regime-meter-lbl">广度 ${snap.eligible}/${snap.total}</span>
+        <div class="regime-meter-cells">${cellHtml}</div>
+      </div>
+      <div class="regime-gears" role="status">
+        <span class="regime-gear ${snap.gear === 'bull' ? 'is-active' : ''}">强牛满仓</span>
+        <span class="regime-gear ${snap.gear === 'balanced' ? 'is-active' : ''}">分化控仓</span>
+        <span class="regime-gear ${snap.gear === 'defense' ? 'is-active' : ''}">弱市避险</span>
+      </div>
+    </div>`;
+  if (bar.dataset.lastRegimeHtml !== nextHtml) {
+    bar.innerHTML = nextHtml;
+    bar.dataset.lastRegimeHtml = nextHtml;
+  }
+}
+
 function renderOverviewAutoMatrix() {
   const box = byId('overviewAutoMatrix');
   if (!box) return;
@@ -119,6 +228,7 @@ function renderOverviewAutoMatrix() {
     box.innerHTML = _nextMatrixHtml;
     box.dataset.lastMatrixHtml = _nextMatrixHtml;
   }
+  renderOverviewAdaptiveRegimeBar();
 }
 
 function updateOnboardingPreview() {
@@ -136,7 +246,8 @@ function updateOnboardingPreview() {
     auto: '智能自动（自动匹配最优方案）',
     v4v: '稳健风控版（攻守兼备 · 回撤更小）',
     v4: '进取标准版（集中火力 · 紧跟龙头）',
-    v4m: '医药增强版（7大核心 + 医药）'
+    v4m: '医药增强版（7大核心 + 医药）',
+    v4a: 'AI 广度自适应版（强牛自动满仓 · 弱市自动控仓避险）'
   };
   const modeDesc = splitCapable
     ? '支持股债动态控仓与黄金/豆粕/十年国债避险三宝护航，预计资金利用率 98%+'
