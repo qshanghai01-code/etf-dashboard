@@ -62,60 +62,45 @@ function computeLiveBreadthSnapshot() {
     total += 1;
     const px = Number(row.price);
     const ma = Number(row.ma30_px);
-    const ret20 = Number(row.ret20);
-    const ret10 = Number(row.ret10);
+    const ret20 = Number(row.ret20) || 0;
+    const ret10 = Number(row.ret10) || 0;
+    const vol20 = Number(row.vol20) || 20;
+    const downVol = Number.isFinite(Number(row.downVol20)) ? Number(row.downVol20) : vol20;
+    const er20 = Math.max(Number(row.er20) || 0, 0);
     const dd20 = Number.isFinite(Number(row.dd20)) ? Number(row.dd20) : 0;
-    const downVol = Number.isFinite(Number(row.downVol20)) ? Number(row.downVol20) : 0;
     const rawMom = (ret10 + ret20) / 2;
     const ok = Number.isFinite(px) && Number.isFinite(ma) && ma > 0 &&
       px >= ma && ((px / ma - 1) * 100) <= 13 &&
       dd20 >= -6 && downVol <= 28 && rawMom > 0 && ret20 > 0;
+    const asymRisk = Math.max(0.6 * downVol + 0.4 * vol20, 8);
+    const score = (rawMom / asymRisk) * (0.5 + er20);
     if (ok) eligible += 1;
-    cells.push({ code, name: String(row.name || code).replace(/ETF$/i, ''), ok });
+    // Map ret20 (-8%..+12%) to visual equalizer bar height (5px..18px)
+    const barPx = Math.round(Math.max(5, Math.min(18, 8 + ret20 * 0.85)));
+    cells.push({ code, name: String(row.name || code).replace(/ETF$/i, ''), ok, ret20, score, barPx });
   }
+
+  const ranked = cells.filter(c => c.ok).sort((a, b) => b.score - a.score);
+  const topLeader = ranked[0] || null;
 
   if (total < 3) {
     return {
       ready: false,
       gear: 'balanced',
-      badge: 'AI 环境感知同步中',
-      summary: '正在扫描 7 大跨市场核心资产趋势广度，就绪后实时亮起当前应对档位。',
+      badge: 'AI 感知同步中',
+      topLeader: null,
       eligible: 0,
       total: 7,
-      cells: coreCodes.map(code => ({ code, name: code, ok: false }))
+      cells: coreCodes.map(code => ({ code, name: code, ok: false, ret20: 0, score: 0, barPx: 6 }))
     };
   }
   if (eligible >= 4) {
-    return {
-      ready: true,
-      gear: 'bull',
-      badge: '强牛共振 · 满仓进攻态',
-      summary: `当前 ${eligible}/${total} 只核心主线同步走强，AI 引擎自动切入顺势满仓进攻档。`,
-      eligible,
-      total,
-      cells
-    };
+    return { ready: true, gear: 'bull', badge: '强牛共振 · 满仓进攻', topLeader, eligible, total, cells };
   }
   if (eligible > 0) {
-    return {
-      ready: true,
-      gear: 'balanced',
-      badge: '结构分化 · 控仓风控态',
-      summary: `当前 ${eligible}/${total} 只主线达标，AI 引擎自动控仓并协同黄金/豆粕/国债平滑波动。`,
-      eligible,
-      total,
-      cells
-    };
+    return { ready: true, gear: 'balanced', badge: '结构分化 · 控仓风控', topLeader, eligible, total, cells };
   }
-  return {
-    ready: true,
-    gear: 'defense',
-    badge: '弱市防守 · 避险护盾全开',
-    summary: `权益主线 0/${total} 达标，AI 引擎自动切入黄金/豆粕/十年国债守护本金。`,
-    eligible: 0,
-    total,
-    cells
-  };
+  return { ready: true, gear: 'defense', badge: '弱市防守 · 避险护盾', topLeader: null, eligible: 0, total, cells };
 }
 
 function renderOverviewAdaptiveRegimeBar() {
@@ -143,14 +128,21 @@ function renderOverviewAdaptiveRegimeBar() {
   const arcLen = 56.55;
   const dashOffset = (arcLen * (1 - ratio)).toFixed(2);
   const gaugeColor = snap.gear === 'bull' ? '#34d399' : (snap.gear === 'defense' ? '#38bdf8' : '#fbbf24');
+  const leaderCode = snap.topLeader?.code || '';
 
   const cellHtml = snap.cells.map(c => {
     const tag = shortMap[c.code] || c.code.slice(-2);
-    return `<div class="regime-sig ${c.ok ? 'is-on' : ''}" title="${escapeHtml(c.name)}：${c.ok ? '趋势走强' : '观望待机'}">
-      <span class="regime-cell ${c.ok ? 'is-on' : ''}"></span>
+    const isTop = Boolean(leaderCode && c.code === leaderCode);
+    const retTxt = Number.isFinite(c.ret20) ? `${c.ret20 >= 0 ? '+' : ''}${c.ret20.toFixed(1)}%` : '—';
+    return `<div class="regime-sig ${c.ok ? 'is-on' : ''} ${isTop ? 'is-top' : ''}" title="${escapeHtml(c.name)} · 近20日 ${retTxt}（${isTop ? 'AI领涨#1' : (c.ok ? '趋势走强' : '观望待机')}）">
+      <div class="regime-bar-wrap"><span class="regime-cell ${c.ok ? 'is-on' : ''} ${isTop ? 'is-top' : ''}" style="height:${c.barPx}px"></span></div>
       <em>${escapeHtml(tag)}</em>
     </div>`;
   }).join('');
+
+  const leaderPill = snap.topLeader
+    ? `<span class="regime-leader-pill" title="当前 7 大核心资产 AI 动量评分第 1"><i class="fa-solid fa-bolt" aria-hidden="true"></i>#1 ${escapeHtml(snap.topLeader.name)}</span>`
+    : `<span class="regime-leader-pill is-shield" title="弱市自动切入避险三宝护盾"><i class="fa-solid fa-shield" aria-hidden="true"></i>避险护盾</span>`;
 
   const nextHtml = `
     <div class="regime-left">
@@ -164,10 +156,11 @@ function renderOverviewAdaptiveRegimeBar() {
       <div class="regime-title-stack">
         <span class="regime-kicker"><span class="regime-dot is-${snap.gear}" aria-hidden="true"></span>AI 环境雷达</span>
         <strong class="regime-state">${escapeHtml(snap.badge)}</strong>
+        ${leaderPill}
       </div>
     </div>
     <div class="regime-right">
-      <div class="regime-meter" aria-label="7大跨市场核心资产实时信号">
+      <div class="regime-meter" aria-label="7大跨市场AI动量频谱">
         <div class="regime-meter-cells">${cellHtml}</div>
       </div>
       <div class="regime-gears" role="status">

@@ -8551,3 +8551,46 @@ body {
     display: none;
   }
 }
+
+/* ==========================================================================
+   PHASE 68: AI 7-MARKET MOMENTUM SPECTRUM EQUALIZER & LEADER CROWN
+   ========================================================================== */
+
+.regime-bar-wrap {
+  height: 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.regime-sig .regime-cell {
+  width: 12px !important;
+  min-height: 5px;
+  border-radius: 3px 3px 2px 2px;
+  transition: height 0.25s ease, background-color 0.2s ease;
+}
+.regime-sig.is-top .regime-cell {
+  background: linear-gradient(180deg, #34d399 0%, #38bdf8 100%) !important;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45) !important;
+}
+.regime-sig.is-top em {
+  color: #34d399 !important;
+  font-weight: 700 !important;
+}
+.regime-leader-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  white-space: nowrap;
+}
+.regime-leader-pill.is-shield {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.28);
+}
