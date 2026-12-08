@@ -5261,3 +5261,373 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   PHASE 48: GUEST & NON-VIP VISUAL SHOWCASE GALLERY + FROSTED INTEL PREVIEWS
+   ========================================================================== */
+
+/* 1. Member Gate 4-pillar grid & trust pills + 6-row VIP comparison highlights */
+.member-benefits.is-4col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.gate-trust-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: #9fb0cc;
+}
+.gate-trust-pills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.gate-trust-pills i {
+  color: #34d399;
+}
+.benefits-table.is-pro-compare .bt-muted {
+  color: #94a3b8;
+}
+.benefits-table.is-pro-compare .bt-vip {
+  color: #6ee7b7;
+  font-weight: 750;
+}
+
+/* 2. Market Intel Frosted Sample Previews for Guests & Non-VIPs */
+.intel-frosted-wrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  background: rgba(8, 14, 27, 0.72);
+}
+.intel-frosted-blur {
+  padding: 12px;
+  filter: blur(4.5px);
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
+.intel-frosted-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 16px 20px;
+  background: linear-gradient(125deg, rgba(11, 18, 34, 0.88), rgba(20, 31, 56, 0.84));
+  backdrop-filter: blur(3px);
+}
+.ifo-copy {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.ifo-copy strong {
+  display: block;
+  margin: 7px 0 4px;
+  font-size: 15.5px;
+  font-weight: 850;
+  color: #fef3c7;
+  line-height: 1.4;
+}
+.ifo-copy small {
+  display: block;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.55;
+}
+.ifo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.intel-locked-metro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.causal-metro-flow.is-blurred-sample {
+  filter: blur(3.5px);
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 3. Overview 4-Weapon Visual VIP Showcase Gallery (Guests & Non-VIPs only) */
+.vip-showcase-card {
+  margin-top: 14px;
+  border: 1px solid rgba(251, 191, 36, 0.3) !important;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(245, 158, 11, 0.14), transparent 44%),
+    radial-gradient(circle at 8% 95%, rgba(56, 189, 248, 0.11), transparent 48%),
+    linear-gradient(160deg, rgba(19, 30, 54, 0.96), rgba(10, 17, 32, 0.98)) !important;
+}
+.vip-showcase-card .card-title i {
+  color: #fbbf24;
+}
+.vip-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.vs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 15px;
+  border-radius: 13px;
+  background: rgba(8, 14, 27, 0.66);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.vs-card.is-featured {
+  border-color: rgba(251, 191, 36, 0.4);
+  background: linear-gradient(155deg, rgba(180, 83, 9, 0.14), rgba(8, 14, 27, 0.78));
+}
+.vs-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.vs-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 850;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  flex-shrink: 0;
+}
+.vs-card.is-featured .vs-num {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde68a;
+}
+.vs-card-top strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  flex: 1 1 auto;
+}
+.vs-card p {
+  margin: 0;
+  font-size: 12px;
+  color: #aebfd8;
+  line-height: 1.58;
+}
+.vs-mockup {
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.vsm-baro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 750;
+  color: #e2e8f0;
+}
+.vsm-baro-track {
+  display: flex;
+  width: 110px;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+}
+.vsm-baro-track i { display: block; height: 100%; }
+.vsm-baro-track .b1 { width: 55%; background: #f87171; }
+.vsm-baro-track .b2 { width: 25%; background: #38bdf8; }
+.vsm-baro-track .b3 { width: 20%; background: #34d399; }
+.vsm-metro {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.vsm-metro span {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #e0f2fe;
+}
+.vsm-metro span.is-hi {
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+}
+.vsm-metro em {
+  font-style: normal;
+  color: #64748b;
+  font-size: 10px;
+}
+.vsm-gauge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vsm-pill.is-safe {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.18);
+  color: #a7f3d0;
+}
+.vsm-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.vsm-dots i {
+  font-style: normal;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(30, 41, 59, 0.85);
+  color: #94a3b8;
+}
+.vsm-dots i.on {
+  background: #2563eb;
+  color: #ffffff;
+}
+.vsm-dots i.star {
+  background: linear-gradient(135deg, #d97706, #fbbf24);
+  color: #2b1903;
+}
+.vsm-lamp-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: #a7f3d0;
+}
+.vsm-dot-ok {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+}
+.vsm-etf-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 750;
+}
+.vsm-etf-pills span {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.85);
+  color: #fca5a5;
+}
+.vsm-etf-pills span.is-held {
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+}
+.vsm-flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.vsm-flow span {
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.vsm-flow .is-sell { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; }
+.vsm-flow .is-buy { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
+.vsm-flow .is-copy {
+  margin-left: auto;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  color: #bae6fd;
+}
+.vsm-flow em { font-style: normal; color: #38bdf8; font-size: 10px; }
+.vsm-mini-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.vsm-mini-tags span {
+  font-size: 10.5px;
+  color: #94a3b8;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.vs-footer-bar {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.vs-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.vs-trust span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.vs-trust i { color: #34d399; }
+.vs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 860px) {
+  .vip-showcase-grid,
+  .member-benefits.is-4col {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 680px) {
+  .intel-frosted-blur {
+    display: none;
+  }
+  .intel-frosted-overlay {
+    position: static;
+    padding: 14px;
+  }
+  .ifo-actions,
+  .ifo-actions .btn,
+  .vs-actions,
+  .vs-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

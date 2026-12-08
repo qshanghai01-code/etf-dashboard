@@ -2126,7 +2126,7 @@ function renderOverviewBottomCta() {
     bar.innerHTML = '<div class="bottom-cta-copy">' +
       '<span class="pill pill-gold">账号已就绪 · 待开通 VIP</span>' +
       '<strong>就差最后一步：开通 VIP，立即告别 7 天延迟</strong>' +
-      '<p>开通后零延迟查看最新调仓底牌、解锁个人 7×24 全自动复利账本与券商精确算股。</p>' +
+      '<p>开通即享：AI 盘面情报持仓体检 + 盘中安全灯 + 个人 7×24 全自动复利账本 + 零延迟底牌算股。</p>' +
       '</div>' +
       '<div class="bottom-cta-actions">' +
       '<button type="button" class="btn btn-gold" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 开通方式 →</button>' +
@@ -2136,7 +2136,7 @@ function renderOverviewBottomCta() {
     bar.innerHTML = '<div class="bottom-cta-copy">' +
       '<span class="pill pill-top">顺风抓主线 · 弱市守本金</span>' +
       '<strong>用纪律代替情绪，让每一分利润自己滚雪球</strong>' +
-      '<p>10 秒免费注册账号（不绑银行卡、不收手机号），先全面了解会员权益与近 6 年跨越牛熊表现。</p>' +
+      '<p>10 秒免费注册（不绑银行卡、不收手机号），解锁 VIP 即享 AI 盘面情报、盘中安全灯与全自动复利账本。</p>' +
       '</div>' +
       '<div class="bottom-cta-actions">' +
       '<button type="button" class="btn btn-gold" onclick="openAuthModal(\'register\')">10 秒免费注册账号 →</button>' +
@@ -3029,17 +3029,28 @@ function renderMarketNewsIntelData(data) {
             '<div class="card-sub">实时联动当前持仓，每日提炼「市场主线 / 持仓安全体检 / 下次调仓前瞻」三栏投研结论</div>' +
           '</div>' +
           '<div class="news-head-actions">' +
-            '<button type="button" class="btn btn-ghost btn-sm" id="btnRefreshMarketNews" onclick="loadMarketNewsIntel(true)">刷新</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btnRefreshMarketNews" onclick="loadMarketNewsIntel(true)">刷新情报</button>' +
           '</div>' +
         '</div>' +
-        barometerHtml + '<div class="intel-locked-banner">' +
-          '<div>' +
-            '<strong><i class="fa-solid fa-lock" aria-hidden="true"></i> 开通 VIP 解锁实时持仓体检与 AI 金融因果传导拆解</strong>' +
-            '<span>下方 9 大 ETF 热度雷达与高纯度宏观时间轴已向全部用户开放浏览。</span>' +
+        barometerHtml +
+        '<div class="intel-frosted-wrap" aria-label="VIP 三栏 AI 投研简报样板预览">' +
+          '<div class="intel-briefing-grid intel-frosted-blur" aria-hidden="true">' +
+            '<article class="intel-brief-col"><span class="ibc-k"><i class="fa-solid fa-fire"></i> 今日市场主线</span><p class="ibc-v">AI 自动汇总当日央行货币操作、海外美债利率与重磅产业政策，一句话讲透今日盘面涨跌主因。</p></article>' +
+            '<article class="intel-brief-col is-holding is-neutral"><div class="ibc-k-row"><span class="ibc-k"><i class="fa-solid fa-shield-halved"></i> 当前持仓体检</span><span class="ibc-tone-pill is-neutral">实时体检</span></div><p class="ibc-v">实时联动当前持仓，判断今日大事对在持 ETF 是偏多支撑、中性稳健还是需要留意波动。</p></article>' +
+            '<article class="intel-brief-col"><span class="ibc-k"><i class="fa-solid fa-binoculars"></i> 下次调仓前瞻</span><p class="ibc-v">提前点出进攻 6 虎与避险 3 宝中出现政策或资金催化的方向，周五换仓胸有成竹。</p></article>' +
           '</div>' +
-          (userLoggedIn
-            ? '<button type="button" class="btn btn-gold btn-sm" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 权益 →</button>'
-            : '<button type="button" class="btn btn-gold btn-sm" onclick="openAuthModal(\'login\')">登录 VIP 解锁 →</button>') +
+          '<div class="intel-frosted-overlay">' +
+            '<div class="ifo-copy">' +
+              '<span class="pill pill-gold">VIP 实景样板</span>' +
+              '<strong>开通 VIP，每天 30 秒直看 AI 持仓体检 + 3 格因果传导图</strong>' +
+              '<small>下方 9 大 ETF 攻守热度与高纯度宏观时间轴已为您免费开放；开通 VIP 立即解锁实时持仓体检与每条新闻的因果拆解。</small>' +
+            '</div>' +
+            '<div class="ifo-actions">' +
+              (userLoggedIn
+                ? '<button type="button" class="btn btn-gold btn-sm" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 开通方式 →</button><button type="button" class="btn btn-ghost btn-sm" onclick="copyMyUsername()">复制我的用户名</button>'
+                : '<button type="button" class="btn btn-gold btn-sm" onclick="openAuthModal(\'register\')">10 秒免费注册 · 了解 VIP →</button><button type="button" class="btn btn-ghost btn-sm" onclick="openAuthModal(\'login\')">已有账号登录</button>') +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</section>';
   }
@@ -3083,7 +3094,7 @@ function renderMarketNewsIntelData(data) {
       heatZonesHtml +
     '</section>';
 
-  if (isVip && !marketNewsAutoExpandedOnce && allItems.length > 0 && marketNewsExpandedIds.size === 0) {
+  if (!marketNewsAutoExpandedOnce && allItems.length > 0 && marketNewsExpandedIds.size === 0) {
     const firstHero = allItems.find(i => i.importance === 'high') || allItems[0];
     if (firstHero?.id) marketNewsExpandedIds.add(String(firstHero.id));
     marketNewsAutoExpandedOnce = true;
@@ -3113,11 +3124,20 @@ function renderMarketNewsIntelData(data) {
             '<div class="intel-causal-row"><span>结论</span><p>' + escapeHtml(it.aiSummary || it.title) + '</p></div>' +
             '<div class="intel-causal-row is-chain"><span>传导链</span>' + buildCausalMetroHtml(it.causalChain || it.dingyingNote || '') + '</div>' +
           '</div>'
-        : '<div class="news-ai-locked">' +
-            '<span><i class="fa-solid fa-lock" aria-hidden="true"></i> 开通 VIP 展开金融因果传导链拆解</span>' +
-            (userLoggedIn
-              ? '<button type="button" class="chip-btn news-unlock-btn" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 权益 →</button>'
-              : '<button type="button" class="chip-btn news-unlock-btn" onclick="openAuthModal(\'login\')">登录解锁 →</button>') +
+        : '<div class="intel-locked-metro">' +
+            '<div class="causal-metro-flow is-blurred-sample" aria-hidden="true">' +
+              '<div class="cm-node is-step-1"><small>① 发生了什么</small><b>AI 提炼核心宏观事实要点</b></div>' +
+              '<span class="cm-arrow"><i class="fa-solid fa-arrow-right"></i></span>' +
+              '<div class="cm-node is-step-2"><small>② 市场怎么变</small><b>拆解利率 / 资金 / 估值传导</b></div>' +
+              '<span class="cm-arrow"><i class="fa-solid fa-arrow-right"></i></span>' +
+              '<div class="cm-node is-step-3"><small>③ 怎么影响 ETF</small><b>直指对应 ETF 偏多或承压逻辑</b></div>' +
+            '</div>' +
+            '<div class="news-ai-locked">' +
+              '<span><i class="fa-solid fa-lock" aria-hidden="true"></i> VIP 专享：解锁本条新闻的 AI 3 格因果地铁图</span>' +
+              (userLoggedIn
+                ? '<button type="button" class="chip-btn news-unlock-btn" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 开通方式 →</button>'
+                : '<button type="button" class="chip-btn news-unlock-btn" onclick="openAuthModal(\'register\')">免费注册 / 登录解锁 →</button>') +
+            '</div>' +
           '</div>';
 
       return '<article class="intel-row ' + impCls + (open ? ' is-open' : '') + '" data-intel-id="' + escapeHtml(idStr) + '">' +
@@ -3857,7 +3877,7 @@ function renderOverviewSimVisualDuet() {
         '<span class="dy-vduet-badge is-hot">同期多赚 ' + escapeHtml(fmtSignMoney(extraYuan)) + '</span>' +
       '</div>' +
       '<div class="dy-pillar-stage">' +
-        '<div class="dy-cap-baseline" style="bottom:' + capLinePct + '%"><span>投入本金 ' + escapeHtml(fmtMoney(cap)) + '</span></div>' +
+        '<div class="dy-cap-baseline" style="bottom:' + (26 + Math.round(capLinePct * 1.04)) + 'px"><span>投入本金 ' + escapeHtml(fmtMoney(cap)) + '</span></div>' +
         '<div class="dy-pillar-col">' +
           '<div class="dy-pillar-val is-muted">' + escapeHtml(fmtMoney(benchEnd)) + '</div>' +
           '<div class="dy-pillar-track"><div class="dy-pillar-bar is-bench" style="height:' + benchH + '%"></div></div>' +
@@ -4029,4 +4049,186 @@ if (typeof window !== 'undefined') {
     renderOverviewSimVisualDuet();
     renderStrategyDecisionFlowAndEraBars();
   }, 650);
+}
+
+// =========================================================================
+// PHASE48_GUEST_VIP_SHOWCASE_AND_PUBLIC_FLOW_V1: Visual VIP 4-Weapon Showcase Gallery for Guests/Non-VIPs + Public Strategy Flowchart in Gate
+// =========================================================================
+function renderOverviewVipShowcase() {
+  const overview = byId('tab-overview');
+  if (!overview) return;
+  const existing = byId('overviewVipShowcaseCard');
+  const isVip = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
+  if (isVip) {
+    if (existing) existing.remove();
+    return;
+  }
+
+  let card = existing;
+  if (!card) {
+    card = document.createElement('section');
+    card.id = 'overviewVipShowcaseCard';
+    card.className = 'card vip-showcase-card';
+    card.setAttribute('aria-label', 'VIP 专享四大核心武器实景预览');
+    const bottomCta = byId('overviewBottomCtaBar');
+    if (bottomCta && bottomCta.parentNode === overview) {
+      overview.insertBefore(card, bottomCta);
+    } else {
+      overview.appendChild(card);
+    }
+  }
+
+  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+  const primaryBtn = user
+    ? '<button type="button" class="btn btn-gold" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 开通方式 →</button>' +
+      '<button type="button" class="btn btn-ghost" onclick="copyMyUsername()">一键复制我的用户名</button>'
+    : '<button type="button" class="btn btn-gold" onclick="openAuthModal(\'register\')">10 秒免费注册 · 解锁 VIP 权益 →</button>' +
+      '<button type="button" class="btn btn-ghost" onclick="switchTab(\'news\')">先体验盘面情报 →</button>';
+
+  card.innerHTML =
+    '<div class="card-head">' +
+      '<div>' +
+        '<div class="card-title"><i class="fa-solid fa-crown" aria-hidden="true"></i> 开通 VIP 能拿到什么？四大实战武器实景预览</div>' +
+        '<div class="card-sub">不是空洞概念——把看盘、读新闻、防大跌、算股记账全部做成 1 秒看懂的可视化工作台</div>' +
+      '</div>' +
+      '<span class="pill pill-gold">VIP 尊享全解锁</span>' +
+    '</div>' +
+    '<div class="vip-showcase-grid">' +
+      '<article class="vs-card is-featured">' +
+        '<div class="vs-card-top"><span class="vs-num">01</span><strong>盘面情报 · AI 持仓体检 &amp; 3 格因果图</strong><span class="pill pill-gold">VIP 热门</span></div>' +
+        '<div class="vs-mockup" aria-hidden="true">' +
+          '<div class="vsm-baro"><span>今日风向：偏暖催化</span><div class="vsm-baro-track"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div></div>' +
+          '<div class="vsm-metro"><span>央行净投放</span><em>➔</em><span>利率下行</span><em>➔</em><span class="is-hi">国债获支撑</span></div>' +
+        '</div>' +
+        '<p>自动过滤 95% 个股与开盘杂音，AI 每天给你 3 栏持仓体检 + 地铁站式因果图，30 秒看懂为什么涨跌。</p>' +
+      '</article>' +
+      '<article class="vs-card">' +
+        '<div class="vs-card-top"><span class="vs-num">02</span><strong>全自动复利账本 &amp; 攻守姿态仪表盘</strong></div>' +
+        '<div class="vs-mockup" aria-hidden="true">' +
+          '<div class="vsm-gauge-row">' +
+            '<span class="vsm-pill is-safe">🛡️ 避险防守中</span>' +
+            '<span class="vsm-dots"><i>一</i><i class="on">二</i><i>三</i><i>四</i><i class="star">★五</i></span>' +
+          '</div>' +
+          '<div class="vsm-mini-tags"><span>自动换仓记账</span><span>导出 Excel 账单</span><span>高清复利战报</span></div>' +
+        '</div>' +
+        '<p>填一次本金即可 7×24 云端托管，半圆仪表盘 + 5 天节奏轨一眼看懂今天用不用动，收益自动滚雪球。</p>' +
+      '</article>' +
+      '<article class="vs-card">' +
+        '<div class="vs-card-top"><span class="vs-num">03</span><strong>盘中极端风险安全灯 &amp; 9 只 ETF 透视</strong></div>' +
+        '<div class="vs-mockup" aria-hidden="true">' +
+          '<div class="vsm-lamp-bar"><span class="vsm-dot-ok"></span><b>盘面平稳 · 避险仓稳健护盘</b></div>' +
+          '<div class="vsm-etf-pills"><span class="is-held">十年国债 +0.2%</span><span>黄金 +0.6%</span><span>纳指 +0.4%</span></div>' +
+        '</div>' +
+        '<p>周一至周四突发大跌时绿/黄/红三色安全灯第一时间亮起，同屏看清 9 只核心 ETF 涨跌与护盘状态。</p>' +
+      '</article>' +
+      '<article class="vs-card">' +
+        '<div class="vs-card-top"><span class="vs-num">04</span><strong>零延迟调仓底牌 &amp; 先卖后买精确算股</strong></div>' +
+        '<div class="vs-mockup" aria-hidden="true">' +
+          '<div class="vsm-flow"><span class="is-sell">① 先卖出</span><em>══▶</em><span class="is-buy">② 再买入</span><span class="is-copy">复制 511260</span></div>' +
+          '<div class="vsm-mini-tags"><span>告别 7 天延迟</span><span>防废单整百股</span><span>1 天逆回购试算</span></div>' +
+        '</div>' +
+        '<p>实时同步示范账户最新持仓，周五 14:45 算好买卖股数与费用，一键复制 6 位代码到券商 App 下单。</p>' +
+      '</article>' +
+    '</div>' +
+    '<div class="vs-footer-bar">' +
+      '<div class="vs-trust">' +
+        '<span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 不绑银行卡</span>' +
+        '<span><i class="fa-solid fa-lock" aria-hidden="true"></i> 不要券商密码</span>' +
+        '<span><i class="fa-solid fa-bolt" aria-hidden="true"></i> 不收手机号 · 先看清再开通</span>' +
+      '</div>' +
+      '<div class="vs-actions">' + primaryBtn + '</div>' +
+    '</div>';
+}
+window.renderOverviewVipShowcase = renderOverviewVipShowcase;
+
+function renderPublicStrategyFlowInGate() {
+  const gate = byId('vipTdxGate');
+  if (!gate) return;
+  const existing = byId('publicStrategyFlowCard');
+  if (typeof hasVipAccess === 'function' && hasVipAccess()) {
+    if (existing) existing.remove();
+    return;
+  }
+  if (existing) return;
+  const card = document.createElement('section');
+  card.id = 'publicStrategyFlowCard';
+  card.className = 'card strategy-flow-card';
+  card.style.marginTop = '14px';
+  card.setAttribute('aria-label', '一图看懂鼎盈全天候轮动决策流转图');
+  card.innerHTML =
+    '<div class="card-head">' +
+      '<div>' +
+        '<div class="card-title"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> 先看懂原理再加入：鼎盈每周如何自动赚钱与避险？</div>' +
+        '<div class="card-sub">规则 100% 透明机械执行：顺风抱紧最强龙头、逆风自动切入避险三宝（黄金 / 豆粕 / 十年国债）</div>' +
+      '</div>' +
+      '<span class="pill pill-top">免费公开原理图</span>' +
+    '</div>' +
+    '<div class="dy-flow-desktop">' +
+      '<svg viewBox="0 0 760 264" width="100%" role="img" aria-label="鼎盈全天候轮动决策流转图">' +
+        '<defs>' +
+          '<marker id="dyArrRedPub" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f87171" /></marker>' +
+          '<marker id="dyArrGrnPub" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#34d399" /></marker>' +
+          '<marker id="dyArrBluPub" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8" /></marker>' +
+        '</defs>' +
+        '<rect x="12" y="92" width="144" height="80" rx="14" fill="#13223d" stroke="#38bdf8" stroke-width="1.6" />' +
+        '<text x="84" y="124" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800">每周五 14:45</text>' +
+        '<text x="84" y="148" text-anchor="middle" fill="#93c5fd" font-size="12">扫描 9 只核心 ETF</text>' +
+        '<path d="M156,114 C194,114 194,58 232,58" fill="none" stroke="#f87171" stroke-width="2.2" marker-end="url(#dyArrRedPub)" />' +
+        '<rect x="236" y="18" width="174" height="80" rx="14" fill="rgba(239,68,68,0.14)" stroke="#f87171" stroke-width="1.5" />' +
+        '<text x="323" y="48" text-anchor="middle" fill="#fecaca" font-size="13.5" font-weight="800">顺风 · 趋势走强</text>' +
+        '<text x="323" y="72" text-anchor="middle" fill="#f8fafc" font-size="12">锁定「进攻 6 虎」最强龙头</text>' +
+        '<path d="M410,58 L444,58" fill="none" stroke="#f87171" stroke-width="2.2" marker-end="url(#dyArrRedPub)" />' +
+        '<rect x="448" y="22" width="142" height="72" rx="12" fill="#152136" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4 3" />' +
+        '<text x="519" y="50" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="800">高溢价熔断保护</text>' +
+        '<text x="519" y="72" text-anchor="middle" fill="#cbd5e1" font-size="11.5">纳指溢价超 5% 自动绕行</text>' +
+        '<path d="M156,150 C194,150 194,204 232,204" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#dyArrGrnPub)" />' +
+        '<rect x="236" y="164" width="354" height="80" rx="14" fill="rgba(16,185,129,0.14)" stroke="#34d399" stroke-width="1.5" />' +
+        '<text x="413" y="194" text-anchor="middle" fill="#a7f3d0" font-size="13.5" font-weight="800">逆风 · 大盘转弱或波动放大</text>' +
+        '<text x="413" y="218" text-anchor="middle" fill="#f8fafc" font-size="12">自动切入「避险 3 宝」（黄金 / 豆粕 / 十年国债）稳健护盘</text>' +
+        '<path d="M590,58 C614,58 614,114 630,114" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#dyArrBluPub)" />' +
+        '<path d="M590,204 C614,204 614,150 630,150" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#dyArrBluPub)" />' +
+        '<rect x="634" y="92" width="114" height="80" rx="14" fill="#13223d" stroke="#38bdf8" stroke-width="1.6" />' +
+        '<text x="691" y="124" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="800">15:15 复利</text>' +
+        '<text x="691" y="148" text-anchor="middle" fill="#93c5fd" font-size="11.5">利润滚入下期</text>' +
+      '</svg>' +
+    '</div>' +
+    '<div class="dy-flow-mobile">' +
+      '<div class="dfm-node is-start"><span>第 1 步</span><strong>每周五 14:45 扫描 9 只核心 ETF</strong></div>' +
+      '<div class="dfm-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>' +
+      '<div class="dfm-branch">' +
+        '<div class="dfm-node is-bull"><span>顺风走强</span><strong>锁定「进攻 6 虎」最强龙头</strong><small>纳指溢价超 5% 自动熔断绕行</small></div>' +
+        '<div class="dfm-node is-safe"><span>逆风转弱</span><strong>切入「避险 3 宝」护本金</strong><small>黄金 / 豆粕 / 十年国债稳健生息</small></div>' +
+      '</div>' +
+      '<div class="dfm-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>' +
+      '<div class="dfm-node is-end"><span>闭环复利</span><strong>15:15 收盘自动记账 · 利润滚入下期</strong></div>' +
+    '</div>';
+  gate.appendChild(card);
+}
+window.renderPublicStrategyFlowInGate = renderPublicStrategyFlowInGate;
+
+if (typeof syncAudienceLayout === 'function') {
+  const _prevP48Aud = syncAudienceLayout;
+  syncAudienceLayout = function phase48SyncAudienceLayout() {
+    const r = _prevP48Aud.apply(this, arguments);
+    renderOverviewVipShowcase();
+    renderPublicStrategyFlowInGate();
+    return r;
+  };
+  window.syncAudienceLayout = syncAudienceLayout;
+}
+if (typeof renderVipProtectedAreas === 'function') {
+  const _prevP48Prot = renderVipProtectedAreas;
+  renderVipProtectedAreas = function phase48RenderVipProtectedAreas() {
+    const r = _prevP48Prot.apply(this, arguments);
+    renderOverviewVipShowcase();
+    renderPublicStrategyFlowInGate();
+    return r;
+  };
+  window.renderVipProtectedAreas = renderVipProtectedAreas;
+}
+if (typeof window !== 'undefined') {
+  setTimeout(() => {
+    renderOverviewVipShowcase();
+    renderPublicStrategyFlowInGate();
+  }, 680);
 }
