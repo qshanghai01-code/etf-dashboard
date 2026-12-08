@@ -966,6 +966,7 @@
               <label for="stratMode">策略引擎模式</label>
               <select id="stratMode" onchange="recalc(true)">
                 <option value="v4_auto">智能自动（按体量匹配最优方案）</option>
+                <option value="v4_adaptive">AI 广度自适应（强牛满仓/弱市风控）</option>
                 <option value="v4_volctrl">稳健风控模式（股债金动态控仓）</option>
                 <option value="v4_flagship">进取集中模式（满仓领涨龙头）</option>
                 <option value="v4_basic">基础趋势参考</option>
@@ -976,8 +977,8 @@
               <select id="poolType" onchange="onPoolChange()">
                 <option value="AUTO">智能优选核心池（推荐）</option>
                 <option value="G8A">8 大核心池 + 能源化工（AI 自适应）</option>
-              <option value="G6">6 大核心宽基与黄金/纳指</option>
-                <option value="G7M" selected>6 大核心池 + 医药 ETF</option>
+              <option value="G6">7 大核心宽基与港股/黄金/纳指</option>
+                <option value="G7M" selected>7 大核心池 + 医药 ETF</option>
                 <option value="A7">纯境内宽基 + 黄金（不含纳指）</option>
               </select>
               <label id="skipQdiiLabel" style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;cursor:pointer;">

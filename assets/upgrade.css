@@ -8685,3 +8685,8 @@ body {
 #overviewTrustRail {
   display: grid !important;
 }
+
+/* PHASE 75: MOBILE WRAP FOR 3-OPTION WEALTH SIM TOGGLE */
+.wealth-sim-toggle {
+  flex-wrap: wrap;
+}

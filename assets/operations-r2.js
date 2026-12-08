@@ -2034,21 +2034,23 @@ function renderYearlyWinbarStrip() {
   if (mobWrap && summary?.variants) {
     const oldMob = byId('refYearlyMobileSummary');
     if (oldMob) oldMob.remove();
-    const v4 = summary.variants.v4;
-    const v4v = summary.variants.v4v;
-    const v4m = summary.variants.v4m;
+    const labels = window.DingyingCatalog?.VARIANT_LABELS || { v4a: 'AI 广度自适应版', v4: '标准版', v4v: '风控版', v4m: '医药增强版', hs300: '沪深300' };
+    const top3 = (Array.isArray(summary.topKeys) && summary.topKeys.length ? summary.topKeys : ['v4a', 'v4', 'v4v']).filter(k => summary.variants[k]).slice(0, 3);
     const hs = summary.variants.hs300;
     const fmtVal = (v) => (isNumber(v) ? escapeHtml(formatPct(v)) : '—');
     const fmtDd = (v) => (isNumber(v) ? escapeHtml(formatPct(-Math.abs(v), false)) : '—');
     const mobCard = document.createElement('article');
     mobCard.id = 'refYearlyMobileSummary';
     mobCard.className = 'yearly-mobile-summary';
+    const topCells = top3.map((k, idx) => {
+      const v = summary.variants[k];
+      const lbl = (idx === 0 ? '第1 · ' : '') + (labels[k] || k);
+      return '<div><span>' + escapeHtml(lbl) + '</span><strong class="' + directionClass(v?.totalReturnPct) + '">' + fmtVal(v?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(v?.maxDrawdownPct) + '</small></div>';
+    }).join('');
     mobCard.innerHTML =
-      '<div class="yms-head"><strong>近 6 年累计复利与最大回撤汇总</strong><span class="pill pill-gold">同源对账</span></div>' +
+      '<div class="yms-head"><strong>近 6 年累计复利与最大回撤汇总</strong><span class="pill pill-gold">Top 3 同源对账</span></div>' +
       '<div class="yms-grid">' +
-        '<div><span>标准版</span><strong class="' + directionClass(v4?.totalReturnPct) + '">' + fmtVal(v4?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(v4?.maxDrawdownPct) + '</small></div>' +
-        '<div><span>风控版</span><strong class="' + directionClass(v4v?.totalReturnPct) + '">' + fmtVal(v4v?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(v4v?.maxDrawdownPct) + '</small></div>' +
-        '<div><span>医药增强</span><strong class="' + directionClass(v4m?.totalReturnPct) + '">' + fmtVal(v4m?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(v4m?.maxDrawdownPct) + '</small></div>' +
+        topCells +
         '<div><span>沪深300</span><strong class="' + directionClass(hs?.totalReturnPct) + '">' + fmtVal(hs?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(hs?.maxDrawdownPct) + '</small></div>' +
       '</div>';
     mobWrap.appendChild(mobCard);

@@ -49,7 +49,7 @@ function eventListHtml(events, deleteHandler) {
 
 
 function computeLiveBreadthSnapshot() {
-  const coreCodes = ['510300', '159915', '588000', '510880', '518880', '513100', '513180'];
+  const coreCodes = ['510300', '159915', '588000', '510880', '518880', '513100', '513180', '159981'];
   const rows = Array.isArray(window.DATA?.latest_etfs) ? window.DATA.latest_etfs : [];
   const byCode = Object.fromEntries(rows.map(r => [String(r.code || ''), r]));
   let eligible = 0;
@@ -90,7 +90,7 @@ function computeLiveBreadthSnapshot() {
       badge: 'AI 感知同步中',
       topLeader: null,
       eligible: 0,
-      total: 7,
+      total: 8,
       cells: coreCodes.map(code => ({ code, name: code, ok: false, ret20: 0, score: 0, barPx: 6 }))
     };
   }
@@ -122,7 +122,8 @@ function renderOverviewAdaptiveRegimeBar() {
     '510880': '红',
     '518880': '金',
     '513100': '纳',
-    '513180': '恒'
+    '513180': '恒',
+    '159981': '化'
   };
   const ratio = Math.max(0, Math.min(1, snap.total > 0 ? snap.eligible / snap.total : 0));
   const arcLen = 56.55;
@@ -141,7 +142,7 @@ function renderOverviewAdaptiveRegimeBar() {
   }).join('');
 
   const leaderPill = snap.topLeader
-    ? `<span class="regime-leader-pill" title="当前 7 大核心资产 AI 动量评分第 1"><i class="fa-solid fa-bolt" aria-hidden="true"></i>#1 ${escapeHtml(snap.topLeader.name)}</span>`
+    ? `<span class="regime-leader-pill" title="当前 8 大核心资产 AI 动量评分第 1"><i class="fa-solid fa-bolt" aria-hidden="true"></i>#1 ${escapeHtml(snap.topLeader.name)}</span>`
     : `<span class="regime-leader-pill is-shield" title="弱市自动切入避险三宝护盾"><i class="fa-solid fa-shield" aria-hidden="true"></i>避险护盾</span>`;
 
   const nextHtml = `
@@ -160,7 +161,7 @@ function renderOverviewAdaptiveRegimeBar() {
       </div>
     </div>
     <div class="regime-right">
-      <div class="regime-meter" aria-label="7大跨市场AI动量频谱">
+      <div class="regime-meter" aria-label="8大跨市场AI动量频谱">
         <div class="regime-meter-cells">${cellHtml}</div>
       </div>
       <div class="regime-gears" role="status">
