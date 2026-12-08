@@ -1604,6 +1604,43 @@ metrics: m
 };
 }
 
+function computeAutoReportHighlights(data) {
+  const m = data?.metrics || {};
+  const pts = Array.isArray(m.navPoints) ? m.navPoints : [];
+  let benchDays = 0;
+  let beatDays = 0;
+  pts.forEach((p, idx) => {
+    if (!isNumber(p?.nav) || !isNumber(p?.benchNav)) return;
+    if (idx === 0 && pts.length > 1 && Math.abs(p.nav - 1) < 1e-6 && Math.abs(p.benchNav - 1) < 1e-6) return;
+    benchDays += 1;
+    if (p.nav >= p.benchNav - 1e-6) beatDays += 1;
+  });
+
+  const positions = Array.isArray(m.openPositions) ? m.openPositions : [];
+  const defenseSet = new Set(['511260', '511010', '518880', '159985']);
+  const defPos = positions.filter(p => defenseSet.has(p.code));
+  const atkPos = positions.filter(p => !defenseSet.has(p.code));
+  let defenseStatus = '现金待命';
+  if (!positions.length) {
+    defenseStatus = '现金待命';
+  } else if (!atkPos.length && defPos.length) {
+    defenseStatus = '避险三宝护盘（' + defPos.map(p => (p.name || p.code).replace(/ETF$/i, '')).join('+') + '）';
+  } else if (atkPos.length && defPos.length) {
+    defenseStatus = '攻守兼备（主线+避险三宝）';
+  } else {
+    defenseStatus = '主线进攻（' + atkPos.map(p => (p.name || p.code).replace(/ETF$/i, '')).join('+') + '）';
+  }
+
+  const deployedPct = (isNumber(m.totalEquity) && m.totalEquity > 0 && isNumber(m.marketValue))
+    ? ((m.marketValue / m.totalEquity) * 100).toFixed(1) + '%'
+    : '—';
+  const beatText = benchDays > 0
+    ? ('跑赢沪深300 ' + beatDays + '/' + benchDays + ' 个交易日')
+    : ('云端自动运行 ' + (data?.daysSpan || 1) + ' 天');
+  const summaryLine = beatText + ' · ' + defenseStatus + ' · 仓位 ' + deployedPct;
+  return { beatDays, benchDays, beatText, defenseStatus, deployedPct, summaryLine };
+}
+
 function openAutoReportCard() {
 const data = buildAutoReportData();
 if (!data ||!data.metrics.hasTrades) {
@@ -1645,6 +1682,18 @@ body.innerHTML = `<div class="report-card-preview">
 <div class="report-pos-list">${holdingsHtml}</div>
 <div class="report-footer">最近自动调仓（${escapeHtml(data.lastAutoDate)} · 累计 ${data.autoRebalCount} 次）：${escapeHtml(lastOps)}</div>
 </div>`;
+const hl = computeAutoReportHighlights(data);
+const previewEl = body.querySelector('.report-card-preview');
+const footerEl = body.querySelector('.report-footer');
+if (previewEl && !body.querySelector('.report-highlights-strip')) {
+  const hlEl = document.createElement('div');
+  hlEl.className = 'report-highlights-strip';
+  hlEl.innerHTML =
+    '<span><i class="fa-solid fa-trophy" aria-hidden="true"></i> ' + escapeHtml(hl.beatText) + '</span>' +
+    '<span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ' + escapeHtml(hl.defenseStatus) + ' · 仓位 ' + escapeHtml(hl.deployedPct) + '</span>';
+  if (footerEl) previewEl.insertBefore(hlEl, footerEl);
+  else previewEl.appendChild(hlEl);
+}
 modal.hidden = false;
 }
 
@@ -1665,6 +1714,7 @@ const lines = [
 isNumber(m.benchmarkReturnPct)? `同期沪深300：${formatPct(m.benchmarkReturnPct)}（超额 ${formatPct(m.excessReturnPct)}）`: null,
 `当前总资产：${moneyText(m.totalEquity)}（累计盈亏 ${signedMoneyText(m.totalPnl)}）`,
 `最大回撤：${formatPct(isNumber(m.maxDDPct)? -m.maxDDPct: null, false)}`,
+`对账亮点：${computeAutoReportHighlights(data).summaryLine}`,
 `当前持仓：${m.openPositions.map(p => `${p.code} ${p.name}(${(p.marketValue / m.totalEquity * 100).toFixed(0)}%)`).join(' + ') || '空仓现金'}`
 ].filter(Boolean).join('\n');
 try {
@@ -1679,7 +1729,7 @@ function downloadAutoReportPng() {
   const data = buildAutoReportData();
   if (!data) return;
   const m = data.metrics;
-  const W = 900, H = 1080;
+  const W = 900, H = 1150;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -1802,7 +1852,20 @@ function downloadAutoReportPng() {
 
   ctx.fillStyle = '#64748b';
   ctx.font = '17px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText(`累计自动执行调仓 ${data.autoRebalCount} 次 · 最近执行 ${data.lastAutoDate} · 历史业绩不代表未来收益`, 64, 1020);
+  // Real reconciliation highlights strip (EVO-B2)
+  const hlPng = computeAutoReportHighlights(data);
+  ctx.fillStyle = 'rgba(56,189,248,0.10)';
+  ctx.fillRect(64, 988, 772, 66);
+  ctx.strokeStyle = 'rgba(56,189,248,0.34)';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(64, 988, 772, 66);
+  ctx.fillStyle = '#bae6fd';
+  ctx.font = 'bold 19px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('★ 对账亮点：' + hlPng.beatText + '  ·  ' + hlPng.defenseStatus + '  ·  仓位 ' + hlPng.deployedPct, 82, 1028);
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '17px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(`累计自动执行调仓 ${data.autoRebalCount} 次 · 最近执行 ${data.lastAutoDate} · 历史业绩不代表未来收益`, 64, 1100);
 
   const link = document.createElement('a');
   link.download = `dingying-report-${data.asOf}.png`;

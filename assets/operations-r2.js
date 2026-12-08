@@ -874,10 +874,11 @@ if (typeof renderServerDecision === 'function') {
       if (flowEl) box.insertBefore(seqEl, flowEl);
     }
 
+    box.querySelectorAll('.idle-repo-banner').forEach(el => el.remove());
     if (decision.idleCash && Number(decision.idleCash.amount) >= 1000) {
       const repoEl = document.createElement('div');
       repoEl.className = 'idle-repo-banner';
-      repoEl.innerHTML = `<div><strong><i class="fa-solid fa-coins" aria-hidden="true"></i> 闲置现金生息提示：约 ${moneyText(Number(decision.idleCash.amount))}</strong><p>${escapeHtml(decision.idleCash.hint || '剩余不可拆分零钱可配置 1 天期场内国债逆回购（沪市 204001 / 深市 131810，1,000 元起）。')} <strong>提示：A 股 15:00 收盘后至 15:30 仍可委托逆回购生息。</strong></p></div><div class="repo-copy-group"><button type="button" class="chip-btn" onclick="copyRepoCode('204001')">复制沪 204001</button><button type="button" class="chip-btn" onclick="copyRepoCode('131810')">复制深 131810</button></div>`;
+      repoEl.innerHTML = `<div><strong><i class="fa-solid fa-coins" aria-hidden="true"></i> 零钱别闲着：可做 1 天国债逆回购 · 约 ${moneyText(Number(decision.idleCash.amount))}</strong><p>${escapeHtml(decision.idleCash.hint || '剩余不可拆分零钱可配置 1 天期场内国债逆回购（沪市 204001 / 深市 131810，1,000 元起）。')} <strong>提示：A 股 15:00 收盘后至 15:30 仍可委托逆回购生息。</strong></p></div><div class="repo-copy-group"><button type="button" class="chip-btn" onclick="copyRepoCode('204001')">复制沪 204001</button><button type="button" class="chip-btn" onclick="copyRepoCode('131810')">复制深 131810</button></div>`;
       const notesEl = box.querySelector('.plan-notes');
       if (notesEl) box.insertBefore(repoEl, notesEl);
       else box.appendChild(repoEl);
@@ -928,30 +929,40 @@ async function loadAdminAutoSyncStatus() {
   }
 }
 
+let adminSyncInFlight = false;
 async function triggerAdminAutoSyncNow() {
-  if (!isAdminUser()) return;
-  const btn = byId('btnAdminTriggerAutoSync');
-  const fb = byId('adminAutoSyncFb');
-  if (btn) { btn.disabled = true; btn.textContent = '正在全链路补偿同步…'; }
-  if (fb) fb.innerHTML = '<div class="alert alert-info">正在串联执行：收盘回测同步 → 公开示范账本调仓 → 全量 VIP 自动账本巡航…</div>';
+  if (!isAdminUser() || adminSyncInFlight) return;
+  adminSyncInFlight = true;
+  const setBtnState = (busy) => {
+    const b = byId('btnAdminTriggerAutoSync');
+    if (b) {
+      b.disabled = busy;
+      b.textContent = busy ? '正在同步…' : '一键补同步';
+    }
+  };
+  const setFbHtml = (html) => {
+    const el = byId('adminAutoSyncFb');
+    if (el) el.innerHTML = html;
+  };
+  setBtnState(true);
+  setFbHtml('<div class="alert alert-info">正在同步最新行情、示范账户和会员账本，请稍候…</div>');
   try {
     const res = await apiRequest('/api/admin/trigger-auto-sync', { method: 'POST', body: '{}' });
-    const btMsg = res.backtest?.error ? `回测失败(${res.backtest.error})` : (res.backtest?.updated ? `回测新增 ${(res.backtest.addedDates || []).length} 日` : '回测已是最新');
-    const plMsg = res.publicLedger?.error ? `公开账本失败(${res.publicLedger.error})` : (res.publicLedger?.updated ? `公开账本新增 ${res.publicLedger.addedCount || 0} 笔` : '公开账本已是最新');
-    const vipMsg = res.vipLedgers?.error ? `VIP同步失败(${res.vipLedgers.error})` : `VIP 扫描 ${res.vipLedgers?.scanned || 0} 人 / 成交 ${res.vipLedgers?.tradedUsers || 0} 人(${res.vipLedgers?.totalAddedEvents || 0} 笔)`;
-    if (fb) {
-      fb.innerHTML = `<div class="alert alert-ok"><strong>全链路补偿同步完成（耗时 ${Number(res.durationMs || 0)} ms）</strong><p>${escapeHtml(btMsg)} · ${escapeHtml(plMsg)} · ${escapeHtml(vipMsg)}</p></div>`;
-    }
-    showToast(`云端补偿同步完成（${Number(res.durationMs || 0)} ms）`);
-    await loadAdminAutoSyncStatus();
+    const btMsg = res.backtest?.error ? `行情同步失败（${res.backtest.error}）` : (res.backtest?.updated ? `历史曲线补上 ${(res.backtest.addedDates || []).length} 天` : '历史曲线已是最新');
+    const plMsg = res.publicLedger?.error ? `示范账户失败（${res.publicLedger.error}）` : (res.publicLedger?.updated ? `示范账户更新 ${res.publicLedger.addedCount || 0} 笔` : '示范账户已对齐');
+    const vipMsg = res.vipLedgers?.error ? `会员同步失败（${res.vipLedgers.error}）` : `检查 ${res.vipLedgers?.scanned || 0} 位会员，更新 ${res.vipLedgers?.tradedUsers || 0} 位（${res.vipLedgers?.totalAddedEvents || 0} 笔）`;
+    const ms = Number(res.durationMs || 0);
     adminRadarCache = null;
-    if (typeof loadAdminEvolutionRadar === 'function') await loadAdminEvolutionRadar(true); // sync-refresh
+    if (typeof loadAdminEvolutionRadar === 'function') await loadAdminEvolutionRadar(false); // sync-refresh
     if (typeof fetchPublicLiveLedger === 'function') fetchPublicLiveLedger(true, true);
+    setFbHtml(`<div class="alert alert-ok"><strong>同步完成（耗时 ${ms} 毫秒）</strong><p>${escapeHtml(btMsg)} · ${escapeHtml(plMsg)} · ${escapeHtml(vipMsg)}</p></div>`);
+    showToast(`已完成同步（${ms} 毫秒）`);
   } catch (e) {
-    if (fb) fb.innerHTML = `<div class="alert alert-err">补偿同步失败：${escapeHtml(e.message)}</div>`;
-    showToast(`补偿同步失败：${e.message}`, true);
+    setFbHtml(`<div class="alert alert-err">同步失败：${escapeHtml(e.message)}</div>`);
+    showToast(`同步失败：${e.message}`, true);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '立即同步收盘回测与自动账本'; }
+    adminSyncInFlight = false;
+    setBtnState(false);
   }
 }
 window.loadAdminAutoSyncStatus = loadAdminAutoSyncStatus;
@@ -1439,13 +1450,17 @@ function classifyCockpitRegime(m) {
   const positions = Array.isArray(m?.openPositions) ? m.openPositions : [];
   const totalEq = isNumber(m?.totalEquity) && m.totalEquity > 0 ? m.totalEquity : 1;
   const attackPos = positions.filter(p => p.code !== '511010' && p.code !== '511260' && p.code !== '518880' && p.code !== '159985');
-  const goldPos = positions.find(p => (p.code === '518880' || p.code === '159985'));
-  const bondPos = positions.find(p => (p.code === '511010' || p.code === '511260'));
+  const goldPos = positions.find(p => p.code === '518880');
+  const mealPos = positions.find(p => p.code === '159985');
+  const bondPos = positions.find(p => p.code === '511010' || p.code === '511260');
   const attackVal = attackPos.reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
-  const goldVal = Number(goldPos?.marketValue) || 0;
-  const bondVal = Number(bondPos?.marketValue) || 0;
-  const safeRatio = (goldVal + bondVal) / totalEq;
+  const havenVal = positions.filter(p => p.code === '518880' || p.code === '159985').reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
+  const bondVal = positions.filter(p => p.code === '511010' || p.code === '511260').reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
+  const safeRatio = (havenVal + bondVal) / totalEq;
   const names = attackPos.map(p => (p.name || p.code).replace(/ETF$/i, '')).join(' + ');
+  const havenParts = [goldPos ? '黄金' : '', mealPos ? '豆粕' : ''].filter(Boolean);
+  const safeParts = [...havenParts, bondPos ? '国债' : ''].filter(Boolean);
+  const safeLabel = safeParts.join('/') || '避险三宝';
 
   if (!positions.length) {
     return {
@@ -1461,17 +1476,20 @@ function classifyCockpitRegime(m) {
       tone: 'is-safe',
       icon: 'fa-shield-halved',
       badge: '弱市避险护本金',
-      title: goldPos ? '大盘偏弱：当前由黄金 + 国债双安全垫稳健护航' : '大盘偏弱：当前由国债稳健生息，耐心等待新主线',
-      desc: '系统已自动规避权益下跌风险，不硬扛、不盲目抄底，等市场走强第一时间切回主线。'
+      title: havenParts.length
+        ? `大盘偏弱：当前由${havenParts.join('/')} + 国债稳健护航`
+        : '大盘偏弱：当前由十年国债稳健生息，耐心等待新主线',
+      desc: '系统已自动规避股市下跌风险，不硬扛、不盲目抄底，等市场走强第一时间切回主线。'
     };
   }
-  if (!attackPos.length && goldPos) {
+  if (!attackPos.length && (goldPos || mealPos)) {
+    const leadHaven = goldPos && mealPos ? '黄金 + 豆粕' : (mealPos ? '豆粕' : '黄金');
     return {
       tone: 'is-gold',
       icon: 'fa-coins',
-      badge: '黄金顺势领跑',
-      title: '当前黄金走势稳健占优，兼顾避险与复利增值',
-      desc: '黄金 ETF 在震荡市中具备天然防御属性，安心持有即可，每周五收盘系统自动复核强弱。'
+      badge: `${leadHaven}避险领跑`,
+      title: `股市偏弱：当前由${leadHaven}顺势防守生息`,
+      desc: '震荡市用低相关商品资产护住本金并争取正收益，每周五收盘系统自动复核强弱。'
     };
   }
   if (attackVal > 0 && safeRatio >= 0.12) {
@@ -1479,7 +1497,7 @@ function classifyCockpitRegime(m) {
       tone: 'is-balanced',
       icon: 'fa-scale-balanced',
       badge: '攻守兼备控仓期',
-      title: `主线进攻（${names}）+ ${goldPos && bondPos ? '黄金/国债' : (bondPos ? '国债' : '黄金')}安全垫平衡波动`,
+      title: `主线进攻（${names}）+ ${safeLabel}安全垫平衡波动`,
       desc: '顺风抓住主线弹性，同时保留防守底仓降低颠簸，让您拿得住、睡得稳。'
     };
   }
@@ -1751,7 +1769,7 @@ if (typeof renderServerDecision === 'function') {
   const _prevPhase7Dec = renderServerDecision;
   renderServerDecision = function phase7RenderServerDecision(decision) {
     _prevPhase7Dec.apply(this, arguments);
-    renderBrokerExecChecklist(decision);
+    // Decluttered: skip mounting hidden #brokerExecChecklist
   };
   window.renderServerDecision = renderServerDecision;
 }
@@ -1905,7 +1923,7 @@ if (typeof renderStrategyMarketProofAndFaq === 'function') {
   const _prevPhase7Strat = renderStrategyMarketProofAndFaq;
   renderStrategyMarketProofAndFaq = function phase7RenderStrategyMarketProofAndFaq() {
     _prevPhase7Strat.apply(this, arguments);
-    renderInvestorPlanMatcher();
+    // Decluttered: skip mounting hidden #investorPlanMatcherCard
   };
   window.renderStrategyMarketProofAndFaq = renderStrategyMarketProofAndFaq;
 }
@@ -2535,6 +2553,7 @@ if (typeof renderServerDecision === 'function') {
     const oldLamp = byId('nasdaqPremiumLamp');
     if (oldLamp) oldLamp.remove();
     if (byId('skipQdii')?.checked) return;
+    if (byId('poolType')?.value === 'A7') return;
     const info = decision.nasdaqPremium;
     if (!info || !info.label) return;
     const tone = info.status === 'red' ? 'is-red' : (info.status === 'amber' ? 'is-amber' : (info.status === 'green' ? 'is-green' : 'is-neutral'));
@@ -2605,7 +2624,8 @@ function renderAdminEvolutionRadarData(r) {
 
   const checkedDay = pub.lastCheckedDate || r.latestRebalDay || '—';
   const lastTradeDay = pub.lastEventDate || '未建仓';
-  const openHoldText = (pub.openCodes || []).length ? pub.openCodes.join('、') : '空仓';
+  const nameMap = typeof ETF_NAMES === 'object' && ETF_NAMES ? ETF_NAMES : {};
+  const openHoldText = (pub.openCodes || []).length ? pub.openCodes.map(c => nameMap[c] ? (c + ' ' + nameMap[c]) : c).join('、') : '空仓';
 
   body.innerHTML =
     '<div class="radar-grid">' +
@@ -2630,8 +2650,7 @@ function renderAdminEvolutionRadarData(r) {
         '<small class="radar-s">行情已到 ' + escapeHtml(r.latestClosedDay || '—') + ' · 每个交易日 15:15 自动跑</small>' +
       '</article>' +
     '</div>' +
-    issuesHtml +
-    '<div id="adminAutoSyncFb" style="margin-top:8px;"></div>';
+    issuesHtml;
 }
 
 async function loadAdminEvolutionRadar(manual = false) {
@@ -2683,10 +2702,10 @@ function mountAdminEvolutionRadarCard() {
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
           '<span id="adminEvolutionRadarBadge" class="pill pill-top">检查中</span>' +
           '<button type="button" class="btn btn-ghost btn-sm" id="btnRefreshEvolutionRadar" onclick="loadAdminEvolutionRadar(true)">重新检查</button>' +
-          '<button type="button" class="btn btn-success btn-sm" onclick="triggerAdminAutoSyncNow()">一键补同步</button>' +
+          '<button type="button" class="btn btn-success btn-sm" id="btnAdminTriggerAutoSync" onclick="triggerAdminAutoSyncNow()">一键补同步</button>' +
         '</div>' +
       '</div>' +
-      '<div id="adminEvolutionRadarBody"><div class="muted-copy">正在核对今天的行情和账户…</div></div>';
+      '<div id="adminEvolutionRadarBody"><div class="muted-copy">正在核对今天的行情和账户…</div></div><div id="adminAutoSyncFb" style="margin-top:8px;"></div>';
     host.insertBefore(card, host.firstChild);
   }
   if (adminRadarCache?.data) {
@@ -2706,4 +2725,346 @@ if (typeof renderAdminPanel === 'function') {
     return r;
   };
   window.renderAdminPanel = renderAdminPanel;
+}
+
+// =========================================================================
+// PHASE38_GAP_FILL_AND_PRUNE_V1: Copy 6-Digit ETF Code + Excel CSV Export + 7d VIP Expiry + VIP Overview Clean
+// =========================================================================
+async function copyEtfOrderCode(code) {
+  const txt = String(code || '').trim();
+  if (!txt) return;
+  try {
+    if (typeof writeClipboard === 'function') await writeClipboard(txt);
+    else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(txt);
+    else throw new Error('clipboard_unavailable');
+    showToast('已复制代码 ' + txt + '，直接粘贴到券商 App 下单。');
+  } catch {
+    showToast('复制未成功，请手动输入代码：' + txt, true);
+  }
+}
+window.copyEtfOrderCode = copyEtfOrderCode;
+
+if (typeof renderServerDecision === 'function') {
+  const _prevP38Dec = renderServerDecision;
+  renderServerDecision = function phase38RenderServerDecision(decision) {
+    _prevP38Dec.apply(this, arguments);
+    const box = byId('decisionBox');
+    if (!box) return;
+    box.querySelectorAll('.exec-card').forEach(card => {
+      if (card.querySelector('.exec-copy-code-btn')) return;
+      const m = (card.textContent || '').match(/\b((?:51|56|58|159)\d{3,4})\b/);
+      if (!m) return;
+      const code = m[1];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn exec-copy-code-btn';
+      btn.textContent = '复制 ' + code;
+      btn.setAttribute('onclick', "copyEtfOrderCode('" + code + "')");
+      const head = card.querySelector('.exec-head') || card.querySelector('.exec-top') || card.firstElementChild;
+      if (head) head.appendChild(btn);
+      else card.appendChild(btn);
+    });
+  };
+  window.renderServerDecision = renderServerDecision;
+}
+
+function csvEscapeCell(val) {
+  const s = String(val ?? '');
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function exportMyLedgerCsv() {
+  if (typeof loadMyLiveLedger !== 'function') return;
+  const ledger = loadMyLiveLedger();
+  if (!ledger) {
+    showToast('当前还没有可导出的账本记录。', true);
+    return;
+  }
+  const typeLabels = { BUY: '买入', SELL: '卖出', DEPOSIT: '追加本金', WITHDRAW: '转出资金' };
+  const rows = [
+    ['日期', '操作', 'ETF代码', 'ETF名称', '成交价(元)', '股数', '金额(元)', '手续费(元)', '备注'],
+    [ledger.startDate || '', '初始建账', '', '', '', '', Number(ledger.initialCapital || 0).toFixed(2), '0.00', '初始本金']
+  ];
+  for (const ev of (ledger.events || [])) {
+    if (!ev) continue;
+    const isTrade = ev.type === 'BUY' || ev.type === 'SELL';
+    const amt = isTrade ? ((Number(ev.price) || 0) * (Number(ev.shares) || 0)) : (Number(ev.amount) || 0);
+    rows.push([
+      ev.date || '',
+      typeLabels[ev.type] || ev.type || '',
+      ev.code ? ('\t' + String(ev.code)) : '',
+      ev.name || (ev.code && typeof ETF_NAMES === 'object' ? (ETF_NAMES[ev.code] || '') : ''),
+      isTrade ? Number(ev.price || 0).toFixed(3) : '',
+      isTrade ? String(ev.shares || 0) : '',
+      amt.toFixed(2),
+      Number(ev.fee || 0).toFixed(2),
+      ev.note || ''
+    ]);
+  }
+  const csv = '\uFEFF' + rows.map(r => r.map(csvEscapeCell).join(',')).join('\r\n') + '\r\n';
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = typeof todayIsoBj === 'function' ? todayIsoBj() : new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = '鼎盈自动账单_' + stamp + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('已导出 Excel 对账单（CSV），可直接用 Excel 或 WPS 打开。');
+}
+window.exportMyLedgerCsv = exportMyLedgerCsv;
+
+function mountLedgerCsvExportAndExpiryNotice() {
+  const bar = byId('myAutoPilotBar');
+  if (bar && !byId('btnExportMyLedgerCsv')) {
+    const jsonBtn = bar.querySelector('button[onclick*="exportMyLedger"]');
+    if (jsonBtn && jsonBtn.parentNode) {
+      const csvBtn = document.createElement('button');
+      csvBtn.type = 'button';
+      csvBtn.id = 'btnExportMyLedgerCsv';
+      csvBtn.className = 'btn btn-ghost btn-sm';
+      csvBtn.textContent = '导出 Excel 账单';
+      csvBtn.setAttribute('onclick', 'exportMyLedgerCsv()');
+      jsonBtn.parentNode.insertBefore(csvBtn, jsonBtn);
+    }
+  }
+
+  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+  const host = byId('myPersonalLedger');
+  const existing = byId('vipExpirySoonBanner');
+  if (!user || user.role === 'admin' || !user.vipExpiresAt || !host || !host.parentNode) {
+    if (existing) existing.remove();
+    return;
+  }
+  const expMs = Number(user.vipExpiresAt);
+  const daysLeft = Math.ceil((expMs - Date.now()) / 86400000);
+  if (daysLeft < 0 || daysLeft > 7) {
+    if (existing) existing.remove();
+    return;
+  }
+  const expDate = new Date(expMs + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  const banner = existing || document.createElement('div');
+  banner.id = 'vipExpirySoonBanner';
+  banner.className = 'vip-expiry-banner';
+  banner.innerHTML =
+    '<div><strong><i class="fa-solid fa-clock" aria-hidden="true"></i> 您的 VIP 还剩 ' + daysLeft + ' 天到期（' + escapeHtml(expDate) + '）</strong>' +
+    '<span>到期前联系管理员续期，您的自动复利账本和历史记录会无缝保留。</span></div>' +
+    '<button type="button" class="btn btn-gold btn-sm" onclick="copyMyUsername()">复制我的账号</button>';
+  if (!existing) host.parentNode.insertBefore(banner, host);
+}
+window.mountLedgerCsvExportAndExpiryNotice = mountLedgerCsvExportAndExpiryNotice;
+
+function declutterVipOverviewExplainer() {
+  const pubView = byId('publicLiveLedgerView');
+  const grid = pubView?.closest('.grid-2');
+  if (!grid) return;
+  const cards = [...grid.children].filter(el => el.classList?.contains('card'));
+  const explainer = cards.find(c => !c.contains(pubView) && (c.textContent || '').includes('钱如何自动生钱'));
+  if (!explainer) return;
+  const vip = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
+  explainer.classList.toggle('is-vip-hidden-explainer', vip);
+  grid.classList.toggle('is-vip-single-col', vip);
+}
+window.declutterVipOverviewExplainer = declutterVipOverviewExplainer;
+
+// =========================================================================
+// PHASE40_MARKET_NEWS_VIP_UI_V1: Overview Real-Time Key Macro News + VIP-Only AI Plain-Language Interpretation
+// =========================================================================
+let marketNewsCache = null; // { data, at, vip }
+let marketNewsInFlight = false;
+let marketNewsFilter = 'all';
+
+const NEWS_FILTERS = [
+  { id: 'all', label: '全部精选' },
+  { id: 'bull', label: '利好偏多' },
+  { id: 'bear', label: '利空留意' },
+  { id: 'defense', label: '避险三宝' },
+  { id: 'global', label: '纳指 / 恒科' }
+];
+
+function formatNewsBjHm(ms) {
+  const n = Number(ms);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  return new Date(n + 8 * 3600 * 1000).toISOString().slice(11, 16);
+}
+
+function mountOverviewMarketNewsCard() {
+  const overview = byId('tab-overview');
+  if (!overview) return null;
+  let card = byId('overviewMarketNewsCard');
+  if (!card) {
+    card = document.createElement('section');
+    card.id = 'overviewMarketNewsCard';
+    card.className = 'card market-news-card';
+    card.setAttribute('aria-label', '今日关键消息与 AI 大白话解读');
+    card.innerHTML =
+      '<div class="card-head">' +
+        '<div>' +
+          '<div class="card-title"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> 今日关键消息 · AI 大白话解读</div>' +
+          '<div class="card-sub">只筛与鼎盈 9 大 ETF 相关的宏观大事，看懂涨跌原因（调仓仍按周五收盘纪律执行）</div>' +
+        '</div>' +
+        '<div class="news-head-actions">' +
+          '<span id="marketNewsBadge" class="pill pill-top">读取中</span>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="btnRefreshMarketNews" onclick="loadMarketNewsIntel(true)">刷新</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="marketNewsFilterBar" class="news-filter-bar" role="tablist" aria-label="关键消息筛选"></div>' +
+      '<div id="marketNewsGrid" class="news-intel-grid"><div class="muted-copy">正在筛选与鼎盈相关的今日关键消息…</div></div>' +
+      '<div class="news-intel-foot"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 消息来自公开财经快讯，VIP 专属 AI 大白话解读仅供了解盘面原因，不构成盘中临时买卖指令。</div>';
+    const pubCard = byId('publicLedgerCard');
+    const bottomCta = byId('overviewBottomCtaBar');
+    if (pubCard && pubCard.parentNode === overview && pubCard.nextSibling) {
+      overview.insertBefore(card, pubCard.nextSibling);
+    } else if (bottomCta && bottomCta.parentNode === overview) {
+      overview.insertBefore(card, bottomCta);
+    } else {
+      overview.appendChild(card);
+    }
+  }
+  return card;
+}
+
+function setMarketNewsFilter(filterId = 'all') {
+  if (!NEWS_FILTERS.some(f => f.id === filterId)) return;
+  marketNewsFilter = filterId;
+  if (marketNewsCache?.data) renderMarketNewsIntelData(marketNewsCache.data);
+}
+window.setMarketNewsFilter = setMarketNewsFilter;
+
+function renderMarketNewsIntelData(data) {
+  mountOverviewMarketNewsCard();
+  const badge = byId('marketNewsBadge');
+  const filterBar = byId('marketNewsFilterBar');
+  const grid = byId('marketNewsGrid');
+  if (!grid || !data) return;
+
+  const isVip = Boolean(data.isVip);
+  const stamp = formatNewsBjHm(data.updatedAt);
+  if (badge) {
+    badge.className = 'pill ' + (isVip ? (data.aiPowered ? 'pill-ok' : 'pill-top') : 'pill-gold');
+    badge.textContent = isVip
+      ? ((stamp ? stamp + ' 更新 · ' : '') + (data.aiPowered ? 'AI 已解读' : '要点已整理'))
+      : 'VIP 专享 AI 解读';
+  }
+
+  if (filterBar) {
+    filterBar.innerHTML = NEWS_FILTERS.map(f =>
+      '<button type="button" class="chip-btn news-filter-btn ' + (marketNewsFilter === f.id ? 'is-active' : '') + '" onclick="setMarketNewsFilter(\'' + f.id + '\')">' + escapeHtml(f.label) + '</button>'
+    ).join('');
+  }
+
+  const allItems = Array.isArray(data.items) ? data.items : [];
+  const filtered = allItems.filter(it => {
+    if (marketNewsFilter === 'bull') return it.impact === '利好';
+    if (marketNewsFilter === 'bear') return it.impact === '利空';
+    if (marketNewsFilter === 'defense') return Array.isArray(it.groups) && it.groups.includes('defense');
+    if (marketNewsFilter === 'global') return Array.isArray(it.groups) && it.groups.includes('global');
+    return true;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="news-empty-note">' + (allItems.length ? '当前筛选分类下暂无消息，点击「全部精选」查看全部。' : '今日暂无高相关宏观快讯，系统会在盘中自动更新。') + '</div>';
+    return;
+  }
+
+  const userLoggedIn = Boolean(typeof getCurrentUser === 'function' && getCurrentUser());
+  grid.innerHTML = filtered.map(it => {
+    const impCls = it.impact === '利好' ? 'is-bull' : (it.impact === '利空' ? 'is-bear' : 'is-neutral');
+    const tagsHtml = (it.tags || []).map(t =>
+      '<span class="news-etf-tag">' + escapeHtml(t.label) + '</span>'
+    ).join('');
+    const aiHtml = !it.aiLocked
+      ? '<div class="news-ai-box">' +
+          '<div class="news-ai-row"><span>白话</span><p>' + escapeHtml(it.aiSummary || it.title) + '</p></div>' +
+          '<div class="news-ai-row is-strategy"><span>对鼎盈</span><p>' + escapeHtml(it.dingyingNote || '按周五收盘纪律跟踪，不因单条消息盘中情绪化买卖。') + '</p></div>' +
+        '</div>'
+      : '<div class="news-ai-locked">' +
+          '<span><i class="fa-solid fa-lock" aria-hidden="true"></i> 开通 VIP 解锁 AI 大白话翻译与对鼎盈策略的影响</span>' +
+          (userLoggedIn
+            ? '<button type="button" class="chip-btn news-unlock-btn" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 权益 →</button>'
+            : '<button type="button" class="chip-btn news-unlock-btn" onclick="openAuthModal(\'login\')">登录 VIP 解锁 →</button>') +
+        '</div>';
+
+    return '<article class="news-intel-item ' + impCls + '">' +
+      '<div class="news-item-meta">' +
+        '<div class="news-item-tags">' +
+          '<span class="news-impact-pill ' + impCls + '">' + escapeHtml(it.impact || '中性') + '</span>' +
+          tagsHtml +
+        '</div>' +
+        '<span class="news-item-time">' + escapeHtml(it.time || '') + ' · ' + escapeHtml(it.source || '快讯') + '</span>' +
+      '</div>' +
+      '<h4 class="news-item-title">' + escapeHtml(it.title || '') + '</h4>' +
+      aiHtml +
+    '</article>';
+  }).join('');
+}
+
+async function loadMarketNewsIntel(manual = false) {
+  mountOverviewMarketNewsCard();
+  if (marketNewsInFlight && !manual) return;
+  const vipNow = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
+  if (!manual && marketNewsCache && marketNewsCache.vip === vipNow && Date.now() - marketNewsCache.at < 120 * 1000) {
+    renderMarketNewsIntelData(marketNewsCache.data);
+    return;
+  }
+  const btn = byId('btnRefreshMarketNews');
+  marketNewsInFlight = true;
+  if (btn) { btn.disabled = true; btn.textContent = '刷新中…'; }
+  try {
+    const qs = manual && vipNow ? '?refresh=1' : '';
+    const res = await apiRequest('/api/market-news' + qs, { method: 'GET' });
+    if (res && res.ok) {
+      marketNewsCache = { data: res, at: Date.now(), vip: Boolean(res.isVip) };
+      renderMarketNewsIntelData(res);
+      if (manual) showToast(res.isVip ? '已刷新今日关键消息与 AI 解读。' : '已刷新今日关键消息。');
+    }
+  } catch (e) {
+    const grid = byId('marketNewsGrid');
+    const badge = byId('marketNewsBadge');
+    if (badge) { badge.className = 'pill pill-warn'; badge.textContent = '稍后再试'; }
+    if (grid && !marketNewsCache) {
+      grid.innerHTML = '<div class="news-empty-note">快讯暂时没连上，点右上角「刷新」重试。</div>';
+    }
+  } finally {
+    marketNewsInFlight = false;
+    const latestBtn = byId('btnRefreshMarketNews');
+    if (latestBtn) { latestBtn.disabled = false; latestBtn.textContent = '刷新'; }
+  }
+}
+window.loadMarketNewsIntel = loadMarketNewsIntel;
+
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _prevP38Ledger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase38RenderPersonalLedger() {
+    const r = _prevP38Ledger.apply(this, arguments);
+    mountLedgerCsvExportAndExpiryNotice();
+    return r;
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+if (typeof syncAudienceLayout === 'function') {
+  const _prevP38Aud = syncAudienceLayout;
+  syncAudienceLayout = function phase38SyncAudienceLayout() {
+    const r = _prevP38Aud.apply(this, arguments);
+    declutterVipOverviewExplainer();
+    mountLedgerCsvExportAndExpiryNotice();
+    const vipNow = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
+    if (!marketNewsCache || marketNewsCache.vip !== vipNow) {
+      marketNewsCache = null;
+      loadMarketNewsIntel(false);
+    } else {
+      renderMarketNewsIntelData(marketNewsCache.data);
+    }
+    return r;
+  };
+  window.syncAudienceLayout = syncAudienceLayout;
+}
+if (typeof window !== 'undefined') {
+  setTimeout(() => {
+    declutterVipOverviewExplainer();
+    mountLedgerCsvExportAndExpiryNotice();
+    loadMarketNewsIntel(false);
+  }, 550);
 }
