@@ -130,18 +130,44 @@ function renderOverviewAdaptiveRegimeBar() {
     host.insertAdjacentElement('afterend', bar);
   }
   const snap = computeLiveBreadthSnapshot();
-  const cellHtml = snap.cells.map(c =>
-    `<span class="regime-cell ${c.ok ? 'is-on' : ''}" title="${escapeHtml(c.name)}：${c.ok ? '趋势达标' : '观望/未达标'}"></span>`
-  ).join('');
+  const shortMap = {
+    '510300': '300',
+    '159915': '创',
+    '588000': '科',
+    '510880': '红',
+    '518880': '金',
+    '513100': '纳',
+    '513180': '恒'
+  };
+  const ratio = Math.max(0, Math.min(1, snap.total > 0 ? snap.eligible / snap.total : 0));
+  const arcLen = 56.55;
+  const dashOffset = (arcLen * (1 - ratio)).toFixed(2);
+  const gaugeColor = snap.gear === 'bull' ? '#34d399' : (snap.gear === 'defense' ? '#38bdf8' : '#fbbf24');
+
+  const cellHtml = snap.cells.map(c => {
+    const tag = shortMap[c.code] || c.code.slice(-2);
+    return `<div class="regime-sig ${c.ok ? 'is-on' : ''}" title="${escapeHtml(c.name)}：${c.ok ? '趋势走强' : '观望待机'}">
+      <span class="regime-cell ${c.ok ? 'is-on' : ''}"></span>
+      <em>${escapeHtml(tag)}</em>
+    </div>`;
+  }).join('');
+
   const nextHtml = `
     <div class="regime-left">
-      <span class="regime-kicker"><span class="regime-dot is-${snap.gear}" aria-hidden="true"></span>AI 环境自适应</span>
-      <strong class="regime-state">${escapeHtml(snap.badge)}</strong>
-      <span class="regime-desc">${escapeHtml(snap.summary)}</span>
+      <div class="regime-gauge" aria-hidden="true">
+        <svg viewBox="0 0 44 26" width="44" height="26">
+          <path d="M 4 22 A 18 18 0 0 1 40 22" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 4 22 A 18 18 0 0 1 40 22" fill="none" stroke="${gaugeColor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${arcLen}" stroke-dashoffset="${dashOffset}"/>
+        </svg>
+        <span class="regime-gauge-num">${snap.eligible}/${snap.total}</span>
+      </div>
+      <div class="regime-title-stack">
+        <span class="regime-kicker"><span class="regime-dot is-${snap.gear}" aria-hidden="true"></span>AI 环境雷达</span>
+        <strong class="regime-state">${escapeHtml(snap.badge)}</strong>
+      </div>
     </div>
     <div class="regime-right">
-      <div class="regime-meter" aria-label="跨市场广度 ${snap.eligible}/${snap.total}">
-        <span class="regime-meter-lbl">广度 ${snap.eligible}/${snap.total}</span>
+      <div class="regime-meter" aria-label="7大跨市场核心资产实时信号">
         <div class="regime-meter-cells">${cellHtml}</div>
       </div>
       <div class="regime-gears" role="status">
@@ -156,7 +182,6 @@ function renderOverviewAdaptiveRegimeBar() {
   }
 }
 
-
 function renderOverviewCloudTrustRail() {
   const anchor = byId('overviewRegimeBar') || byId('overviewAutoMatrix')?.closest('.overview-hero-bento');
   if (!anchor) return;
@@ -164,30 +189,34 @@ function renderOverviewCloudTrustRail() {
   if (!rail) {
     rail = document.createElement('section');
     rail.id = 'overviewTrustRail';
-    rail.className = 'overview-trust-rail';
-    rail.setAttribute('aria-label', '云端安全与智能引擎保障');
+    rail.className = 'overview-trust-rail is-compact';
+    rail.setAttribute('aria-label', '云端安全与智能引擎状态');
     anchor.insertAdjacentElement('afterend', rail);
   }
   const html = `
-    <div class="trust-pill">
+    <div class="trust-pill" title="只输出量化计划，绝不触碰交易密码与资金">
       <i class="fa-solid fa-lock" aria-hidden="true"></i>
-      <div><strong>资金留在自己券商</strong><span>只输出量化计划，绝不触碰交易密码与资金</span></div>
+      <strong>资金留在自己券商</strong>
+      <span class="trust-tag">0 托管</span>
     </div>
-    <div class="trust-pill">
+    <div class="trust-pill" title="腾讯 + 东财 + 新浪实时交叉校验，溢价超 5% 自动熔断">
       <i class="fa-solid fa-satellite-dish" aria-hidden="true"></i>
-      <div><strong>三源行情交叉核验</strong><span>腾讯 + 东财 + 新浪实时校验 · 溢价超 5% 熔断</span></div>
+      <strong>三源行情交叉核验</strong>
+      <span class="trust-tag">5% 熔断</span>
     </div>
-    <div class="trust-pill">
+    <div class="trust-pill" title="每周五 15:15 云端复核，强牛满仓、弱市避险三宝护盘">
       <i class="fa-solid fa-microchip" aria-hidden="true"></i>
-      <div><strong>云端 AI 全天候自适应</strong><span>强牛满仓抓主线 · 弱市自动切黄金/豆粕/国债</span></div>
+      <strong>云端 AI 自适应</strong>
+      <span class="trust-tag">7×24</span>
     </div>
-    <div class="trust-pill">
+    <div class="trust-pill" title="真实前复权推演，实盘与回测严格分账、随时导出核对">
       <i class="fa-solid fa-file-shield" aria-hidden="true"></i>
-      <div><strong>实盘回测严格分账</strong><span>真实前复权推演 · 每笔调仓透明可导出核对</span></div>
+      <strong>实盘回测严格分账</strong>
+      <span class="trust-tag">可导表</span>
     </div>`;
-  if (rail.dataset.rendered !== '1') {
+  if (rail.dataset.rendered !== 'v67') {
     rail.innerHTML = html;
-    rail.dataset.rendered = '1';
+    rail.dataset.rendered = 'v67';
   }
 }
 
