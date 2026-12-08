@@ -6139,540 +6139,68 @@ body {
   padding: 8px 12px;
 }
 
-/* Micro-move restraint: when |dayPct| < 0.10% (e.g. +0.02%), keep card background ultra-clean */
-#myWealthPulse .wealth-pulse-card.is-micro-move[data-pnl-mood="up"],
-#myWealthPulse .wealth-pulse-card.is-micro-move[data-pnl-mood="down"] {
-  --pnl-mood-scale: 0.16;
-  --pnl-border-rgb: 148, 163, 184;
-  --pnl-border-alpha: 0.16;
+/* ==========================================================================
+   PHASE 53: VELVET GLASS PNL HERO CARD (MATCHING 6Y RETURN CARD & FIXING GREEN LABEL CLASH)
+   ========================================================================== */
+#myWealthPulse .wealth-pulse-card[data-pnl-mood] {
+  --pnl-velvet-rgb: 100, 116, 139;
+  --pnl-rim-rgb: 148, 163, 184;
+  --pnl-velvet-wash: 0.10;
+  --pnl-rim-alpha: 0.22;
+  background:
+    radial-gradient(
+      115% 145% at 8% 0%,
+      rgba(var(--pnl-velvet-rgb), var(--pnl-velvet-wash)) 0%,
+      rgba(var(--pnl-velvet-rgb), calc(var(--pnl-velvet-wash) * 0.36)) 44%,
+      rgba(13, 18, 30, 0.96) 82%
+    ),
+    #0c111d !important;
+  border: 1px solid rgba(var(--pnl-rim-rgb), var(--pnl-rim-alpha)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(var(--pnl-rim-rgb), 0.16),
+    0 10px 28px rgba(2, 6, 23, 0.34) !important;
+  transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="up"] {
+  --pnl-velvet-rgb: 239, 68, 68;
+  --pnl-rim-rgb: 248, 113, 113;
+  --pnl-velvet-wash: 0.17;
+  --pnl-rim-alpha: 0.28;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="surge"] {
+  --pnl-velvet-rgb: 239, 68, 68;
+  --pnl-rim-rgb: 248, 113, 113;
+  --pnl-velvet-wash: 0.25;
+  --pnl-rim-alpha: 0.38;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 202, 202, 0.2),
+    0 12px 32px rgba(239, 68, 68, 0.14) !important;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="down"] {
+  --pnl-velvet-rgb: 16, 185, 129;
+  --pnl-rim-rgb: 52, 211, 153;
+  --pnl-velvet-wash: 0.16;
+  --pnl-rim-alpha: 0.26;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="drop"] {
+  --pnl-velvet-rgb: 16, 185, 129;
+  --pnl-rim-rgb: 52, 211, 153;
+  --pnl-velvet-wash: 0.24;
+  --pnl-rim-alpha: 0.36;
+  box-shadow:
+    inset 0 1px 0 rgba(167, 243, 208, 0.2),
+    0 12px 32px rgba(16, 185, 129, 0.14) !important;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="flat"] {
+  --pnl-velvet-rgb: 100, 116, 139;
+  --pnl-rim-rgb: 148, 163, 184;
+  --pnl-velvet-wash: 0.10;
+  --pnl-rim-alpha: 0.20;
 }
 
-/* --------------------------------------------------------------------------
-   PART B: Theme Toggle Pill Button & Account Theme Card
-   -------------------------------------------------------------------------- */
-.theme-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(15, 23, 42, 0.65);
-  color: #e2e8f0;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
-}
-.theme-toggle-btn:hover {
-  border-color: rgba(56, 189, 248, 0.55);
-  background: rgba(30, 41, 59, 0.9);
-  color: #ffffff;
-}
-.theme-toggle-btn i {
-  color: #fbbf24;
-  font-size: 12px;
-}
-.theme-toggle-btn.is-tab-pill {
-  margin-left: auto;
-  padding: 6px 12px;
-  background: rgba(30, 41, 59, 0.72);
-}
-.account-theme-card {
-  margin-bottom: 14px;
-  padding: 14px 16px !important;
-}
-.atc-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-}
-.atc-copy strong {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: #f8fafc;
-}
-.atc-copy strong i { color: #38bdf8; }
-.atc-copy small {
-  display: block;
-  margin-top: 3px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.atc-copy small b { color: #e2e8f0; }
-
-/* --------------------------------------------------------------------------
-   PART C: Full-Site Apple Daylight Theme (html[data-theme="light"])
-   Canvas #F5F5F7 · Floating White Cards #FFFFFF · Charcoal #1D1D1F · Apple Blue #0071E3
-   -------------------------------------------------------------------------- */
-html[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f5f5f7;
-  --bg-2: #ffffff;
-  --card: #ffffff;
-  --surface: #ffffff;
-  --ink: #1d1d1f;
-  --ink-2: #424245;
-  --muted: #6e6e73;
-  --line: rgba(15, 23, 42, 0.09);
-  --up: #dc2626;
-  --down: #059669;
-  --accent: #0071e3;
-}
-html[data-theme="light"] body {
-  background-color: #f5f5f7 !important;
-  background-image:
-    radial-gradient(ellipse 85% 380px at 50% -120px, rgba(0, 113, 227, 0.07), transparent 72%) !important;
-  color: #1d1d1f !important;
-}
-
-/* Topbar, Tabs & Mobile Dock: Frosted Apple White Glass */
-html[data-theme="light"] .topbar {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 1px 10px rgba(15, 23, 42, 0.04) !important;
-}
-html[data-theme="light"] .brand-copy h1,
-html[data-theme="light"] .topbar h1 {
-  color: #1d1d1f !important;
-}
-html[data-theme="light"] .brand-copy .subtitle {
-  color: #6e6e73 !important;
-}
-html[data-theme="light"] .brand-pill,
-html[data-theme="light"] .user-bar {
-  background: #f5f5f7 !important;
-  border: 1px solid rgba(15, 23, 42, 0.09) !important;
-  color: #1d1d1f !important;
-}
-html[data-theme="light"] .tabs-wrap {
-  background: rgba(245, 245, 247, 0.92) !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
-}
-html[data-theme="light"] .tabs {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
-}
-html[data-theme="light"] .tab-btn {
-  color: #424245 !important;
-}
-html[data-theme="light"] .tab-btn:hover {
-  background: #f1f5f9 !important;
-  color: #1d1d1f !important;
-}
-html[data-theme="light"] .tab-btn.active {
-  background: #0071e3 !important;
-  border-color: #0071e3 !important;
-  color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25) !important;
-}
-html[data-theme="light"] .theme-toggle-btn {
-  background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.14) !important;
-  color: #1d1d1f !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-}
-html[data-theme="light"] .theme-toggle-btn:hover {
-  background: #f1f5f9 !important;
-  border-color: rgba(0, 113, 227, 0.45) !important;
-  color: #0071e3 !important;
-}
-html[data-theme="light"] .theme-toggle-btn i {
-  color: #0071e3 !important;
-}
-html[data-theme="light"] .mobile-nav {
-  background: rgba(255, 255, 255, 0.95) !important;
-  border-top: 1px solid rgba(15, 23, 42, 0.09) !important;
-}
-html[data-theme="light"] .mnav-btn {
-  color: #6e6e73 !important;
-}
-html[data-theme="light"] .mnav-btn.active {
-  background: rgba(0, 113, 227, 0.09) !important;
-  color: #0071e3 !important;
-}
-html[data-theme="light"] .mnav-btn.active::before {
-  background: #0071e3 !important;
-  box-shadow: none !important;
-}
-
-/* Primary Floating White Cards */
-html[data-theme="light"] .card,
-html[data-theme="light"] .overview-next,
-html[data-theme="light"] .telemetry-tile,
-html[data-theme="light"] .kpi,
-html[data-theme="light"] .vip-gate-card,
-html[data-theme="light"] .dy-pipe-card,
-html[data-theme="light"] .intel-exec-card,
-html[data-theme="light"] .vip-showcase-card,
-html[data-theme="light"] .overview-bottom-cta,
-html[data-theme="light"] .overview-briefing-strip,
-html[data-theme="light"] #myCockpitRegimeStrip.cockpit-regime-strip,
-html[data-theme="light"] #intradayRiskGuardBar.intraday-risk-bar.is-green,
-html[data-theme="light"] .calendar-banner,
-html[data-theme="light"] .page-intro,
-html[data-theme="light"] .status-strip,
-html[data-theme="light"] .subview-bar {
-  background: #ffffff !important;
-  background-image: none !important;
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.045) !important;
-  color: #1d1d1f !important;
-}
-html[data-theme="light"] #myLiveKpis .kpi:first-child {
-  background: linear-gradient(145deg, #f0f7ff 0%, #ffffff 100%) !important;
-  border: 1px solid rgba(0, 113, 227, 0.22) !important;
-}
-html[data-theme="light"] #myLiveKpis .kpi:first-child .kpi-label,
-html[data-theme="light"] #myLiveKpis .kpi:first-child .kpi-sub {
-  color: #424245 !important;
-}
-
-/* Hero PnL Card in Apple Daylight */
-html[data-theme="light"] #myWealthPulse .wealth-pulse-card,
-html[data-theme="light"] #myWealthPulse .wealth-pulse-card[data-pnl-mood="flat"],
-html[data-theme="light"] #myWealthPulse .wealth-pulse-card.is-micro-move {
-  background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.09) !important;
-  box-shadow: 0 3px 16px rgba(15, 23, 42, 0.055) !important;
-}
-html[data-theme="light"] #myWealthPulse .wealth-pulse-card[data-pnl-mood="up"]:not(.is-micro-move),
-html[data-theme="light"] #myWealthPulse .wealth-pulse-card[data-pnl-mood="surge"] {
-  background: linear-gradient(135deg, #fff5f5 0%, #ffffff 55%) !important;
-  border-color: rgba(220, 38, 38, 0.22) !important;
-}
-html[data-theme="light"] #myWealthPulse .wealth-pulse-card[data-pnl-mood="down"]:not(.is-micro-move),
-html[data-theme="light"] #myWealthPulse .wealth-pulse-card[data-pnl-mood="drop"] {
-  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 55%) !important;
-  border-color: rgba(5, 150, 105, 0.22) !important;
-}
-html[data-theme="light"] #myWealthPulse .wealth-pulse-num.is-pnl-up { color: #dc2626 !important; }
-html[data-theme="light"] #myWealthPulse .wealth-pulse-num.is-pnl-down { color: #059669 !important; }
-html[data-theme="light"] #myWealthPulse .wealth-pulse-num.is-pnl-flat { color: #1d1d1f !important; }
-
-/* Alert-level Risk Bars stay recognizable in Light Mode */
-html[data-theme="light"] #intradayRiskGuardBar.intraday-risk-bar.is-amber {
-  background: #fffbeb !important;
-  border-color: rgba(217, 119, 6, 0.35) !important;
-}
-html[data-theme="light"] #intradayRiskGuardBar.intraday-risk-bar.is-red {
-  background: #fef2f2 !important;
-  border-color: rgba(220, 38, 38, 0.35) !important;
-}
-
-/* Inset Panels & Nested Surfaces (#F5F5F7 / #F8FAFC) */
-html[data-theme="light"] #myAutoPilotBar,
-html[data-theme="light"] .ledger-storage-note,
-html[data-theme="light"] .weekly-rhythm-box,
-html[data-theme="light"] .wealth-pulse-countdown,
-html[data-theme="light"] .snowball-banner,
-html[data-theme="light"] .efficiency-pills span,
-html[data-theme="light"] .position-row,
-html[data-theme="light"] .closed-record,
-html[data-theme="light"] .last-rebal-summary,
-html[data-theme="light"] .dy-node,
-html[data-theme="light"] .dy-branch,
-html[data-theme="light"] .intel-barometer,
-html[data-theme="light"] .intel-brief-col,
-html[data-theme="light"] .intel-heat-zone,
-html[data-theme="light"] .intel-heat-chip,
-html[data-theme="light"] .intel-row,
-html[data-theme="light"] .intel-causal-box,
-html[data-theme="light"] .cm-node,
-html[data-theme="light"] .sim-result-box,
-html[data-theme="light"] .dy-vduet-card,
-html[data-theme="light"] .dy-pillar-track,
-html[data-theme="light"] .dy-pit-track,
-html[data-theme="light"] .proof-era-card,
-html[data-theme="light"] .era-nums,
-html[data-theme="light"] .era-vis-bars,
-html[data-theme="light"] .yearly-winbar-strip,
-html[data-theme="light"] .winbar-row,
-html[data-theme="light"] .plan-matcher-controls,
-html[data-theme="light"] .plan-matcher-result,
-html[data-theme="light"] .investor-faq-item,
-html[data-theme="light"] .broker-exec-checklist,
-html[data-theme="light"] .broker-chk-item,
-html[data-theme="light"] .bflow-card,
-html[data-theme="light"] .decision-verdict-banner,
-html[data-theme="light"] .irg-etf-tile,
-html[data-theme="light"] .vs-card,
-html[data-theme="light"] .vs-mockup,
-html[data-theme="light"] .vip-blur-box,
-html[data-theme="light"] .member-benefits > div,
-html[data-theme="light"] .rule-box,
-html[data-theme="light"] .etf-mcard,
-html[data-theme="light"] .alert {
-  background: #f5f5f7 !important;
-  background-image: none !important;
-  border-color: rgba(15, 23, 42, 0.09) !important;
-  color: #1d1d1f !important;
-  box-shadow: none !important;
-}
-html[data-theme="light"] .intel-row.is-open {
-  background: #ffffff !important;
-  border-color: rgba(0, 113, 227, 0.25) !important;
-}
-html[data-theme="light"] .dy-branch.is-bull {
-  background: #fff7f7 !important;
-  border-color: rgba(220, 38, 38, 0.2) !important;
-}
-html[data-theme="light"] .dy-branch.is-bear {
-  background: #f2fbf7 !important;
-  border-color: rgba(5, 150, 105, 0.2) !important;
-}
-html[data-theme="light"] .dy-fuse-pill {
-  background: #fffbeb !important;
-  border-color: rgba(217, 119, 6, 0.28) !important;
-  color: #92400e !important;
-}
-html[data-theme="light"] .dy-asset-pills span {
-  background: #ecfdf5 !important;
-  border-color: rgba(5, 150, 105, 0.24) !important;
-  color: #065f46 !important;
-}
-html[data-theme="light"] .dy-pipe-chip,
-html[data-theme="light"] .dy-loop-pill,
-html[data-theme="light"] .obs-kicker,
-html[data-theme="light"] .obs-enter-btn {
-  background: rgba(0, 113, 227, 0.09) !important;
-  border-color: rgba(0, 113, 227, 0.22) !important;
-  color: #0071e3 !important;
-}
-html[data-theme="light"] .intel-frosted-wrap {
-  background: #ffffff !important;
-  border-color: rgba(217, 119, 6, 0.3) !important;
-}
-html[data-theme="light"] .intel-frosted-overlay {
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.92), rgba(245, 247, 251, 0.9)) !important;
-}
-html[data-theme="light"] .ifo-copy strong {
-  color: #1d1d1f !important;
-}
-html[data-theme="light"] .ifo-copy small {
-  color: #424245 !important;
-}
-
-/* Typography High-Contrast Overrides in Light Mode */
-html[data-theme="light"] h1,
-html[data-theme="light"] h2,
-html[data-theme="light"] h3,
-html[data-theme="light"] h4,
-html[data-theme="light"] .card-title,
-html[data-theme="light"] .telemetry-v,
-html[data-theme="light"] .kpi-val,
-html[data-theme="light"] .dy-pipe-title,
-html[data-theme="light"] .dy-node-main,
-html[data-theme="light"] .dy-branch-head,
-html[data-theme="light"] .cvd-status-copy strong,
-html[data-theme="light"] .irg-title-row strong,
-html[data-theme="light"] .wrt-head strong,
-html[data-theme="light"] .wrt-node b,
-html[data-theme="light"] .intel-radar-head strong,
-html[data-theme="light"] .intel-row-title,
-html[data-theme="light"] .intel-heat-chip strong,
-html[data-theme="light"] .cm-node b,
-html[data-theme="light"] .vs-card-top strong,
-html[data-theme="light"] .bottom-cta-copy strong,
-html[data-theme="light"] .obs-headline strong,
-html[data-theme="light"] .ib-mood,
-html[data-theme="light"] .dy-vduet-title,
-html[data-theme="light"] .atc-copy strong,
-html[data-theme="light"] .atc-copy small b,
-html[data-theme="light"] .winbar-head strong,
-html[data-theme="light"] .winbar-yr strong,
-html[data-theme="light"] .plan-matcher-result strong,
-html[data-theme="light"] .investor-faq-item summary,
-html[data-theme="light"] .bflow-card strong,
-html[data-theme="light"] .bflow-hold-shield strong,
-html[data-theme="light"] .last-rebal-summary strong,
-html[data-theme="light"] .irg-etf-top strong,
-html[data-theme="light"] .efficiency-pills strong,
-html[data-theme="light"] .benefits-table strong,
-html[data-theme="light"] .vip-gate-main h2 {
-  color: #1d1d1f !important;
-}
-html[data-theme="light"] p,
-html[data-theme="light"] .card-sub,
-html[data-theme="light"] .dy-pipe-sub,
-html[data-theme="light"] .dy-node-desc,
-html[data-theme="light"] .dy-branch-body,
-html[data-theme="light"] .cvd-status-copy small,
-html[data-theme="light"] .irg-copy p,
-html[data-theme="light"] .irg-hint,
-html[data-theme="light"] .ibc-v,
-html[data-theme="light"] .intel-causal-row,
-html[data-theme="light"] .vs-card p,
-html[data-theme="light"] .vs-trust,
-html[data-theme="light"] .bottom-cta-copy p,
-html[data-theme="light"] .obs-headline,
-html[data-theme="light"] .dy-pillar-lbl,
-html[data-theme="light"] .dy-pillar-val.is-muted,
-html[data-theme="light"] .proof-era-card p,
-html[data-theme="light"] .investor-faq-item p,
-html[data-theme="light"] .plan-matcher-result p,
-html[data-theme="light"] .bflow-card small,
-html[data-theme="light"] .bflow-hold-shield small,
-html[data-theme="light"] .broker-chk-item,
-html[data-theme="light"] .gate-trust-pills,
-html[data-theme="light"] .auth-trust-strip,
-html[data-theme="light"] .member-lead,
-html[data-theme="light"] .member-disclaimer,
-html[data-theme="light"] .benefits-table span,
-html[data-theme="light"] .capital-work-legend,
-html[data-theme="light"] .snowball-banner {
-  color: #424245 !important;
-}
-html[data-theme="light"] .up,
-html[data-theme="light"] .irg-etf-chg.up,
-html[data-theme="light"] .winbar-num.up,
-html[data-theme="light"] .era-nums strong.up,
-html[data-theme="light"] .dy-pillar-val.is-accent,
-html[data-theme="light"] .ib-c-bull {
-  color: #dc2626 !important;
-}
-html[data-theme="light"] .down,
-html[data-theme="light"] .irg-etf-chg.down,
-html[data-theme="light"] .winbar-num.down,
-html[data-theme="light"] .era-nums strong.down,
-html[data-theme="light"] .ib-c-bear,
-html[data-theme="light"] .benefits-table.is-pro-compare .bt-vip {
-  color: #059669 !important;
-}
-html[data-theme="light"] .dy-node-kicker,
-html[data-theme="light"] .wrt-head span,
-html[data-theme="light"] .ibc-k,
-html[data-theme="light"] .dy-pit-waterline,
-html[data-theme="light"] .ib-c-neu {
-  color: #0071e3 !important;
-}
-html[data-theme="light"] .wrt-dot {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.2) !important;
-  color: #6e6e73 !important;
-}
-html[data-theme="light"] .wrt-node.is-today .wrt-dot {
-  background: #0071e3 !important;
-  border-color: #0071e3 !important;
-  color: #ffffff !important;
-}
-html[data-theme="light"] .wrt-node.is-rebal .wrt-dot {
-  background: #f59e0b !important;
-  border-color: #f59e0b !important;
-  color: #ffffff !important;
-}
-html[data-theme="light"] .wrt-node.is-today small { color: #0071e3 !important; }
-html[data-theme="light"] .wrt-node.is-rebal small { color: #b45309 !important; }
-html[data-theme="light"] .dy-cap-baseline span {
-  background: #ffffff !important;
-  color: #424245 !important;
-}
-
-/* Pills, Inputs, Buttons, Tables, Modals & Popovers in Light Mode */
-html[data-theme="light"] .pill,
-html[data-theme="light"] .regime-pill,
-html[data-theme="light"] .irg-badge {
-  background: #e2e8f0 !important;
-  color: #1e293b !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
-}
-html[data-theme="light"] .pill-ok,
-html[data-theme="light"] #intradayRiskGuardBar.is-green .irg-badge,
-html[data-theme="light"] #myCockpitRegimeStrip.is-safe .regime-pill {
-  background: #ecfdf5 !important;
-  color: #047857 !important;
-  border-color: rgba(5, 150, 105, 0.25) !important;
-}
-html[data-theme="light"] .pill-gold,
-html[data-theme="light"] .pill-warn,
-html[data-theme="light"] .dy-vduet-badge.is-hot {
-  background: #fffbeb !important;
-  color: #b45309 !important;
-  border-color: rgba(217, 119, 6, 0.28) !important;
-}
-html[data-theme="light"] .pill-top,
-html[data-theme="light"] .dy-vduet-badge.is-safe {
-  background: #eff6ff !important;
-  color: #0071e3 !important;
-  border-color: rgba(0, 113, 227, 0.24) !important;
-}
-html[data-theme="light"] .btn-ghost,
-html[data-theme="light"] .chip-btn,
-html[data-theme="light"] .sim-seg-btn,
-html[data-theme="light"] .subview-btn {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  color: #1d1d1f !important;
-}
-html[data-theme="light"] .btn-ghost:hover,
-html[data-theme="light"] .chip-btn:hover {
-  background: #f1f5f9 !important;
-  border-color: rgba(0, 113, 227, 0.4) !important;
-}
-html[data-theme="light"] .chip-btn.is-selected,
-html[data-theme="light"] .sim-seg-btn.active,
-html[data-theme="light"] .subview-btn.active {
-  background: #0071e3 !important;
-  border-color: #0071e3 !important;
-  color: #ffffff !important;
-}
-html[data-theme="light"] input,
-html[data-theme="light"] select,
-html[data-theme="light"] textarea {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.16) !important;
-  color: #1d1d1f !important;
-}
-html[data-theme="light"] table th {
-  background: #f5f5f7 !important;
-  color: #6e6e73 !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
-}
-html[data-theme="light"] table td {
-  color: #1d1d1f !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
-}
-html[data-theme="light"] tbody tr:hover td {
-  background: #f8fafc !important;
-}
-html[data-theme="light"] .modal-box,
-html[data-theme="light"] .plain-help-popover,
-html[data-theme="light"] .tooltip-box {
-  background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.12) !important;
-  color: #1d1d1f !important;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14) !important;
-}
-html[data-theme="light"] .plain-help-popover p { color: #424245 !important; }
-html[data-theme="light"] .php-head strong { color: #0071e3 !important; }
-html[data-theme="light"] .plain-help-btn {
-  background: #eef2f6 !important;
-  border-color: rgba(15, 23, 42, 0.16) !important;
-  color: #0071e3 !important;
-}
-
-/* SVG Charts & Semicircle Posture Gauge legibility in Light Mode */
-html[data-theme="light"] svg.chart-svg text {
-  fill: #475569 !important;
-}
-html[data-theme="light"] svg.chart-svg line {
-  stroke: rgba(15, 23, 42, 0.1) !important;
-}
-html[data-theme="light"] .posture-gauge-svg text:nth-of-type(1) { fill: #059669 !important; }
-html[data-theme="light"] .posture-gauge-svg text:nth-of-type(2) { fill: #0071e3 !important; }
-html[data-theme="light"] .posture-gauge-svg text:nth-of-type(3) { fill: #dc2626 !important; }
-html[data-theme="light"] .posture-gauge-svg circle { stroke: #ffffff !important; }
-
-@media (max-width: 768px) {
-  .theme-toggle-btn.is-tab-pill {
-    display: none !important;
-  }
+/* Fix green title text clashing with red dot & red PnL number */
+#myWealthPulse .wealth-pulse-hero > div:first-child,
+#myWealthPulse .wealth-pulse-label,
+#myWealthPulse .wealth-pulse-kicker {
+  color: #cbd5e1 !important;
 }

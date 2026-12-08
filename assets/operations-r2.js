@@ -4269,109 +4269,18 @@ if (typeof window !== 'undefined') {
 }
 
 // =========================================================================
-// PHASE52_COCKPIT_HERO_FIRST_AND_APPLE_DAYLIGHT_V1: Auto Cockpit Hero-First Declutter + Full-Site Apple Daylight Theme Switcher
+// PHASE53_COCKPIT_HERO_FIRST_CLEAN_DARK_V1: Preserve Hero-First Cockpit Declutter + Purge Apple Daylight State
 // =========================================================================
-const SITE_THEME_KEY = 'dingying_theme_v1';
 let cockpitToolsExpanded = false;
 
-function getCurrentSiteTheme() {
+function purgeLegacyLightThemeState() {
   try {
-    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-  } catch {
-    return 'dark';
-  }
-}
-
-function updateThemeToggleButtonsUi(theme = getCurrentSiteTheme()) {
-  const isLight = theme === 'light';
-  document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
-    btn.setAttribute('aria-pressed', String(isLight));
-    btn.title = isLight ? '当前为日间苹果白，点击切回深空暗黑' : '当前为深空暗黑，点击切换日间苹果白';
-    const compact = btn.getAttribute('data-theme-compact') === '1';
-    btn.innerHTML = isLight
-      ? '<i class="fa-solid fa-moon" aria-hidden="true"></i><span>' + (compact ? '深空' : '深空暗黑') + '</span>'
-      : '<i class="fa-solid fa-sun" aria-hidden="true"></i><span>' + (compact ? '日间白' : '日间苹果白') + '</span>';
-  });
-  const accStatus = byId('accountThemeModeLabel');
-  if (accStatus) accStatus.textContent = isLight ? '日间苹果白（明亮清爽）' : '深空暗黑（夜间护眼）';
-}
-
-function applySiteTheme(theme, { silent = false } = {}) {
-  const next = theme === 'light' ? 'light' : 'dark';
-  if (next === 'light') {
-    document.documentElement.setAttribute('data-theme', 'light');
-  } else {
     document.documentElement.removeAttribute('data-theme');
-  }
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', next === 'light' ? '#f5f5f7' : '#121a2b');
-  try {
-    localStorage.setItem(SITE_THEME_KEY, next);
+    localStorage.removeItem('dingying_theme_v1');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', '#121a2b');
   } catch {}
-  updateThemeToggleButtonsUi(next);
-  try {
-    window.dispatchEvent(new CustomEvent('dy-theme-change', { detail: { theme: next } }));
-  } catch {}
-  if (!silent && typeof showToast === 'function') {
-    showToast(next === 'light' ? '已切换至「日间苹果白」明亮模式。' : '已切换至「深空暗黑」专业模式。');
-  }
 }
-window.applySiteTheme = applySiteTheme;
-
-function toggleSiteTheme() {
-  applySiteTheme(getCurrentSiteTheme() === 'light' ? 'dark' : 'light');
-}
-window.toggleSiteTheme = toggleSiteTheme;
-
-function mountThemeToggleButtons() {
-  // 1. Mount directly in topbar (.user-bar) so it is visible on both PC & iPhone at top-right
-  const userBar = document.querySelector('.topbar .user-bar');
-  if (userBar && !byId('topbarThemeToggle')) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'topbarThemeToggle';
-    btn.className = 'theme-toggle-btn';
-    btn.setAttribute('data-theme-toggle', '1');
-    btn.setAttribute('data-theme-compact', '1');
-    btn.setAttribute('onclick', 'toggleSiteTheme()');
-    userBar.insertBefore(btn, userBar.firstChild);
-  }
-
-  // 2. Mount in desktop sticky tab bar right end (next to phase pill) so switching works while scrolled
-  const desktopTabs = byId('desktopTabs');
-  if (desktopTabs && !byId('tabsThemeToggle')) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'tabsThemeToggle';
-    btn.className = 'theme-toggle-btn is-tab-pill';
-    btn.setAttribute('data-theme-toggle', '1');
-    btn.setAttribute('onclick', 'toggleSiteTheme()');
-    desktopTabs.appendChild(btn);
-  }
-
-  // 3. Mount explicit appearance card inside Account tab (#accountPanelBody)
-  const accBody = byId('accountPanelBody');
-  if (accBody && !byId('accountThemeSwitchCard')) {
-    const card = document.createElement('section');
-    card.id = 'accountThemeSwitchCard';
-    card.className = 'card account-theme-card';
-    card.setAttribute('aria-label', '界面外观主题切换');
-    card.innerHTML =
-      '<div class="atc-row">' +
-        '<div class="atc-copy">' +
-          '<strong><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> 界面外观主题</strong>' +
-          '<small>当前使用：<b id="accountThemeModeLabel"></b> · 支持日夜一键切换并自动记住偏好</small>' +
-        '</div>' +
-        '<div class="atc-actions">' +
-          '<button type="button" class="theme-toggle-btn" data-theme-toggle="1" onclick="toggleSiteTheme()"></button>' +
-        '</div>' +
-      '</div>';
-    accBody.insertBefore(card, accBody.firstChild);
-  }
-
-  updateThemeToggleButtonsUi();
-}
-window.mountThemeToggleButtons = mountThemeToggleButtons;
 
 function toggleCockpitExtraTools() {
   cockpitToolsExpanded = !cockpitToolsExpanded;
@@ -4391,7 +4300,6 @@ function enhanceAutoCockpitCleanLayout() {
   const bar = byId('myAutoPilotBar');
   if (!bar) return;
 
-  // Tag low-frequency maintenance buttons so they tuck neatly behind "导出与管理" drawer
   bar.querySelectorAll('button').forEach(btn => {
     if (btn.id === 'btnToggleCockpitTools') return;
     const txt = (btn.textContent || '').trim();
@@ -4403,13 +4311,11 @@ function enhanceAutoCockpitCleanLayout() {
     if (isSecondary) btn.classList.add('is-secondary-tool');
   });
 
-  // Tag the "切换立即配仓" checkbox label as secondary unless expanded
   bar.querySelectorAll('label').forEach(lbl => {
     const txt = (lbl.textContent || '').trim();
     if (txt.includes('切换立即配仓')) lbl.classList.add('is-secondary-tool');
   });
 
-  // Mount the lightweight "导出与管理" drawer toggle right beside "生成收益战报"
   const rows = bar.querySelectorAll('.trade-assist-row');
   const actionRow = rows[rows.length - 1];
   const chipsWrap = actionRow ? actionRow.querySelector('.trade-assist-chips') : null;
@@ -4424,55 +4330,29 @@ function enhanceAutoCockpitCleanLayout() {
     chipsWrap.appendChild(toggleBtn);
   }
   bar.classList.toggle('is-tools-open', cockpitToolsExpanded);
-
-  // Add subtle micro-move marker on #myWealthPulse card when |pct| < 0.10% so tiny +0.02% never tints the whole card
-  const pulseCard = document.querySelector('#myWealthPulse .wealth-pulse-card');
-  if (pulseCard) {
-    const snap = window.__lastMyLedgerMetrics;
-    const m = snap?.metrics;
-    const dp = (typeof computeLatestDayPulse === 'function' && m) ? computeLatestDayPulse(m) : null;
-    const absPct = dp && Number.isFinite(Number(dp.dayPct)) ? Math.abs(Number(dp.dayPct)) : 0;
-    pulseCard.classList.toggle('is-micro-move', absPct < 0.10);
-  }
 }
 window.enhanceAutoCockpitCleanLayout = enhanceAutoCockpitCleanLayout;
 
 if (typeof renderPersonalLedgerV2 === 'function') {
-  const _prevP52Ledger = renderPersonalLedgerV2;
-  renderPersonalLedgerV2 = function phase52RenderPersonalLedger() {
-    const r = _prevP52Ledger.apply(this, arguments);
+  const _prevP53Ledger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase53RenderPersonalLedger() {
+    const r = _prevP53Ledger.apply(this, arguments);
     enhanceAutoCockpitCleanLayout();
     return r;
   };
   window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
 }
-if (typeof renderAccountPanel === 'function') {
-  const _prevP52Acc = renderAccountPanel;
-  renderAccountPanel = function phase52RenderAccountPanel() {
-    const r = _prevP52Acc.apply(this, arguments);
-    mountThemeToggleButtons();
-    return r;
-  };
-  window.renderAccountPanel = renderAccountPanel;
-}
-if (typeof syncAudienceLayout === 'function') {
-  const _prevP52Aud = syncAudienceLayout;
-  syncAudienceLayout = function phase52SyncAudienceLayout() {
-    const r = _prevP52Aud.apply(this, arguments);
-    mountThemeToggleButtons();
-    return r;
-  };
-  window.syncAudienceLayout = syncAudienceLayout;
-}
+
 if (typeof window !== 'undefined') {
-  const initP52 = () => {
-    mountThemeToggleButtons();
+  purgeLegacyLightThemeState();
+  const initP53 = () => {
+    purgeLegacyLightThemeState();
     enhanceAutoCockpitCleanLayout();
   };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initP52, { once: true });
+    document.addEventListener('DOMContentLoaded', initP53, { once: true });
   } else {
-    initP52();
+    initP53();
   }
-  setTimeout(initP52, 650);
+  setTimeout(initP53, 600);
 }
