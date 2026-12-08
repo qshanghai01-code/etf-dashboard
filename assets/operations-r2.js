@@ -3924,71 +3924,23 @@ function renderStrategyDecisionFlowAndEraBars() {
   const tdxContent = byId('vipTdxContent');
   if (!tdxContent) return;
 
-  // 1. Mount 1-Chart All-Weather Rotation Decision Flowchart right above the 6-year chart card
+  // 1. Mount Precision Glassmorphic 3-Stage Decision Pipeline right above the 6-year chart card (Phase 50)
   let flowCard = byId('strategyDecisionFlowCard');
   if (!flowCard) {
     flowCard = document.createElement('section');
     flowCard.id = 'strategyDecisionFlowCard';
-    flowCard.className = 'card strategy-flow-card';
+    flowCard.className = 'card dy-pipe-card';
     flowCard.setAttribute('aria-label', '一图看懂鼎盈全天候轮动决策流转图');
-    flowCard.innerHTML =
-      '<div class="card-head">' +
-        '<div>' +
-          '<div class="card-title"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> 一图看懂：鼎盈每周如何自动赚钱与避险？</div>' +
-          '<div class="card-sub">每周五 14:45 机械扫描 9 只核心 ETF，顺风紧跟领涨龙头、逆风自动切入避险三宝，彻底告别凭感觉追涨杀跌</div>' +
-        '</div>' +
-        '<span class="pill pill-top">一图顶 500 字</span>' +
-      '</div>' +
-      '<div class="dy-flow-desktop" aria-hidden="false">' +
-        '<svg viewBox="0 0 760 264" width="100%" role="img" aria-label="鼎盈全天候轮动决策流转图">' +
-          '<defs>' +
-            '<marker id="dyArrRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f87171" /></marker>' +
-            '<marker id="dyArrGrn" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#34d399" /></marker>' +
-            '<marker id="dyArrBlu" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8" /></marker>' +
-          '</defs>' +
-          '<rect x="12" y="92" width="144" height="80" rx="14" fill="#13223d" stroke="#38bdf8" stroke-width="1.6" />' +
-          '<text x="84" y="124" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800">每周五 14:45</text>' +
-          '<text x="84" y="148" text-anchor="middle" fill="#93c5fd" font-size="12">扫描 9 只核心 ETF</text>' +
-
-          '<path d="M156,114 C194,114 194,58 232,58" fill="none" stroke="#f87171" stroke-width="2.2" marker-end="url(#dyArrRed)" />' +
-          '<rect x="236" y="18" width="174" height="80" rx="14" fill="rgba(239,68,68,0.14)" stroke="#f87171" stroke-width="1.5" />' +
-          '<text x="323" y="48" text-anchor="middle" fill="#fecaca" font-size="13.5" font-weight="800">顺风 · 趋势走强</text>' +
-          '<text x="323" y="72" text-anchor="middle" fill="#f8fafc" font-size="12">锁定「进攻 6 虎」最强龙头</text>' +
-
-          '<path d="M410,58 L444,58" fill="none" stroke="#f87171" stroke-width="2.2" marker-end="url(#dyArrRed)" />' +
-          '<rect x="448" y="22" width="142" height="72" rx="12" fill="#152136" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4 3" />' +
-          '<text x="519" y="50" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="800">高溢价熔断保护</text>' +
-          '<text x="519" y="72" text-anchor="middle" fill="#cbd5e1" font-size="11.5">纳指溢价超 5% 自动绕行</text>' +
-
-          '<path d="M156,150 C194,150 194,204 232,204" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#dyArrGrn)" />' +
-          '<rect x="236" y="164" width="354" height="80" rx="14" fill="rgba(16,185,129,0.14)" stroke="#34d399" stroke-width="1.5" />' +
-          '<text x="413" y="194" text-anchor="middle" fill="#a7f3d0" font-size="13.5" font-weight="800">逆风 · 大盘转弱或波动放大</text>' +
-          '<text x="413" y="218" text-anchor="middle" fill="#f8fafc" font-size="12">自动切入「避险 3 宝」（黄金 / 豆粕 / 十年国债）稳健护盘</text>' +
-
-          '<path d="M590,58 C614,58 614,114 630,114" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#dyArrBlu)" />' +
-          '<path d="M590,204 C614,204 614,150 630,150" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#dyArrBlu)" />' +
-          '<rect x="634" y="92" width="114" height="80" rx="14" fill="#13223d" stroke="#38bdf8" stroke-width="1.6" />' +
-          '<text x="691" y="124" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="800">15:15 复利</text>' +
-          '<text x="691" y="148" text-anchor="middle" fill="#93c5fd" font-size="11.5">利润滚入下期</text>' +
-        '</svg>' +
-      '</div>' +
-      '<div class="dy-flow-mobile">' +
-        '<div class="dfm-node is-start"><span>第 1 步</span><strong>每周五 14:45 扫描 9 只核心 ETF</strong></div>' +
-        '<div class="dfm-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>' +
-        '<div class="dfm-branch">' +
-          '<div class="dfm-node is-bull"><span>顺风走强</span><strong>锁定「进攻 6 虎」最强龙头</strong><small>纳指溢价超 5% 自动熔断绕行</small></div>' +
-          '<div class="dfm-node is-safe"><span>逆风转弱</span><strong>切入「避险 3 宝」护本金</strong><small>黄金 / 豆粕 / 十年国债稳健生息</small></div>' +
-        '</div>' +
-        '<div class="dfm-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>' +
-        '<div class="dfm-node is-end"><span>闭环复利</span><strong>15:15 收盘自动记账 · 利润滚入下期</strong></div>' +
-      '</div>';
-
+    flowCard.innerHTML = buildStrategyPipelineHtml({ isPublic: false });
     const chartCard = tdxContent.querySelector('.tdx-card');
     if (chartCard && chartCard.parentNode === tdxContent) {
       tdxContent.insertBefore(flowCard, chartCard);
     } else {
       tdxContent.insertBefore(flowCard, tdxContent.firstChild);
     }
+  } else if (!flowCard.classList.contains('dy-pipe-card')) {
+    flowCard.className = 'card dy-pipe-card';
+    flowCard.innerHTML = buildStrategyPipelineHtml({ isPublic: false });
   }
 
   // 2. Add compact horizontal visual comparison bars inside the 3-Regime Proof Cards (#strategyMarketProofCard)
@@ -4149,60 +4101,14 @@ function renderPublicStrategyFlowInGate() {
     if (existing) existing.remove();
     return;
   }
-  if (existing) return;
-  const card = document.createElement('section');
+  if (existing && existing.classList.contains('dy-pipe-card')) return;
+  const card = existing || document.createElement('section');
   card.id = 'publicStrategyFlowCard';
-  card.className = 'card strategy-flow-card';
+  card.className = 'card dy-pipe-card';
   card.style.marginTop = '14px';
   card.setAttribute('aria-label', '一图看懂鼎盈全天候轮动决策流转图');
-  card.innerHTML =
-    '<div class="card-head">' +
-      '<div>' +
-        '<div class="card-title"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> 先看懂原理再加入：鼎盈每周如何自动赚钱与避险？</div>' +
-        '<div class="card-sub">规则 100% 透明机械执行：顺风抱紧最强龙头、逆风自动切入避险三宝（黄金 / 豆粕 / 十年国债）</div>' +
-      '</div>' +
-      '<span class="pill pill-top">免费公开原理图</span>' +
-    '</div>' +
-    '<div class="dy-flow-desktop">' +
-      '<svg viewBox="0 0 760 264" width="100%" role="img" aria-label="鼎盈全天候轮动决策流转图">' +
-        '<defs>' +
-          '<marker id="dyArrRedPub" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f87171" /></marker>' +
-          '<marker id="dyArrGrnPub" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#34d399" /></marker>' +
-          '<marker id="dyArrBluPub" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8" /></marker>' +
-        '</defs>' +
-        '<rect x="12" y="92" width="144" height="80" rx="14" fill="#13223d" stroke="#38bdf8" stroke-width="1.6" />' +
-        '<text x="84" y="124" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800">每周五 14:45</text>' +
-        '<text x="84" y="148" text-anchor="middle" fill="#93c5fd" font-size="12">扫描 9 只核心 ETF</text>' +
-        '<path d="M156,114 C194,114 194,58 232,58" fill="none" stroke="#f87171" stroke-width="2.2" marker-end="url(#dyArrRedPub)" />' +
-        '<rect x="236" y="18" width="174" height="80" rx="14" fill="rgba(239,68,68,0.14)" stroke="#f87171" stroke-width="1.5" />' +
-        '<text x="323" y="48" text-anchor="middle" fill="#fecaca" font-size="13.5" font-weight="800">顺风 · 趋势走强</text>' +
-        '<text x="323" y="72" text-anchor="middle" fill="#f8fafc" font-size="12">锁定「进攻 6 虎」最强龙头</text>' +
-        '<path d="M410,58 L444,58" fill="none" stroke="#f87171" stroke-width="2.2" marker-end="url(#dyArrRedPub)" />' +
-        '<rect x="448" y="22" width="142" height="72" rx="12" fill="#152136" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4 3" />' +
-        '<text x="519" y="50" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="800">高溢价熔断保护</text>' +
-        '<text x="519" y="72" text-anchor="middle" fill="#cbd5e1" font-size="11.5">纳指溢价超 5% 自动绕行</text>' +
-        '<path d="M156,150 C194,150 194,204 232,204" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#dyArrGrnPub)" />' +
-        '<rect x="236" y="164" width="354" height="80" rx="14" fill="rgba(16,185,129,0.14)" stroke="#34d399" stroke-width="1.5" />' +
-        '<text x="413" y="194" text-anchor="middle" fill="#a7f3d0" font-size="13.5" font-weight="800">逆风 · 大盘转弱或波动放大</text>' +
-        '<text x="413" y="218" text-anchor="middle" fill="#f8fafc" font-size="12">自动切入「避险 3 宝」（黄金 / 豆粕 / 十年国债）稳健护盘</text>' +
-        '<path d="M590,58 C614,58 614,114 630,114" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#dyArrBluPub)" />' +
-        '<path d="M590,204 C614,204 614,150 630,150" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#dyArrBluPub)" />' +
-        '<rect x="634" y="92" width="114" height="80" rx="14" fill="#13223d" stroke="#38bdf8" stroke-width="1.6" />' +
-        '<text x="691" y="124" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="800">15:15 复利</text>' +
-        '<text x="691" y="148" text-anchor="middle" fill="#93c5fd" font-size="11.5">利润滚入下期</text>' +
-      '</svg>' +
-    '</div>' +
-    '<div class="dy-flow-mobile">' +
-      '<div class="dfm-node is-start"><span>第 1 步</span><strong>每周五 14:45 扫描 9 只核心 ETF</strong></div>' +
-      '<div class="dfm-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>' +
-      '<div class="dfm-branch">' +
-        '<div class="dfm-node is-bull"><span>顺风走强</span><strong>锁定「进攻 6 虎」最强龙头</strong><small>纳指溢价超 5% 自动熔断绕行</small></div>' +
-        '<div class="dfm-node is-safe"><span>逆风转弱</span><strong>切入「避险 3 宝」护本金</strong><small>黄金 / 豆粕 / 十年国债稳健生息</small></div>' +
-      '</div>' +
-      '<div class="dfm-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>' +
-      '<div class="dfm-node is-end"><span>闭环复利</span><strong>15:15 收盘自动记账 · 利润滚入下期</strong></div>' +
-    '</div>';
-  gate.appendChild(card);
+  card.innerHTML = buildStrategyPipelineHtml({ isPublic: true });
+  if (!existing) gate.appendChild(card);
 }
 window.renderPublicStrategyFlowInGate = renderPublicStrategyFlowInGate;
 
@@ -4231,4 +4137,133 @@ if (typeof window !== 'undefined') {
     renderOverviewVipShowcase();
     renderPublicStrategyFlowInGate();
   }, 680);
+}
+
+// =========================================================================
+// PHASE50_PRECISION_PIPELINE_AND_DYNAMIC_PNL_MOOD_V1: Precision 3-Stage Glassmorphic Pipeline (Fig 1) + Dynamic 5-Tier PnL Mood Card (Fig 2)
+// =========================================================================
+function buildStrategyPipelineHtml({ isPublic = false } = {}) {
+  const title = isPublic
+    ? '先看懂原理再加入：鼎盈每周如何自动赚钱与避险'
+    : '一图看懂：鼎盈每周如何自动赚钱与避险';
+  const sub = '每周五 14:45 机械扫描 9 只核心 ETF，顺风锁定最强龙头，逆风自动切入避险三宝';
+  const chip = isPublic ? '免费公开原理图' : '全自动纪律引擎';
+
+  return '<div class="dy-pipe-header">' +
+      '<div>' +
+        '<h3 class="dy-pipe-title"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> ' + escapeHtml(title) + '</h3>' +
+        '<p class="dy-pipe-sub">' + escapeHtml(sub) + '</p>' +
+      '</div>' +
+      '<span class="dy-pipe-chip">' + escapeHtml(chip) + '</span>' +
+    '</div>' +
+    '<div class="dy-pipe-grid">' +
+      '<div class="dy-node dy-node-trigger">' +
+        '<div class="dy-node-kicker">STEP 01 · 定时扫描</div>' +
+        '<div class="dy-node-main">每周五 14:45</div>' +
+        '<div class="dy-node-desc">按收盘趋势与风控指标扫描 9 只核心 ETF</div>' +
+        '<div class="dy-mini-tags">' +
+          '<span class="is-atk">6 进攻龙头</span>' +
+          '<span class="is-def">3 避险护盾</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dy-pipe-branches">' +
+        '<div class="dy-branch is-bull">' +
+          '<div class="dy-branch-head">' +
+            '<span class="dy-branch-dot" aria-hidden="true"></span>' +
+            '<strong>顺风 · 趋势走强</strong>' +
+            '<span class="dy-branch-tag">进攻模式</span>' +
+          '</div>' +
+          '<div class="dy-branch-body">锁定「进攻 6 虎」动量最强龙头，顺势吃足主升浪</div>' +
+          '<div class="dy-fuse-pill">' +
+            '<i class="fa-solid fa-bolt" aria-hidden="true"></i>' +
+            '<span><strong>高溢价熔断：</strong>纳指溢价超 5% 自动绕行，绝不追高接盘</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dy-branch is-bear">' +
+          '<div class="dy-branch-head">' +
+            '<span class="dy-branch-dot" aria-hidden="true"></span>' +
+            '<strong>逆风 · 大盘转弱或波动放大</strong>' +
+            '<span class="dy-branch-tag">避险模式</span>' +
+          '</div>' +
+          '<div class="dy-branch-body">自动撤出股市，切入低波动避险资产护住本金</div>' +
+          '<div class="dy-asset-pills">' +
+            '<span>黄金 ETF</span>' +
+            '<span>豆粕 ETF</span>' +
+            '<span>十年国债 ETF</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dy-node dy-node-compound">' +
+        '<div class="dy-node-kicker">STEP 03 · 复利闭环</div>' +
+        '<div class="dy-node-main">15:15 复利</div>' +
+        '<div class="dy-node-desc">已赚利润自动并入下期仓位，持续滚雪球</div>' +
+        '<div class="dy-loop-pill"><i class="fa-solid fa-rotate" aria-hidden="true"></i> 利润滚入下周本金</div>' +
+      '</div>' +
+    '</div>';
+}
+window.buildStrategyPipelineHtml = buildStrategyPipelineHtml;
+
+function resolveHeroPnlMoodClient(changePct) {
+  if (typeof window !== 'undefined' && typeof window.DingyingPlanning?.resolveHeroPnlMood === 'function') {
+    return window.DingyingPlanning.resolveHeroPnlMood(changePct);
+  }
+  const pct = Number.isFinite(Number(changePct)) ? Number(changePct) : 0;
+  const absPct = Math.abs(pct);
+  let mood = 'flat';
+  let textClass = 'is-pnl-flat';
+  if (pct >= 1.5) { mood = 'surge'; textClass = 'is-pnl-up'; }
+  else if (pct >= 0.005) { mood = 'up'; textClass = 'is-pnl-up'; }
+  else if (pct <= -1.5) { mood = 'drop'; textClass = 'is-pnl-down'; }
+  else if (pct <= -0.005) { mood = 'down'; textClass = 'is-pnl-down'; }
+  const glowAlpha = mood === 'flat' ? 0.14 : Number((0.16 + (Math.min(absPct, 3.0) / 3.0) * 0.16).toFixed(3));
+  return { mood, textClass, glowAlpha };
+}
+
+function applyWealthPulsePnlMood() {
+  const card = document.querySelector('#myWealthPulse .wealth-pulse-card');
+  if (!card) return;
+  const snap = window.__lastMyLedgerMetrics;
+  const m = snap?.metrics;
+  const dayPulse = (typeof computeLatestDayPulse === 'function' && m) ? computeLatestDayPulse(m) : null;
+  let pct = 0;
+  if (dayPulse && Number.isFinite(Number(dayPulse.dayPct))) {
+    pct = Number(dayPulse.dayPct);
+  } else if (m?.returnAvailable && Number.isFinite(Number(m.liveTwrPct))) {
+    pct = Number(m.liveTwrPct);
+  }
+  const { mood, textClass, glowAlpha } = resolveHeroPnlMoodClient(pct);
+  card.dataset.pnlMood = mood;
+  card.style.setProperty('--pnl-glow-alpha', String(glowAlpha));
+
+  const numEl = card.querySelector('.wealth-pulse-num');
+  if (numEl) {
+    numEl.classList.remove('is-pnl-up', 'is-pnl-down', 'is-pnl-flat');
+    numEl.classList.add(textClass);
+  }
+}
+window.applyWealthPulsePnlMood = applyWealthPulsePnlMood;
+
+if (typeof renderWealthCompoundingPulse === 'function') {
+  const _prevP50Pulse = renderWealthCompoundingPulse;
+  renderWealthCompoundingPulse = function phase50RenderWealthPulse() {
+    const r = _prevP50Pulse.apply(this, arguments);
+    applyWealthPulsePnlMood();
+    return r;
+  };
+  window.renderWealthCompoundingPulse = renderWealthCompoundingPulse;
+}
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _prevP50Ledger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase50RenderPersonalLedger() {
+    const r = _prevP50Ledger.apply(this, arguments);
+    applyWealthPulsePnlMood();
+    return r;
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+
+if (typeof window !== 'undefined') {
+  setTimeout(() => {
+    applyWealthPulsePnlMood();
+  }, 600);
 }

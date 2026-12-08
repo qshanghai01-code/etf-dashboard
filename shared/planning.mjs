@@ -263,3 +263,34 @@ export function evaluateIntradayRiskGuard({
     items
   };
 }
+
+// Pure 5-tier A-share intraday PnL visual mood classifier (red=up, green=down, cool-blue=flat).
+// Aligns flat deadzone to displayed 0.00% (|pct| < 0.005%) so bond ETFs (+0.01% / -0.01%) visibly shift red/green,
+// while exact 0.00% days (e.g. -¥7.00 / 0.00%) render cool-blue instead of staining green.
+export function resolveHeroPnlMood(changePct) {
+  const pct = Number.isFinite(Number(changePct)) ? Number(changePct) : 0;
+  const absPct = Math.abs(pct);
+
+  let mood = 'flat';
+  let textClass = 'is-pnl-flat';
+  if (pct >= 1.5) {
+    mood = 'surge';
+    textClass = 'is-pnl-up';
+  } else if (pct >= 0.005) {
+    mood = 'up';
+    textClass = 'is-pnl-up';
+  } else if (pct <= -1.5) {
+    mood = 'drop';
+    textClass = 'is-pnl-down';
+  } else if (pct <= -0.005) {
+    mood = 'down';
+    textClass = 'is-pnl-down';
+  }
+
+  // Exact linear scaling: 0.16 at tiny move -> exactly 0.32 at >= 3.0% move; 0.14 on flat
+  const glowAlpha = mood === 'flat'
+    ? 0.14
+    : Number((0.16 + (Math.min(absPct, 3.0) / 3.0) * 0.16).toFixed(3));
+
+  return { mood, textClass, glowAlpha };
+}

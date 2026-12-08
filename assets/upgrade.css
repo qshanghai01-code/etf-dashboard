@@ -5631,3 +5631,311 @@ body {
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   PHASE 50: PRECISION 3-STAGE DECISION PIPELINE & 5-TIER DYNAMIC PNL MOOD CARD
+   ========================================================================== */
+
+/* 1. Fig 1 Redesign: Precision Glassmorphic 3-Stage Decision Pipeline */
+.dy-pipe-card {
+  margin-bottom: 14px;
+  padding: 20px 22px !important;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(11, 17, 30, 0.98)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 34px -10px rgba(2, 6, 23, 0.65);
+}
+.dy-pipe-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 18px;
+}
+.dy-pipe-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.2px;
+}
+.dy-pipe-title i {
+  color: #38bdf8;
+}
+.dy-pipe-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+.dy-pipe-chip {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 750;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.11);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  border-radius: 999px;
+  padding: 4px 11px;
+}
+.dy-pipe-grid {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) minmax(300px, 1.85fr) minmax(190px, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  position: relative;
+}
+.dy-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 16px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.86) 72%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+.dy-node::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+  opacity: 0.85;
+}
+.dy-node-trigger::after,
+.dy-node-compound::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.72), rgba(148, 163, 184, 0.28));
+}
+.dy-node-trigger::after { right: -25px; }
+.dy-node-compound::after { left: -25px; transform: rotate(180deg); }
+.dy-node-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #38bdf8;
+  margin-bottom: 7px;
+}
+.dy-node-main {
+  font-size: 20px;
+  font-weight: 850;
+  color: #ffffff;
+  letter-spacing: -0.3px;
+}
+.dy-node-desc {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+.dy-mini-tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 13px;
+  flex-wrap: wrap;
+}
+.dy-mini-tags span {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.dy-mini-tags .is-atk { color: #fca5a5; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(248, 113, 113, 0.22); }
+.dy-mini-tags .is-def { color: #6ee7b7; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.22); }
+.dy-loop-pill {
+  margin-top: 13px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.dy-pipe-branches {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dy-branch {
+  position: relative;
+  border-radius: 14px;
+  padding: 14px 16px 14px 20px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  overflow: hidden;
+}
+.dy-branch::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+}
+.dy-branch.is-bull {
+  background: linear-gradient(100deg, rgba(239, 68, 68, 0.12), rgba(15, 23, 42, 0.76) 56%);
+  border-color: rgba(248, 113, 113, 0.24);
+}
+.dy-branch.is-bull::before { background: #f87171; }
+.dy-branch.is-bear {
+  background: linear-gradient(100deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.76) 56%);
+  border-color: rgba(52, 211, 153, 0.24);
+}
+.dy-branch.is-bear::before { background: #34d399; }
+.dy-branch-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #f8fafc;
+}
+.dy-branch-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dy-branch.is-bull .dy-branch-dot { background: #f87171; box-shadow: 0 0 8px rgba(239, 68, 68, 0.75); }
+.dy-branch.is-bear .dy-branch-dot { background: #34d399; box-shadow: 0 0 8px rgba(16, 185, 129, 0.75); }
+.dy-branch-tag {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.dy-branch.is-bull .dy-branch-tag { color: #fca5a5; background: rgba(239, 68, 68, 0.15); }
+.dy-branch.is-bear .dy-branch-tag { color: #6ee7b7; background: rgba(16, 185, 129, 0.15); }
+.dy-branch-body {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+.dy-fuse-pill {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.26);
+  font-size: 11.5px;
+  color: #fde68a;
+  line-height: 1.45;
+}
+.dy-fuse-pill i {
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+.dy-asset-pills {
+  margin-top: 10px;
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.dy-asset-pills span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.13);
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  padding: 3px 9px;
+  border-radius: 7px;
+}
+
+/* 2. Fig 2 Upgrade: Dynamic 5-Tier PnL Mood Background on #myWealthPulse .wealth-pulse-card */
+#myWealthPulse .wealth-pulse-card[data-pnl-mood] {
+  --pnl-glow-rgb: 56, 189, 248;
+  --pnl-border-rgb: 100, 116, 139;
+  --pnl-glow-alpha: 0.14;
+  background:
+    radial-gradient(
+      680px circle at 14% 12%,
+      rgba(var(--pnl-glow-rgb), var(--pnl-glow-alpha)) 0%,
+      rgba(var(--pnl-glow-rgb), calc(var(--pnl-glow-alpha) * 0.36)) 46%,
+      transparent 78%
+    ),
+    linear-gradient(
+      118deg,
+      rgba(var(--pnl-glow-rgb), calc(var(--pnl-glow-alpha) * 0.45)) 0%,
+      rgba(14, 21, 36, 0.96) 52%,
+      rgba(10, 15, 27, 0.98) 100%
+    ) !important;
+  border: 1px solid rgba(var(--pnl-border-rgb), 0.34) !important;
+  transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="surge"] {
+  --pnl-glow-rgb: 239, 68, 68;
+  --pnl-border-rgb: 248, 113, 113;
+  box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.16), 0 10px 30px rgba(239, 68, 68, 0.16);
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="up"] {
+  --pnl-glow-rgb: 239, 68, 68;
+  --pnl-border-rgb: 248, 113, 113;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="flat"] {
+  --pnl-glow-rgb: 56, 189, 248;
+  --pnl-border-rgb: 96, 165, 250;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="down"] {
+  --pnl-glow-rgb: 16, 185, 129;
+  --pnl-border-rgb: 52, 211, 153;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="drop"] {
+  --pnl-glow-rgb: 16, 185, 129;
+  --pnl-border-rgb: 52, 211, 153;
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.16), 0 10px 30px rgba(16, 185, 129, 0.16);
+}
+
+/* Synchronize main number & pulsing dot with flat/up/down mood */
+#myWealthPulse .wealth-pulse-num.is-pnl-up { color: #f87171 !important; }
+#myWealthPulse .wealth-pulse-num.is-pnl-down { color: #34d399 !important; }
+#myWealthPulse .wealth-pulse-num.is-pnl-flat { color: #e2e8f0 !important; }
+
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="surge"] .pulse-dot,
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="up"] .pulse-dot {
+  background: #ef4444 !important;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.26) !important;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="flat"] .pulse-dot {
+  background: #38bdf8 !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.24) !important;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="down"] .pulse-dot,
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="drop"] .pulse-dot {
+  background: #10b981 !important;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.26) !important;
+}
+
+@media (max-width: 860px) {
+  .dy-pipe-card {
+    padding: 16px 14px !important;
+  }
+  .dy-pipe-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .dy-node-trigger::after,
+  .dy-node-compound::after {
+    display: none;
+  }
+}
