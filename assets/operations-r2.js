@@ -4356,3 +4356,56 @@ if (typeof window !== 'undefined') {
   }
   setTimeout(initP53, 600);
 }
+
+// =========================================================================
+// PHASE54_MOBILE_NATIVE_APP_REDESIGN_V1: Native Mobile App UX Sync (2-Tab Cockpit Switcher + Swipeable Intel Hint + Viewport Resize Guard)
+// =========================================================================
+function syncMobileNativeLayoutHints() {
+  const isMob = typeof window !== 'undefined' && window.innerWidth <= 768;
+
+  // 1. Keep mobile Calc segmented switcher strictly on 'ledger' or 'workbench' (never bloated 'all')
+  if (isMob && typeof setCalcSubView === 'function') {
+    const activeBtn = document.querySelector('#calcSubViewBar .subview-btn.active');
+    if (activeBtn && activeBtn.getAttribute('data-calc-view') === 'all') {
+      setCalcSubView('ledger');
+    }
+  }
+
+  // 2. Add compact swipe hint above Market Intel 3-column briefing carousel on mobile
+  const briefGrid = document.querySelector('#marketIntelHost .intel-briefing-grid:not(.intel-frosted-blur)');
+  if (briefGrid && briefGrid.parentNode && !byId('intelMobileSwipeHint')) {
+    const hint = document.createElement('div');
+    hint.id = 'intelMobileSwipeHint';
+    hint.className = 'intel-mobile-swipe-hint';
+    hint.innerHTML = '<i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i> 左右滑动切换：<b>当前持仓体检</b> · 今日市场主线 · 下次调仓前瞻';
+    briefGrid.parentNode.insertBefore(hint, briefGrid);
+  }
+}
+window.syncMobileNativeLayoutHints = syncMobileNativeLayoutHints;
+
+if (typeof renderMarketNewsIntelData === 'function') {
+  const _prevP54News = renderMarketNewsIntelData;
+  renderMarketNewsIntelData = function phase54RenderMarketNews() {
+    const r = _prevP54News.apply(this, arguments);
+    syncMobileNativeLayoutHints();
+    return r;
+  };
+  window.renderMarketNewsIntelData = renderMarketNewsIntelData;
+}
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _prevP54Ledger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase54RenderPersonalLedger() {
+    const r = _prevP54Ledger.apply(this, arguments);
+    syncMobileNativeLayoutHints();
+    return r;
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+if (typeof window !== 'undefined') {
+  let _p54ResizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(_p54ResizeTimer);
+    _p54ResizeTimer = setTimeout(syncMobileNativeLayoutHints, 180);
+  }, { passive: true });
+  setTimeout(syncMobileNativeLayoutHints, 500);
+}

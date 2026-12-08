@@ -1903,17 +1903,23 @@ function setCalcSubView(mode = 'all') {
   }
 }
 function ensureCalcSubViewVisible(needed) {
-  if (needed === 'ledger' && currentCalcSubView === 'workbench') setCalcSubView('all');
-  else if (needed === 'workbench' && currentCalcSubView === 'ledger') setCalcSubView('all');
+  const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
+  if (needed === 'ledger' && currentCalcSubView !== 'ledger') {
+    setCalcSubView(isMobile ? 'ledger' : 'all');
+  } else if (needed === 'workbench' && currentCalcSubView !== 'workbench') {
+    setCalcSubView(isMobile ? 'workbench' : 'all');
+  }
 }
 window.setCalcSubView = setCalcSubView;
 window.ensureCalcSubViewVisible = ensureCalcSubViewVisible;
 if (typeof window !== 'undefined') {
   try {
+    const isMob = window.innerWidth <= 768;
     const savedView = sessionStorage.getItem('dingying_calc_subview');
-    if (savedView && ['all', 'ledger', 'workbench'].includes(savedView)) {
-      setTimeout(() => setCalcSubView(savedView), 0);
-    }
+    const initialView = isMob
+      ? (savedView === 'workbench' ? 'workbench' : 'ledger')
+      : (savedView && ['all', 'ledger', 'workbench'].includes(savedView) ? savedView : 'all');
+    setTimeout(() => setCalcSubView(initialView), 0);
   } catch {}
 }
 window.openAutoReportCard = openAutoReportCard;

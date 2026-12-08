@@ -6204,3 +6204,374 @@ body {
 #myWealthPulse .wealth-pulse-kicker {
   color: #cbd5e1 !important;
 }
+
+/* ==========================================================================
+   PHASE 54: BUGFIXES + NATIVE MOBILE APP-GRADE REDESIGN (<= 768PX ONLY, DESKTOP UNTOUCHED)
+   ========================================================================== */
+
+/* 1. Desktop & Mobile Polish: Crisp translucent % pill on Velvet PnL Hero Card */
+#myWealthPulse .wealth-pulse-num small {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  vertical-align: middle;
+  background: rgba(var(--pnl-velvet-rgb, 148, 163, 184), 0.14);
+  border: 1px solid rgba(var(--pnl-rim-rgb, 148, 163, 184), 0.26);
+  opacity: 1 !important;
+}
+
+.intel-mobile-swipe-hint {
+  display: none;
+}
+
+/* 2. Native Mobile App Layout (<= 768px) — Zero Impact on Desktop (> 768px) */
+@media (max-width: 768px) {
+  /* 2A. Compact 52px Single-Row App Topbar (frees ~80px on first screen) */
+  .topbar {
+    padding: 8px 0 !important;
+  }
+  .topbar-flex {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+  .brand-lockup {
+    min-height: 36px !important;
+    gap: 8px !important;
+  }
+  .brand-logo {
+    width: 32px !important;
+    height: 32px !important;
+    flex-basis: 32px !important;
+  }
+  .brand-copy h1 {
+    font-size: 18px !important;
+    line-height: 1.15 !important;
+  }
+  .brand-copy .subtitle,
+  .brand-row {
+    display: none !important;
+  }
+  .user-bar {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    justify-content: flex-end !important;
+    flex-wrap: nowrap !important;
+    padding: 4px 8px !important;
+    gap: 6px !important;
+    font-size: 11.5px !important;
+  }
+  .user-bar .btn {
+    min-height: 30px !important;
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+  }
+
+  /* 2B. Auto Cockpit 2-Tab iOS Segmented Switcher (hide redundant '同屏全览' on phone) */
+  #calcSubViewBar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    margin-bottom: 10px !important;
+    border-radius: 11px !important;
+  }
+  #calcSubViewBar .subview-btn[data-calc-view="all"] {
+    display: none !important;
+  }
+  #calcSubViewBar .subview-btn {
+    min-height: 38px !important;
+    font-size: 13px !important;
+    font-weight: 750 !important;
+    border-radius: 8px !important;
+  }
+
+  /* Hide redundant calendar banner & long subtitles inside Auto Cockpit on phone */
+  #calcCalBanner,
+  #myPersonalLedger > .card-head .card-sub {
+    display: none !important;
+  }
+  #myPersonalLedger > .card-head {
+    margin-bottom: 10px !important;
+    padding-bottom: 8px !important;
+    align-items: center !important;
+  }
+  #myPersonalLedger > .card-head .card-title {
+    font-size: 15px !important;
+  }
+  #btnToggleMyCashForm {
+    min-height: 34px !important;
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+  }
+
+  /* 2C. Hero PnL Card Mobile Compression (fits PnL + Gauge + Rhythm in 1st screen) */
+  #myWealthPulse .wealth-pulse-card {
+    padding: 14px 13px !important;
+    border-radius: 14px !important;
+  }
+  #myWealthPulse .wealth-pulse-top {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    margin-bottom: 10px !important;
+  }
+  #myWealthPulse .wealth-pulse-num {
+    font-size: 28px !important;
+    line-height: 1.15 !important;
+    margin-top: 3px !important;
+  }
+  #myWealthPulse .wealth-pulse-countdown {
+    padding: 7px 10px !important;
+    font-size: 11.5px !important;
+    line-height: 1.5 !important;
+  }
+  /* Hide redundant 4-step autopilot stepper on mobile (5-day Rhythm Track directly below is cleaner) */
+  #myWealthPulse .autopilot-stepper {
+    display: none !important;
+  }
+  #myWealthPulse .efficiency-pills {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 9px !important;
+  }
+  #myWealthPulse .efficiency-pills span {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+    padding: 6px 8px !important;
+    border-radius: 9px !important;
+    font-size: 10.5px !important;
+  }
+  #myWealthPulse .efficiency-pills strong {
+    font-size: 12.5px !important;
+  }
+  #myWealthPulse .snowball-banner {
+    padding: 8px 10px !important;
+    font-size: 11.5px !important;
+    line-height: 1.5 !important;
+    margin-bottom: 9px !important;
+  }
+  #myWealthPulse .capital-work-legend {
+    gap: 4px 10px !important;
+    font-size: 11px !important;
+  }
+
+  /* 2D. Semicircle Posture Gauge + 5-Day Rhythm: Sleek horizontal row instead of tall vertical stack */
+  #myCockpitRegimeStrip.cockpit-regime-strip.is-visual-deck {
+    padding: 11px 12px !important;
+    gap: 10px !important;
+  }
+  #myCockpitRegimeStrip .cvd-left {
+    flex-direction: row !important;
+    align-items: center !important;
+    text-align: left !important;
+    gap: 10px !important;
+  }
+  #myCockpitRegimeStrip .posture-gauge-box {
+    width: 92px !important;
+  }
+  #myCockpitRegimeStrip .posture-gauge-svg {
+    width: 92px !important;
+    height: 52px !important;
+  }
+  #myCockpitRegimeStrip .regime-pill {
+    font-size: 10px !important;
+    padding: 2px 6px !important;
+  }
+  #myCockpitRegimeStrip .cvd-status-copy strong {
+    font-size: 13px !important;
+    line-height: 1.38 !important;
+  }
+  #myCockpitRegimeStrip .weekly-rhythm-box {
+    padding: 9px 10px !important;
+  }
+  #myCockpitRegimeStrip .wrt-dot {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 10.5px !important;
+  }
+  #myCockpitRegimeStrip .wrt-track::before {
+    top: 12px !important;
+  }
+  #myCockpitRegimeStrip .wrt-node small {
+    font-size: 9.5px !important;
+  }
+
+  /* 2E. BUG #1 FIX: Clean #myAutoPilotBar layout on mobile (fixes broken 2-col grid & orphan button) */
+  #myAutoPilotBar {
+    padding: 10px 11px !important;
+  }
+  #myAutoPilotBar .trade-assist-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #myAutoPilotBar .trade-assist-meta {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px 10px !important;
+    font-size: 11.5px !important;
+  }
+  /* Row 1 strategy select: single clean horizontal flex row */
+  #myAutoPilotBar .trade-assist-row:first-child .trade-assist-chips {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #myAutoPilotBar #myAutoPresetSelect {
+    flex: 1 1 auto !important;
+    min-height: 36px !important;
+  }
+  /* Row 2 action buttons: clean balanced flex-wrap row with zero half-width orphans */
+  #myAutoPilotBar .trade-assist-row:last-child .trade-assist-chips {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+    width: 100% !important;
+  }
+  #myAutoPilotBar .trade-assist-row:last-child .trade-assist-chips .btn {
+    flex: 1 1 calc(50% - 4px) !important;
+    min-height: 38px !important;
+    justify-content: center !important;
+    font-size: 12px !important;
+    padding: 6px 8px !important;
+  }
+  #myAutoPilotBar:not(.is-tools-open) #btnToggleCockpitTools {
+    flex: 1 1 100% !important;
+  }
+
+  /* Compact 2x2 KPI Grid on Mobile */
+  #myLiveKpis.grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #myLiveKpis .kpi {
+    padding: 11px 11px !important;
+  }
+  #myLiveKpis .kpi-sub {
+    font-size: 10.5px !important;
+  }
+
+  /* 2F. Market Intel (#tab-news) Mobile Native App Redesign:
+     Horizontal Snap-Scroll Briefing Carousel (Holding Check FIRST!) + 1-Row Scrollable ETF Rail */
+  .intel-mobile-swipe-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #94a3b8;
+    margin: 0 0 8px;
+  }
+  .intel-mobile-swipe-hint i {
+    color: #38bdf8;
+    font-size: 10.5px;
+  }
+  .intel-mobile-swipe-hint b {
+    color: #e2e8f0;
+  }
+  #marketIntelHost .intel-briefing-grid:not(.intel-frosted-blur) {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 10px !important;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  #marketIntelHost .intel-briefing-grid:not(.intel-frosted-blur)::-webkit-scrollbar {
+    display: none;
+  }
+  #marketIntelHost .intel-briefing-grid:not(.intel-frosted-blur) .intel-brief-col {
+    flex: 0 0 86% !important;
+    scroll-snap-align: start;
+  }
+  /* Put「当前持仓体检」first on phone so VIP immediately sees holding safety! */
+  #marketIntelHost .intel-briefing-grid:not(.intel-frosted-blur) .intel-brief-col.is-holding {
+    order: -1;
+  }
+
+  /* Collapse 9-ETF Heat Zones into a sleek single-row horizontal scrollable pill rail (saves ~210px) */
+  #marketIntelHost .intel-radar-card {
+    padding: 11px 12px !important;
+  }
+  #marketIntelHost .intel-radar-meta span {
+    display: none !important;
+  }
+  #marketIntelHost .intel-heat-zones {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px !important;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  #marketIntelHost .intel-heat-zones::-webkit-scrollbar {
+    display: none;
+  }
+  #marketIntelHost .intel-heat-zone {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex: 0 0 auto !important;
+    padding: 6px 8px !important;
+    border-top-width: 1px !important;
+  }
+  #marketIntelHost .ihz-label {
+    margin-bottom: 0 !important;
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
+  }
+  #marketIntelHost .intel-heat-strip.is-zone-6,
+  #marketIntelHost .intel-heat-strip.is-zone-3 {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+  #marketIntelHost .intel-heat-chip {
+    flex: 0 0 auto !important;
+    min-width: 72px;
+    padding: 6px 9px !important;
+  }
+
+  /* Tighten Market Intel Timeline & 3-Step Causal Cards on Mobile */
+  #marketIntelHost .intel-exec-card .card-sub {
+    display: none !important;
+  }
+  #marketIntelHost .intel-barometer {
+    padding: 8px 10px !important;
+    margin-bottom: 10px !important;
+  }
+  #marketIntelHost .intel-row-trigger {
+    padding: 10px 11px !important;
+  }
+  #marketIntelHost .intel-row-title {
+    font-size: 13px !important;
+  }
+
+  /* 2G. Overview Mobile Spacing Polish (cleaner first screen) */
+  .overview-next {
+    gap: 10px !important;
+  }
+  .overview-next h2 {
+    font-size: 19px !important;
+    line-height: 1.3 !important;
+  }
+  .overview-briefing-strip {
+    padding: 9px 11px !important;
+    gap: 8px !important;
+  }
+}
