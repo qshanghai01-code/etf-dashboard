@@ -4409,3 +4409,134 @@ if (typeof window !== 'undefined') {
   }, { passive: true });
   setTimeout(syncMobileNativeLayoutHints, 500);
 }
+
+// =========================================================================
+// PHASE55_MOBILE_CLARITY_AND_INTEL_AUTOSYNC_V1: Foreground Silent Auto-Sync for Market Intel + Interactive Mobile Clarity UX
+// =========================================================================
+const MARKET_NEWS_AUTO_SYNC_MS = 5 * 60 * 1000;
+let marketNewsAutoSyncTimer = 0;
+
+function isNewsTabCurrentlyActive() {
+  const panel = byId('tab-news');
+  return Boolean(panel && panel.classList.contains('active'));
+}
+
+function runMarketNewsSilentAutoSync() {
+  if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+  if (!isNewsTabCurrentlyActive()) return;
+  if (typeof loadMarketNewsIntel !== 'function') return;
+  try {
+    loadMarketNewsIntel(false);
+  } catch { /* non-fatal */ }
+}
+
+function startMarketNewsAutoSync() {
+  if (typeof window === 'undefined') return;
+  if (marketNewsAutoSyncTimer) return;
+  marketNewsAutoSyncTimer = window.setInterval(runMarketNewsSilentAutoSync, MARKET_NEWS_AUTO_SYNC_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && isNewsTabCurrentlyActive()) {
+      runMarketNewsSilentAutoSync();
+    }
+  });
+}
+window.startMarketNewsAutoSync = startMarketNewsAutoSync;
+
+function scrollIntelBriefCol(targetIndex) {
+  const grid = document.querySelector('#marketIntelHost .intel-briefing-grid:not(.intel-frosted-blur)');
+  if (!grid) return;
+  const cols = [...grid.querySelectorAll('.intel-brief-col')];
+  if (!cols.length) return;
+  // Visual order on mobile puts .is-holding first (order: -1)
+  const ordered = [
+    ...cols.filter(c => c.classList.contains('is-holding')),
+    ...cols.filter(c => !c.classList.contains('is-holding'))
+  ];
+  const target = ordered[targetIndex] || ordered[0];
+  if (target && typeof target.scrollIntoView === 'function') {
+    target.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+  }
+  const nav = byId('intelMobileBriefNav');
+  if (nav) {
+    nav.querySelectorAll('.imbn-pill').forEach((btn, idx) => {
+      btn.classList.toggle('is-active', idx === targetIndex);
+      btn.setAttribute('aria-selected', String(idx === targetIndex));
+    });
+  }
+}
+window.scrollIntelBriefCol = scrollIntelBriefCol;
+
+function enhanceMobileClarityUx() {
+  // 1. Add subtle auto-sync status badge inside Market Intel header actions
+  const actions = document.querySelector('#marketIntelHost .intel-exec-card .news-head-actions');
+  if (actions && !byId('intelAutoSyncBadge')) {
+    const badge = document.createElement('span');
+    badge.id = 'intelAutoSyncBadge';
+    badge.className = 'intel-autosync-badge';
+    badge.title = '交易时段后端每30分钟自动抓取，页面停留时每5分钟静默检查同步';
+    badge.innerHTML = '<i class="ias-dot" aria-hidden="true"></i>自动同步';
+    actions.insertBefore(badge, actions.firstChild);
+  }
+
+  // 2. Replace passive swipe hint on mobile Intel with 3 tappable pill tabs synced with scroll
+  const briefGrid = document.querySelector('#marketIntelHost .intel-briefing-grid:not(.intel-frosted-blur)');
+  if (briefGrid && briefGrid.parentNode && !byId('intelMobileBriefNav')) {
+    const nav = document.createElement('div');
+    nav.id = 'intelMobileBriefNav';
+    nav.className = 'intel-mobile-brief-nav';
+    nav.setAttribute('role', 'tablist');
+    nav.setAttribute('aria-label', '简报快速切换');
+    nav.innerHTML =
+      '<button type="button" role="tab" aria-selected="true" class="imbn-pill is-active" onclick="scrollIntelBriefCol(0)">🛡️ 持仓体检</button>' +
+      '<button type="button" role="tab" aria-selected="false" class="imbn-pill" onclick="scrollIntelBriefCol(1)">🔥 市场主线</button>' +
+      '<button type="button" role="tab" aria-selected="false" class="imbn-pill" onclick="scrollIntelBriefCol(2)">🔭 调仓前瞻</button>';
+    briefGrid.parentNode.insertBefore(nav, briefGrid);
+
+    let scrollSyncTimer = 0;
+    briefGrid.addEventListener('scroll', () => {
+      clearTimeout(scrollSyncTimer);
+      scrollSyncTimer = setTimeout(() => {
+        const w = briefGrid.clientWidth || 1;
+        const idx = Math.max(0, Math.min(2, Math.round(briefGrid.scrollLeft / (w * 0.8))));
+        nav.querySelectorAll('.imbn-pill').forEach((btn, i) => {
+          btn.classList.toggle('is-active', i === idx);
+          btn.setAttribute('aria-selected', String(i === idx));
+        });
+      }, 60);
+    }, { passive: true });
+  }
+
+  // 3. Make Overview 1-line briefing strip whole-card tappable on mobile for effortless navigation
+  const strip = byId('overviewBriefingStrip');
+  if (strip && !strip.dataset.p55TapBound) {
+    strip.dataset.p55TapBound = '1';
+    strip.addEventListener('click', (ev) => {
+      if (ev.target && ev.target.closest('button, a')) return;
+      if (typeof switchTab === 'function') switchTab('news');
+    });
+  }
+}
+window.enhanceMobileClarityUx = enhanceMobileClarityUx;
+
+if (typeof renderMarketNewsIntelData === 'function') {
+  const _prevP55News = renderMarketNewsIntelData;
+  renderMarketNewsIntelData = function phase55RenderMarketNews() {
+    const r = _prevP55News.apply(this, arguments);
+    enhanceMobileClarityUx();
+    return r;
+  };
+  window.renderMarketNewsIntelData = renderMarketNewsIntelData;
+}
+if (typeof mountOverviewBriefingStrip === 'function') {
+  const _prevP55Strip = mountOverviewBriefingStrip;
+  mountOverviewBriefingStrip = function phase55MountStrip() {
+    const r = _prevP55Strip.apply(this, arguments);
+    enhanceMobileClarityUx();
+    return r;
+  };
+  window.mountOverviewBriefingStrip = mountOverviewBriefingStrip;
+}
+if (typeof window !== 'undefined') {
+  startMarketNewsAutoSync();
+  setTimeout(enhanceMobileClarityUx, 600);
+}
