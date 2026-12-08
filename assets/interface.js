@@ -105,6 +105,7 @@ function computeLiveBreadthSnapshot() {
 
 
 function buildHeroSparklineSvg(summary, bestKey) {
+  try {
   let leadPts = [];
   let hsPts = [];
   const fullRef = typeof decodedVipPayload === 'object' ? decodedVipPayload?.backtest_ref : null;
@@ -166,6 +167,7 @@ function buildHeroSparklineSvg(summary, bestKey) {
       <circle cx="${endP[0]}" cy="${endP[1]}" r="5.5" fill="rgba(251,191,36,0.28)"/>
     </svg>
   </div>`;
+  } catch { return ''; }
 }
 
 function renderOverviewAdaptiveRegimeBar() {
@@ -342,7 +344,7 @@ function renderOverviewAutoMatrix() {
     <article class="telemetry-tile is-hero-spark">
       <span class="telemetry-k"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> 近 6 年历史表现</span>
       <strong class="telemetry-v ${bestVar ? directionClass(bestVar.totalReturnPct) : ''}">${escapeHtml(bestReturnText)}</strong>
-      ${buildHeroSparklineSvg(summary, bestKey)}
+      ${buildHeroSparklineSvg(s, bestKey)}
       <small class="telemetry-s">${escapeHtml(bestMultipleSub)}</small>
     </article>
     <article class="telemetry-tile">
