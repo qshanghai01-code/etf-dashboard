@@ -5939,3 +5939,120 @@ body {
     display: none;
   }
 }
+
+/* ==========================================================================
+   PHASE 51: VIP COCKPIT COLOR HARMONY & RESTRAINT (ELIMINATE GREEN-GREEN-RED CLASH)
+   ========================================================================== */
+
+/* 1. Unify routine/calm status bars into restrained obsidian-navy glass (no murky green flood) */
+#intradayRiskGuardBar.intraday-risk-bar.is-green {
+  border-color: rgba(148, 163, 184, 0.16);
+  border-left-width: 1px;
+  border-left-color: rgba(148, 163, 184, 0.16);
+  background: linear-gradient(135deg, rgba(16, 25, 43, 0.92), rgba(11, 18, 32, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+#intradayRiskGuardBar.intraday-risk-bar.is-green .irg-lamp {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+#intradayRiskGuardBar.intraday-risk-bar.is-green .irg-badge {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  color: #a7f3d0;
+}
+
+/* 2. Unify Cockpit Posture Gauge + Weekly Rhythm card into matching obsidian glass */
+#myCockpitRegimeStrip.cockpit-regime-strip.is-visual-deck,
+#myCockpitRegimeStrip.cockpit-regime-strip.is-safe,
+#myCockpitRegimeStrip.cockpit-regime-strip.is-attack,
+#myCockpitRegimeStrip.cockpit-regime-strip.is-balanced,
+#myCockpitRegimeStrip.cockpit-regime-strip.is-gold {
+  border-width: 1px;
+  border-color: rgba(148, 163, 184, 0.16);
+  background: linear-gradient(145deg, rgba(16, 25, 44, 0.94), rgba(11, 17, 31, 0.97));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+#myCockpitRegimeStrip.cockpit-regime-strip.is-safe .regime-pill {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  color: #a7f3d0;
+}
+#myCockpitRegimeStrip.cockpit-regime-strip.is-attack .regime-pill {
+  background: rgba(248, 113, 113, 0.15);
+  border: 1px solid rgba(248, 113, 113, 0.26);
+  color: #fecaca;
+}
+#myCockpitRegimeStrip.cockpit-regime-strip.is-balanced .regime-pill {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  color: #bae6fd;
+}
+#myCockpitRegimeStrip.cockpit-regime-strip.is-gold .regime-pill {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  color: #fde68a;
+}
+
+/* 3. Refine PnL Hero Card: clean obsidian base + proportional top-left ambient halo (no harsh full-card red wash) */
+#myWealthPulse .wealth-pulse-card[data-pnl-mood] {
+  --pnl-mood-scale: 0.42;
+  --pnl-border-alpha: 0.18;
+  background:
+    radial-gradient(
+      460px circle at 10% 14%,
+      rgba(var(--pnl-glow-rgb), calc(var(--pnl-glow-alpha) * var(--pnl-mood-scale))) 0%,
+      rgba(var(--pnl-glow-rgb), calc(var(--pnl-glow-alpha) * var(--pnl-mood-scale) * 0.28)) 42%,
+      transparent 72%
+    ),
+    linear-gradient(165deg, rgba(16, 24, 42, 0.96) 0%, rgba(10, 16, 29, 0.98) 100%) !important;
+  border: 1px solid rgba(var(--pnl-border-rgb), var(--pnl-border-alpha)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="flat"] {
+  --pnl-glow-rgb: 96, 165, 250;
+  --pnl-border-rgb: 148, 163, 184;
+  --pnl-mood-scale: 0.34;
+  --pnl-border-alpha: 0.16;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="up"] {
+  --pnl-glow-rgb: 239, 68, 68;
+  --pnl-border-rgb: 248, 113, 113;
+  --pnl-mood-scale: 0.44;
+  --pnl-border-alpha: 0.18;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="down"] {
+  --pnl-glow-rgb: 16, 185, 129;
+  --pnl-border-rgb: 52, 211, 153;
+  --pnl-mood-scale: 0.42;
+  --pnl-border-alpha: 0.18;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="surge"] {
+  --pnl-glow-rgb: 239, 68, 68;
+  --pnl-border-rgb: 248, 113, 113;
+  --pnl-mood-scale: 0.85;
+  --pnl-border-alpha: 0.32;
+  box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.12), 0 10px 28px rgba(239, 68, 68, 0.12) !important;
+}
+#myWealthPulse .wealth-pulse-card[data-pnl-mood="drop"] {
+  --pnl-glow-rgb: 16, 185, 129;
+  --pnl-border-rgb: 52, 211, 153;
+  --pnl-mood-scale: 0.82;
+  --pnl-border-alpha: 0.30;
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.12), 0 10px 28px rgba(16, 185, 129, 0.12) !important;
+}
+
+/* 4. Calm down the bottom capital allocation bar so it harmonizes with red PnL numbers */
+#myWealthPulse .capital-work-bar {
+  height: 7px;
+  background: rgba(148, 163, 184, 0.12);
+}
+#myWealthPulse .capital-seg-bond {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.54), rgba(52, 211, 153, 0.72));
+}
+#myWealthPulse .capital-seg-attack {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.76), rgba(96, 165, 250, 0.88));
+}
+#myWealthPulse .capital-seg-cash {
+  background: rgba(148, 163, 184, 0.36);
+}
