@@ -635,6 +635,7 @@
   <div class="tabs" id="desktopTabs">
     <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 总览</button>
     <button class="tab-btn" data-tab="calc" onclick="switchTab('calc')"><i class="fa-solid fa-robot" aria-hidden="true"></i> 自动量化舱 <span id="tabLock1"><i class="fa-solid fa-lock" aria-hidden="true"></i></span></button>
+      <button class="tab-btn" data-tab="news" onclick="switchTab('news')"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i> 盘面情报</button>
     <button class="tab-btn" data-tab="tdx" onclick="switchTab('tdx')"><i class="fa-solid fa-book" aria-hidden="true"></i> 策略说明 <span id="tabLock2"><i class="fa-solid fa-lock" aria-hidden="true"></i></span></button>
     <button class="tab-btn" data-tab="account" onclick="switchTab('account')"><i class="fa-solid fa-user" aria-hidden="true"></i> 账号与会员</button>
     <button class="tab-btn admin-tab" id="adminDesktopTab" data-tab="admin" style="display:none;" onclick="switchTab('admin')"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 管理后台</button>
@@ -1033,6 +1034,11 @@
   </div>
 
   <!-- TAB 2: VIP EXECUTION NOTES & SEPARATED HISTORICAL REFERENCE -->
+  <!-- DEDICATED MARKET INTELLIGENCE WORKBENCH (Phase 43) -->
+  <div id="tab-news" class="tab-panel" aria-label="盘面情报">
+    <div id="marketIntelHost"></div>
+  </div>
+
   <div id="tab-tdx" class="tab-panel">
     <div id="vipTdxGate"></div>
     <div id="vipTdxContent" style="display:none;">
@@ -1099,6 +1105,7 @@
 <nav class="mobile-nav" id="mobileNav" aria-label="主导航">
   <button class="mnav-btn active" data-tab="overview" onclick="switchTab('overview')"><span class="ico"><i class="fa-solid fa-house" aria-hidden="true"></i></span><span>总览</span></button>
   <button class="mnav-btn" data-tab="calc" onclick="switchTab('calc')"><span class="ico"><i class="fa-solid fa-robot" aria-hidden="true"></i></span><span>自动舱</span></button>
+  <button class="mnav-btn" data-tab="news" onclick="switchTab('news')"><span class="ico"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></span><span>情报</span></button>
   <button class="mnav-btn" data-tab="tdx" onclick="switchTab('tdx')"><span class="ico"><i class="fa-solid fa-book" aria-hidden="true"></i></span><span>策略说明</span></button>
   <button class="mnav-btn" data-tab="account" onclick="switchTab('account')"><span class="ico"><i class="fa-solid fa-user" aria-hidden="true"></i></span><span>账号</span></button>
   <button class="mnav-btn" id="adminMobileTab" data-tab="admin" style="display:none;" onclick="switchTab('admin')"><span class="ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><span>管理</span></button>
@@ -2212,6 +2219,7 @@ function switchTab(id) {
     if (id === "tdx") { renderBacktestRefChart(); syncLatestBacktestFromServer(false); }
     if (id === "account") renderAccountPanel();
     if (id === "admin") renderAdminPanel();
+    if (id === "news" && typeof loadMarketNewsIntel === "function") loadMarketNewsIntel(false);
   });
 }
 

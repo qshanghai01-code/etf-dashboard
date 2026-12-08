@@ -2870,19 +2870,12 @@ function declutterVipOverviewExplainer() {
 window.declutterVipOverviewExplainer = declutterVipOverviewExplainer;
 
 // =========================================================================
-// PHASE40_MARKET_NEWS_VIP_UI_V1: Overview Real-Time Key Macro News + VIP-Only AI Plain-Language Interpretation
+// PHASE40_MARKET_NEWS_VIP_UI_V1: Institutional 3-Layer "盘面情报" Workbench + Overview 1-Line Briefing Strip (Phase 43)
 // =========================================================================
 let marketNewsCache = null; // { data, at, vip }
 let marketNewsInFlight = false;
-let marketNewsFilter = 'all';
-
-const NEWS_FILTERS = [
-  { id: 'all', label: '全部精选' },
-  { id: 'bull', label: '利好偏多' },
-  { id: 'bear', label: '利空留意' },
-  { id: 'defense', label: '避险三宝' },
-  { id: 'global', label: '纳指 / 恒科' }
-];
+let marketNewsEtfFilter = 'ALL'; // 'ALL' or 6-digit ETF code
+const marketNewsExpandedIds = new Set();
 
 function formatNewsBjHm(ms) {
   const n = Number(ms);
@@ -2890,119 +2883,250 @@ function formatNewsBjHm(ms) {
   return new Date(n + 8 * 3600 * 1000).toISOString().slice(11, 16);
 }
 
-function mountOverviewMarketNewsCard() {
+function mountOverviewBriefingStrip() {
   const overview = byId('tab-overview');
   if (!overview) return null;
-  let card = byId('overviewMarketNewsCard');
-  if (!card) {
-    card = document.createElement('section');
-    card.id = 'overviewMarketNewsCard';
-    card.className = 'card market-news-card';
-    card.setAttribute('aria-label', '今日关键消息与 AI 大白话解读');
-    card.innerHTML =
-      '<div class="card-head">' +
-        '<div>' +
-          '<div class="card-title"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> 今日关键消息 · AI 大白话解读</div>' +
-          '<div class="card-sub">只筛与鼎盈 9 大 ETF 相关的宏观大事，看懂涨跌原因（调仓仍按周五收盘纪律执行）</div>' +
-        '</div>' +
-        '<div class="news-head-actions">' +
-          '<span id="marketNewsBadge" class="pill pill-top">读取中</span>' +
-          '<button type="button" class="btn btn-ghost btn-sm" id="btnRefreshMarketNews" onclick="loadMarketNewsIntel(true)">刷新</button>' +
-        '</div>' +
+  const legacyCard = byId('overviewMarketNewsCard');
+  if (legacyCard) legacyCard.remove();
+
+  let strip = byId('overviewBriefingStrip');
+  if (!strip) {
+    strip = document.createElement('section');
+    strip.id = 'overviewBriefingStrip';
+    strip.className = 'overview-briefing-strip';
+    strip.setAttribute('aria-label', '今日盘面简报入口');
+    strip.innerHTML =
+      '<div class="obs-left">' +
+        '<span class="obs-kicker"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i> 盘面情报</span>' +
+        '<span id="overviewBriefingHeadline" class="obs-headline">正在读取今日宏观定调与持仓体检…</span>' +
       '</div>' +
-      '<div id="marketNewsFilterBar" class="news-filter-bar" role="tablist" aria-label="关键消息筛选"></div>' +
-      '<div id="marketNewsGrid" class="news-intel-grid"><div class="muted-copy">正在筛选与鼎盈相关的今日关键消息…</div></div>' +
-      '<div class="news-intel-foot"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 消息来自公开财经快讯，VIP 专属 AI 大白话解读仅供了解盘面原因，不构成盘中临时买卖指令。</div>';
-    const pubCard = byId('publicLedgerCard');
-    const bottomCta = byId('overviewBottomCtaBar');
-    if (pubCard && pubCard.parentNode === overview && pubCard.nextSibling) {
-      overview.insertBefore(card, pubCard.nextSibling);
-    } else if (bottomCta && bottomCta.parentNode === overview) {
-      overview.insertBefore(card, bottomCta);
+      '<button type="button" class="obs-enter-btn" onclick="switchTab(\'news\')">进入盘面情报 →</button>';
+
+    const heroBento = overview.querySelector('.overview-hero-bento');
+    const simCard = byId('overviewWealthSimCard');
+    const calBanner = byId('overviewCalBanner');
+    if (heroBento && heroBento.nextSibling) {
+      overview.insertBefore(strip, heroBento.nextSibling);
+    } else if (simCard && simCard.parentNode === overview) {
+      overview.insertBefore(strip, simCard);
+    } else if (calBanner && calBanner.parentNode === overview) {
+      overview.insertBefore(strip, calBanner);
     } else {
-      overview.appendChild(card);
+      overview.insertBefore(strip, overview.firstChild);
     }
   }
-  return card;
+  return strip;
 }
 
-function setMarketNewsFilter(filterId = 'all') {
-  if (!NEWS_FILTERS.some(f => f.id === filterId)) return;
-  marketNewsFilter = filterId;
+function toggleIntelAssetFilter(code = 'ALL') {
+  marketNewsEtfFilter = (marketNewsEtfFilter === code) ? 'ALL' : code;
   if (marketNewsCache?.data) renderMarketNewsIntelData(marketNewsCache.data);
 }
-window.setMarketNewsFilter = setMarketNewsFilter;
+window.toggleIntelAssetFilter = toggleIntelAssetFilter;
+
+function toggleIntelTimelineRow(itemId) {
+  const key = String(itemId || '');
+  if (!key) return;
+  if (marketNewsExpandedIds.has(key)) marketNewsExpandedIds.delete(key);
+  else marketNewsExpandedIds.add(key);
+  const row = document.querySelector('.intel-row[data-intel-id="' + key.replace(/"/g, '') + '"]');
+  if (row) {
+    const expanded = marketNewsExpandedIds.has(key);
+    row.classList.toggle('is-open', expanded);
+    const btn = row.querySelector('.intel-row-trigger');
+    if (btn) btn.setAttribute('aria-expanded', String(expanded));
+  }
+}
+window.toggleIntelTimelineRow = toggleIntelTimelineRow;
+
+function renderMobileAdminAccountShortcut() {
+  const box = byId('accountPanelBody');
+  if (!box || typeof isAdminUser !== 'function' || !isAdminUser()) return;
+  if (byId('mobileAdminJumpCard')) return;
+  const card = document.createElement('div');
+  card.id = 'mobileAdminJumpCard';
+  card.className = 'card mobile-admin-jump-card';
+  card.innerHTML =
+    '<div class="maj-row">' +
+      '<div><strong>管理员快捷入口</strong><small>查看每日运行检查、会员管理与一键补同步</small></div>' +
+      '<button type="button" class="btn btn-primary btn-sm" onclick="switchTab(\'admin\')">进入管理后台 →</button>' +
+    '</div>';
+  box.insertBefore(card, box.firstChild);
+}
 
 function renderMarketNewsIntelData(data) {
-  mountOverviewMarketNewsCard();
-  const badge = byId('marketNewsBadge');
-  const filterBar = byId('marketNewsFilterBar');
-  const grid = byId('marketNewsGrid');
-  if (!grid || !data) return;
+  mountOverviewBriefingStrip();
+  const isVip = Boolean(data?.isVip);
+  const stamp = formatNewsBjHm(data?.updatedAt);
+  const allItems = Array.isArray(data?.items) ? data.items : [];
+  const assetHeat = Array.isArray(data?.assetHeat) ? data.assetHeat : [];
+  const briefing = data?.briefing || null;
 
-  const isVip = Boolean(data.isVip);
-  const stamp = formatNewsBjHm(data.updatedAt);
-  if (badge) {
-    badge.className = 'pill ' + (isVip ? (data.aiPowered ? 'pill-ok' : 'pill-top') : 'pill-gold');
-    badge.textContent = isVip
-      ? ((stamp ? stamp + ' 更新 · ' : '') + (data.aiPowered ? 'AI 已解读' : '要点已整理'))
-      : 'VIP 专享 AI 解读';
+  const hlEl = byId('overviewBriefingHeadline');
+  if (hlEl) {
+    if (isVip && briefing) {
+      const toneLabel = briefing.holdingTone === 'bull' ? '偏多支撑' : (briefing.holdingTone === 'watch' ? '留意波动' : '稳健无冲击');
+      const toneCls = briefing.holdingTone === 'bull' ? 'is-bull' : (briefing.holdingTone === 'watch' ? 'is-watch' : 'is-neutral');
+      const holdChip = briefing.holdingDisplay
+        ? '<span class="obs-hold-pill ' + toneCls + '">当前持仓 ' + escapeHtml(briefing.holdingDisplay) + ' · ' + toneLabel + '</span>'
+        : '';
+      hlEl.innerHTML = '<strong>' + escapeHtml(briefing.headline || '今日宏观简报已更新') + '</strong>' + holdChip;
+    } else {
+      hlEl.innerHTML = '<strong>' + escapeHtml(data?.briefingTeaser || '今日高纯度宏观情报已同步') + '</strong><span class="obs-hold-pill is-gold">VIP 含持仓体检</span>';
+    }
   }
 
-  if (filterBar) {
-    filterBar.innerHTML = NEWS_FILTERS.map(f =>
-      '<button type="button" class="chip-btn news-filter-btn ' + (marketNewsFilter === f.id ? 'is-active' : '') + '" onclick="setMarketNewsFilter(\'' + f.id + '\')">' + escapeHtml(f.label) + '</button>'
-    ).join('');
-  }
-
-  const allItems = Array.isArray(data.items) ? data.items : [];
-  const filtered = allItems.filter(it => {
-    if (marketNewsFilter === 'bull') return it.impact === '利好';
-    if (marketNewsFilter === 'bear') return it.impact === '利空';
-    if (marketNewsFilter === 'defense') return Array.isArray(it.groups) && it.groups.includes('defense');
-    if (marketNewsFilter === 'global') return Array.isArray(it.groups) && it.groups.includes('global');
-    return true;
-  });
-
-  if (!filtered.length) {
-    grid.innerHTML = '<div class="news-empty-note">' + (allItems.length ? '当前筛选分类下暂无消息，点击「全部精选」查看全部。' : '今日暂无高相关宏观快讯，系统会在盘中自动更新。') + '</div>';
-    return;
-  }
-
+  const host = byId('marketIntelHost');
+  if (!host) return;
   const userLoggedIn = Boolean(typeof getCurrentUser === 'function' && getCurrentUser());
-  grid.innerHTML = filtered.map(it => {
-    const impCls = it.impact === '利好' ? 'is-bull' : (it.impact === '利空' ? 'is-bear' : 'is-neutral');
-    const tagsHtml = (it.tags || []).map(t =>
-      '<span class="news-etf-tag">' + escapeHtml(t.label) + '</span>'
-    ).join('');
-    const aiHtml = !it.aiLocked
-      ? '<div class="news-ai-box">' +
-          '<div class="news-ai-row"><span>白话</span><p>' + escapeHtml(it.aiSummary || it.title) + '</p></div>' +
-          '<div class="news-ai-row is-strategy"><span>对鼎盈</span><p>' + escapeHtml(it.dingyingNote || '按周五收盘纪律跟踪，不因单条消息盘中情绪化买卖。') + '</p></div>' +
-        '</div>'
-      : '<div class="news-ai-locked">' +
-          '<span><i class="fa-solid fa-lock" aria-hidden="true"></i> 开通 VIP 解锁 AI 大白话翻译与对鼎盈策略的影响</span>' +
-          (userLoggedIn
-            ? '<button type="button" class="chip-btn news-unlock-btn" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 权益 →</button>'
-            : '<button type="button" class="chip-btn news-unlock-btn" onclick="openAuthModal(\'login\')">登录 VIP 解锁 →</button>') +
-        '</div>';
 
-    return '<article class="news-intel-item ' + impCls + '">' +
-      '<div class="news-item-meta">' +
-        '<div class="news-item-tags">' +
-          '<span class="news-impact-pill ' + impCls + '">' + escapeHtml(it.impact || '中性') + '</span>' +
-          tagsHtml +
+  let layer1Html = '';
+  if (isVip && briefing) {
+    const hToneCls = briefing.holdingTone === 'bull' ? 'is-bull' : (briefing.holdingTone === 'watch' ? 'is-watch' : 'is-neutral');
+    const hToneTxt = briefing.holdingTone === 'bull' ? '偏多支撑' : (briefing.holdingTone === 'watch' ? '留意波动' : '中性稳健');
+    layer1Html =
+      '<section class="card intel-exec-card" aria-label="今日持仓体检与盘面定调">' +
+        '<div class="card-head">' +
+          '<div>' +
+            '<div class="card-title"><i class="fa-solid fa-compass" aria-hidden="true"></i> 今日持仓体检与盘面定调</div>' +
+            '<div class="card-sub">' + escapeHtml(briefing.headline || '围绕鼎盈 9 只核心 ETF 与当前真实持仓提炼') + '</div>' +
+          '</div>' +
+          '<div class="news-head-actions">' +
+            '<span class="pill ' + (data.aiPowered ? 'pill-ok' : 'pill-top') + '">' + (stamp ? stamp + ' 更新 · ' : '') + (data.aiPowered ? 'AI 投研简报' : '规则简报') + '</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btnRefreshMarketNews" onclick="loadMarketNewsIntel(true)">刷新情报</button>' +
+          '</div>' +
         '</div>' +
-        '<span class="news-item-time">' + escapeHtml(it.time || '') + ' · ' + escapeHtml(it.source || '快讯') + '</span>' +
-      '</div>' +
-      '<h4 class="news-item-title">' + escapeHtml(it.title || '') + '</h4>' +
-      aiHtml +
-    '</article>';
+        '<div class="intel-briefing-grid">' +
+          '<article class="intel-brief-col">' +
+            '<span class="ibc-k"><i class="fa-solid fa-fire" aria-hidden="true"></i> 今日市场主线</span>' +
+            '<p class="ibc-v">' + escapeHtml(briefing.marketMainline || '暂无显著宏观主线。') + '</p>' +
+          '</article>' +
+          '<article class="intel-brief-col is-holding ' + hToneCls + '">' +
+            '<div class="ibc-k-row">' +
+              '<span class="ibc-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 当前持仓体检</span>' +
+              '<span class="ibc-tone-pill ' + hToneCls + '">' + hToneTxt + '</span>' +
+            '</div>' +
+            '<p class="ibc-v">' + escapeHtml(briefing.holdingCheck || '持仓运行平稳。') + '</p>' +
+          '</article>' +
+          '<article class="intel-brief-col">' +
+            '<span class="ibc-k"><i class="fa-solid fa-binoculars" aria-hidden="true"></i> 下次调仓前瞻</span>' +
+            '<p class="ibc-v">' + escapeHtml(briefing.rebalOutlook || '继续跟踪量价趋势强弱。') + '</p>' +
+          '</article>' +
+        '</div>' +
+      '</section>';
+  } else {
+    layer1Html =
+      '<section class="card intel-exec-card is-locked" aria-label="VIP 专享持仓体检与盘面定调">' +
+        '<div class="card-head">' +
+          '<div>' +
+            '<div class="card-title"><i class="fa-solid fa-compass" aria-hidden="true"></i> 今日持仓体检与盘面定调 <span class="pill pill-gold">VIP 专享</span></div>' +
+            '<div class="card-sub">实时联动当前持仓，每日提炼「市场主线 / 持仓安全体检 / 下次调仓前瞻」三栏投研结论</div>' +
+          '</div>' +
+          '<div class="news-head-actions">' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btnRefreshMarketNews" onclick="loadMarketNewsIntel(true)">刷新</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="intel-locked-banner">' +
+          '<div>' +
+            '<strong><i class="fa-solid fa-lock" aria-hidden="true"></i> 开通 VIP 解锁实时持仓体检与 AI 金融因果传导拆解</strong>' +
+            '<span>下方 9 大 ETF 热度雷达与高纯度宏观时间轴已向全部用户开放浏览。</span>' +
+          '</div>' +
+          (userLoggedIn
+            ? '<button type="button" class="btn btn-gold btn-sm" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 权益 →</button>'
+            : '<button type="button" class="btn btn-gold btn-sm" onclick="openAuthModal(\'login\')">登录 VIP 解锁 →</button>') +
+        '</div>' +
+      '</section>';
+  }
+
+  const heatChipsHtml = assetHeat.map(a => {
+    const active = marketNewsEtfFilter === a.code;
+    const toneCls = a.tone === 'bull' ? 'is-bull' : (a.tone === 'bear' ? 'is-bear' : (a.tone === 'neutral' ? 'is-neutral' : 'is-quiet'));
+    const countTxt = a.count > 0
+      ? (a.tone === 'bull' ? '偏多 ' + a.count : (a.tone === 'bear' ? '承压 ' + a.count : '关注 ' + a.count))
+      : '静默';
+    return '<button type="button" class="intel-heat-chip ' + toneCls + (active ? ' is-selected' : '') + '" onclick="toggleIntelAssetFilter(\'' + escapeHtml(a.code) + '\')">' +
+      '<strong>' + escapeHtml(a.shortName) + '</strong>' +
+      '<span>' + escapeHtml(countTxt) + '</span>' +
+    '</button>';
   }).join('');
+
+  const layer2Html =
+    '<section class="card intel-radar-card" aria-label="9大ETF消息热度条">' +
+      '<div class="intel-radar-head">' +
+        '<strong><i class="fa-solid fa-wave-square" aria-hidden="true"></i> 9 大核心 ETF 消息热度</strong>' +
+        '<div class="intel-radar-meta">' +
+          '<span>点击任意标的筛选下方电报</span>' +
+          (marketNewsEtfFilter !== 'ALL'
+            ? '<button type="button" class="chip-btn intel-clear-filter" onclick="toggleIntelAssetFilter(\'ALL\')">查看全部</button>'
+            : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="intel-heat-strip">' + heatChipsHtml + '</div>' +
+    '</section>';
+
+  const filtered = marketNewsEtfFilter === 'ALL'
+    ? allItems
+    : allItems.filter(it => (it.tags || []).some(t => t.code === marketNewsEtfFilter));
+
+  let rowsHtml = '';
+  if (!filtered.length) {
+    rowsHtml = '<div class="news-empty-note">' +
+      (allItems.length
+        ? '该标的今日暂无高权重宏观消息，属于正常静默状态（点击上方「查看全部」浏览其他标的）。'
+        : '今日暂无足以影响 9 大 ETF 定价的重大宏观突发，系统坚持宁缺毋滥，不塞边缘水文。') +
+    '</div>';
+  } else {
+    rowsHtml = filtered.map(it => {
+      const idStr = String(it.id || '');
+      const open = marketNewsExpandedIds.has(idStr);
+      const impCls = it.impact === '利好' ? 'is-bull' : (it.impact === '利空' ? 'is-bear' : 'is-neutral');
+      const starBadge = it.importance === 'high'
+        ? '<span class="intel-star is-high">重要</span>'
+        : '<span class="intel-star">关注</span>';
+      const tagsHtml = (it.tags || []).map(t => '<span class="news-etf-tag">' + escapeHtml(t.label) + '</span>').join('');
+      const detailHtml = !it.aiLocked
+        ? '<div class="intel-causal-box">' +
+            '<div class="intel-causal-row"><span>结论</span><p>' + escapeHtml(it.aiSummary || it.title) + '</p></div>' +
+            '<div class="intel-causal-row is-chain"><span>传导链</span><p>' + escapeHtml(it.causalChain || it.dingyingNote || '') + '</p></div>' +
+          '</div>'
+        : '<div class="news-ai-locked">' +
+            '<span><i class="fa-solid fa-lock" aria-hidden="true"></i> 开通 VIP 展开金融因果传导链拆解</span>' +
+            (userLoggedIn
+              ? '<button type="button" class="chip-btn news-unlock-btn" onclick="switchTab(\'account\');document.getElementById(\'membershipInfo\')?.scrollIntoView({behavior:\'smooth\'})">查看 VIP 权益 →</button>'
+              : '<button type="button" class="chip-btn news-unlock-btn" onclick="openAuthModal(\'login\')">登录解锁 →</button>') +
+          '</div>';
+
+      return '<article class="intel-row ' + impCls + (open ? ' is-open' : '') + '" data-intel-id="' + escapeHtml(idStr) + '">' +
+        '<button type="button" class="intel-row-trigger" aria-expanded="' + String(open) + '" onclick="toggleIntelTimelineRow(\'' + escapeHtml(idStr.replace(/\'/g, '')) + '\')">' +
+          '<span class="intel-row-time">' + escapeHtml(it.time || '--:--') + '</span>' +
+          starBadge +
+          '<span class="intel-row-title">' + escapeHtml(it.title || '') + '</span>' +
+          '<span class="intel-row-right">' +
+            '<span class="news-impact-pill ' + impCls + '">' + escapeHtml(it.impact || '中性') + '</span>' +
+            tagsHtml +
+            '<i class="fa-solid fa-chevron-down intel-chevron" aria-hidden="true"></i>' +
+          '</span>' +
+        '</button>' +
+        '<div class="intel-row-detail">' + detailHtml + '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  const layer3Html =
+    '<section class="card intel-timeline-card" aria-label="高纯度宏观时间轴">' +
+      '<div class="intel-radar-head">' +
+        '<strong><i class="fa-solid fa-timeline" aria-hidden="true"></i> 高纯度宏观时间轴（共 ' + filtered.length + ' 条 · 点击展开因果传导）</strong>' +
+        '<span class="intel-source-meta">来源：' + escapeHtml(data.sourceLabel || '公开财经快讯') + '</span>' +
+      '</div>' +
+      '<div class="intel-timeline">' + rowsHtml + '</div>' +
+      '<div class="news-intel-foot"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 以上仅收录与鼎盈 9 大 ETF 强相关的宏观大事，用于看懂盘面涨跌原因；系统调仓仍统一严守周五收盘纪律，不因单条快讯盘中情绪化买卖。</div>' +
+    '</section>';
+
+  host.innerHTML = layer1Html + layer2Html + layer3Html;
 }
 
 async function loadMarketNewsIntel(manual = false) {
-  mountOverviewMarketNewsCard();
+  mountOverviewBriefingStrip();
   if (marketNewsInFlight && !manual) return;
   const vipNow = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
   if (!manual && marketNewsCache && marketNewsCache.vip === vipNow && Date.now() - marketNewsCache.at < 120 * 1000) {
@@ -3018,19 +3142,19 @@ async function loadMarketNewsIntel(manual = false) {
     if (res && res.ok) {
       marketNewsCache = { data: res, at: Date.now(), vip: Boolean(res.isVip) };
       renderMarketNewsIntelData(res);
-      if (manual) showToast(res.isVip ? '已刷新今日关键消息与 AI 解读。' : '已刷新今日关键消息。');
+      if (manual) showToast(res.isVip ? '已刷新盘面定调与高纯度宏观情报。' : '已刷新今日盘面情报。');
     }
   } catch (e) {
-    const grid = byId('marketNewsGrid');
-    const badge = byId('marketNewsBadge');
-    if (badge) { badge.className = 'pill pill-warn'; badge.textContent = '稍后再试'; }
-    if (grid && !marketNewsCache) {
-      grid.innerHTML = '<div class="news-empty-note">快讯暂时没连上，点右上角「刷新」重试。</div>';
+    const hlEl = byId('overviewBriefingHeadline');
+    if (hlEl && !marketNewsCache) hlEl.textContent = '盘面情报暂时繁忙，点击右侧进入重试';
+    const host = byId('marketIntelHost');
+    if (host && !marketNewsCache) {
+      host.innerHTML = '<section class="card"><div class="news-empty-note">盘面情报暂时没连上，请稍后点击刷新重试。</div></section>';
     }
   } finally {
     marketNewsInFlight = false;
     const latestBtn = byId('btnRefreshMarketNews');
-    if (latestBtn) { latestBtn.disabled = false; latestBtn.textContent = '刷新'; }
+    if (latestBtn) { latestBtn.disabled = false; latestBtn.textContent = '刷新情报'; }
   }
 }
 window.loadMarketNewsIntel = loadMarketNewsIntel;
@@ -3044,12 +3168,22 @@ if (typeof renderPersonalLedgerV2 === 'function') {
   };
   window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
 }
+if (typeof renderAccountPanel === 'function') {
+  const _prevP42Acc = renderAccountPanel;
+  renderAccountPanel = function phase42RenderAccountPanel() {
+    const r = _prevP42Acc.apply(this, arguments);
+    renderMobileAdminAccountShortcut();
+    return r;
+  };
+  window.renderAccountPanel = renderAccountPanel;
+}
 if (typeof syncAudienceLayout === 'function') {
   const _prevP38Aud = syncAudienceLayout;
   syncAudienceLayout = function phase38SyncAudienceLayout() {
     const r = _prevP38Aud.apply(this, arguments);
     declutterVipOverviewExplainer();
     mountLedgerCsvExportAndExpiryNotice();
+    renderMobileAdminAccountShortcut();
     const vipNow = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
     if (!marketNewsCache || marketNewsCache.vip !== vipNow) {
       marketNewsCache = null;
@@ -3065,6 +3199,7 @@ if (typeof window !== 'undefined') {
   setTimeout(() => {
     declutterVipOverviewExplainer();
     mountLedgerCsvExportAndExpiryNotice();
+    renderMobileAdminAccountShortcut();
     loadMarketNewsIntel(false);
-  }, 550);
+  }, 450);
 }
