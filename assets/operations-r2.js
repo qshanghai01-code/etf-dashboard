@@ -4540,3 +4540,161 @@ if (typeof window !== 'undefined') {
   startMarketNewsAutoSync();
   setTimeout(enhanceMobileClarityUx, 600);
 }
+
+// =========================================================================
+// PHASE56_MOBILE_TIMELINE_AND_PLAIN_CLARITY_V1: Mobile 3-Tier Macro Timeline Enhancer + Plain-Language Action & Strategy Guides
+// =========================================================================
+function computeTodayPlainActionCopy() {
+  const riskBar = byId('intradayRiskGuardBar');
+  if (riskBar && (riskBar.classList.contains('is-red') || riskBar.classList.contains('is-amber'))) {
+    return {
+      tone: 'warn',
+      icon: 'fa-triangle-exclamation',
+      title: '盘中波动加大，先看下方安全灯',
+      sub: '策略正实时监测突发大跌风险，请先查看安全灯护盘提示'
+    };
+  }
+  const bjNow = new Date(Date.now() + 8 * 3600 * 1000);
+  const dow = bjNow.getUTCDay(); // 0=Sun, 5=Fri, 6=Sat
+  const hm = bjNow.getUTCHours() * 60 + bjNow.getUTCMinutes();
+  if (dow === 0 || dow === 6) {
+    return {
+      tone: 'calm',
+      icon: 'fa-moon',
+      title: '周末休市 · 今天无需任何操作',
+      sub: '安心休息，下周五 14:45 前系统会自动记录收益'
+    };
+  }
+  if (dow === 5) {
+    if (hm < 14 * 60 + 40) {
+      return {
+        tone: 'rebal',
+        icon: 'fa-calendar-check',
+        title: '今天是调仓日 · 14:45 看信号即可',
+        sub: '盘中不用盯盘，尾盘切到「券商算股」复制代码下单'
+      };
+    }
+    if (hm <= 15 * 60 + 5) {
+      return {
+        tone: 'rebal',
+        icon: 'fa-bolt',
+        title: '调仓窗口已开启 · 立即去「券商算股」',
+        sub: '按页面算好的整百股数，先卖后买复制 6 位代码下单'
+      };
+    }
+    return {
+      tone: 'calm',
+      icon: 'fa-circle-check',
+      title: '本周调仓已结束 · 安心持有',
+      sub: '15:15 后账本自动复利记账，下周五再看即可'
+    };
+  }
+  return {
+    tone: 'calm',
+    icon: 'fa-shield-halved',
+    title: '今天不用操作 · 策略自动运行中',
+    sub: '周一至周四安心持有，等周五 14:45 统一换仓'
+  };
+}
+
+function enhanceMobileTimelineAndGuides() {
+  // 1. Mobile Macro Timeline (#tab-news): Add clear tap-to-expand cue
+  const timelineCard = document.querySelector('#marketIntelHost .intel-timeline-card');
+  if (timelineCard) {
+    timelineCard.querySelectorAll('.intel-row').forEach(row => {
+      const trigger = row.querySelector('.intel-row-trigger');
+      if (!trigger) return;
+      let cue = trigger.querySelector('.intel-mobile-tap-cue');
+      if (!cue) {
+        cue = document.createElement('span');
+        cue.className = 'intel-mobile-tap-cue';
+        trigger.appendChild(cue);
+      }
+      cue.textContent = row.classList.contains('is-open') ? '收起解读' : '点看因果';
+    });
+
+    const headStrong = timelineCard.querySelector('.intel-radar-head strong');
+    if (headStrong && !headStrong.dataset.p56Wrapped) {
+      headStrong.dataset.p56Wrapped = '1';
+      const rawTxt = headStrong.textContent || '';
+      const m = rawTxt.match(/共\s*(\d+)\s*条/);
+      if (m) {
+        headStrong.setAttribute('data-mobile-short', '今日宏观时间轴 · ' + m[1] + ' 条');
+      }
+    }
+  }
+
+  // 2. Auto Cockpit (#myPersonalLedger): 1-line plain-language "今天要不要操作" mobile guide
+  const ledgerCard = byId('myPersonalLedger');
+  if (ledgerCard) {
+    let strip = byId('mobileActionGuideStrip');
+    const info = computeTodayPlainActionCopy();
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = 'mobileActionGuideStrip';
+      strip.className = 'mobile-action-guide-strip';
+      const head = ledgerCard.querySelector('.card-head');
+      if (head && head.nextSibling) ledgerCard.insertBefore(strip, head.nextSibling);
+      else ledgerCard.insertBefore(strip, ledgerCard.firstChild);
+    }
+    strip.className = 'mobile-action-guide-strip is-' + info.tone;
+    strip.innerHTML =
+      '<div class="mags-ico"><i class="fa-solid ' + info.icon + '" aria-hidden="true"></i></div>' +
+      '<div class="mags-copy">' +
+        '<strong>' + info.title + '</strong>' +
+        '<span>' + info.sub + '</span>' +
+      '</div>';
+  }
+
+  // 3. Strategy Tab (#tab-tdx): 10-second plain-language TL;DR card on mobile
+  const tdxTab = byId('tab-tdx');
+  if (tdxTab && !byId('mobileStrategyTldrCard')) {
+    const tldr = document.createElement('section');
+    tldr.id = 'mobileStrategyTldrCard';
+    tldr.className = 'card mobile-strategy-tldr-card';
+    tldr.setAttribute('aria-label', '10秒看懂鼎盈策略');
+    tldr.innerHTML =
+      '<div class="mst-head">' +
+        '<strong><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> 10 秒看懂鼎盈怎么帮您管仓</strong>' +
+        '<span class="pill pill-top">极简原理</span>' +
+      '</div>' +
+      '<div class="mst-list">' +
+        '<div class="mst-item"><b>1</b><div><strong>每周只看 1 次</strong><span>周五 14:45 出调仓信号，平时不用天天盯盘。</span></div></div>' +
+        '<div class="mst-item"><b>2</b><div><strong>顺风追强、逆风避险</strong><span>行情好买最强 ETF 龙头，走弱自动切黄金/豆粕/国债护本金。</span></div></div>' +
+        '<div class="mst-item"><b>3</b><div><strong>资金留在自己券商</strong><span>不绑银行卡、不要券商密码，系统算好整百股数，复制代码下单即可。</span></div></div>' +
+      '</div>';
+    tdxTab.insertBefore(tldr, tdxTab.firstChild);
+  }
+}
+window.enhanceMobileTimelineAndGuides = enhanceMobileTimelineAndGuides;
+
+if (typeof toggleIntelTimelineRow === 'function') {
+  const _prevP56Toggle = toggleIntelTimelineRow;
+  toggleIntelTimelineRow = function phase56ToggleTimelineRow() {
+    const r = _prevP56Toggle.apply(this, arguments);
+    enhanceMobileTimelineAndGuides();
+    return r;
+  };
+  window.toggleIntelTimelineRow = toggleIntelTimelineRow;
+}
+if (typeof renderMarketNewsIntelData === 'function') {
+  const _prevP56News = renderMarketNewsIntelData;
+  renderMarketNewsIntelData = function phase56RenderMarketNews() {
+    const r = _prevP56News.apply(this, arguments);
+    enhanceMobileTimelineAndGuides();
+    return r;
+  };
+  window.renderMarketNewsIntelData = renderMarketNewsIntelData;
+}
+if (typeof renderPersonalLedgerV2 === 'function') {
+  const _prevP56Ledger = renderPersonalLedgerV2;
+  renderPersonalLedgerV2 = function phase56RenderLedger() {
+    const r = _prevP56Ledger.apply(this, arguments);
+    enhanceMobileTimelineAndGuides();
+    return r;
+  };
+  window.renderPersonalLedgerV2 = renderPersonalLedgerV2;
+}
+if (typeof window !== 'undefined') {
+  setTimeout(enhanceMobileTimelineAndGuides, 650);
+}
