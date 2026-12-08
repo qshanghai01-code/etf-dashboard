@@ -156,6 +156,41 @@ function renderOverviewAdaptiveRegimeBar() {
   }
 }
 
+
+function renderOverviewCloudTrustRail() {
+  const anchor = byId('overviewRegimeBar') || byId('overviewAutoMatrix')?.closest('.overview-hero-bento');
+  if (!anchor) return;
+  let rail = byId('overviewTrustRail');
+  if (!rail) {
+    rail = document.createElement('section');
+    rail.id = 'overviewTrustRail';
+    rail.className = 'overview-trust-rail';
+    rail.setAttribute('aria-label', '云端安全与智能引擎保障');
+    anchor.insertAdjacentElement('afterend', rail);
+  }
+  const html = `
+    <div class="trust-pill">
+      <i class="fa-solid fa-lock" aria-hidden="true"></i>
+      <div><strong>资金留在自己券商</strong><span>只输出量化计划，绝不触碰交易密码与资金</span></div>
+    </div>
+    <div class="trust-pill">
+      <i class="fa-solid fa-satellite-dish" aria-hidden="true"></i>
+      <div><strong>三源行情交叉核验</strong><span>腾讯 + 东财 + 新浪实时校验 · 溢价超 5% 熔断</span></div>
+    </div>
+    <div class="trust-pill">
+      <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+      <div><strong>云端 AI 全天候自适应</strong><span>强牛满仓抓主线 · 弱市自动切黄金/豆粕/国债</span></div>
+    </div>
+    <div class="trust-pill">
+      <i class="fa-solid fa-file-shield" aria-hidden="true"></i>
+      <div><strong>实盘回测严格分账</strong><span>真实前复权推演 · 每笔调仓透明可导出核对</span></div>
+    </div>`;
+  if (rail.dataset.rendered !== '1') {
+    rail.innerHTML = html;
+    rail.dataset.rendered = '1';
+  }
+}
+
 function renderOverviewAutoMatrix() {
   const box = byId('overviewAutoMatrix');
   if (!box) return;
@@ -229,6 +264,7 @@ function renderOverviewAutoMatrix() {
     box.dataset.lastMatrixHtml = _nextMatrixHtml;
   }
   renderOverviewAdaptiveRegimeBar();
+  renderOverviewCloudTrustRail();
 }
 
 function updateOnboardingPreview() {
