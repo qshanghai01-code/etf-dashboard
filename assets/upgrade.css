@@ -10240,3 +10240,13 @@ body {
     font-weight: 700 !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.9 (PHASE 92): INTEL TICKER DEEP-LINK SPOTLIGHT
+   ========================================================================== */
+
+.intel-row.is-spotlight {
+  border-color: rgba(56, 189, 248, 0.72) !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28), 0 10px 26px rgba(14, 165, 233, 0.22) !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}

@@ -3013,6 +3013,32 @@ function toggleIntelTimelineRow(itemId) {
 }
 window.toggleIntelTimelineRow = toggleIntelTimelineRow;
 
+function openIntelFromTicker(itemId) {
+  const key = String(itemId || '').trim();
+  if (key) {
+    marketNewsEtfFilter = 'ALL';
+    marketNewsExpandedIds.add(key);
+  }
+  if (typeof switchTab === 'function') switchTab('news');
+  if (marketNewsCache?.data && typeof renderMarketNewsIntelData === 'function') {
+    renderMarketNewsIntelData(marketNewsCache.data);
+  }
+  if (!key) return;
+  const focusRow = () => {
+    const row = document.querySelector('.intel-row[data-intel-id="' + key.replace(/"/g, '') + '"]');
+    if (!row) return false;
+    row.classList.add('is-open', 'is-spotlight');
+    const btn = row.querySelector('.intel-row-trigger');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => row.classList.remove('is-spotlight'), 2200);
+    return true;
+  };
+  setTimeout(() => { if (!focusRow()) setTimeout(focusRow, 450); }, 140);
+}
+window.openIntelFromTicker = openIntelFromTicker;
+
+
 function renderMobileAdminAccountShortcut() {
   const existing = byId('mobileAdminJumpCard');
   const box = byId('accountPanelBody');
@@ -3064,12 +3090,13 @@ function renderMarketNewsIntelData(data) {
       );
     }
 
-    for (const it of allItems.slice(0, 8)) {
+    for (const it of allItems.slice(0, 12)) {
       const impCls = it.impact === '利好' ? 'is-bull' : (it.impact === '利空' ? 'is-bear' : 'is-neutral');
       const tagTxt = it.tags?.[0]?.label ? '<span class="obs-ticker-tag">' + escapeHtml(it.tags[0].label) + '</span>' : '';
       const timeTxt = it.time ? '<span class="obs-ticker-time">' + escapeHtml(it.time) + '</span>' : '';
+      const safeIdArg = String(it.id || '').replace(/['"\\]/g, '');
       tickerSegments.push(
-        '<span class="obs-ticker-item" onclick="switchTab(\'news\')">' +
+        '<span class="obs-ticker-item" onclick="openIntelFromTicker(\'' + safeIdArg + '\')">' +
           timeTxt +
           '<span class="obs-ticker-dot ' + impCls + '" aria-hidden="true"></span>' +
           '<span class="obs-ticker-title">' + escapeHtml(it.title || '') + '</span>' +
