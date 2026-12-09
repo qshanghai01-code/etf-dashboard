@@ -194,7 +194,7 @@ function initWorkspaceR2() {
     if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
   });
 }
-// === RELEASE 2026-12-09.46: NATIONAL TEAM BROAD-ETF FLOW PROXY + 4-LAYER INTELLIGENCE & INTERPRETATION ENGINE (DUAL-END) ===
+// === RELEASE 2026-12-09.47: NATIONAL TEAM BROAD-ETF FLOW PROXY + 4-LAYER INTELLIGENCE & INTERPRETATION ENGINE (DUAL-END) ===
 (function initInstitutionalMacroRadar() {
   let radarData = null;
   let radarFetching = false;
@@ -315,11 +315,11 @@ function initWorkspaceR2() {
       const aMax = Math.ceil(Math.max(...aumVals) / 500) * 500 + 300;
       const shMin = Math.floor(Math.min(...shVals) / 50) * 50 - 30;
       const shMax = Math.ceil(Math.max(...shVals) / 50) * 50 + 30;
-      const yAum = v => PT + ch * 0.78 - ((v - aMin) / Math.max(100, aMax - aMin)) * (ch * 0.74);
-      const ySh = v => PT + ch * 0.78 - ((v - shMin) / Math.max(1, shMax - shMin)) * (ch * 0.74);
+      const yAum = v => PT + ch * 0.72 - ((v - aMin) / Math.max(100, aMax - aMin)) * (ch * 0.68);
+      const ySh = v => PT + ch * 0.72 - ((v - shMin) / Math.max(1, shMax - shMin)) * (ch * 0.68);
 
-      const barBaseY = PT + ch * 0.90;
-      const barMaxH = ch * 0.16;
+      const barBaseY = PT + ch * 0.84;
+      const barMaxH = ch * 0.11;
       const maxAbsF = Math.max(200, ...flowVals.map(v => Math.abs(v)));
       const barW = Math.max(2.2, (cw / pts.length) * 0.62);
       const flowBars = pts.map((p, i) => {
@@ -333,7 +333,7 @@ function initWorkspaceR2() {
       }).join('');
 
       const aumPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAum(aumVals[i]).toFixed(1)}`).join(' ');
-      const aumArea = `${aumPath} L${xAt(pts.length - 1).toFixed(1)},${(PT + ch * 0.78).toFixed(1)} L${xAt(0).toFixed(1)},${(PT + ch * 0.78).toFixed(1)} Z`;
+      const aumArea = `${aumPath} L${xAt(pts.length - 1).toFixed(1)},${(PT + ch * 0.72).toFixed(1)} L${xAt(0).toFixed(1)},${(PT + ch * 0.72).toFixed(1)} Z`;
       const shPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${ySh(shVals[i]).toFixed(1)}`).join(' ');
 
       // Highlight top single-day inflow burst
@@ -347,7 +347,7 @@ function initWorkspaceR2() {
         : '';
 
       const gridLines = [0, 0.5, 1].map(t => {
-        const y = PT + ch * 0.78 - t * (ch * 0.74);
+        const y = PT + ch * 0.72 - t * (ch * 0.68);
         const lv = Math.round(aMin + (aMax - aMin) * t);
         const rv = Math.round(shMin + (shMax - shMin) * t);
         return `<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W - PR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,4"/>
@@ -567,14 +567,27 @@ function initWorkspaceR2() {
       }
       tip.classList.add('show');
     };
-    svg.querySelectorAll('.mr-hit').forEach(rect => {
-      rect.addEventListener('mouseenter', () => showIdx(Number(rect.dataset.idx)));
-      rect.addEventListener('click', () => showIdx(Number(rect.dataset.idx)));
-    });
-    svg.addEventListener('mouseleave', () => {
+    let pinnedIdx = -1;
+    const hideTip = () => {
+      pinnedIdx = -1;
       tip.classList.remove('show');
       if (cross) cross.style.display = 'none';
+    };
+    svg.querySelectorAll('.mr-hit').forEach(rect => {
+      const idx = Number(rect.dataset.idx);
+      rect.addEventListener('mouseenter', () => showIdx(idx));
+      rect.addEventListener('click', e => {
+        e.stopPropagation();
+        if (pinnedIdx === idx && tip.classList.contains('show')) {
+          hideTip();
+        } else {
+          pinnedIdx = idx;
+          showIdx(idx);
+        }
+      });
     });
+    svg.addEventListener('mouseleave', hideTip);
+    tip.addEventListener('click', hideTip);
   }
 
   function renderMacroRadarCard() {
@@ -750,22 +763,51 @@ function initWorkspaceR2() {
     }
   }
 
-  async function loadMacroRadarData() {
-    if (radarFetching || radarData) {
-      if (radarData) renderMacroRadarCard();
-      return;
+  const RADAR_LS_KEY = 'dy_macro_radar_cache_v2';
+  function readRadarCache() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(RADAR_LS_KEY) || 'null');
+      if (obj && obj.data && obj.data.ok && !obj.data.empty && (Date.now() - (obj.at || 0)) < 24 * 3600 * 1000) {
+        return obj.data;
+      }
+    } catch (_) {}
+    return null;
+  }
+  function writeRadarCache(data) {
+    try { localStorage.setItem(RADAR_LS_KEY, JSON.stringify({ at: Date.now(), data })); } catch (_) {}
+  }
+
+  let radarFetchedFresh = false;
+  async function loadMacroRadarData(forceNet = false) {
+    if (!radarData) {
+      const cached = readRadarCache();
+      if (cached) {
+        radarData = cached;
+        renderMacroRadarCard();
+      }
+    } else {
+      renderMacroRadarCard();
     }
+    if (radarFetching || (radarFetchedFresh && !forceNet)) return;
     radarFetching = true;
     try {
-      const res = await fetch(`${getApiBase()}/api/macro-radar`, { cache: 'default' });
-      if (res.ok) {
-        const j = await res.json();
-        if (j && j.ok && !j.empty) {
-          radarData = j;
-          renderMacroRadarCard();
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await fetch(`${getApiBase()}/api/macro-radar`, { cache: 'default' });
+          if (res.ok) {
+            const j = await res.json();
+            if (j && j.ok && !j.empty) {
+              radarData = j;
+              radarFetchedFresh = true;
+              writeRadarCache(j);
+              renderMacroRadarCard();
+              break;
+            }
+          }
+        } catch (_) {
+          if (attempt === 0) await new Promise(r => setTimeout(r, 500));
         }
       }
-    } catch (_) {
     } finally {
       radarFetching = false;
     }
@@ -775,7 +817,7 @@ function initWorkspaceR2() {
     const host = document.getElementById('marketIntelHost');
     if (!host) return;
     const obs = new MutationObserver(() => {
-      if (radarData && !document.getElementById('macroRadarCard') && host.querySelector('.intel-radar-card')) {
+      if (radarData && !document.getElementById('macroRadarCard')) {
         renderMacroRadarCard();
       }
     });
@@ -789,4 +831,55 @@ function initWorkspaceR2() {
     setTimeout(observeMarketIntelHost, 300);
   }
   window.addEventListener('hashchange', () => setTimeout(loadMacroRadarData, 250));
+})();
+
+// === RELEASE 2026-12-09.47: Market-News Instant-Paint SWR Cache + Auto-Retry + Retry Button ===
+(function patchMarketNewsIntelSwr() {
+  const orig = window.loadMarketNewsIntel;
+  if (typeof orig !== 'function') return;
+  const patched = async function loadMarketNewsIntelSwr(manual = false) {
+    const vipNow = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
+    const lsKey = 'dy_market_news_swr_v1_' + (vipNow ? 'vip' : 'std');
+    let paintedFromCache = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem(lsKey) || 'null');
+      if (saved && saved.data && saved.data.ok && (Date.now() - (saved.at || 0)) < 12 * 3600 * 1000) {
+        if (typeof renderMarketNewsIntelData === 'function') {
+          const host = document.getElementById('marketIntelHost');
+          if (host && !host.querySelector('.intel-radar-card')) {
+            renderMarketNewsIntelData(saved.data);
+            paintedFromCache = true;
+          }
+        }
+      }
+    } catch (_) {}
+
+    await orig.call(this, manual);
+
+    // Persist fresh response when available, or auto-retry once if error card rendered
+    const host = document.getElementById('marketIntelHost');
+    const errNote = host ? host.querySelector('.news-empty-note') : null;
+    if (errNote && !paintedFromCache) {
+      await new Promise(r => setTimeout(r, 600));
+      await orig.call(this, manual);
+      const stillErr = host.querySelector('.news-empty-note');
+      if (stillErr && !stillErr.querySelector('button')) {
+        stillErr.style.display = 'flex';
+        stillErr.style.alignItems = 'center';
+        stillErr.style.justifyContent = 'center';
+        stillErr.style.gap = '12px';
+        stillErr.style.flexWrap = 'wrap';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-secondary';
+        btn.style.cssText = 'padding:5px 12px;font-size:12px;';
+        btn.textContent = '重新连接';
+        btn.addEventListener('click', () => patched(true));
+        stillErr.appendChild(btn);
+      }
+    } else if (typeof marketNewsCache !== 'undefined' && marketNewsCache && marketNewsCache.data && marketNewsCache.data.ok) {
+      try { localStorage.setItem(lsKey, JSON.stringify({ at: Date.now(), data: marketNewsCache.data })); } catch (_) {}
+    }
+  };
+  window.loadMarketNewsIntel = patched;
 })();

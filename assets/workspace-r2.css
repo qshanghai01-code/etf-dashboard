@@ -695,7 +695,7 @@
   .mr-guide-grid { grid-template-columns: 1fr; gap: 8px; }
 }
 
-/* === RELEASE 2026-12-09.46: Plain-Chinese Executive Summary in Intelligence Banner === */
+/* === RELEASE 2026-12-09.47: Plain-Chinese Executive Summary in Intelligence Banner === */
 .mr-intel-plain {
   font-size: 13px;
   line-height: 1.65;
@@ -712,5 +712,55 @@
     line-height: 1.55;
     padding: 7px 10px;
     margin: 6px 0 8px;
+  }
+}
+
+/* === RELEASE 2026-12-09.47: Mobile Action Pill & Tooltip Polish === */
+@media (max-width: 768px) {
+  .mr-intel-action {
+    border-radius: 8px;
+    line-height: 1.4;
+    padding: 4px 9px;
+  }
+  #macroRadarCard .mr-tip {
+    max-width: calc(100% - 16px);
+    font-size: 11px;
+    pointer-events: auto;
+  }
+}
+
+/* === RELEASE 2026-12-09.47: Ultra-Compact Horizontal Signal Strip === */
+.mr-intel-banner {
+  padding: 10px 14px;
+  gap: 6px;
+}
+.mr-intel-plain {
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 5px 10px;
+  margin: 2px 0;
+}
+.mr-intel-signals {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.mr-sig-pill {
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 3px 8px 3px 4px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 768px) {
+  .mr-intel-signals {
+    gap: 5px;
+  }
+  .mr-sig-pill {
+    font-size: 11.5px;
+    padding: 3px 7px 3px 4px;
   }
 }
