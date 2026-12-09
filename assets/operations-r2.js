@@ -5207,7 +5207,7 @@ if (typeof window !== 'undefined') {
     let ticking = false;
     const syncVisibility = () => {
       ticking = false;
-      const show = window.innerWidth <= 768 && window.scrollY > 420;
+      const show = window.innerWidth <= 768 ? window.scrollY > 420 : window.scrollY > 460;
       btn.classList.toggle('is-visible', show);
     };
     window.addEventListener('scroll', () => {
@@ -5223,5 +5223,215 @@ if (typeof window !== 'undefined') {
     document.addEventListener('DOMContentLoaded', mount, { once: true });
   } else {
     mount();
+  }
+})();
+
+// =========================================================================
+// PHASE94_DUAL_NAV_SHORTCUTS_V1: Desktop Shortcuts (1-6, R, Esc, ?), Mobile Active-Tab Tap-to-Top & Dual Refresh Feedback
+// =========================================================================
+(function initPhase94DualNavAndShortcuts() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  let lastShortcutRefreshAt = 0;
+
+  function formatBjHmsNow() {
+    try {
+      return new Intl.DateTimeFormat('zh-CN', {
+        timeZone: 'Asia/Shanghai',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(new Date());
+    } catch {
+      return '';
+    }
+  }
+
+  function updateDesktopRefreshStamp() {
+    const hint = document.getElementById('desktopNavLiveHint');
+    if (!hint) return;
+    const t = formatBjHmsNow();
+    if (!t) return;
+    let stamp = hint.querySelector('.dy-nav-sync-stamp');
+    if (!stamp) {
+      stamp = document.createElement('span');
+      stamp.className = 'dy-nav-sync-stamp';
+      stamp.style.cssText = 'margin-left:6px;opacity:0.78;font-variant-numeric:tabular-nums;';
+      hint.appendChild(stamp);
+    }
+    stamp.textContent = '· ' + t + ' 已同步';
+  }
+
+  async function triggerDualEndRefresh() {
+    const now = Date.now();
+    if (now - lastShortcutRefreshAt < 2500) {
+      if (typeof showToast === 'function') showToast('刚刚已同步最新数据，稍候再试。');
+      return;
+    }
+    lastShortcutRefreshAt = now;
+    const activeBtn = document.querySelector('#desktopTabs .tab-btn.active, #mobileNav .mnav-btn.active');
+    const activeTab = activeBtn?.getAttribute('data-tab') || 'overview';
+    const newsBtn = document.getElementById('btnRefreshMarketNews');
+    if (newsBtn) newsBtn.classList.add('is-refreshing');
+    if (typeof showToast === 'function') showToast('正在同步最新盘面与情报数据…');
+    try {
+      const tasks = [];
+      if (typeof loadMarketNewsIntel === 'function') {
+        tasks.push(Promise.resolve(loadMarketNewsIntel(activeTab === 'news')));
+      }
+      if (typeof refreshEntireApp === 'function') {
+        tasks.push(Promise.resolve(refreshEntireApp()));
+      }
+      await Promise.allSettled(tasks);
+      updateDesktopRefreshStamp();
+      if (activeTab !== 'news' && typeof showToast === 'function') {
+        showToast('盘面与情报数据已同步至最新。');
+      }
+    } finally {
+      if (newsBtn) newsBtn.classList.remove('is-refreshing');
+    }
+  }
+  window.triggerDualEndRefresh = triggerDualEndRefresh;
+
+  function ensureShortcutModal() {
+    let modal = document.getElementById('shortcutHelpModal');
+    if (modal) return modal;
+    modal = document.createElement('div');
+    modal.id = 'shortcutHelpModal';
+    modal.className = 'shortcut-modal-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', '桌面端快捷键速查');
+    modal.innerHTML =
+      '<div class="shortcut-modal-card">' +
+        '<div class="shortcut-modal-head">' +
+          '<div class="shortcut-modal-title"><i class="fa-solid fa-keyboard" aria-hidden="true"></i> 桌面端快捷键速查</div>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="btnCloseShortcutModal" aria-label="关闭">关闭</button>' +
+        '</div>' +
+        '<div class="shortcut-list">' +
+          '<div class="shortcut-row"><span>切换 6 大功能页面</span><span class="shortcut-keys"><kbd>1</kbd>–<kbd>6</kbd></span></div>' +
+          '<div class="shortcut-row"><span>立即同步最新盘面与情报</span><span class="shortcut-keys"><kbd>R</kbd></span></div>' +
+          '<div class="shortcut-row"><span>关闭当前弹窗 / 浮层</span><span class="shortcut-keys"><kbd>Esc</kbd></span></div>' +
+          '<div class="shortcut-row"><span>打开或收起本快捷键面板</span><span class="shortcut-keys"><kbd>?</kbd></span></div>' +
+        '</div>' +
+        '<div class="shortcut-modal-foot">输入框打字时自动屏蔽快捷键 · 手机端点击已激活底部标签可一键回顶</div>' +
+      '</div>';
+    modal.addEventListener('click', (ev) => {
+      if (ev.target === modal) modal.classList.remove('is-open');
+    });
+    modal.querySelector('#btnCloseShortcutModal')?.addEventListener('click', () => {
+      modal.classList.remove('is-open');
+    });
+    document.body.appendChild(modal);
+    return modal;
+  }
+
+  function toggleShortcutHelpModal(forceState) {
+    const modal = ensureShortcutModal();
+    if (typeof forceState === 'boolean') {
+      modal.classList.toggle('is-open', forceState);
+    } else {
+      modal.classList.toggle('is-open');
+    }
+  }
+  window.toggleShortcutHelpModal = toggleShortcutHelpModal;
+
+  function isEditableTarget(el) {
+    if (!el) return false;
+    const tag = (el.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    return Boolean(el.isContentEditable);
+  }
+
+  function closeAnyOpenModal() {
+    const sc = document.getElementById('shortcutHelpModal');
+    if (sc && sc.classList.contains('is-open')) {
+      sc.classList.remove('is-open');
+      return true;
+    }
+    const auth = document.getElementById('authModal');
+    if (auth && (auth.classList.contains('show') || auth.classList.contains('open') || getComputedStyle(auth).display !== 'none')) {
+      if (typeof closeAuthModal === 'function') closeAuthModal();
+      return true;
+    }
+    const rep = document.getElementById('autoReportModal');
+    if (rep && (rep.classList.contains('show') || rep.classList.contains('open') || getComputedStyle(rep).display !== 'none')) {
+      if (typeof closeAutoReportModal === 'function') closeAutoReportModal();
+      else rep.style.display = 'none';
+      return true;
+    }
+    return false;
+  }
+
+  const mountDualNav = () => {
+    // 1. Mount subtle desktop keyboard shortcut trigger pill beside #desktopNavLiveHint
+    const tabsWrap = document.getElementById('desktopTabs');
+    if (tabsWrap && !document.getElementById('desktopKbdTriggerBtn')) {
+      const kbdBtn = document.createElement('button');
+      kbdBtn.id = 'desktopKbdTriggerBtn';
+      kbdBtn.type = 'button';
+      kbdBtn.className = 'desktop-kbd-trigger';
+      kbdBtn.title = '查看桌面端快捷键（按 ? 键）';
+      kbdBtn.innerHTML = '<i class="fa-solid fa-keyboard" aria-hidden="true"></i><kbd>?</kbd>';
+      kbdBtn.addEventListener('click', () => toggleShortcutHelpModal());
+      tabsWrap.appendChild(kbdBtn);
+    }
+
+    // 2. Mobile Native Feel: Tapping the already-active bottom nav tab smoothly scrolls to top
+    const mNav = document.getElementById('mobileNav');
+    if (mNav && !mNav.dataset.tapTopBound) {
+      mNav.dataset.tapTopBound = '1';
+      mNav.addEventListener('click', (ev) => {
+        if (window.innerWidth > 768) return;
+        const btn = ev.target?.closest?.('.mnav-btn');
+        if (!btn || !btn.classList.contains('active')) return;
+        if (window.scrollY > 80) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, true);
+    }
+
+    // 3. Global Desktop Keyboard Shortcuts (1-6, R, Esc, ?)
+    if (!window.__dyPhase94KeydownBound) {
+      window.__dyPhase94KeydownBound = true;
+      const tabOrder = ['overview', 'calc', 'news', 'tdx', 'account', 'admin'];
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          if (closeAnyOpenModal()) ev.preventDefault();
+          return;
+        }
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (isEditableTarget(ev.target)) return;
+
+        if (ev.key === '?' || (ev.key === '/' && ev.shiftKey)) {
+          ev.preventDefault();
+          toggleShortcutHelpModal();
+          return;
+        }
+        if (ev.key === 'r' || ev.key === 'R') {
+          ev.preventDefault();
+          triggerDualEndRefresh();
+          return;
+        }
+        if (ev.key >= '1' && ev.key <= '6') {
+          const idx = Number(ev.key) - 1;
+          const targetTab = tabOrder[idx];
+          if (!targetTab || typeof switchTab !== 'function') return;
+          if (targetTab === 'admin') {
+            const adm = document.getElementById('adminDesktopTab');
+            if (!adm || getComputedStyle(adm).display === 'none') return;
+          }
+          ev.preventDefault();
+          switchTab(targetTab);
+        }
+      });
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountDualNav, { once: true });
+  } else {
+    mountDualNav();
   }
 })();
