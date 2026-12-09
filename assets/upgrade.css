@@ -11310,3 +11310,70 @@ body {
     box-shadow: 6px 0 10px -6px rgba(0, 0, 0, 0.65);
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.23 (PHASE 106): DUAL-END AUTO QUANT CABIN ABOVE-THE-FOLD HERO LAYOUT
+   Reclaims ~240px above the fold in #tab-calc by removing redundant banners
+   (.page-intro & #calcCalBanner already covered by #aiAutopilotCalcBar +
+   #calcSubViewBar + #myAutoPilotBar) so the full Live PnL Hero Card is
+   100% visible without scrolling on Desktop and Mobile.
+   ========================================================================== */
+
+#vipCalcContent > .page-intro,
+#vipCalcContent > #calcCalBanner {
+  display: none !important;
+}
+
+#vipCalcContent > #aiAutopilotCalcBar {
+  padding: 7px 12px !important;
+  margin-bottom: 8px !important;
+}
+
+#vipCalcContent > #calcSubViewBar {
+  margin: 0 0 10px !important;
+}
+
+#myPersonalLedger > .card-head {
+  margin-bottom: 8px !important;
+  align-items: center !important;
+}
+
+#myPersonalLedger > .card-head .card-sub {
+  display: none !important;
+}
+
+#myPersonalLedger .ledger-storage-note {
+  display: none !important;
+}
+
+#myAutoPilotBar {
+  padding: 7px 12px !important;
+  margin-bottom: 10px !important;
+}
+
+@media (min-width: 769px) {
+  #myPersonalLedger {
+    padding: 14px 16px !important;
+  }
+  #tab-calc .topbar-spacer,
+  #vipCalcContent {
+    padding-top: 0 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #vipCalcContent > #aiAutopilotCalcBar {
+    padding: 8px 10px !important;
+    margin-bottom: 8px !important;
+  }
+  #vipCalcContent > #calcSubViewBar {
+    margin: 0 0 8px !important;
+  }
+  #myPersonalLedger {
+    padding: 11px 12px !important;
+  }
+  #myAutoPilotBar {
+    padding: 6px 10px !important;
+    margin-bottom: 8px !important;
+  }
+}
