@@ -15,11 +15,11 @@ Object.assign(window, {
   DingyingCalendar: Calendar
 });
 
-// RELEASE 2026-12-09.69: Underwater Drawdown sub-chart + Mobile Native App Shell + Rebalance/Regime markers
+// RELEASE 2026-12-09.70: True Native Mobile App Shell (1-screen App Dashboard, 4-grid Quick Launch, Sub-Pages) + Underwater Drawdown + Regime Markers
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = '2026-12-09.69';
+  window.__dyReleaseVersion = '2026-12-09.70';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -40,33 +40,56 @@ function initRegimeMarkersR68() {
 .dy-dd-hover-r69{color:#f8fafc;font-weight:700}
 .dy-dd-svg-r69{display:block;width:100%;height:84px;overflow:visible;cursor:crosshair}
 
-/* Mobile Native App Shell (<= 768px only; desktop > 768px untouched) */
-.dy-mapp-seg-r69,.dy-mapp-chips-r69,.dy-mapp-title-r69{display:none}
+/* Mobile Native App Shell (<= 768px only; desktop > 768px 100% untouched) */
+.dy-mapp-seg-r69,.dy-mapp-chips-r69,.dy-mapp-title-r69,.dy-mapp-home-r70{display:none}
 @media (max-width:768px){
-  html,body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
-  body{padding-bottom:calc(78px + env(safe-area-inset-bottom)) !important}
-  .topbar{position:sticky;top:0;z-index:85;padding:calc(8px + env(safe-area-inset-top)) 12px 8px !important;background:rgba(8,10,15,0.92) !important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,0.08) !important;box-shadow:0 6px 20px rgba(0,0,0,0.45) !important}
+  html,body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent;background:#080a0f !important}
+  body{padding-bottom:calc(82px + env(safe-area-inset-bottom)) !important}
+  .topbar{position:sticky !important;top:0 !important;z-index:90 !important;padding:calc(8px + env(safe-area-inset-top)) 12px 8px !important;background:rgba(8,10,15,0.94) !important;backdrop-filter:blur(20px) !important;-webkit-backdrop-filter:blur(20px) !important;border-bottom:1px solid rgba(229,193,88,0.14) !important;box-shadow:0 6px 20px rgba(0,0,0,0.48) !important}
   .topbar-flex{gap:8px !important;flex-wrap:nowrap !important;align-items:center !important}
-  .brand-lockup{min-height:36px !important;gap:9px !important}
-  .brand-logo{width:32px !important;height:32px !important;flex:0 0 32px !important}
-  .brand-copy h1{font-size:16px !important;letter-spacing:0.3px !important}
-  .brand-copy p,.brand-sub,.topbar-subtitle,.brand-tagline{display:none !important}
-  .dy-mapp-title-r69{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fae5a5;background:rgba(229,193,88,0.12);border:1px solid rgba(229,193,88,0.28);white-space:nowrap}
-  .tabs-wrap,.workflow-guide,.page-intro{display:none !important}
-  .user-bar{gap:6px !important}
-  .user-bar .btn{padding:5px 9px !important;font-size:11.5px !important;border-radius:9px !important}
+  .brand-lockup{min-height:34px !important;gap:8px !important}
+  .brand-logo{width:30px !important;height:30px !important;flex:0 0 30px !important}
+  .brand-copy h1{font-size:16px !important;letter-spacing:0.4px !important}
+  .brand-copy p,.brand-sub,.topbar-subtitle,.brand-tagline,.brand-copy .subtitle{display:none !important}
+  .dy-mapp-title-r69{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fae5a5;background:rgba(229,193,88,0.14);border:1px solid rgba(229,193,88,0.34);white-space:nowrap}
+  .tabs-wrap,.workflow-guide,.page-intro,#tdxSectionNav,.mobile-back-top-btn{display:none !important}
+  #calcSubViewBar [data-calc-view="all"]{display:none !important}
+  #calcSubViewBar{display:grid !important;grid-template-columns:1fr 1fr !important;gap:4px !important;padding:4px !important;border-radius:12px !important;background:rgba(13,16,23,0.95) !important;border:1px solid rgba(255,255,255,0.08) !important;position:sticky !important;top:calc(52px + env(safe-area-inset-top)) !important;z-index:72 !important}
+  #calcSubViewBar .subview-btn{justify-content:center !important;border-radius:9px !important;padding:8px 6px !important;font-size:12.5px !important}
 
-  /* Permanently docked native bottom tab bar */
-  .mobile-nav,#mobileNav{display:flex !important;position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:95 !important;transform:none !important;opacity:1 !important;pointer-events:auto !important;background:rgba(8,10,15,0.94) !important;backdrop-filter:blur(20px) !important;-webkit-backdrop-filter:blur(20px) !important;border-top:1px solid rgba(255,255,255,0.09) !important;padding:6px 6px calc(8px + env(safe-area-inset-bottom)) !important;box-shadow:0 -8px 26px rgba(0,0,0,0.55) !important}
-  .mobile-nav .mnav-btn{flex:1;min-height:48px;border-radius:12px !important;gap:3px !important;font-size:11px !important;color:#8b9bb4 !important;transition:background .18s ease,color .18s ease,transform .12s ease}
-  .mobile-nav .mnav-btn:active{transform:scale(0.95)}
-  .mobile-nav .mnav-btn.active{color:#e5c158 !important;background:rgba(229,193,88,0.12) !important;font-weight:700 !important}
+  /* Permanently docked native bottom App Dock */
+  .mobile-nav,#mobileNav{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important;position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:98 !important;transform:none !important;opacity:1 !important;pointer-events:auto !important;background:rgba(8,10,15,0.96) !important;backdrop-filter:blur(22px) !important;-webkit-backdrop-filter:blur(22px) !important;border-top:1px solid rgba(229,193,88,0.16) !important;padding:6px 6px calc(8px + env(safe-area-inset-bottom)) !important;box-shadow:0 -10px 28px rgba(0,0,0,0.62) !important}
+  .mobile-nav .mnav-btn{position:relative;min-height:48px !important;border-radius:12px !important;gap:3px !important;font-size:11px !important;color:#8b9bb4 !important;transition:background .16s ease,color .16s ease,transform .1s ease}
+  .mobile-nav .mnav-btn:active{transform:scale(0.93)}
+  .mobile-nav .mnav-btn.active{color:#e5c158 !important;background:rgba(229,193,88,0.13) !important;font-weight:700 !important}
+  .mobile-nav .mnav-btn.active::before{content:"";position:absolute;top:0;left:28%;right:28%;height:2.5px;border-radius:999px;background:#e5c158}
 
   /* Native App Segmented Sub-Page Switcher */
-  .dy-mapp-seg-r69{display:flex;position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:70;gap:4px;padding:4px;margin:0 0 12px;border-radius:12px;background:rgba(13,16,23,0.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.08);box-shadow:0 6px 18px rgba(0,0,0,0.35)}
-  .dy-mapp-seg-btn{flex:1;border:0;background:transparent;color:#94a3b8;font-size:12.5px;font-weight:600;padding:8px 6px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:all .16s ease}
-  .dy-mapp-seg-btn.active{background:linear-gradient(180deg,rgba(229,193,88,0.22),rgba(229,193,88,0.11));color:#fae5a5;box-shadow:inset 0 0 0 1px rgba(229,193,88,0.38)}
+  .dy-mapp-seg-r69{display:flex;position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:75;gap:4px;padding:4px;margin:4px 0 10px;border-radius:12px;background:rgba(12,15,22,0.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.09);box-shadow:0 6px 18px rgba(0,0,0,0.42)}
+  .dy-mapp-seg-btn{flex:1;border:0;background:transparent;color:#8b9bb4;font-size:12.5px;font-weight:600;padding:8px 4px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:all .15s ease}
+  .dy-mapp-seg-btn.active{background:linear-gradient(180deg,rgba(229,193,88,0.24),rgba(229,193,88,0.12));color:#fae5a5;box-shadow:inset 0 0 0 1px rgba(229,193,88,0.42)}
   .dy-mapp-hidden-r69{display:none !important}
+
+  /* Native App Home Dashboard Card (1-screen overview, zero endless scrolling) */
+  .dy-mapp-home-r70{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+  .dy-mapp-hero-card{padding:16px 15px;border-radius:16px;background:radial-gradient(circle at 92% 8%,rgba(229,193,88,0.16),transparent 52%),linear-gradient(180deg,#121620 0%,#0b0d12 100%);border:1px solid rgba(229,193,88,0.24);box-shadow:0 10px 26px rgba(0,0,0,0.45)}
+  .dy-mapp-hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .dy-mapp-hero-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fae5a5;background:rgba(229,193,88,0.13);border:1px solid rgba(229,193,88,0.3)}
+  .dy-mapp-hero-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+  .dy-mapp-hero-next{font-size:11.5px;color:#94a3b8;font-variant-numeric:tabular-nums}
+  .dy-mapp-hero-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 0 12px;border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:12px}
+  .dy-mapp-kpi-lbl{font-size:11px;color:#8b9bb4;margin-bottom:3px}
+  .dy-mapp-kpi-val{font-size:21px;font-weight:800;letter-spacing:-0.3px;font-variant-numeric:tabular-nums;color:#f8fafc}
+  .dy-mapp-kpi-val.is-up{color:#fb7185}
+  .dy-mapp-kpi-val.is-gold{color:#e5c158}
+  .dy-mapp-kpi-sub{font-size:10.5px;color:#64748b;margin-top:2px}
+  .dy-mapp-hero-btns{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+  .dy-mapp-btn-gold{border:0;border-radius:11px;padding:11px 12px;font-size:13.5px;font-weight:800;color:#0b0d12;background:linear-gradient(135deg,#f5d98a 0%,#e5c158 100%);cursor:pointer;box-shadow:0 6px 16px rgba(229,193,88,0.28)}
+  .dy-mapp-btn-ghost{border:1px solid rgba(255,255,255,0.14);border-radius:11px;padding:11px 10px;font-size:13px;font-weight:700;color:#e2e8f0;background:rgba(255,255,255,0.04);cursor:pointer}
+  .dy-mapp-quickgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .dy-mapp-qtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border-radius:14px;background:linear-gradient(180deg,#121620 0%,#0c0f16 100%);border:1px solid rgba(255,255,255,0.07);color:#dbe4f2;font-size:11.5px;font-weight:600;cursor:pointer}
+  .dy-mapp-qtile:active{transform:scale(0.95);border-color:rgba(229,193,88,0.4)}
+  .dy-mapp-qico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;color:#e5c158;background:rgba(229,193,88,0.12);border:1px solid rgba(229,193,88,0.22)}
 
   /* Replace tedious native <select> dropdowns with one-tap horizontal App chips */
   .dy-mapp-select-replaced{display:none !important}
@@ -75,8 +98,8 @@ function initRegimeMarkersR68() {
   .dy-mapp-chip-r69{flex:0 0 auto;border:1px solid rgba(148,163,184,0.22);background:rgba(16,19,26,0.92);color:#cbd5e1;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
   .dy-mapp-chip-r69.active{background:rgba(229,193,88,0.18);border-color:#e5c158;color:#fae5a5}
 
-  /* Compact App card rhythm */
-  .container,.app-shell,main{padding-left:10px !important;padding-right:10px !important}
+  /* Compact App spacing */
+  .container,.app-shell,main,.wrap{padding-left:10px !important;padding-right:10px !important}
   .card{border-radius:14px !important;padding:13px !important;margin-bottom:10px !important}
   .dy-tv-bar-r65{padding:5px 7px !important;gap:5px !important}
   .dy-tv-hint{display:none !important}
@@ -139,7 +162,7 @@ function initRegimeMarkersR68() {
     return el;
   }
 
-  // --- PART 1: Underwater Drawdown Sub-Chart (r69) ---
+  // --- PART 1: Underwater Drawdown Sub-Chart ---
   function renderUnderwaterDrawdownR69(svg) {
     if (!svg || !svg.id) return;
     const reg = window.__dyChartSeriesR67 && window.__dyChartSeriesR67[svg.id];
@@ -490,7 +513,7 @@ function initRegimeMarkersR68() {
     });
   }
 
-  // --- PART 2: Mobile Native App Shell (Segmented Sub-Pages + One-Tap Pill Chips) ---
+  // --- PART 2: True Native Mobile App Shell (r70) ---
   function initMobileAppShellR69() {
     const TAB_TITLES = {
       overview: '总览',
@@ -517,17 +540,95 @@ function initRegimeMarkersR68() {
       if (titlePill) titlePill.textContent = TAB_TITLES[id] || '总览';
     }
 
+    function selectOverviewSeg(val) {
+      const ov = document.getElementById('tab-overview');
+      if (!ov) return;
+      const btn = ov.querySelector(`.dy-mapp-seg-r69[data-seg="overview"] [data-seg-val="${val}"]`);
+      if (btn) btn.click();
+    }
+
+    function mountMobileAppHomeCard(ov) {
+      let home = document.getElementById('dyMobileAppHomeR70');
+      if (!home) {
+        home = document.createElement('section');
+        home.id = 'dyMobileAppHomeR70';
+        home.className = 'dy-mapp-home-r70';
+        home.innerHTML = `
+          <div class="dy-mapp-hero-card">
+            <div class="dy-mapp-hero-top">
+              <span class="dy-mapp-hero-tag"><span class="dy-mapp-hero-dot"></span><span data-mh-status>云端托管运行中</span></span>
+              <span class="dy-mapp-hero-next" data-mh-next>每周五收盘自动调仓</span>
+            </div>
+            <div class="dy-mapp-hero-kpis">
+              <div>
+                <div class="dy-mapp-kpi-lbl">近 6 年历史模拟收益</div>
+                <div class="dy-mapp-kpi-val is-up" data-mh-ret>—</div>
+                <div class="dy-mapp-kpi-sub">AI 广度自适应 · 历史回测</div>
+              </div>
+              <div>
+                <div class="dy-mapp-kpi-lbl">历史最大回撤底线</div>
+                <div class="dy-mapp-kpi-val is-gold" data-mh-dd>—</div>
+                <div class="dy-mapp-kpi-sub">弱市黄金/国债自动护航</div>
+              </div>
+            </div>
+            <div class="dy-mapp-hero-btns">
+              <button type="button" class="dy-mapp-btn-gold" data-mh-go="calc">进入我的自动账本 →</button>
+              <button type="button" class="dy-mapp-btn-ghost" data-mh-seg="live">查看公开实盘</button>
+            </div>
+          </div>
+          <div class="dy-mapp-quickgrid">
+            <button type="button" class="dy-mapp-qtile" data-mh-seg="live"><span class="dy-mapp-qico"><i class="fa-solid fa-chart-line"></i></span><span>公开实盘</span></button>
+            <button type="button" class="dy-mapp-qtile" data-mh-seg="radar"><span class="dy-mapp-qico"><i class="fa-solid fa-radar fa-compass"></i></span><span>AI 雷达</span></button>
+            <button type="button" class="dy-mapp-qtile" data-mh-seg="sim"><span class="dy-mapp-qico"><i class="fa-solid fa-calculator"></i></span><span>收益测算</span></button>
+            <button type="button" class="dy-mapp-qtile" data-mh-go="tdx"><span class="dy-mapp-qico"><i class="fa-solid fa-shield-halved"></i></span><span>牛熊成绩</span></button>
+          </div>`;
+        home.addEventListener('click', (e) => {
+          const go = e.target.closest('[data-mh-go]');
+          if (go && typeof window.switchTab === 'function') {
+            window.switchTab(go.getAttribute('data-mh-go'));
+            return;
+          }
+          const seg = e.target.closest('[data-mh-seg]');
+          if (seg) selectOverviewSeg(seg.getAttribute('data-mh-seg'));
+        });
+        const segBar = ov.querySelector(':scope > .dy-mapp-seg-r69');
+        if (segBar && segBar.nextSibling) ov.insertBefore(home, segBar.nextSibling);
+        else ov.prepend(home);
+      }
+
+      const tiles = ov.querySelectorAll('#overviewAutoMatrix .telemetry-tile');
+      if (tiles.length >= 4) {
+        const stTxt = tiles[0]?.querySelector('.telemetry-v')?.textContent?.trim();
+        const nxTxt = tiles[1]?.querySelector('.telemetry-v')?.textContent?.trim();
+        const retTxt = tiles[2]?.querySelector('.telemetry-v')?.textContent?.trim();
+        const ddTxt = tiles[3]?.querySelector('.telemetry-v')?.textContent?.trim();
+        const elSt = home.querySelector('[data-mh-status]');
+        const elNx = home.querySelector('[data-mh-next]');
+        const elRet = home.querySelector('[data-mh-ret]');
+        const elDd = home.querySelector('[data-mh-dd]');
+        if (elSt && stTxt) elSt.textContent = stTxt;
+        if (elNx && nxTxt) elNx.textContent = `下次调仓 ${nxTxt}`;
+        if (elRet && retTxt) elRet.textContent = retTxt;
+        if (elDd && ddTxt) elDd.textContent = ddTxt;
+      }
+    }
+
     function classifyOverviewChild(el) {
       if (!el || el.classList?.contains('dy-mapp-seg-r69')) return 'keep';
       const id = el.id || '';
+      const cls = el.className || '';
+      if (id === 'dyMobileAppHomeR70' || id === 'aiAutopilotOverviewBar' || id === 'overviewBriefingStrip') return 'core';
       if (id === 'publicLedgerCard') return 'live';
+      if (id === 'overviewRegimeBar' || id === 'overviewAutoMatrix' || cls.includes('overview-regime-bar')) return 'radar';
       if (/sim|calculator|duet|cta|bottom/i.test(id) || el.querySelector?.('#overviewSimCard, #overviewSimDuet, #overviewBottomCtaBar')) return 'sim';
-      return 'core';
+      if (cls.includes('overview-hero-bento') || cls.includes('overview-trust-rail') || id === 'overviewCalBanner') return 'desktopOnly';
+      return 'radar';
     }
 
     function classifyTdxChild(el) {
       if (!el || el.classList?.contains('dy-mapp-seg-r69')) return 'keep';
       const id = el.id || '';
+      if (id === 'tdxSectionNav') return 'desktopOnly';
       if (el.querySelector?.('#refChartSvg, #refSvgChart') || id.includes('refChart')) return 'chart';
       if (/flow|pipeline|method|faq|proof|discipline|rule/i.test(id) || el.querySelector?.('.dy-pipe-card, .methodology-drawer, .investor-faq-item')) return 'rules';
       return 'perf';
@@ -567,6 +668,10 @@ function initRegimeMarkersR68() {
           }
           const group = classifier(child);
           if (group === 'keep') continue;
+          if (group === 'desktopOnly') {
+            child.classList.add('dy-mapp-hidden-r69');
+            continue;
+          }
           child.classList.toggle('dy-mapp-hidden-r69', group !== activeVal);
         }
       }
@@ -614,19 +719,23 @@ function initRegimeMarkersR68() {
       });
     }
 
+    let calcAutoSwitched = false;
     function syncMobileAppShell() {
       syncHeaderTitle();
       const ov = document.getElementById('tab-overview');
       if (ov) {
         mountSegmentedControl(ov, 'overview', [
-          { id: 'core', label: '核心概览' },
+          { id: 'core', label: '首页' },
           { id: 'live', label: '公开实盘' },
+          { id: 'radar', label: 'AI 雷达' },
           { id: 'sim', label: '收益测算' }
         ], classifyOverviewChild, (val) => {
           if (val === 'live' && typeof window.renderPublicLiveOverview === 'function') {
             setTimeout(() => { try { window.renderPublicLiveOverview(); } catch (_) {} }, 60);
           }
         });
+        mountMobileAppHomeCard(ov);
+        if (typeof ov._applyMappSegR69 === 'function') ov._applyMappSegR69();
       }
       const tdx = document.getElementById('vipTdxContent');
       if (tdx) {
@@ -639,6 +748,13 @@ function initRegimeMarkersR68() {
             setTimeout(() => { try { window.renderBacktestRefChart(); decorateRefSvg(); } catch (_) {} }, 60);
           }
         });
+      }
+      if (window.innerWidth <= 768 && !calcAutoSwitched && typeof window.setCalcSubView === 'function') {
+        const allBtn = document.querySelector('#calcSubViewBar [data-calc-view="all"].active');
+        if (allBtn) {
+          calcAutoSwitched = true;
+          try { window.setCalcSubView('ledger'); } catch (_) {}
+        }
       }
       enhanceSelectsToMobileChips();
     }
