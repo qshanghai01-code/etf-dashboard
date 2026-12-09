@@ -11250,3 +11250,63 @@ body {
     min-width: 0 !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.22 (PHASE 105): PILLAR 1 DUAL-END ADMIN PANEL & OVERVIEW LAYOUT COHESION
+   Desktop (>768px): Sticky headers & hover highlight on #tab-admin tables,
+   harmonized spacing below .ai-autopilot-strip.
+   Mobile (<=768px): Sticky first column & scroll cues on #tab-admin tables,
+   16px anti-zoom inputs & 40px touch controls.
+   ========================================================================== */
+
+#tab-admin table th,
+#tab-admin table td {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 769px) {
+  .ai-autopilot-strip {
+    margin-bottom: 14px;
+  }
+  #tab-admin table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  #tab-admin table tbody tr {
+    transition: background 0.14s ease;
+  }
+  #tab-admin table tbody tr:hover td {
+    background: rgba(148, 163, 184, 0.08);
+  }
+}
+
+@media (max-width: 768px) {
+  #tab-admin input,
+  #tab-admin select,
+  #tab-admin textarea {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  #tab-admin .table-wrap,
+  #tab-admin .desktop-table-wrap {
+    position: relative;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background:
+      linear-gradient(to right, rgba(11, 17, 32, 0.96) 24%, rgba(11, 17, 32, 0)) left center / 24px 100% no-repeat local,
+      linear-gradient(to left, rgba(11, 17, 32, 0.96) 24%, rgba(11, 17, 32, 0)) right center / 24px 100% no-repeat local,
+      radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0)) right center / 14px 100% no-repeat scroll;
+  }
+  #tab-admin table th:first-child,
+  #tab-admin table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: rgba(13, 19, 34, 0.96);
+    box-shadow: 6px 0 10px -6px rgba(0, 0, 0, 0.65);
+  }
+}
