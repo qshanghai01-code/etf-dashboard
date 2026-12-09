@@ -6098,3 +6098,24 @@ if (typeof window !== 'undefined') {
     attachAutopilotQuickActions();
   }
 })();
+
+// =========================================================================
+// PHASE109_AUTOPILOT_POSTLOGIN_SYNC_V1: Re-sync AI Autopilot Verdict Bar on Post-Login refreshEntireApp
+// =========================================================================
+(function initPhase109PostLoginSync() {
+  if (typeof window === 'undefined') return;
+  if (typeof refreshEntireApp === 'function' && !window.__dyPhase109RefreshWrapped) {
+    window.__dyPhase109RefreshWrapped = true;
+    const _prevP109Refresh = refreshEntireApp;
+    refreshEntireApp = function phase109RefreshEntireApp() {
+      const r = _prevP109Refresh.apply(this, arguments);
+      if (typeof renderAiAutopilotVerdictBar === 'function') {
+        setTimeout(() => {
+          try { renderAiAutopilotVerdictBar(); } catch {}
+        }, 60);
+      }
+      return r;
+    };
+    window.refreshEntireApp = refreshEntireApp;
+  }
+})();

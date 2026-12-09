@@ -11451,3 +11451,25 @@ body {
   background: rgba(51, 65, 85, 0.88);
   color: #ffffff;
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.26 (PHASE 109): PILLAR 4 WAVE 2 SWIPE-BACK CONTAINMENT & NARROW WRAP GUARD
+   1. Prevent horizontal table/ribbon scrolling from triggering mobile browser swipe-back.
+   2. Ensure .ai-ap-meta wraps cleanly on 320px-360px narrow phones without overflow.
+   ========================================================================== */
+
+.table-wrap,
+.desktop-table-wrap,
+.ledger-table-wrap,
+.intel-heat-strip,
+.intel-sentiment-pills,
+.tdx-section-nav {
+  overscroll-behavior-x: contain;
+}
+
+@media (max-width: 768px) {
+  .ai-ap-meta {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
