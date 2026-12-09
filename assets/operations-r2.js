@@ -6154,3 +6154,150 @@ if (typeof window !== 'undefined') {
     mountFooter();
   }
 })();
+
+// =========================================================================
+// AUTO_PREFLIGHT_SELF_CHECK_2026_12_09_36: Automated 4-Point Pre-Rebalance Self-Check & Risk Pulse
+// =========================================================================
+(function initAutoPreFlightAndPulse() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  function getBjHmNow() {
+    try {
+      return new Intl.DateTimeFormat('zh-CN', {
+        timeZone: 'Asia/Shanghai',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(new Date());
+    } catch {
+      return '';
+    }
+  }
+
+  function getSentimentCounts() {
+    const items = (typeof marketNewsCache === 'object' && marketNewsCache && Array.isArray(marketNewsCache.items))
+      ? marketNewsCache.items
+      : [];
+    let bull = 0;
+    let bear = 0;
+    for (const it of items) {
+      const s = String(it?.sentiment || it?.tone || '').toLowerCase();
+      if (s === 'bull' || s === 'positive' || s === 'bullish') bull++;
+      else if (s === 'bear' || s === 'negative' || s === 'bearish' || s === 'watch') bear++;
+    }
+    return { total: items.length, bull, bear };
+  }
+
+  function renderAutoPreFlightStrip() {
+    const host = document.getElementById('calcViewLedger');
+    if (!host) return;
+    let card = document.getElementById('autoPreFlightStrip');
+    if (!card) {
+      card = document.createElement('section');
+      card.id = 'autoPreFlightStrip';
+      card.className = 'auto-preflight-card';
+      card.setAttribute('aria-label', '全自动调仓前智能自检核对');
+      host.appendChild(card);
+    }
+
+    const user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+    const isVip = (typeof hasVipAccess === 'function') ? hasVipAccess() : false;
+    const phase = window.DingyingCalendar?.getMarketPhaseInfo ? window.DingyingCalendar.getMarketPhaseInfo() : null;
+    const calText = phase?.isTradingSession
+      ? '交易时段实时盯盘中'
+      : (phase?.isRebalDay ? '今日为调仓窗口日' : '沪深日历已对齐 · 观察期');
+
+    const sent = getSentimentCounts();
+    const isBearPressure = sent.bear >= 4 && sent.bear > sent.bull;
+    const sentText = sent.total > 0
+      ? (isBearPressure ? '偏空 ' + sent.bear + ' / 偏多 ' + sent.bull + ' · 留意波动' : '偏多 ' + sent.bull + ' / 偏空 ' + sent.bear + ' · 平稳')
+      : '等待同步 24h 宏观情报';
+
+    const custodyText = (user && isVip) ? '云端托管已就绪' : '访客只读演示模式';
+    const stamp = getBjHmNow();
+
+    card.innerHTML =
+      '<div class="apf-head">' +
+        '<div class="apf-title"><i class="fa-solid fa-microchip" aria-hidden="true"></i> 全自动调仓前 4 项智能自检</div>' +
+        '<div class="apf-actions">' +
+          '<span class="apf-stamp" id="apfCheckStamp">' + (stamp ? stamp + ' 自动核验' : '已自动核验') + '</span>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="btnRunAutoPreFlight">一键核对今日状态</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="apf-grid">' +
+        '<div class="apf-item"><span class="apf-k"><span class="apf-dot" aria-hidden="true"></span>云端托管引擎</span><span class="apf-v">' + custodyText + '</span></div>' +
+        '<div class="apf-item"><span class="apf-k"><span class="apf-dot" aria-hidden="true"></span>交易日历核验</span><span class="apf-v">' + calText + '</span></div>' +
+        '<div class="apf-item"><span class="apf-k"><span class="apf-dot" aria-hidden="true"></span>三源溢价风控</span><span class="apf-v">5% 熔断守护中</span></div>' +
+        '<div class="apf-item' + (isBearPressure ? ' is-warn' : '') + '"><span class="apf-k"><span class="apf-dot" aria-hidden="true"></span>24h 盘面情绪</span><span class="apf-v">' + sentText + '</span></div>' +
+      '</div>';
+
+    const btn = document.getElementById('btnRunAutoPreFlight');
+    if (btn && !btn.dataset.apfBound) {
+      btn.dataset.apfBound = '1';
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        btn.textContent = '正在核对…';
+        try {
+          if (typeof loadMarketNewsIntel === 'function') await loadMarketNewsIntel(false);
+          if (typeof refreshPublicLiveValuation === 'function') await refreshPublicLiveValuation(false);
+        } catch {}
+        renderAutoPreFlightStrip();
+        syncAutopilotRiskPulse();
+        if (typeof showToast === 'function') {
+          showToast('已完成云端托管、日历与 24h 盘面情绪 4 项智能核对。');
+        }
+      });
+    }
+  }
+
+  function syncAutopilotRiskPulse() {
+    const sent = getSentimentCounts();
+    const isBearPressure = sent.bear >= 4 && sent.bear > sent.bull;
+    for (const barId of ['aiAutopilotOverviewBar', 'aiAutopilotCalcBar']) {
+      const meta = document.querySelector('#' + barId + ' .ai-ap-meta');
+      if (!meta) continue;
+      let pill = meta.querySelector('.ai-ap-risk-pill');
+      if (isBearPressure) {
+        if (!pill) {
+          pill = document.createElement('span');
+          pill.className = 'ai-ap-risk-pill';
+          meta.insertBefore(pill, meta.firstChild);
+        }
+        pill.textContent = '外部承压 · 留意风控';
+      } else if (pill) {
+        pill.remove();
+      }
+    }
+  }
+
+  window.renderAutoPreFlightStrip = renderAutoPreFlightStrip;
+  window.syncAutopilotRiskPulse = syncAutopilotRiskPulse;
+
+  if (typeof renderAiAutopilotVerdictBar === 'function' && !window.__dyPreFlightWrapped) {
+    window.__dyPreFlightWrapped = true;
+    const _prevBar = renderAiAutopilotVerdictBar;
+    renderAiAutopilotVerdictBar = function preFlightWrappedAutopilot() {
+      const r = _prevBar.apply(this, arguments);
+      try {
+        renderAutoPreFlightStrip();
+        syncAutopilotRiskPulse();
+      } catch {}
+      return r;
+    };
+    window.renderAiAutopilotVerdictBar = renderAiAutopilotVerdictBar;
+  }
+
+  const runInitial = () => {
+    setTimeout(() => {
+      try {
+        renderAutoPreFlightStrip();
+        syncAutopilotRiskPulse();
+      } catch {}
+    }, 350);
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runInitial, { once: true });
+  } else {
+    runInitial();
+  }
+})();

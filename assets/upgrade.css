@@ -12655,3 +12655,129 @@ textarea:focus {
     padding-bottom: calc(82px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.36: AUTO PRE-FLIGHT SELF-CHECK STRIP & RISK PULSE (DUAL-END)
+   Enterprise carbon-obsidian styling for #autoPreFlightStrip and zero-height
+   risk pulse indicator inside .ai-autopilot-strip (Desktop & Mobile).
+   ========================================================================== */
+
+.auto-preflight-card {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #10131a 0%, #0b0d12 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.apf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.apf-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f3f5f8;
+  letter-spacing: -0.01em;
+}
+
+.apf-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.apf-stamp {
+  font-size: 11.5px;
+  color: #7f889a;
+  font-variant-numeric: tabular-nums;
+}
+
+.apf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.apf-item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.apf-item.is-warn {
+  border-color: rgba(234, 197, 118, 0.34);
+  background: rgba(234, 197, 118, 0.045);
+}
+
+.apf-k {
+  font-size: 11px;
+  color: #8b94a5;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.apf-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  flex-shrink: 0;
+}
+
+.apf-item.is-warn .apf-dot {
+  background: #eab308;
+}
+
+.apf-v {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f3f5f8;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-ap-risk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(234, 197, 118, 0.10);
+  border: 1px solid rgba(234, 197, 118, 0.32);
+  color: #f6e1ad;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .auto-preflight-card {
+    margin-top: 10px;
+    padding: 12px;
+  }
+  .apf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .apf-item {
+    padding: 8px 10px;
+  }
+}
