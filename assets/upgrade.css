@@ -11981,3 +11981,52 @@ body {
     margin-bottom: 8px !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.30: CLEAN FIRST-SCREEN FOLD SEPARATION (ZERO BOTTOM PEEK, ADMIN & VIP PARITY)
+   Push Screen-2 cards cleanly below the fold so Screen 1 ends crisply on
+   the final complete block across all 5 core tabs for Admin, VIP, and Guest.
+   ========================================================================== */
+
+@media (min-width: 769px) {
+  /* 1. 总览: Clean fold below 盘面情报滚动条 (no sliced-off public ledger top edge) */
+  #overviewBriefingStrip.overview-briefing-strip {
+    margin-bottom: clamp(48px, 7.5vh, 80px) !important;
+  }
+
+  /* 2. 自动量化舱: Clean fold below 盈亏主卡 (no sliced-off lower donut/signal row) */
+  #myPersonalLedger .wealth-pulse-card {
+    margin-bottom: clamp(52px, 8.5vh, 88px) !important;
+  }
+
+  /* 3. 盘面情报: Clean fold below 10 只核心 ETF 今日热度 (no sliced-off timeline header) */
+  #tab-news .intel-radar-card {
+    margin-bottom: clamp(48px, 7.5vh, 80px) !important;
+  }
+
+  /* 4. 策略说明: Clean fold below 6-Year NAV Curve Chart */
+  #vipTdxContent > .tdx-card .chart-wrap {
+    margin-bottom: clamp(36px, 5.5vh, 64px) !important;
+  }
+  #vipTdxContent > .tdx-card {
+    margin-bottom: clamp(44px, 7vh, 72px) !important;
+  }
+
+  /* 5. 账号与会员: Clean fold spacing on bottom card */
+  #accountPanelBody {
+    padding-bottom: clamp(28px, 5vh, 52px) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Mobile clean fold separation above fixed bottom navigation bar */
+  #overviewBriefingStrip.overview-briefing-strip {
+    margin-bottom: 26px !important;
+  }
+  #myPersonalLedger .wealth-pulse-card {
+    margin-bottom: 26px !important;
+  }
+  #tab-news .intel-radar-card {
+    margin-bottom: 26px !important;
+  }
+}
