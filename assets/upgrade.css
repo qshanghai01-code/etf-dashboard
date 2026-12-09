@@ -12781,3 +12781,168 @@ textarea:focus {
     padding: 8px 10px;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.37: MARKET INTEL INSTITUTIONAL RESEARCH DESK REDESIGN (DUAL-END)
+   1. Hide redundant duplicate sentiment bar inside .intel-radar-card.
+   2. Slim Card-1 barometer to razor-sharp 3px institutional hairline track.
+   3. Unify 3-column briefing cells to neutral carbon with silver headers.
+   4. Redesign 10-ETF heatmap into Bloomberg matte carbon cells with 2px top
+      semantic accent hairlines (eliminating loud pink/green boxes & washes).
+   5. Convert timeline filter pills to 7px architectural segmented controls.
+   ========================================================================== */
+
+/* 1. Eliminate duplicate sentiment bar in Card 2 (.intel-radar-card) */
+#tab-news .intel-radar-card > [class*="barometer"],
+#tab-news .intel-radar-card > [class*="mood"],
+#tab-news .intel-radar-card > .intel-sentiment-bar {
+  display: none !important;
+}
+
+/* 2. Slim Card-1 Barometer to 3px Architectural Hairline */
+#tab-news .intel-exec-card [class*="barometer"] {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px solid rgba(255, 255, 255, 0.065) !important;
+  border-radius: 8px !important;
+}
+
+#tab-news .intel-exec-card [class*="barometer"] [class*="track"],
+#tab-news .intel-exec-card [class*="barometer"] [class*="bar"] {
+  height: 4px !important;
+  border-radius: 999px !important;
+}
+
+/* 3. Unified Matte Carbon 3-Column Research Briefing */
+#tab-news .intel-brief-col,
+#tab-news .intel-brief-col.is-holding,
+#tab-news .intel-brief-col.is-holding.is-bull,
+#tab-news .intel-brief-col.is-holding.is-watch,
+#tab-news .intel-brief-col.is-holding.is-neutral {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px solid rgba(255, 255, 255, 0.075) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+#tab-news .intel-brief-col .ibc-k,
+#tab-news .intel-brief-col .ibc-k i {
+  color: #9ba4b5 !important;
+  font-weight: 600 !important;
+}
+
+#tab-news .intel-brief-col .ibc-v {
+  color: #eef1f6 !important;
+}
+
+#tab-news .ibc-tone-pill {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 6px !important;
+  color: #cbd5e1 !important;
+}
+
+/* 4. Bloomberg-Grade 10-ETF Heatmap Matrix (Neutral Carbon + 2px Semantic Top Hairline) */
+#tab-news .intel-heat-zone,
+#tab-news .intel-heat-zone.is-attack-zone,
+#tab-news .intel-heat-zone.is-defense-zone {
+  background: rgba(255, 255, 255, 0.016) !important;
+  border: 1px solid rgba(255, 255, 255, 0.068) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+#tab-news .intel-heat-zone .ihz-label {
+  color: #8b94a5 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+}
+
+#tab-news .intel-heat-zone .ihz-label i {
+  color: #9ba4b5 !important;
+}
+
+#tab-news .intel-heat-chip,
+#tab-news .intel-heat-chip.is-bull,
+#tab-news .intel-heat-chip.is-bear,
+#tab-news .intel-heat-chip.is-neutral,
+#tab-news .intel-heat-chip.is-quiet {
+  background: #0d1016 !important;
+  border: 1px solid rgba(255, 255, 255, 0.075) !important;
+  border-top-width: 2px !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+#tab-news .intel-heat-chip.is-bull {
+  border-top-color: #f87171 !important;
+}
+
+#tab-news .intel-heat-chip.is-bull span {
+  color: #fca5a5 !important;
+}
+
+#tab-news .intel-heat-chip.is-bear {
+  border-top-color: #34d399 !important;
+}
+
+#tab-news .intel-heat-chip.is-bear span {
+  color: #6ee7b7 !important;
+}
+
+#tab-news .intel-heat-chip.is-neutral {
+  border-top-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+#tab-news .intel-heat-chip.is-neutral span {
+  color: #cbd5e1 !important;
+}
+
+#tab-news .intel-heat-chip.is-quiet {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  opacity: 0.72;
+}
+
+#tab-news .intel-heat-chip.is-quiet span {
+  color: #6b7487 !important;
+}
+
+#tab-news .intel-heat-chip strong {
+  color: #f3f5f8 !important;
+  font-weight: 600 !important;
+}
+
+#tab-news .intel-heat-chip:hover {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  opacity: 1 !important;
+}
+
+#tab-news .intel-heat-chip.is-selected {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  opacity: 1 !important;
+}
+
+/* 5. Sharp 7px Architectural Timeline Filter Controls */
+#tab-news .intel-sent-pill {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 7px !important;
+  color: #9ba4b5 !important;
+  font-weight: 500 !important;
+}
+
+#tab-news .intel-sent-pill:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #f3f5f8 !important;
+}
+
+#tab-news .intel-sent-pill.is-active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.30) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
