@@ -12605,3 +12605,53 @@ textarea:focus {
     gap: 6px;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.35: FULL-SITE BUG HUNT FIXES (HERO CTA CONTRAST, TAB DOUBLE-LINE, MOBILE FOOTER SAFE CLEARANCE)
+   1. Beat legacy .overview-next button.btn-primary (0,2,1) blue override so Hero CTA
+      never renders dark text on blue background.
+   2. Remove legacy .tab-btn.active::after glowing blue underline that caused double-line
+      ghosting above the crisp white enterprise border-bottom indicator.
+   3. Guarantee safe bottom clearance on Mobile .ent-footer above fixed .mobile-nav.
+   4. Lock child text/icon contrast and disabled state inside Platinum .btn-primary.
+   ========================================================================== */
+
+#tab-overview .overview-next button.btn-primary,
+#tab-overview .overview-next .btn-primary {
+  background: linear-gradient(180deg, #ffffff 0%, #e5e9f0 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  color: #090b10 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45) !important;
+}
+
+#tab-overview .overview-next button.btn-primary:hover,
+#tab-overview .overview-next .btn-primary:hover {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #05070a !important;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.18) !important;
+}
+
+.btn-primary span,
+.btn-primary strong,
+.btn-primary i {
+  color: #090b10 !important;
+}
+
+.btn-primary:disabled {
+  opacity: 0.48 !important;
+  transform: none !important;
+  cursor: not-allowed !important;
+}
+
+@media (min-width: 769px) {
+  .tabs .tab-btn.active::after {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #dyEnterpriseFooter.ent-footer {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+  }
+}
