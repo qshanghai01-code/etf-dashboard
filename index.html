@@ -2216,20 +2216,58 @@ function openPersonalLedger() {
   }, 120);
 }
 
-function switchTab(id) {
-  if (id === "admin" && !isAdminUser()) id = "overview";
-  const sameTab = currentTab === id;
+const VALID_TABS = ["overview", "calc", "news", "tdx", "account", "admin"];
+
+function resolveSavedTab() {
+  try {
+    const hashTab = String(window.location.hash || "").replace(/^#\/?/, "").trim().toLowerCase();
+    if (VALID_TABS.includes(hashTab)) return hashTab;
+  } catch (e) {}
+  try {
+    const sessTab = sessionStorage.getItem("dingying_last_tab");
+    if (VALID_TABS.includes(sessTab)) return sessTab;
+  } catch (e) {}
+  const storedTab = safeStorageGet("dingying_last_tab");
+  if (VALID_TABS.includes(storedTab)) return storedTab;
+  return "overview";
+}
+
+function persistActiveTab(id) {
+  safeStorageSet("dingying_last_tab", id);
+  try { sessionStorage.setItem("dingying_last_tab", id); } catch (e) {}
+  try {
+    const nextHash = "#" + id;
+    if (window.location.hash !== nextHash && window.history && typeof window.history.replaceState === "function") {
+      window.history.replaceState(null, "", nextHash);
+    }
+  } catch (e) {}
+}
+
+function applyTabDomState(id) {
   currentTab = id;
-  safeStorageSet("dingying_last_tab", id); // 记住当前标签页，刷新页面后恢复到这里，不强制跳回总览
   document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
   const panel = document.getElementById("tab-" + id);
   if (panel) panel.classList.add("active");
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === id));
   document.querySelectorAll(".mnav-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === id));
-  document.querySelectorAll('[data-tab]').forEach(button => { if (button.getAttribute('data-tab') === id) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
-  setMobileNavHidden(false);
-  if (sameTab) window.scrollTo({ top: 0, behavior: "smooth" });
-  else window.scrollTo(0, 0);
+  document.querySelectorAll('[data-tab]').forEach(button => {
+    if (button.getAttribute('data-tab') === id) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+}
+
+function switchTab(id, opts) {
+  if (!VALID_TABS.includes(id)) id = "overview";
+  if (id === "admin" && !isAdminUser()) id = "overview";
+  const sameTab = currentTab === id;
+  const silentScroll = Boolean(opts && opts.preserveScroll);
+  applyTabDomState(id);
+  persistActiveTab(id); // 记住当前标签页（URL Hash + sessionStorage + localStorage），刷新后停留在当前页
+  if (typeof setMobileNavHidden === "function") setMobileNavHidden(false);
+  if (!silentScroll) {
+    if (sameTab) window.scrollTo({ top: 0, behavior: "smooth" });
+    else window.scrollTo(0, 0);
+  }
   requestAnimationFrame(() => {
     if (id === "overview") renderPublicLiveOverview();
     if (id === "tdx") { renderBacktestRefChart(); syncLatestBacktestFromServer(false); }
@@ -2238,6 +2276,22 @@ function switchTab(id) {
     if (id === "news" && typeof loadMarketNewsIntel === "function") loadMarketNewsIntel(false);
   });
 }
+
+// 首屏同步恢复当前标签页外壳，避免刷新时先闪回「总览」再跳转
+(function applyInitialTabShell() {
+  const initialTab = resolveSavedTab();
+  if (initialTab !== "overview") {
+    if (initialTab === "admin" && !getSessionToken()) return;
+    applyTabDomState(initialTab);
+  }
+})();
+
+window.addEventListener("hashchange", () => {
+  const hashTab = String(window.location.hash || "").replace(/^#\/?/, "").trim().toLowerCase();
+  if (VALID_TABS.includes(hashTab) && hashTab !== currentTab) {
+    switchTab(hashTab);
+  }
+});
 
 function refreshEntireApp() {
   renderCalendarBanners();
@@ -2248,6 +2302,7 @@ function refreshEntireApp() {
   loadPublicBacktestSummaryTeaser();
   if (currentTab === "account") renderAccountPanel();
   if (currentTab === "admin") renderAdminPanel();
+  if (currentTab === "news" && typeof loadMarketNewsIntel === "function") loadMarketNewsIntel(false);
   if (hasVipAccess()) fetchLiveMarketData(true);
 }
 
@@ -2277,9 +2332,11 @@ async function initializeAuthAndApp() {
     }
   }
   refreshEntireApp();
-  // 刷新/重新打开页面后，恢复到上次停留的标签页，而不是总是回到总览
-  const savedTab = safeStorageGet("dingying_last_tab");
-  if (["calc", "tdx", "account", "admin"].includes(savedTab)) switchTab(savedTab);
+  // 刷新/重新打开页面后，完整恢复到当前停留的 6 个标签页之一，不强制跳回总览
+  const savedTab = resolveSavedTab();
+  if (savedTab !== "overview" || currentTab !== "overview") {
+    switchTab(savedTab, { preserveScroll: true });
+  }
 }
 
 </script>
