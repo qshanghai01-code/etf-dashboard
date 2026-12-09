@@ -194,11 +194,21 @@ function initWorkspaceR2() {
     if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
   });
 }
-// === RELEASE 2026-12-09.43: CITIC FUTURES NET SHORT PRIMARY + 4-INDEX SENTIMENT GAUGE (DUAL-END) ===
+// === RELEASE 2026-12-09.44: NATIONAL TEAM BROAD-ETF FLOW PROXY + 4-LAYER INTELLIGENCE & INTERPRETATION ENGINE (DUAL-END) ===
 (function initInstitutionalMacroRadar() {
   let radarData = null;
   let radarFetching = false;
   let activeSubTab = 'cffex';
+  let guideOpen = false;
+
+  const NT_ETF_LABELS = {
+    '510300': '华泰沪深300',
+    '510310': '易方达300',
+    '510330': '华夏沪深300',
+    '510050': '华夏上证50',
+    '510500': '南方中证500',
+    '512100': '南方中证1000'
+  };
 
   function getApiBase() {
     try {
@@ -215,12 +225,21 @@ function initWorkspaceR2() {
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function filterChartPts(history, mode) {
+    return (history || []).filter(r => {
+      if (mode === 'cffex') return (r.cn != null || r.ns != null) && r.sh != null;
+      if (mode === 'ntflow') return r.na != null && r.sh != null;
+      if (mode === 'sent') return Array.isArray(r.st) && r.st.length === 4;
+      return r.erp != null;
+    });
+  }
+
   function buildDualChartSvg(history, mode) {
-    const pts = (history || []).filter(r => mode === 'cffex' ? ((r.cn != null || r.ns != null) && r.sh != null) : (mode === 'sent' ? (Array.isArray(r.st) && r.st.length === 4) : (r.erp != null)));
+    const pts = filterChartPts(history, mode);
     if (pts.length < 2) {
       return '<div style="padding:26px 0;text-align:center;color:#7d8898;font-size:12px;">暂无足够历史数据</div>';
     }
-    const W = 880, H = 205, PL = 46, PR = 46, PT = 16, PB = 26;
+    const W = 880, H = 216, PL = 50, PR = 48, PT = 18, PB = 26;
     const cw = W - PL - PR, ch = H - PT - PB;
     const xAt = i => PL + (i / (pts.length - 1)) * cw;
 
@@ -231,7 +250,7 @@ function initWorkspaceR2() {
       const shVals = pts.map(p => Number(p.sh));
       const allShort = hasCitic ? [...cnVals, ...nsVals] : cnVals;
       const nsMin = Math.floor(Math.min(...allShort) * 10 - 3) / 10;
-      const nsMax = Math.ceil(Math.max(...allShort) * 10 + 3) / 10;
+      const nsMax = Math.ceil(Math.max(...allShort, 9.2) * 10 + 3) / 10;
       const shMin = Math.floor(Math.min(...shVals) / 50) * 50 - 30;
       const shMax = Math.ceil(Math.max(...shVals) / 50) * 50 + 30;
       const yNs = v => PT + ch - ((v - nsMin) / Math.max(0.1, nsMax - nsMin)) * ch;
@@ -241,6 +260,19 @@ function initWorkspaceR2() {
       const areaPath = `${cnPath} L${xAt(pts.length - 1).toFixed(1)},${(PT + ch).toFixed(1)} L${xAt(0).toFixed(1)},${(PT + ch).toFixed(1)} Z`;
       const top20Path = hasCitic ? pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yNs(nsVals[i]).toFixed(1)}`).join(' ') : '';
       const shPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${ySh(shVals[i]).toFixed(1)}`).join(' ');
+
+      const yBand85 = yNs(8.5);
+      const highBand = yBand85 > PT ? `<rect x="${PL}" y="${PT}" width="${cw}" height="${Math.max(0, yBand85 - PT).toFixed(1)}" fill="rgba(248,113,113,0.06)"/>
+        <line x1="${PL}" y1="${yBand85.toFixed(1)}" x2="${W - PR}" y2="${yBand85.toFixed(1)}" stroke="rgba(248,113,113,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="${PL + 6}" y="${(yBand85 - 4).toFixed(1)}" fill="rgba(248,113,113,0.85)" font-size="9.5">高位对冲警示带 (&gt;8.5万)</text>` : '';
+
+      let maxIdx = 0;
+      cnVals.forEach((v, i) => { if (v > cnVals[maxIdx]) maxIdx = i; });
+      const pkX = xAt(maxIdx), pkY = yNs(cnVals[maxIdx]);
+      const pkAnchor = pkX > W - 150 ? 'end' : 'middle';
+      const pkDx = pkAnchor === 'end' ? -6 : 0;
+      const peakBadge = `<circle cx="${pkX.toFixed(1)}" cy="${pkY.toFixed(1)}" r="3.5" fill="#f87171" stroke="#0b0d12" stroke-width="1.3"/>
+        <text x="${(pkX + pkDx).toFixed(1)}" y="${Math.max(PT + 10, pkY - 7).toFixed(1)}" text-anchor="${pkAnchor}" fill="#fca5a5" font-size="9.5" font-weight="600">${pts[maxIdx].d.slice(5)} 峰 ${cnVals[maxIdx].toFixed(2)}万</text>`;
 
       const gridLines = [0, 0.33, 0.66, 1].map(t => {
         const y = PT + ch * (1 - t);
@@ -254,25 +286,90 @@ function initWorkspaceR2() {
       const xLabels = [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1].map(idx =>
         `<text x="${xAt(idx).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#7d8898" font-size="10">${pts[idx].d.slice(2)}</text>`
       ).join('');
-
       const hitRects = pts.map((p, i) => {
         const x = xAt(i), w = cw / pts.length;
         return `<rect class="mr-hit" x="${(x - w / 2).toFixed(1)}" y="${PT}" width="${Math.max(4, w).toFixed(1)}" height="${ch}" fill="transparent" data-idx="${i}"/>`;
       }).join('');
 
       return `<svg class="mr-svg" viewBox="0 0 ${W} ${H}" data-mode="cffex">
-        <defs>
-          <linearGradient id="mrNsGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="rgba(217,179,108,0.30)"/>
-            <stop offset="100%" stop-color="rgba(217,179,108,0.01)"/>
-          </linearGradient>
-        </defs>
-        ${gridLines}${xLabels}
+        <defs><linearGradient id="mrNsGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(217,179,108,0.28)"/><stop offset="100%" stop-color="rgba(217,179,108,0.01)"/></linearGradient></defs>
+        ${highBand}${gridLines}${xLabels}
         <path d="${areaPath}" fill="url(#mrNsGrad)"/>
         ${top20Path ? `<path d="${top20Path}" fill="none" stroke="rgba(217,179,108,0.42)" stroke-width="1.2" stroke-dasharray="4,3"/>` : ''}
         <path d="${cnPath}" fill="none" stroke="#e6c687" stroke-width="2.2" stroke-linejoin="round"/>
         <path d="${shPath}" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linejoin="round" opacity="0.86"/>
+        ${peakBadge}
         <circle cx="${xAt(pts.length - 1).toFixed(1)}" cy="${yNs(cnVals[pts.length - 1]).toFixed(1)}" r="3.5" fill="#e6c687" stroke="#0b0d12" stroke-width="1.5"/>
+        <line id="mrCrossX" x1="0" y1="${PT}" x2="0" y2="${PT + ch}" stroke="rgba(230,198,135,0.45)" stroke-dasharray="3,3" style="display:none;"/>
+        ${hitRects}
+      </svg>`;
+    }
+
+    if (mode === 'ntflow') {
+      const aumVals = pts.map(p => Number(p.na));
+      const flowVals = pts.map(p => Number(p.nf) || 0);
+      const shVals = pts.map(p => Number(p.sh));
+      const aMin = Math.floor(Math.min(...aumVals) / 500) * 500 - 300;
+      const aMax = Math.ceil(Math.max(...aumVals) / 500) * 500 + 300;
+      const shMin = Math.floor(Math.min(...shVals) / 50) * 50 - 30;
+      const shMax = Math.ceil(Math.max(...shVals) / 50) * 50 + 30;
+      const yAum = v => PT + ch * 0.78 - ((v - aMin) / Math.max(100, aMax - aMin)) * (ch * 0.74);
+      const ySh = v => PT + ch * 0.78 - ((v - shMin) / Math.max(1, shMax - shMin)) * (ch * 0.74);
+
+      const barBaseY = PT + ch * 0.90;
+      const barMaxH = ch * 0.16;
+      const maxAbsF = Math.max(200, ...flowVals.map(v => Math.abs(v)));
+      const barW = Math.max(2.2, (cw / pts.length) * 0.62);
+      const flowBars = pts.map((p, i) => {
+        const v = flowVals[i];
+        const h = Math.min(barMaxH, (Math.abs(v) / maxAbsF) * barMaxH);
+        if (h < 0.8) return '';
+        const x = xAt(i) - barW / 2;
+        const y = v >= 0 ? (barBaseY - h) : barBaseY;
+        const fill = v >= 0 ? 'rgba(248,113,113,0.78)' : 'rgba(52,211,153,0.72)';
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="0.8" fill="${fill}"/>`;
+      }).join('');
+
+      const aumPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAum(aumVals[i]).toFixed(1)}`).join(' ');
+      const aumArea = `${aumPath} L${xAt(pts.length - 1).toFixed(1)},${(PT + ch * 0.78).toFixed(1)} L${xAt(0).toFixed(1)},${(PT + ch * 0.78).toFixed(1)} Z`;
+      const shPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${ySh(shVals[i]).toFixed(1)}`).join(' ');
+
+      let bestInIdx = 1;
+      for (let i = 1; i < pts.length; i++) { if (flowVals[i] > flowVals[bestInIdx]) bestInIdx = i; }
+      const bx = xAt(bestInIdx), by = yAum(aumVals[bestInIdx]);
+      const burstAnchor = bx > W - 150 ? 'end' : 'middle';
+      const burstNote = flowVals[bestInIdx] >= 200
+        ? `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.5" fill="#f87171" stroke="#0b0d12" stroke-width="1.3"/>
+           <text x="${(bx + (burstAnchor === 'end' ? -6 : 0)).toFixed(1)}" y="${Math.max(PT + 10, by - 8).toFixed(1)}" text-anchor="${burstAnchor}" fill="#fca5a5" font-size="9.5" font-weight="600">${pts[bestInIdx].d.slice(5)} 净申购 +${Math.round(flowVals[bestInIdx])}亿</text>`
+        : '';
+
+      const gridLines = [0, 0.5, 1].map(t => {
+        const y = PT + ch * 0.78 - t * (ch * 0.74);
+        const lv = Math.round(aMin + (aMax - aMin) * t);
+        const rv = Math.round(shMin + (shMax - shMin) * t);
+        return `<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W - PR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,4"/>
+          <text x="${PL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#c9ae78" font-size="10">${(lv / 10000).toFixed(2)}万亿</text>
+          <text x="${W - PR + 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" fill="#8b95a5" font-size="10">${rv}</text>`;
+      }).join('');
+      const xLabels = [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1].map(idx =>
+        `<text x="${xAt(idx).toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="#7d8898" font-size="10">${pts[idx].d.slice(2)}</text>`
+      ).join('');
+      const hitRects = pts.map((p, i) => {
+        const x = xAt(i), w = cw / pts.length;
+        return `<rect class="mr-hit" x="${(x - w / 2).toFixed(1)}" y="${PT}" width="${Math.max(4, w).toFixed(1)}" height="${ch}" fill="transparent" data-idx="${i}"/>`;
+      }).join('');
+
+      return `<svg class="mr-svg" viewBox="0 0 ${W} ${H}" data-mode="ntflow">
+        <defs><linearGradient id="mrNtGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(230,198,135,0.26)"/><stop offset="100%" stop-color="rgba(230,198,135,0.01)"/></linearGradient></defs>
+        ${gridLines}${xLabels}
+        <line x1="${PL}" y1="${barBaseY.toFixed(1)}" x2="${W - PR}" y2="${barBaseY.toFixed(1)}" stroke="rgba(255,255,255,0.10)"/>
+        <text x="${PL - 6}" y="${(barBaseY + 3).toFixed(1)}" text-anchor="end" fill="#7d8898" font-size="9">净申购</text>
+        ${flowBars}
+        <path d="${aumArea}" fill="url(#mrNtGrad)"/>
+        <path d="${aumPath}" fill="none" stroke="#e6c687" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="${shPath}" fill="none" stroke="#cbd5e1" stroke-width="1.45" stroke-linejoin="round" opacity="0.85"/>
+        ${burstNote}
+        <circle cx="${xAt(pts.length - 1).toFixed(1)}" cy="${yAum(aumVals[pts.length - 1]).toFixed(1)}" r="3.5" fill="#e6c687" stroke="#0b0d12" stroke-width="1.5"/>
         <line id="mrCrossX" x1="0" y1="${PT}" x2="0" y2="${PT + ch}" stroke="rgba(230,198,135,0.45)" stroke-dasharray="3,3" style="display:none;"/>
         ${hitRects}
       </svg>`;
@@ -290,7 +387,17 @@ function initWorkspaceR2() {
         return `<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W - PR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.055)" stroke-dasharray="3,4"/>
           <text x="${PL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#8b95a5" font-size="10">${v}</text>`;
       }).join('');
-      const yIce = yS(15).toFixed(1), yHot = yS(93).toFixed(1);
+      const yIce = yS(15), yHot = yS(93);
+      let iceIdx = -1, iceVal = 999;
+      pts.forEach((p, i) => {
+        const mn = Math.min(...p.st.map(Number));
+        if (mn <= 15 && mn < iceVal) { iceVal = mn; iceIdx = i; }
+      });
+      const iceNote = iceIdx >= 0
+        ? `<circle cx="${xAt(iceIdx).toFixed(1)}" cy="${yS(iceVal).toFixed(1)}" r="3.5" fill="#34d399" stroke="#0b0d12" stroke-width="1.3"/>
+           <text x="${(xAt(iceIdx) + (xAt(iceIdx) > W - 150 ? -6 : 6)).toFixed(1)}" y="${(yS(iceVal) - 6).toFixed(1)}" text-anchor="${xAt(iceIdx) > W - 150 ? 'end' : 'start'}" fill="#6ee7b7" font-size="9.5" font-weight="600">${pts[iceIdx].d.slice(5)} 冰点 ${iceVal.toFixed(1)}</text>`
+        : '';
+
       const xLabels = [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1].map(idx =>
         `<text x="${xAt(idx).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#7d8898" font-size="10">${pts[idx].d.slice(2)}</text>`
       ).join('');
@@ -299,18 +406,19 @@ function initWorkspaceR2() {
         return `<rect class="mr-hit" x="${(x - w / 2).toFixed(1)}" y="${PT}" width="${Math.max(4, w).toFixed(1)}" height="${ch}" fill="transparent" data-idx="${i}"/>`;
       }).join('');
       return `<svg class="mr-svg" viewBox="0 0 ${W} ${H}" data-mode="sent">
+        <rect x="${PL}" y="${PT}" width="${cw}" height="${Math.max(0, yHot - PT).toFixed(1)}" fill="rgba(248,113,113,0.08)"/>
+        <rect x="${PL}" y="${yIce.toFixed(1)}" width="${cw}" height="${Math.max(0, (PT + ch) - yIce).toFixed(1)}" fill="rgba(52,211,153,0.09)"/>
         ${gridLines}${xLabels}
-        <line x1="${PL}" y1="${yHot}" x2="${W - PR}" y2="${yHot}" stroke="rgba(52,211,153,0.75)" stroke-width="1.3" stroke-dasharray="5,3"/>
-        <text x="${W - PR + 5}" y="${(Number(yHot) + 3.5).toFixed(1)}" fill="#34d399" font-size="9.5">93 过热</text>
-        <line x1="${PL}" y1="${yIce}" x2="${W - PR}" y2="${yIce}" stroke="rgba(52,211,153,0.75)" stroke-width="1.3" stroke-dasharray="5,3"/>
-        <text x="${W - PR + 5}" y="${(Number(yIce) + 3.5).toFixed(1)}" fill="#34d399" font-size="9.5">15 冰点</text>
-        ${paths}
+        <line x1="${PL}" y1="${yHot.toFixed(1)}" x2="${W - PR}" y2="${yHot.toFixed(1)}" stroke="rgba(248,113,113,0.75)" stroke-width="1.2" stroke-dasharray="5,3"/>
+        <text x="${W - PR + 5}" y="${(yHot + 3.5).toFixed(1)}" fill="#fca5a5" font-size="9.5">93 过热</text>
+        <line x1="${PL}" y1="${yIce.toFixed(1)}" x2="${W - PR}" y2="${yIce.toFixed(1)}" stroke="rgba(52,211,153,0.78)" stroke-width="1.2" stroke-dasharray="5,3"/>
+        <text x="${W - PR + 5}" y="${(yIce + 3.5).toFixed(1)}" fill="#6ee7b7" font-size="9.5">15 冰点</text>
+        ${paths}${iceNote}
         <line id="mrCrossX" x1="0" y1="${PT}" x2="0" y2="${PT + ch}" stroke="rgba(230,198,135,0.45)" stroke-dasharray="3,3" style="display:none;"/>
         ${hitRects}
       </svg>`;
     }
 
-    // ERP ±2σ chart
     const erpVals = pts.map(p => Number(p.erp));
     const upVals = pts.map(p => p.eu != null ? Number(p.eu) : Number(p.erp));
     const loVals = pts.map(p => p.el != null ? Number(p.el) : Number(p.erp));
@@ -357,6 +465,22 @@ function initWorkspaceR2() {
     </svg>`;
   }
 
+  function renderNtBreakdownStrip(ntFlows) {
+    const map = ntFlows?.etfs || {};
+    const items = Object.entries(map)
+      .map(([code, v]) => ({ code, name: NT_ETF_LABELS[code] || code, aum: Number(v.a) || 0, flow: Number(v.f) || 0 }))
+      .sort((a, b) => b.aum - a.aum);
+    if (!items.length) return '';
+    return `<div class="mr-nt-strip">${items.map(it => {
+      const fCls = it.flow > 0 ? 'is-pos' : (it.flow < 0 ? 'is-neg' : '');
+      const fTxt = `${it.flow > 0 ? '+' : ''}${it.flow.toFixed(1)}亿`;
+      return `<div class="mr-nt-tile">
+        <div class="mr-nt-name">${escHtml(it.name)} <span>${escHtml(it.code)}</span></div>
+        <div class="mr-nt-val">${it.aum.toFixed(0)}亿 <span class="mr-nt-flow ${fCls}">${fTxt}</span></div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
   function renderBroadPanel(latest) {
     const map = latest?.broadEtfs || {};
     const list = Object.entries(map)
@@ -382,17 +506,33 @@ function initWorkspaceR2() {
       </div>`;
   }
 
+  function renderGuideDrawer(intelligence, tabKey) {
+    const g = intelligence?.guides?.[tabKey];
+    if (!g) return '';
+    return `<details class="mr-guide"${guideOpen ? ' open' : ''}>
+      <summary class="mr-guide-sum">
+        <span><i class="fa-solid fa-lightbulb" style="color:#e6c687;margin-right:6px;" aria-hidden="true"></i>看懂这张图 · 作用与走势效应</span>
+        <span class="mr-guide-now">${escHtml(g.now)}</span>
+      </summary>
+      <div class="mr-guide-grid">
+        <div class="mr-guide-box"><div class="mr-guide-k">① 它看什么</div><div class="mr-guide-v">${escHtml(g.what)}</div></div>
+        <div class="mr-guide-box"><div class="mr-guide-k">② 怎么走代表什么</div><div class="mr-guide-v">${escHtml(g.effect)}</div></div>
+        <div class="mr-guide-box"><div class="mr-guide-k">③ 怎么配合交易用</div><div class="mr-guide-v">${escHtml(g.action)}</div></div>
+      </div>
+    </details>`;
+  }
+
   function bindChartHover(card, history, mode) {
     const svg = card.querySelector('svg.mr-svg');
     const tip = card.querySelector('.mr-tip');
     if (!svg || !tip) return;
-    const pts = (history || []).filter(r => mode === 'cffex' ? ((r.cn != null || r.ns != null) && r.sh != null) : (mode === 'sent' ? (Array.isArray(r.st) && r.st.length === 4) : (r.erp != null)));
+    const pts = filterChartPts(history, mode);
     const cross = svg.querySelector('#mrCrossX');
     const showIdx = idx => {
       const p = pts[idx];
       if (!p) return;
       if (cross) {
-        const x = 46 + (idx / Math.max(1, pts.length - 1)) * (880 - 92);
+        const x = 50 + (idx / Math.max(1, pts.length - 1)) * (880 - 98);
         cross.setAttribute('x1', x.toFixed(1));
         cross.setAttribute('x2', x.toFixed(1));
         cross.style.display = '';
@@ -403,6 +543,12 @@ function initWorkspaceR2() {
         tip.innerHTML = `<div style="color:#e6c687;font-weight:700;">${escHtml(p.d)}</div>
           ${p.cn != null ? `<div>中信期货净空：<strong>${(Number(p.cn) / 10000).toFixed(2)} 万手</strong>（${cSign}${Number(p.cd || 0).toLocaleString('en-US')}手）</div>` : ''}
           <div>前20合计净空：<strong>${(Number(p.ns) / 10000).toFixed(2)} 万手</strong>（${nSign}${Number(p.nd || 0).toLocaleString('en-US')}手）</div>
+          <div>上证指数：<strong>${Number(p.sh).toFixed(1)}</strong></div>`;
+      } else if (mode === 'ntflow') {
+        const f = Number(p.nf) || 0;
+        tip.innerHTML = `<div style="color:#e6c687;font-weight:700;">${escHtml(p.d)}</div>
+          <div>6大宽基总规模：<strong>${Number(p.na).toFixed(1)} 亿元</strong></div>
+          <div>区间净申购资金：<strong style="color:${f >= 0 ? '#fca5a5' : '#6ee7b7'}">${f >= 0 ? '+' : ''}${f.toFixed(1)} 亿元</strong>（${f >= 0 ? '净流入/托底' : '净赎回/兑现'}）</div>
           <div>上证指数：<strong>${Number(p.sh).toFixed(1)}</strong></div>`;
       } else if (mode === 'sent') {
         const avg = ((p.st[0] + p.st[1] + p.st[2] + p.st[3]) / 4).toFixed(1);
@@ -446,6 +592,7 @@ function initWorkspaceR2() {
 
     const L = radarData.latest;
     const S = radarData.stats || {};
+    const I = radarData.intelligence || null;
     const hasCitic = L.citicNetShortWan != null;
     const cDelta = Number(hasCitic ? L.citicDelta : L.cffexDelta) || 0;
     const deltaCls = cDelta > 0 ? 'is-up' : (cDelta < 0 ? 'is-dn' : 'is-neu');
@@ -456,29 +603,57 @@ function initWorkspaceR2() {
       .map(k => `<span class="mr-mini-chip">${k} ${(Number(det[k]) / 10000).toFixed(2)}万</span>`)
       .join('');
 
-    const stageBar = activeSubTab === 'cffex'
-      ? `<div class="mr-legend">
+    const nt = L.ntFlows || null;
+    const nt5 = nt?.flow5d != null ? Number(nt.flow5d) : null;
+    const ntCls = nt5 > 0 ? 'is-up' : (nt5 < 0 ? 'is-dn' : 'is-neu');
+
+    const intelBanner = I ? `<div class="mr-intel-banner">
+      <div class="mr-intel-top">
+        <div class="mr-intel-head">
+          <span class="mr-intel-tag"><i class="fa-solid fa-sparkles" aria-hidden="true"></i> 智能盘面定性</span>
+          <strong class="mr-intel-title">${escHtml(I.regimeTitle)}</strong>
+        </div>
+        <span class="mr-intel-action">${escHtml(I.actionTag)}</span>
+      </div>
+      <div class="mr-intel-signals">${(I.signals || []).slice(0, 2).map(sig =>
+        `<div class="mr-sig-pill tone-${escHtml(sig.tone || 'neu')}"><span class="mr-sig-badge">${escHtml(sig.tag)}</span><span>${escHtml(sig.text)}</span></div>`
+      ).join('')}</div>
+    </div>` : '';
+
+    let stageBar = '';
+    if (activeSubTab === 'cffex') {
+      stageBar = `<div class="mr-legend">
           <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>中信期货（中信证券）净空单</span>
           <span class="mr-legend-item"><span class="mr-dot" style="background:rgba(217,179,108,0.45)"></span>前20合计对照</span>
           <span class="mr-legend-item"><span class="mr-dot" style="background:#cbd5e1"></span>上证指数</span>
         </div>
-        <span>中信近1年极值：谷 ${S.citicMin != null ? (S.citicMin / 10000).toFixed(2) : '--'}万（${escHtml((S.citicMinDate || '').slice(5))}） · 峰 ${S.citicMax != null ? (S.citicMax / 10000).toFixed(2) : '--'}万（${escHtml((S.citicMaxDate || '').slice(5))}）</span>`
-      : (activeSubTab === 'erp'
-        ? `<div class="mr-legend">
-            <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>沪深300 股债利差 ERP</span>
-            <span class="mr-legend-item"><span class="mr-dot" style="background:#34d399"></span>+2σ 机会轨 (${L.erpUpper2s ?? '--'}%)</span>
-            <span class="mr-legend-item"><span class="mr-dot" style="background:#f87171"></span>-2σ 警惕轨 (${L.erpLower2s ?? '--'}%)</span>
-          </div>
-          <span>2.5年均值 ${L.erpMean25y ?? '--'}% · 当前分位 ${L.erpPctile ?? '--'}%</span>`
-        : (activeSubTab === 'sent'
-          ? `<div class="mr-legend">
-              <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>上证50</span>
-              <span class="mr-legend-item"><span class="mr-dot" style="background:#e2e8f0"></span>沪深300</span>
-              <span class="mr-legend-item"><span class="mr-dot" style="background:#34d399"></span>中证500</span>
-              <span class="mr-legend-item"><span class="mr-dot" style="background:#f87171"></span>中证1000</span>
-            </div>
-            <span>警戒轨：≤15 冰点修复 · ≥93 过热警惕（日线四因子合成）</span>`
-          : `<span>6 只核心宽基单日成交额与 20 日量比（单日破百亿或量比 ≥2.2x 高亮）</span><span>${escHtml(L.surgeAlert || '')}</span>`));
+        <span>中信近1年极值：谷 ${S.citicMin != null ? (S.citicMin / 10000).toFixed(2) : '--'}万（${escHtml((S.citicMinDate || '').slice(5))}） · 峰 ${S.citicMax != null ? (S.citicMax / 10000).toFixed(2) : '--'}万（${escHtml((S.citicMaxDate || '').slice(5))}）</span>`;
+    } else if (activeSubTab === 'ntflow') {
+      stageBar = `<div class="mr-legend">
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>6大核心宽基总规模（亿元）</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#f87171"></span>净申购/托底</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#34d399"></span>净赎回/兑现</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#cbd5e1"></span>上证指数</span>
+        </div>
+        <span>日频代理口径（上交所份额×净值） · 汇金官方持仓以中报/年报披露为准</span>`;
+    } else if (activeSubTab === 'erp') {
+      stageBar = `<div class="mr-legend">
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>沪深300 股债利差 ERP</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#34d399"></span>+2σ 机会轨 (${L.erpUpper2s ?? '--'}%)</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#f87171"></span>-2σ 警惕轨 (${L.erpLower2s ?? '--'}%)</span>
+        </div>
+        <span>2.5年均值 ${L.erpMean25y ?? '--'}% · 当前分位 ${L.erpPctile ?? '--'}%</span>`;
+    } else if (activeSubTab === 'sent') {
+      stageBar = `<div class="mr-legend">
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>上证50</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#e2e8f0"></span>沪深300</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#34d399"></span>中证500</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#f87171"></span>中证1000</span>
+        </div>
+        <span>警戒带：≤15 冰点修复 · ≥93 过热警惕（日线四因子合成）</span>`;
+    } else {
+      stageBar = `<span>6 只核心宽基单日成交额与 20 日量比（单日破百亿或量比 ≥2.2x 高亮）</span><span>${escHtml(L.surgeAlert || '')}</span>`;
+    }
 
     const s4 = L.sentiment4 || null;
     const sentStrip = activeSubTab === 'sent' && s4
@@ -492,45 +667,48 @@ function initWorkspaceR2() {
           return `<div class="mr-sent-tile"><span class="mr-sent-name"><span class="mr-dot" style="background:${clr}"></span>${nm}</span><span class="mr-sent-num${cls}">${Number(v).toFixed(1)}</span></div>`;
         }).join('')}</div>`
       : '';
+
+    const ntStrip = activeSubTab === 'ntflow' && nt ? renderNtBreakdownStrip(nt) : '';
     const stageBody = activeSubTab === 'broad'
       ? renderBroadPanel(L)
-      : `<div class="mr-svg-wrap">${buildDualChartSvg(radarData.history, activeSubTab)}<div class="mr-tip"></div></div>${sentStrip}`;
+      : `<div class="mr-svg-wrap">${buildDualChartSvg(radarData.history, activeSubTab)}<div class="mr-tip"></div></div>${sentStrip}${ntStrip}`;
 
     card.innerHTML = `
       <div class="mr-head">
         <div class="mr-title-wrap">
           <span class="mr-icon-well"><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i></span>
           <div>
-            <div class="mr-title">机构资金与宏观风向 <span class="mr-badge-ref">纯投研参考 · 不干预 v4a</span></div>
-            <div class="mr-sub">中信期货（中信证券）净空单 · 沪深300 股债利差 ERP · 6只宽基托底与期权 PCR · 四大指数情绪</div>
+            <div class="mr-title">机构资金与宏观风向 <span class="mr-badge-ref">智能解盘 · 不干预 v4a</span></div>
+            <div class="mr-sub">中信期货净空 · 国家队宽基资金代理走势 · 股债利差 ERP · 四大指数情绪 · 期权 PCR</div>
           </div>
         </div>
         <div class="mr-controls">
           <span class="mr-date-pill">${escHtml(L.tradeDate)} 收盘</span>
           <div class="mr-tabs" role="tablist">
             <button type="button" class="mr-tab${activeSubTab === 'cffex' ? ' active' : ''}" data-mr-tab="cffex">中信净空单</button>
-            <button type="button" class="mr-tab${activeSubTab === 'erp' ? ' active' : ''}" data-mr-tab="erp">股债利差 ERP</button>
-            <button type="button" class="mr-tab${activeSubTab === 'broad' ? ' active' : ''}" data-mr-tab="broad">宽基与 PCR</button>
+            <button type="button" class="mr-tab${activeSubTab === 'ntflow' ? ' active' : ''}" data-mr-tab="ntflow">国家队宽基走势</button>
             <button type="button" class="mr-tab${activeSubTab === 'sent' ? ' active' : ''}" data-mr-tab="sent">四大指数情绪</button>
+            <button type="button" class="mr-tab${activeSubTab === 'erp' ? ' active' : ''}" data-mr-tab="erp">股债利差 ERP</button>
+            <button type="button" class="mr-tab${activeSubTab === 'broad' ? ' active' : ''}" data-mr-tab="broad">成交与 PCR</button>
           </div>
         </div>
       </div>
+      ${intelBanner}
       <div class="mr-kpi-grid">
         <div class="mr-kpi is-accent">
           <div class="mr-kpi-label"><span>中信期货净空单</span><span>${L.citicSharePct != null ? '占前20 ' + L.citicSharePct + '%' : 'IF+IH+IC+IM'}</span></div>
           <div class="mr-kpi-val">${hasCitic ? L.citicNetShortWan.toFixed(2) + ' 万手' : (L.cffexNetShortWan != null ? L.cffexNetShortWan.toFixed(2) + ' 万手' : '--')} <span class="mr-kpi-delta ${deltaCls}">${deltaTxt}</span></div>
           <div class="mr-chip-row">${detChips || '<span class="mr-mini-chip">全合约汇总</span>'}</div>
-          ${hasCitic && L.cffexNetShortWan != null ? `<div class="mr-kpi-meta">前20合计 ${L.cffexNetShortWan.toFixed(2)} 万手（日变动 ${Number(L.cffexDelta) > 0 ? '+' : ''}${Number(L.cffexDelta || 0).toLocaleString('en-US')}手）</div>` : ''}
+        </div>
+        <div class="mr-kpi">
+          <div class="mr-kpi-label"><span>国家队宽基代理规模</span><span>近5日净申购</span></div>
+          <div class="mr-kpi-val">${nt ? nt.aum.toFixed(0) + ' 亿' : '--'} <span class="mr-kpi-delta ${ntCls}">${nt5 != null ? (nt5 >= 0 ? '+' : '') + nt5.toFixed(1) + ' 亿' : '--'}</span></div>
+          <div class="mr-kpi-meta">当日 ${nt ? (nt.flow >= 0 ? '+' : '') + nt.flow.toFixed(1) + ' 亿' : '--'} · 6大核心宽基（上交所份额×净值）</div>
         </div>
         <div class="mr-kpi">
           <div class="mr-kpi-label"><span>沪深300 股债利差 ERP</span><span style="color:#e6c687;">${escHtml(L.erpRegime || '')}</span></div>
           <div class="mr-kpi-val">${L.erpPct != null ? Number(L.erpPct).toFixed(2) + '%' : '--'} <span class="mr-kpi-delta is-neu">分位 ${L.erpPctile != null ? Number(L.erpPctile).toFixed(1) + '%' : '--'}</span></div>
-          <div class="mr-kpi-meta">PE-TTM ${L.hs300Pe ?? '--'} · 10Y国债 ${L.cn10yYield ?? '--'}% · 2.5年 ±2σ（${L.erpLower2s ?? '--'}%~${L.erpUpper2s ?? '--'}%）</div>
-        </div>
-        <div class="mr-kpi">
-          <div class="mr-kpi-label"><span>6只宽基成交 & 300期权PCR</span><span>${Number(L.broadEtfSurgeCount) > 0 ? L.broadEtfSurgeCount + ' 只放量' : '成交平稳'}</span></div>
-          <div class="mr-kpi-val">${L.broadEtfTurnoverYi != null ? Number(L.broadEtfTurnoverYi).toFixed(1) + ' 亿' : '--'} <span class="mr-kpi-delta is-neu">PCR ${L.pcrValue != null ? Number(L.pcrValue).toFixed(3) : '--'}</span></div>
-          <div class="mr-kpi-meta">${escHtml(L.surgeAlert || '')} · 期权情绪：${escHtml(L.pcrLabel || '--')}</div>
+          <div class="mr-kpi-meta">PE-TTM ${L.hs300Pe ?? '--'} · 10Y国债 ${L.cn10yYield ?? '--'}% · ±2σ（${L.erpLower2s ?? '--'}%~${L.erpUpper2s ?? '--'}%）</div>
         </div>
         <div class="mr-kpi">
           <div class="mr-kpi-label"><span>四大宽基情绪温度</span><span style="color:#e6c687;">${escHtml(s4 ? s4.regime : '同步中')}</span></div>
@@ -541,6 +719,7 @@ function initWorkspaceR2() {
       <div class="mr-stage">
         <div class="mr-stage-bar">${stageBar}</div>
         ${stageBody}
+        ${renderGuideDrawer(I, activeSubTab)}
       </div>
       <div class="mr-foot">
         <span><i class="fa-solid fa-shield-halved" style="color:#c9ae78;margin-right:5px;" aria-hidden="true"></i>${escHtml(radarData.backtestAudit?.summary || '纯机构投研参考层，不干扰周五自动轮动。')}</span>
@@ -556,6 +735,10 @@ function initWorkspaceR2() {
         }
       });
     });
+    const detEl = card.querySelector('details.mr-guide');
+    if (detEl) {
+      detEl.addEventListener('toggle', () => { guideOpen = detEl.open; });
+    }
     if (activeSubTab !== 'broad') {
       bindChartHover(card, radarData.history, activeSubTab);
     }

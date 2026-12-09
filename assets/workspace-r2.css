@@ -513,3 +513,184 @@
     padding: 10px 10px;
   }
 }
+
+/* === RELEASE 2026-12-09.44: INTELLIGENCE BANNER + NT BROAD-ETF STRIP + 3-PART GUIDE DRAWER (DUAL-END) === */
+.mr-intel-banner {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(230, 198, 135, 0.08), rgba(15, 20, 30, 0.72));
+  border: 1px solid rgba(230, 198, 135, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mr-intel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mr-intel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mr-intel-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e6c687;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(230, 198, 135, 0.14);
+  border: 1px solid rgba(230, 198, 135, 0.30);
+}
+.mr-intel-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.2px;
+}
+.mr-intel-action {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #f1d9a6;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(11, 13, 18, 0.65);
+  border: 1px solid rgba(230, 198, 135, 0.25);
+}
+.mr-intel-signals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mr-sig-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #cbd5e1;
+}
+.mr-sig-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 6px;
+  margin-top: 1px;
+}
+.mr-sig-pill.tone-gold .mr-sig-badge { background: rgba(230, 198, 135, 0.18); color: #e6c687; }
+.mr-sig-pill.tone-good .mr-sig-badge { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; }
+.mr-sig-pill.tone-warn .mr-sig-badge { background: rgba(248, 113, 113, 0.16); color: #fca5a5; }
+.mr-sig-pill.tone-neu .mr-sig-badge { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+.mr-nt-strip {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.mr-nt-tile {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.mr-nt-name {
+  font-size: 11px;
+  color: #94a3b8;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.mr-nt-name span { color: #64748b; font-size: 10px; }
+.mr-nt-val {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+.mr-nt-flow { font-size: 11px; font-weight: 600; color: #94a3b8; }
+.mr-nt-flow.is-pos { color: #fca5a5; }
+.mr-nt-flow.is-neg { color: #6ee7b7; }
+
+.mr-guide {
+  margin-top: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.mr-guide-sum {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+  user-select: none;
+}
+.mr-guide-sum::-webkit-details-marker { display: none; }
+.mr-guide-now {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #c9ae78;
+  text-align: right;
+}
+.mr-guide-grid {
+  padding: 0 12px 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 10px;
+}
+.mr-guide-box {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(11, 13, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.mr-guide-k {
+  font-size: 11px;
+  font-weight: 700;
+  color: #e6c687;
+  margin-bottom: 4px;
+}
+.mr-guide-v {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+  .mr-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+    max-width: 100%;
+  }
+  .mr-tabs::-webkit-scrollbar { display: none; }
+  .mr-tab { flex: 0 0 auto; white-space: nowrap; }
+  .mr-intel-banner { margin-top: 10px; padding: 10px 12px; }
+  .mr-nt-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .mr-guide-sum { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .mr-guide-now { text-align: left; }
+  .mr-guide-grid { grid-template-columns: 1fr; gap: 8px; }
+}
