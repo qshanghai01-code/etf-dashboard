@@ -194,7 +194,7 @@ function initWorkspaceR2() {
     if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
   });
 }
-// === RELEASE 2026-12-09.44: NATIONAL TEAM BROAD-ETF FLOW PROXY + 4-LAYER INTELLIGENCE & INTERPRETATION ENGINE (DUAL-END) ===
+// === RELEASE 2026-12-09.45: NATIONAL TEAM BROAD-ETF FLOW PROXY + 4-LAYER INTELLIGENCE & INTERPRETATION ENGINE (DUAL-END) ===
 (function initInstitutionalMacroRadar() {
   let radarData = null;
   let radarFetching = false;
@@ -261,11 +261,13 @@ function initWorkspaceR2() {
       const top20Path = hasCitic ? pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yNs(nsVals[i]).toFixed(1)}`).join(' ') : '';
       const shPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${ySh(shVals[i]).toFixed(1)}`).join(' ');
 
+      // High-hedge regime band (>8.5万手)
       const yBand85 = yNs(8.5);
       const highBand = yBand85 > PT ? `<rect x="${PL}" y="${PT}" width="${cw}" height="${Math.max(0, yBand85 - PT).toFixed(1)}" fill="rgba(248,113,113,0.06)"/>
         <line x1="${PL}" y1="${yBand85.toFixed(1)}" x2="${W - PR}" y2="${yBand85.toFixed(1)}" stroke="rgba(248,113,113,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
         <text x="${PL + 6}" y="${(yBand85 - 4).toFixed(1)}" fill="rgba(248,113,113,0.85)" font-size="9.5">高位对冲警示带 (&gt;8.5万)</text>` : '';
 
+      // Verified historical peak marker
       let maxIdx = 0;
       cnVals.forEach((v, i) => { if (v > cnVals[maxIdx]) maxIdx = i; });
       const pkX = xAt(maxIdx), pkY = yNs(cnVals[maxIdx]);
@@ -334,6 +336,7 @@ function initWorkspaceR2() {
       const aumArea = `${aumPath} L${xAt(pts.length - 1).toFixed(1)},${(PT + ch * 0.78).toFixed(1)} L${xAt(0).toFixed(1)},${(PT + ch * 0.78).toFixed(1)} Z`;
       const shPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${ySh(shVals[i]).toFixed(1)}`).join(' ');
 
+      // Highlight top single-day inflow burst
       let bestInIdx = 1;
       for (let i = 1; i < pts.length; i++) { if (flowVals[i] > flowVals[bestInIdx]) bestInIdx = i; }
       const bx = xAt(bestInIdx), by = yAum(aumVals[bestInIdx]);
@@ -388,6 +391,7 @@ function initWorkspaceR2() {
           <text x="${PL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#8b95a5" font-size="10">${v}</text>`;
       }).join('');
       const yIce = yS(15), yHot = yS(93);
+      // Mark verified ice-point turning point if any index <= 15
       let iceIdx = -1, iceVal = 999;
       pts.forEach((p, i) => {
         const mn = Math.min(...p.st.map(Number));
@@ -419,6 +423,7 @@ function initWorkspaceR2() {
       </svg>`;
     }
 
+    // ERP ±2σ chart
     const erpVals = pts.map(p => Number(p.erp));
     const upVals = pts.map(p => p.eu != null ? Number(p.eu) : Number(p.erp));
     const loVals = pts.map(p => p.el != null ? Number(p.el) : Number(p.erp));
@@ -678,7 +683,7 @@ function initWorkspaceR2() {
         <div class="mr-title-wrap">
           <span class="mr-icon-well"><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i></span>
           <div>
-            <div class="mr-title">机构资金与宏观风向 <span class="mr-badge-ref">智能解盘 · 不干预 v4a</span></div>
+            <div class="mr-title">机构资金与宏观风向 <span class="mr-badge-ref">智能解盘 · 独立研判参考</span></div>
             <div class="mr-sub">中信期货净空 · 国家队宽基资金代理走势 · 股债利差 ERP · 四大指数情绪 · 期权 PCR</div>
           </div>
         </div>
