@@ -195,3 +195,332 @@ function initWorkspaceR2() {
     if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
   });
 }
+
+// === RELEASE 2026-12-09.41: INSTITUTIONAL MACRO RADAR WORKBENCH (DUAL-END) ===
+(function initInstitutionalMacroRadar() {
+  let radarData = null;
+  let radarFetching = false;
+  let activeSubTab = 'cffex';
+
+  function getApiBase() {
+    try {
+      if (typeof AUTH_API_BASE === 'string' && AUTH_API_BASE.startsWith('http')) {
+        return AUTH_API_BASE.replace(/\/+$/, '');
+      }
+    } catch (_) {}
+    return 'https://api.dingying.ccwu.cc';
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function buildDualChartSvg(history, mode) {
+    const pts = (history || []).filter(r => mode === 'cffex' ? (r.ns != null && r.sh != null) : (r.erp != null));
+    if (pts.length < 2) {
+      return '<div style="padding:26px 0;text-align:center;color:#7d8898;font-size:12px;">暂无足够历史数据</div>';
+    }
+    const W = 880, H = 205, PL = 46, PR = 46, PT = 16, PB = 26;
+    const cw = W - PL - PR, ch = H - PT - PB;
+    const xAt = i => PL + (i / (pts.length - 1)) * cw;
+
+    if (mode === 'cffex') {
+      const nsVals = pts.map(p => Number(p.ns) / 10000);
+      const shVals = pts.map(p => Number(p.sh));
+      const nsMin = Math.floor(Math.min(...nsVals) * 10 - 3) / 10;
+      const nsMax = Math.ceil(Math.max(...nsVals) * 10 + 3) / 10;
+      const shMin = Math.floor(Math.min(...shVals) / 50) * 50 - 30;
+      const shMax = Math.ceil(Math.max(...shVals) / 50) * 50 + 30;
+      const yNs = v => PT + ch - ((v - nsMin) / Math.max(0.1, nsMax - nsMin)) * ch;
+      const ySh = v => PT + ch - ((v - shMin) / Math.max(1, shMax - shMin)) * ch;
+
+      const nsPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yNs(nsVals[i]).toFixed(1)}`).join(' ');
+      const areaPath = `${nsPath} L${xAt(pts.length - 1).toFixed(1)},${(PT + ch).toFixed(1)} L${xAt(0).toFixed(1)},${(PT + ch).toFixed(1)} Z`;
+      const shPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${ySh(shVals[i]).toFixed(1)}`).join(' ');
+
+      const gridLines = [0, 0.33, 0.66, 1].map(t => {
+        const y = PT + ch * (1 - t);
+        const lv = (nsMin + (nsMax - nsMin) * t).toFixed(1);
+        const rv = Math.round(shMin + (shMax - shMin) * t);
+        return `<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W - PR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,4"/>
+          <text x="${PL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#c9ae78" font-size="10">${lv}万</text>
+          <text x="${W - PR + 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" fill="#8b95a5" font-size="10">${rv}</text>`;
+      }).join('');
+
+      const xLabels = [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1].map(idx =>
+        `<text x="${xAt(idx).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#7d8898" font-size="10">${pts[idx].d.slice(2)}</text>`
+      ).join('');
+
+      const hitRects = pts.map((p, i) => {
+        const x = xAt(i), w = cw / pts.length;
+        return `<rect class="mr-hit" x="${(x - w / 2).toFixed(1)}" y="${PT}" width="${Math.max(4, w).toFixed(1)}" height="${ch}" fill="transparent" data-idx="${i}"/>`;
+      }).join('');
+
+      return `<svg class="mr-svg" viewBox="0 0 ${W} ${H}" data-mode="cffex">
+        <defs><linearGradient id="mrNsGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(217,179,108,0.28)"/><stop offset="100%" stop-color="rgba(217,179,108,0.01)"/></linearGradient></defs>
+        ${gridLines}${xLabels}
+        <path d="${areaPath}" fill="url(#mrNsGrad)"/>
+        <path d="${nsPath}" fill="none" stroke="#e6c687" stroke-width="2" stroke-linejoin="round"/>
+        <path d="${shPath}" fill="none" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round" opacity="0.88"/>
+        <circle cx="${xAt(pts.length - 1).toFixed(1)}" cy="${yNs(nsVals[pts.length - 1]).toFixed(1)}" r="3.5" fill="#e6c687" stroke="#0b0d12" stroke-width="1.5"/>
+        <line id="mrCrossX" x1="0" y1="${PT}" x2="0" y2="${PT + ch}" stroke="rgba(230,198,135,0.45)" stroke-dasharray="3,3" style="display:none;"/>
+        ${hitRects}
+      </svg>`;
+    }
+
+    const erpVals = pts.map(p => Number(p.erp));
+    const upVals = pts.map(p => p.eu != null ? Number(p.eu) : Number(p.erp));
+    const loVals = pts.map(p => p.el != null ? Number(p.el) : Number(p.erp));
+    const mnVals = pts.map(p => p.em != null ? Number(p.em) : Number(p.erp));
+    const vMin = Math.floor((Math.min(...erpVals, ...loVals) - 0.3) * 10) / 10;
+    const vMax = Math.ceil((Math.max(...erpVals, ...upVals) + 0.3) * 10) / 10;
+    const yV = v => PT + ch - ((v - vMin) / Math.max(0.2, vMax - vMin)) * ch;
+
+    const bandPath =
+      pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yV(upVals[i]).toFixed(1)}`).join(' ') + ' ' +
+      pts.slice().reverse().map((p, ri) => {
+        const i = pts.length - 1 - ri;
+        return `L${xAt(i).toFixed(1)},${yV(loVals[i]).toFixed(1)}`;
+      }).join(' ') + ' Z';
+    const upPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yV(upVals[i]).toFixed(1)}`).join(' ');
+    const loPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yV(loVals[i]).toFixed(1)}`).join(' ');
+    const mnPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yV(mnVals[i]).toFixed(1)}`).join(' ');
+    const erpPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yV(erpVals[i]).toFixed(1)}`).join(' ');
+
+    const gridLines = [0, 0.33, 0.66, 1].map(t => {
+      const y = PT + ch * (1 - t);
+      const lv = (vMin + (vMax - vMin) * t).toFixed(1);
+      return `<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W - PR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,4"/>
+        <text x="${PL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10">${lv}%</text>`;
+    }).join('');
+    const xLabels = [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1].map(idx =>
+      `<text x="${xAt(idx).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#7d8898" font-size="10">${pts[idx].d.slice(2)}</text>`
+    ).join('');
+    const hitRects = pts.map((p, i) => {
+      const x = xAt(i), w = cw / pts.length;
+      return `<rect class="mr-hit" x="${(x - w / 2).toFixed(1)}" y="${PT}" width="${Math.max(4, w).toFixed(1)}" height="${ch}" fill="transparent" data-idx="${i}"/>`;
+    }).join('');
+
+    return `<svg class="mr-svg" viewBox="0 0 ${W} ${H}" data-mode="erp">
+      ${gridLines}${xLabels}
+      <path d="${bandPath}" fill="rgba(255,255,255,0.035)"/>
+      <path d="${upPath}" fill="none" stroke="rgba(52,211,153,0.55)" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <path d="${loPath}" fill="none" stroke="rgba(248,113,113,0.55)" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <path d="${mnPath}" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.1" stroke-dasharray="2,3"/>
+      <path d="${erpPath}" fill="none" stroke="#e6c687" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="${xAt(pts.length - 1).toFixed(1)}" cy="${yV(erpVals[pts.length - 1]).toFixed(1)}" r="3.5" fill="#e6c687" stroke="#0b0d12" stroke-width="1.5"/>
+      <line id="mrCrossX" x1="0" y1="${PT}" x2="0" y2="${PT + ch}" stroke="rgba(230,198,135,0.45)" stroke-dasharray="3,3" style="display:none;"/>
+      ${hitRects}
+    </svg>`;
+  }
+
+  function renderBroadPanel(latest) {
+    const map = latest?.broadEtfs || {};
+    const list = Object.entries(map)
+      .map(([code, v]) => ({ code, name: v.name || code, yi: Number(v.turnover_yi) || 0, vr: Number(v.vol_ratio) || 1 }))
+      .sort((a, b) => b.yi - a.yi);
+    const maxYi = Math.max(120, ...list.map(x => x.yi));
+    const cards = list.map(item => {
+      const surge = item.yi >= 100 || item.vr >= 2.2;
+      const pct = Math.min(100, Math.round((item.yi / maxYi) * 100));
+      return `<div class="mr-broad-item${surge ? ' is-surge' : ''}">
+        <div class="mr-broad-top">
+          <span class="mr-broad-name">${escHtml(item.name)} <span style="color:#7d8898;font-weight:400;">${escHtml(item.code)}</span></span>
+          <span class="mr-broad-num">${item.yi.toFixed(2)} 亿 <span style="color:${item.vr >= 1.8 ? '#e6c687' : '#8b95a5'};font-weight:500;">· 量比 ${item.vr.toFixed(2)}x</span></span>
+        </div>
+        <div class="mr-broad-track"><div class="mr-broad-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+    const pcr = latest?.pcrValue != null ? Number(latest.pcrValue).toFixed(3) : '--';
+    return `<div class="mr-broad-list">${cards || '<div style="color:#7d8898;font-size:12px;">暂无宽基明细</div>'}</div>
+      <div class="mr-pcr-strip">
+        <span><strong style="color:#f8fafc;">沪深300 ETF 期权持仓 PCR：</strong><strong style="color:#e6c687;">${pcr}</strong>（${escHtml(latest?.pcrLabel || '中性平衡')}）</span>
+        <span style="color:#8b95a5;">参考阈值：≤0.65 情绪偏乐观 · ≥1.00 恐慌对冲升温</span>
+      </div>`;
+  }
+
+  function bindChartHover(card, history, mode) {
+    const svg = card.querySelector('svg.mr-svg');
+    const tip = card.querySelector('.mr-tip');
+    if (!svg || !tip) return;
+    const pts = (history || []).filter(r => mode === 'cffex' ? (r.ns != null && r.sh != null) : (r.erp != null));
+    const cross = svg.querySelector('#mrCrossX');
+    const showIdx = idx => {
+      const p = pts[idx];
+      if (!p) return;
+      if (cross) {
+        const x = 46 + (idx / Math.max(1, pts.length - 1)) * (880 - 92);
+        cross.setAttribute('x1', x.toFixed(1));
+        cross.setAttribute('x2', x.toFixed(1));
+        cross.style.display = '';
+      }
+      if (mode === 'cffex') {
+        const sign = Number(p.nd) > 0 ? '+' : '';
+        tip.innerHTML = `<div style="color:#e6c687;font-weight:700;">${escHtml(p.d)}</div>
+          <div>机构净空单：<strong>${(Number(p.ns) / 10000).toFixed(2)} 万手</strong>（${sign}${Number(p.nd || 0).toLocaleString('en-US')}手）</div>
+          <div>上证指数：<strong>${Number(p.sh).toFixed(1)}</strong></div>`;
+      } else {
+        tip.innerHTML = `<div style="color:#e6c687;font-weight:700;">${escHtml(p.d)}</div>
+          <div>股债利差 ERP：<strong>${Number(p.erp).toFixed(2)}%</strong>（2.5年分位 ${p.ep != null ? Number(p.ep).toFixed(1) + '%' : '--'}）</div>
+          <div>±2σ 轨道：${p.el != null ? Number(p.el).toFixed(2) + '%' : '--'} ~ ${p.eu != null ? Number(p.eu).toFixed(2) + '%' : '--'}</div>`;
+      }
+      tip.classList.add('show');
+    };
+    svg.querySelectorAll('.mr-hit').forEach(rect => {
+      rect.addEventListener('mouseenter', () => showIdx(Number(rect.dataset.idx)));
+      rect.addEventListener('click', () => showIdx(Number(rect.dataset.idx)));
+    });
+    svg.addEventListener('mouseleave', () => {
+      tip.classList.remove('show');
+      if (cross) cross.style.display = 'none';
+    });
+  }
+
+  function renderMacroRadarCard() {
+    const host = document.getElementById('marketIntelHost');
+    if (!host || !radarData || radarData.empty || !radarData.latest) return;
+
+    let card = document.getElementById('macroRadarCard');
+    if (!card) {
+      card = document.createElement('section');
+      card.id = 'macroRadarCard';
+      card.className = 'mr-card';
+      card.setAttribute('aria-label', '机构资金与宏观风向');
+    }
+    const radarCard = host.querySelector('.intel-radar-card');
+    if (radarCard && radarCard.nextSibling !== card) {
+      radarCard.insertAdjacentElement('afterend', card);
+    } else if (!card.parentElement) {
+      host.appendChild(card);
+    }
+
+    const L = radarData.latest;
+    const S = radarData.stats || {};
+    const delta = Number(L.cffexDelta) || 0;
+    const deltaCls = delta > 0 ? 'is-up' : (delta < 0 ? 'is-dn' : 'is-neu');
+    const deltaTxt = `${delta > 0 ? '+' : ''}${delta.toLocaleString('en-US')} 手`;
+    const det = L.cffexDetail || {};
+    const detChips = ['IF', 'IH', 'IC', 'IM']
+      .filter(k => det[k] != null)
+      .map(k => `<span class="mr-mini-chip">${k} ${(Number(det[k]) / 10000).toFixed(2)}万</span>`)
+      .join('');
+
+    const stageBar = activeSubTab === 'cffex'
+      ? `<div class="mr-legend">
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>中金所前20会员净空单（万手）</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#cbd5e1"></span>上证指数</span>
+        </div>
+        <span>近1年极值：谷 ${S.cffexMin != null ? (S.cffexMin / 10000).toFixed(2) : '--'}万（${escHtml((S.cffexMinDate || '').slice(5))}） · 峰 ${S.cffexMax != null ? (S.cffexMax / 10000).toFixed(2) : '--'}万（${escHtml((S.cffexMaxDate || '').slice(5))}）</span>`
+      : (activeSubTab === 'erp'
+        ? `<div class="mr-legend">
+            <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>沪深300 股债利差 ERP</span>
+            <span class="mr-legend-item"><span class="mr-dot" style="background:#34d399"></span>+2σ 机会轨 (${L.erpUpper2s ?? '--'}%)</span>
+            <span class="mr-legend-item"><span class="mr-dot" style="background:#f87171"></span>-2σ 警惕轨 (${L.erpLower2s ?? '--'}%)</span>
+          </div>
+          <span>2.5年均值 ${L.erpMean25y ?? '--'}% · 当前分位 ${L.erpPctile ?? '--'}%</span>`
+        : `<span>6 只核心宽基单日成交额与 20 日量比（单日破百亿或量比 ≥2.2x 高亮）</span><span>${escHtml(L.surgeAlert || '')}</span>`);
+
+    const stageBody = activeSubTab === 'broad'
+      ? renderBroadPanel(L)
+      : `<div class="mr-svg-wrap">${buildDualChartSvg(radarData.history, activeSubTab)}<div class="mr-tip"></div></div>`;
+
+    card.innerHTML = `
+      <div class="mr-head">
+        <div class="mr-title-wrap">
+          <span class="mr-icon-well"><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i></span>
+          <div>
+            <div class="mr-title">机构资金与宏观风向 <span class="mr-badge-ref">纯投研参考 · 不干预 v4a</span></div>
+            <div class="mr-sub">中金所 IF+IH+IC+IM 前20净空单 · 沪深300 股债利差 ERP · 6只宽基托底与期权 PCR</div>
+          </div>
+        </div>
+        <div class="mr-controls">
+          <span class="mr-date-pill">${escHtml(L.tradeDate)} 收盘</span>
+          <div class="mr-tabs" role="tablist">
+            <button type="button" class="mr-tab${activeSubTab === 'cffex' ? ' active' : ''}" data-mr-tab="cffex">机构净空单</button>
+            <button type="button" class="mr-tab${activeSubTab === 'erp' ? ' active' : ''}" data-mr-tab="erp">股债利差 ERP</button>
+            <button type="button" class="mr-tab${activeSubTab === 'broad' ? ' active' : ''}" data-mr-tab="broad">宽基与 PCR</button>
+          </div>
+        </div>
+      </div>
+      <div class="mr-kpi-grid">
+        <div class="mr-kpi is-accent">
+          <div class="mr-kpi-label"><span>中金所前20净空单</span><span>IF+IH+IC+IM</span></div>
+          <div class="mr-kpi-val">${L.cffexNetShortWan != null ? L.cffexNetShortWan.toFixed(2) + ' 万手' : '--'} <span class="mr-kpi-delta ${deltaCls}">${deltaTxt}</span></div>
+          <div class="mr-chip-row">${detChips || '<span class="mr-mini-chip">全合约汇总</span>'}</div>
+        </div>
+        <div class="mr-kpi">
+          <div class="mr-kpi-label"><span>沪深300 股债利差 ERP</span><span style="color:#e6c687;">${escHtml(L.erpRegime || '')}</span></div>
+          <div class="mr-kpi-val">${L.erpPct != null ? Number(L.erpPct).toFixed(2) + '%' : '--'} <span class="mr-kpi-delta is-neu">分位 ${L.erpPctile != null ? Number(L.erpPctile).toFixed(1) + '%' : '--'}</span></div>
+          <div class="mr-kpi-meta">PE-TTM ${L.hs300Pe ?? '--'} · 10Y国债 ${L.cn10yYield ?? '--'}% · 2.5年 ±2σ（${L.erpLower2s ?? '--'}%~${L.erpUpper2s ?? '--'}%）</div>
+        </div>
+        <div class="mr-kpi">
+          <div class="mr-kpi-label"><span>6只宽基成交 & 300期权PCR</span><span>${Number(L.broadEtfSurgeCount) > 0 ? L.broadEtfSurgeCount + ' 只放量' : '成交平稳'}</span></div>
+          <div class="mr-kpi-val">${L.broadEtfTurnoverYi != null ? Number(L.broadEtfTurnoverYi).toFixed(1) + ' 亿' : '--'} <span class="mr-kpi-delta is-neu">PCR ${L.pcrValue != null ? Number(L.pcrValue).toFixed(3) : '--'}</span></div>
+          <div class="mr-kpi-meta">${escHtml(L.surgeAlert || '')} · 期权情绪：${escHtml(L.pcrLabel || '--')}</div>
+        </div>
+      </div>
+      <div class="mr-stage">
+        <div class="mr-stage-bar">${stageBar}</div>
+        ${stageBody}
+      </div>
+      <div class="mr-foot">
+        <span><i class="fa-solid fa-shield-halved" style="color:#c9ae78;margin-right:5px;" aria-hidden="true"></i>${escHtml(radarData.backtestAudit?.summary || '纯机构投研参考层，不干扰周五自动轮动。')}</span>
+      </div>
+    `;
+
+    card.querySelectorAll('[data-mr-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('data-mr-tab');
+        if (next && next !== activeSubTab) {
+          activeSubTab = next;
+          renderMacroRadarCard();
+        }
+      });
+    });
+    if (activeSubTab !== 'broad') {
+      bindChartHover(card, radarData.history, activeSubTab);
+    }
+  }
+
+  async function loadMacroRadarData() {
+    if (radarFetching || radarData) {
+      if (radarData) renderMacroRadarCard();
+      return;
+    }
+    radarFetching = true;
+    try {
+      const res = await fetch(`${getApiBase()}/api/macro-radar`, { cache: 'default' });
+      if (res.ok) {
+        const j = await res.json();
+        if (j && j.ok && !j.empty) {
+          radarData = j;
+          renderMacroRadarCard();
+        }
+      }
+    } catch (_) {
+    } finally {
+      radarFetching = false;
+    }
+  }
+
+  function observeMarketIntelHost() {
+    const host = document.getElementById('marketIntelHost');
+    if (!host) return;
+    const obs = new MutationObserver(() => {
+      if (radarData && !document.getElementById('macroRadarCard') && host.querySelector('.intel-radar-card')) {
+        renderMacroRadarCard();
+      }
+    });
+    obs.observe(host, { childList: true });
+    loadMacroRadarData();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(observeMarketIntelHost, 300), { once: true });
+  } else {
+    setTimeout(observeMarketIntelHost, 300);
+  }
+  window.addEventListener('hashchange', () => setTimeout(loadMacroRadarData, 250));
+})();
