@@ -365,7 +365,16 @@ function initLedgerWorkbenchUi() {}
         btn.addEventListener('click', async () => {
           const uid = Number(btn.getAttribute('data-dy-revoke-uid'));
           const uname = btn.getAttribute('data-dy-revoke-name') || String(uid);
-          if (!uid || !window.confirm(`确认强制下线账号「${uname}」的全部在线设备吗？`)) return;
+          if (!uid) return;
+          const okRevoke = typeof window.dyConfirm === 'function'
+            ? await window.dyConfirm({
+                title: '强制下线确认',
+                message: `确认强制下线账号「${uname}」的全部在线设备吗？\n下线后该账号所有端需重新登录验证。`,
+                confirmText: '确认强制下线',
+                danger: true
+              })
+            : window.confirm(`确认强制下线账号「${uname}」的全部在线设备吗？`);
+          if (!okRevoke) return;
           btn.disabled = true;
           btn.textContent = '处理中…';
           try {
@@ -961,7 +970,7 @@ function initLedgerWorkbenchUi() {}
         </div>
         <div class="dy-inst-footer-bottom">
           <span>风险提示：本系统仅提供量化模型跟踪与个人账本记录工具，不构成个体投资建议。市场有风险，投资需谨慎。</span>
-          <span class="dy-inst-ver-pill">版本 2026-12-09.60 · 全天候巡航</span>
+          <span class="dy-inst-ver-pill">版本 2026-12-09.62 · 全天候巡航</span>
         </div>`;
 
       footer.querySelectorAll('[data-dy-ft-tab]').forEach(btn => {
@@ -1121,4 +1130,391 @@ function initLedgerWorkbenchUi() {}
     applyR60();
   }
   setTimeout(applyR60, 600);
+})();
+
+
+/* ============================================================================
+   RELEASE 2026-12-09.62: Dark-Gold Toast & Confirm Modal (replaces native alert),
+   Offline Network Banner, and Practical ETF Rebalancing Lot-Sizing Calculator
+   ============================================================================ */
+(function initEnterpriseExperienceR61() {
+  if (window.__dyEnterpriseR61Init) return;
+  window.__dyEnterpriseR61Init = true;
+
+  function ensureToastStack() {
+    let stack = document.getElementById('dyToastStackR61');
+    if (!stack && document.body) {
+      stack = document.createElement('div');
+      stack.id = 'dyToastStackR61';
+      stack.className = 'dy-toast-stack-r61';
+      stack.setAttribute('aria-live', 'polite');
+      document.body.appendChild(stack);
+    }
+    return stack;
+  }
+
+  function inferToastType(msg) {
+    const s = String(msg || '');
+    if (/失败|错误|无法|拒绝|请先|异常|无效|超时/.test(s)) return 'error';
+    if (/成功|已保存|已复制|已更新|已恢复|已核销|已生成|已完成/.test(s)) return 'success';
+    if (/警告|注意|提示|确认|建议|溢价/.test(s)) return 'warn';
+    return 'info';
+  }
+
+  window.dyToast = function dyToast(message, type) {
+    const text = String(message == null ? '' : message).trim();
+    if (!text) return;
+    const stack = ensureToastStack();
+    if (!stack) return;
+    const toast = document.createElement('div');
+    toast.className = 'dy-toast-r61';
+    toast.setAttribute('data-type', type || inferToastType(text));
+    const dot = document.createElement('span');
+    dot.className = 'dy-toast-dot-r61';
+    const msgEl = document.createElement('div');
+    msgEl.className = 'dy-toast-msg-r61';
+    msgEl.textContent = text;
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'dy-toast-close-r61';
+    closeBtn.setAttribute('aria-label', '关闭提示');
+    closeBtn.textContent = '×';
+    const remove = () => {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    };
+    closeBtn.addEventListener('click', remove);
+    toast.appendChild(dot);
+    toast.appendChild(msgEl);
+    toast.appendChild(closeBtn);
+    stack.appendChild(toast);
+    while (stack.children.length > 4) {
+      stack.removeChild(stack.firstChild);
+    }
+    setTimeout(remove, text.length > 45 ? 5500 : 3800);
+  };
+
+  window.dyConfirm = function dyConfirm(opts) {
+    const cfg = typeof opts === 'string' ? { message: opts } : (opts || {});
+    const title = cfg.title || '操作确认';
+    const message = cfg.message || '';
+    const confirmText = cfg.confirmText || '确认';
+    const cancelText = cfg.cancelText || '取消';
+    const danger = Boolean(cfg.danger);
+
+    return new Promise((resolve) => {
+      if (!document.body) {
+        resolve(false);
+        return;
+      }
+      const backdrop = document.createElement('div');
+      backdrop.className = 'dy-modal-backdrop-r61';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+
+      const box = document.createElement('div');
+      box.className = 'dy-modal-box-r61';
+
+      const h3 = document.createElement('h3');
+      h3.className = 'dy-modal-title-r61';
+      h3.textContent = title;
+
+      const p = document.createElement('p');
+      p.className = 'dy-modal-msg-r61';
+      p.textContent = message;
+
+      const actions = document.createElement('div');
+      actions.className = 'dy-modal-actions-r61';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'dy-modal-btn-r61';
+      cancelBtn.textContent = cancelText;
+
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'dy-modal-btn-r61 ' + (danger ? 'danger' : 'primary');
+      okBtn.textContent = confirmText;
+
+      let settled = false;
+      const done = (val) => {
+        if (settled) return;
+        settled = true;
+        document.removeEventListener('keydown', onKey);
+        if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+        resolve(val);
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape') done(false);
+        if (e.key === 'Enter') done(true);
+      };
+
+      cancelBtn.addEventListener('click', () => done(false));
+      okBtn.addEventListener('click', () => done(true));
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) done(false);
+      });
+      document.addEventListener('keydown', onKey);
+
+      actions.appendChild(cancelBtn);
+      actions.appendChild(okBtn);
+      box.appendChild(h3);
+      box.appendChild(p);
+      box.appendChild(actions);
+      backdrop.appendChild(box);
+      document.body.appendChild(backdrop);
+      okBtn.focus();
+    });
+  };
+
+  if (!window.__dyNativeAlertR61) {
+    window.__dyNativeAlertR61 = window.alert.bind(window);
+    window.alert = function patchedAlertR61(msg) {
+      const text = String(msg == null ? '' : msg);
+      if (text.includes('暂未提供改密接口')) {
+        window.dyToast('请直接使用「账号与会员」页下方的「修改登录密码」卡片更新密码。', 'info');
+        const pwdCard = document.getElementById('accountSecurityCardR57');
+        if (pwdCard) pwdCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      window.dyToast(text);
+    };
+  }
+
+  function syncNetworkBanner() {
+    let banner = document.getElementById('dyNetBannerR61');
+    if (navigator.onLine === false) {
+      if (!banner && document.body) {
+        banner = document.createElement('div');
+        banner.id = 'dyNetBannerR61';
+        banner.className = 'dy-net-banner-r61';
+        banner.innerHTML = '<span>当前网络已断开，页面暂显示本地缓存数据，恢复连接后自动同步。</span><button type="button" id="dyNetRetryR61">重新检测</button>';
+        document.body.appendChild(banner);
+        const retryBtn = document.getElementById('dyNetRetryR61');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', () => {
+            if (navigator.onLine) {
+              syncNetworkBanner();
+              window.dyToast('网络已恢复连接', 'success');
+            } else {
+              window.dyToast('仍处于离线状态，请检查网络连接', 'warn');
+            }
+          });
+        }
+      }
+    } else if (banner && banner.parentNode) {
+      banner.parentNode.removeChild(banner);
+    }
+  }
+  window.addEventListener('offline', syncNetworkBanner);
+  window.addEventListener('online', () => {
+    syncNetworkBanner();
+    window.dyToast('网络已恢复连接，数据将自动保持最新', 'success');
+  });
+
+  function detectPrimaryEtfHint() {
+    try {
+      const overview = document.getElementById('tab-overview');
+      if (!overview) return null;
+      const text = overview.innerText || '';
+      const codeMatch = text.match(/\b((?:51|56|58|15)\d{4})\b/);
+      const priceMatch = text.match(/(?:现价|最新价|参考价|净值|收盘价)[：:\s¥]*([0-9]+\.[0-9]{2,4})/);
+      if (codeMatch || priceMatch) {
+        return {
+          code: codeMatch ? codeMatch[1] : '',
+          price: priceMatch ? Number(priceMatch[1]) : 0
+        };
+      }
+    } catch {}
+    return null;
+  }
+
+  function mountRebalanceLotCalc() {
+    const tabCalc = document.getElementById('tab-calc');
+    if (!tabCalc || document.getElementById('dyLotCalcCardR61')) return;
+
+    const card = document.createElement('section');
+    card.id = 'dyLotCalcCardR61';
+    card.className = 'card dy-lot-calc-r61';
+    card.innerHTML = `
+      <div class="dy-lot-head-r61">
+        <div class="dy-lot-title-r61">
+          <span>实盘调仓手数计算器</span>
+          <span class="dy-lot-badge-r61">A股 ETF 100股整数倍 · 免印花税</span>
+        </div>
+        <button type="button" class="dy-lot-pill-r61" id="dyLotSyncBtnR61">读取当期主推参考</button>
+      </div>
+      <div class="dy-lot-grid-r61">
+        <div class="dy-lot-field-r61">
+          <label for="dyLotCapR61">计划投入资金（元）</label>
+          <input id="dyLotCapR61" type="number" min="100" step="1000" value="100000" inputmode="decimal" />
+          <div class="dy-lot-pills-r61">
+            <button type="button" class="dy-lot-pill-r61" data-cap="50000">5万</button>
+            <button type="button" class="dy-lot-pill-r61" data-cap="100000">10万</button>
+            <button type="button" class="dy-lot-pill-r61" data-cap="200000">20万</button>
+            <button type="button" class="dy-lot-pill-r61" data-cap="500000">50万</button>
+          </div>
+        </div>
+        <div class="dy-lot-field-r61">
+          <label for="dyLotPriceR61">目标 ETF 现价（元）</label>
+          <input id="dyLotPriceR61" type="number" min="0.001" step="0.001" value="1.500" inputmode="decimal" />
+          <div class="dy-lot-pills-r61">
+            <span id="dyLotCodeHintR61" style="font-size:11px;color:#8b95a8;">支持 3 位小数精准测算</span>
+          </div>
+        </div>
+        <div class="dy-lot-field-r61">
+          <label for="dyLotRatioR61">目标仓位比例（%）</label>
+          <input id="dyLotRatioR61" type="number" min="1" max="100" step="5" value="100" inputmode="decimal" />
+          <div class="dy-lot-pills-r61">
+            <button type="button" class="dy-lot-pill-r61" data-ratio="50">50%</button>
+            <button type="button" class="dy-lot-pill-r61" data-ratio="80">80%</button>
+            <button type="button" class="dy-lot-pill-r61" data-ratio="100">满仓</button>
+          </div>
+        </div>
+        <div class="dy-lot-field-r61">
+          <label for="dyLotFeeR61">券商佣金（万分之几）</label>
+          <input id="dyLotFeeR61" type="number" min="0" max="30" step="0.5" value="1" inputmode="decimal" />
+          <div class="dy-lot-pills-r61">
+            <button type="button" class="dy-lot-pill-r61" data-fee="0.5">万0.5</button>
+            <button type="button" class="dy-lot-pill-r61" data-fee="1">万1</button>
+            <button type="button" class="dy-lot-pill-r61" data-fee="2.5">万2.5</button>
+          </div>
+        </div>
+      </div>
+      <div class="dy-lot-kpis-r61">
+        <div class="dy-lot-kpi-r61 accent">
+          <div class="dy-lot-kpi-label-r61">建议买入股数</div>
+          <div class="dy-lot-kpi-val-r61" id="dyLotSharesOutR61">--</div>
+          <div class="dy-lot-kpi-sub-r61" id="dyLotHandsOutR61">-- 手</div>
+        </div>
+        <div class="dy-lot-kpi-r61">
+          <div class="dy-lot-kpi-label-r61">预计成交金额</div>
+          <div class="dy-lot-kpi-val-r61" id="dyLotAmtOutR61">--</div>
+          <div class="dy-lot-kpi-sub-r61" id="dyLotUtilOutR61">实际仓位 --%</div>
+        </div>
+        <div class="dy-lot-kpi-r61">
+          <div class="dy-lot-kpi-label-r61">预估单边佣金</div>
+          <div class="dy-lot-kpi-val-r61" id="dyLotFeeOutR61">--</div>
+          <div class="dy-lot-kpi-sub-r61">ETF 免印花税</div>
+        </div>
+        <div class="dy-lot-kpi-r61">
+          <div class="dy-lot-kpi-label-r61">剩余现金零头</div>
+          <div class="dy-lot-kpi-val-r61" id="dyLotCashOutR61">--</div>
+          <div class="dy-lot-kpi-sub-r61">含预留手续费后</div>
+        </div>
+      </div>
+      <div class="dy-lot-foot-r61">
+        <span>按 A 股 ETF 最小交易单位 1 手（100 股）向下取整，实盘下单建议预留 0.1%–0.2% 盘口滑点。</span>
+        <button type="button" class="dy-lot-copy-btn-r61" id="dyLotCopyBtnR61">复制下单参数</button>
+      </div>
+    `;
+
+    tabCalc.insertBefore(card, tabCalc.firstChild);
+
+    const capEl = document.getElementById('dyLotCapR61');
+    const priceEl = document.getElementById('dyLotPriceR61');
+    const ratioEl = document.getElementById('dyLotRatioR61');
+    const feeEl = document.getElementById('dyLotFeeR61');
+    const codeHintEl = document.getElementById('dyLotCodeHintR61');
+    const sharesOut = document.getElementById('dyLotSharesOutR61');
+    const handsOut = document.getElementById('dyLotHandsOutR61');
+    const amtOut = document.getElementById('dyLotAmtOutR61');
+    const utilOut = document.getElementById('dyLotUtilOutR61');
+    const feeOut = document.getElementById('dyLotFeeOutR61');
+    const cashOut = document.getElementById('dyLotCashOutR61');
+
+    let lastSummary = '';
+
+    function recalc() {
+      const cap = Math.max(0, Number(capEl.value) || 0);
+      const price = Math.max(0, Number(priceEl.value) || 0);
+      const ratio = Math.min(100, Math.max(0, Number(ratioEl.value) || 0));
+      const feeBp = Math.max(0, Number(feeEl.value) || 0);
+      const feeRate = feeBp / 10000;
+      const budget = cap * (ratio / 100);
+      if (price <= 0 || budget <= 0) {
+        sharesOut.textContent = '0 股';
+        handsOut.textContent = '0 手';
+        amtOut.textContent = '¥0.00';
+        utilOut.textContent = '实际仓位 0.0%';
+        feeOut.textContent = '¥0.00';
+        cashOut.textContent = `¥${cap.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        lastSummary = '';
+        return;
+      }
+      const lotCost = price * 100 * (1 + feeRate);
+      const hands = Math.floor(budget / lotCost);
+      const shares = hands * 100;
+      const amount = shares * price;
+      const estFee = amount * feeRate;
+      const remain = Math.max(0, cap - amount - estFee);
+      const utilPct = cap > 0 ? (amount / cap) * 100 : 0;
+
+      sharesOut.textContent = `${shares.toLocaleString('zh-CN')} 股`;
+      handsOut.textContent = `${hands.toLocaleString('zh-CN')} 手`;
+      amtOut.textContent = `¥${amount.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      utilOut.textContent = `实际仓位 ${utilPct.toFixed(1)}%`;
+      feeOut.textContent = `¥${estFee.toFixed(2)}`;
+      cashOut.textContent = `¥${remain.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      lastSummary = `【鼎盈调仓测算】计划资金 ¥${cap.toLocaleString('zh-CN')}（目标仓位 ${ratio}%）｜现价 ¥${price.toFixed(3)}｜建议买入 ${shares} 股（${hands} 手）｜预计成交 ¥${amount.toFixed(2)}｜预估佣金 ¥${estFee.toFixed(2)}｜剩余现金 ¥${remain.toFixed(2)}`;
+    }
+
+    [capEl, priceEl, ratioEl, feeEl].forEach((el) => el && el.addEventListener('input', recalc));
+    card.querySelectorAll('[data-cap]').forEach((b) => {
+      b.addEventListener('click', () => { capEl.value = b.getAttribute('data-cap'); recalc(); });
+    });
+    card.querySelectorAll('[data-ratio]').forEach((b) => {
+      b.addEventListener('click', () => { ratioEl.value = b.getAttribute('data-ratio'); recalc(); });
+    });
+    card.querySelectorAll('[data-fee]').forEach((b) => {
+      b.addEventListener('click', () => { feeEl.value = b.getAttribute('data-fee'); recalc(); });
+    });
+
+    const syncBtn = document.getElementById('dyLotSyncBtnR61');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', () => {
+        const hint = detectPrimaryEtfHint();
+        if (hint && hint.price > 0) {
+          priceEl.value = hint.price.toFixed(3);
+          if (hint.code && codeHintEl) codeHintEl.textContent = `已同步主推代码 ${hint.code}`;
+          recalc();
+          window.dyToast(`已读取当期主推参考价 ¥${hint.price.toFixed(3)}`, 'success');
+        } else if (hint && hint.code) {
+          if (codeHintEl) codeHintEl.textContent = `当前主推代码 ${hint.code}（请核对盘口现价）`;
+          window.dyToast(`已识别主推代码 ${hint.code}，请输入最新盘口价格测算`, 'info');
+        } else {
+          window.dyToast('未检测到主推实时价格，请直接输入目标 ETF 现价', 'info');
+        }
+      });
+    }
+
+    const copyBtn = document.getElementById('dyLotCopyBtnR61');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        if (!lastSummary) {
+          window.dyToast('请先输入有效的投入资金与目标现价', 'warn');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(lastSummary);
+          window.dyToast('已复制调仓下单参数到剪贴板', 'success');
+        } catch {
+          window.dyToast(lastSummary, 'info');
+        }
+      });
+    }
+
+    recalc();
+  }
+
+  function bootR61() {
+    syncNetworkBanner();
+    mountRebalanceLotCalc();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootR61);
+  } else {
+    bootR61();
+  }
+  setTimeout(bootR61, 200);
 })();
