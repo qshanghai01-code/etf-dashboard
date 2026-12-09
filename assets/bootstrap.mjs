@@ -1,10 +1,10 @@
-import * as Ledger from '../shared/ledger.mjs';
-import * as Catalog from '../shared/catalog.mjs';
-import * as Backtest from '../shared/backtest.mjs';
-import * as Planning from '../shared/planning.mjs';
-import * as Preferences from '../shared/preferences.mjs';
-import * as Workbench from '../shared/ledger-workbench.mjs';
-import * as Calendar from '../shared/calendar.mjs';
+import * as Ledger from '../shared/ledger.mjs?v=b2ab3e3f';
+import * as Catalog from '../shared/catalog.mjs?v=c4b70710';
+import * as Backtest from '../shared/backtest.mjs?v=bcdd2b7f';
+import * as Planning from '../shared/planning.mjs?v=6f517448';
+import * as Preferences from '../shared/preferences.mjs?v=2656b147';
+import * as Workbench from '../shared/ledger-workbench.mjs?v=21d5961b';
+import * as Calendar from '../shared/calendar.mjs?v=8cfbe651';
 
 Object.assign(window, {
   DingyingLedger: Ledger,
@@ -20,11 +20,15 @@ try {
   window.setupAccessibleUi();
   window.initWorkspaceR2();
   window.initMobileNavAutoHide();
+  const bootEl = document.getElementById('bootStatus');
+  if (bootEl) bootEl.hidden = true;
+  if (typeof window.__hydrateInstantShellR50 === 'function') {
+    try { window.__hydrateInstantShellR50(); } catch (_) {}
+  }
   await window.initializeAuthAndApp();
   if (window.hasVipAccess() && typeof window.syncMyCloudLedger === 'function') {
     window.syncMyCloudLedger(true);
   }
-  document.getElementById('bootStatus').hidden = true;
   // Guard against mobile address-bar show/hide height-only resize events that otherwise destroy/rebuild SVG DOM mid-scroll.
   let resizeTimer = 0;
   let lastBootstrapWidth = window.innerWidth;

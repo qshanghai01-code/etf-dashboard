@@ -1166,3 +1166,106 @@ function initWorkspaceR2() {
     paintNow();
   }
 })();
+// === RELEASE 2026-12-09.50: Instant Shell SWR (Auth/VIP Session + Public Live Ledger) & Zero-Flash Boot ===
+(function patchInstantShellSwrR50() {
+  const SESSION_SWR_KEY = 'dy_session_swr_v1';
+  const PUB_SPOT_SWR_KEY = 'dy_public_spot_swr_v1';
+
+  function tokenSig() {
+    try {
+      const t = typeof getSessionToken === 'function' ? (getSessionToken() || '') : '';
+      return t ? t.slice(-16) : '';
+    } catch (_) { return ''; }
+  }
+
+  function clearSessionSwr() {
+    try { localStorage.removeItem(SESSION_SWR_KEY); } catch (_) {}
+  }
+
+  window.__hydrateInstantShellR50 = function hydrateInstantShellR50() {
+    // 1. Hydrate cached live spot prices for instant public ledger valuation
+    try {
+      const sp = JSON.parse(localStorage.getItem(PUB_SPOT_SWR_KEY) || 'null');
+      if (sp && sp.prices && (Date.now() - (sp.at || 0)) < 12 * 3600 * 1000 && typeof liveSpotPrices === 'object' && liveSpotPrices) {
+        for (const [k, v] of Object.entries(sp.prices)) {
+          if (!liveSpotPrices[k] && Number(v) > 0) liveSpotPrices[k] = Number(v);
+        }
+        if (sp.stamp && typeof liveSpotStamp !== 'undefined' && !liveSpotStamp) {
+          liveSpotStamp = sp.stamp;
+        }
+      }
+    } catch (_) {}
+
+    // 2. Hydrate logged-in user & VIP payload from token-bound SWR cache so page renders in 0ms before /api/me returns
+    try {
+      const sig = tokenSig();
+      if (sig) {
+        const cached = JSON.parse(localStorage.getItem(SESSION_SWR_KEY) || 'null');
+        if (cached && cached.sig === sig && cached.user && (Date.now() - (cached.at || 0)) < 12 * 3600 * 1000) {
+          if (typeof setCurrentUser === 'function') setCurrentUser(cached.user);
+          if (cached.vipPayload && typeof decodedVipPayload !== 'undefined' && !decodedVipPayload) {
+            decodedVipPayload = cached.vipPayload;
+          }
+          if (typeof refreshEntireApp === 'function') refreshEntireApp();
+          if (typeof resolveSavedTab === 'function' && typeof switchTab === 'function') {
+            const savedTab = resolveSavedTab();
+            if (savedTab && savedTab !== 'overview') switchTab(savedTab, { preserveScroll: true });
+          }
+          return;
+        }
+      }
+    } catch (_) {}
+
+    // Guest fast paint of public ledger & hero
+    try {
+      if (typeof renderOverviewAutoMatrix === 'function') renderOverviewAutoMatrix();
+      if (typeof renderPublicLiveOverview === 'function') renderPublicLiveOverview();
+    } catch (_) {}
+  };
+
+  // Persist fresh session + VIP payload after initializeAuthAndApp completes
+  if (typeof window.initializeAuthAndApp === 'function') {
+    const _prevInitR50 = window.initializeAuthAndApp;
+    initializeAuthAndApp = window.initializeAuthAndApp = async function r50SwrInitAuth() {
+      const res = await _prevInitR50.apply(this, arguments);
+      try {
+        const sig = tokenSig();
+        const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+        if (sig && u) {
+          const vp = typeof decodedVipPayload !== 'undefined' ? decodedVipPayload : null;
+          localStorage.setItem(SESSION_SWR_KEY, JSON.stringify({ at: Date.now(), sig, user: u, vipPayload: vp }));
+        } else {
+          clearSessionSwr();
+        }
+      } catch (_) {}
+      return res;
+    };
+  }
+
+  // Persist liveSpotPrices when public ledger valuation completes
+  if (typeof window.renderPublicLiveOverview === 'function') {
+    const _prevPubR50 = window.renderPublicLiveOverview;
+    renderPublicLiveOverview = window.renderPublicLiveOverview = function r50SwrPubLive() {
+      const res = _prevPubR50.apply(this, arguments);
+      try {
+        if (typeof liveSpotPrices === 'object' && liveSpotPrices && Object.keys(liveSpotPrices).length >= 3) {
+          localStorage.setItem(PUB_SPOT_SWR_KEY, JSON.stringify({
+            at: Date.now(),
+            prices: liveSpotPrices,
+            stamp: typeof liveSpotStamp === 'string' ? liveSpotStamp : ''
+          }));
+        }
+      } catch (_) {}
+      return res;
+    };
+  }
+
+  // Always purge session SWR cache on logout
+  if (typeof window.handleLogout === 'function') {
+    const _prevLogoutR50 = window.handleLogout;
+    handleLogout = window.handleLogout = function r50PurgeLogout() {
+      clearSessionSwr();
+      return _prevLogoutR50.apply(this, arguments);
+    };
+  }
+})();
