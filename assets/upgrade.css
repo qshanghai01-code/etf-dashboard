@@ -10250,3 +10250,18 @@ body {
   box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28), 0 10px 26px rgba(14, 165, 233, 0.22) !important;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.10 (PHASE 93): MOBILE BELOW-THE-FOLD PAINT ACCELERATION
+   Skips off-screen layout/paint on heavy below-the-fold mobile sections for
+   faster 4G/5G first-paint & smoother 120fps scrolling (<=768px only).
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  #tab-overview > .grid.grid-2,
+  #tab-tdx .tdx-card,
+  #tab-news .intel-timeline {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+  }
+}
