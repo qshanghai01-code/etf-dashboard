@@ -12319,3 +12319,164 @@ body {
     margin-bottom: 10px !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.33: ENTERPRISE COMPONENT POLISH — KPI TILES, TABLES, INPUTS & CHAMPAGNE GOLD CTA
+   1. Clean matte carbon KPI tiles (no 3px rainbow top stripes or loud blue boxes).
+   2. Brushed champagne-gold secondary/VIP action buttons (no glossy promo orange).
+   3. Monochrome platinum-carbon segmented chips & filter pills.
+   4. Institutional Bloomberg-grade financial tables, matte inputs & dark glass modals.
+   ========================================================================== */
+
+/* 1. Executive KPI Tiles: Retire 3px rainbow top stripes & loud blue hero box */
+.kpi {
+  background: linear-gradient(180deg, #10131a 0%, #0b0d12 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+.kpi::after {
+  display: none !important;
+}
+
+#publicLiveKpis .kpi:first-child {
+  background: linear-gradient(180deg, #151923 0%, #0d1016 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 10px 28px -16px rgba(0, 0, 0, 0.75) !important;
+}
+
+.kpi-label {
+  color: #8b94a5 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+}
+
+.kpi-val {
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.025em !important;
+}
+
+/* 2. Brushed Champagne-Gold Action Buttons (Private-Banking Restraint) */
+.btn-gold,
+.top-btn-gold {
+  background: linear-gradient(180deg, #e5c47c 0%, #c8a04f 100%) !important;
+  border: 1px solid rgba(246, 225, 173, 0.55) !important;
+  color: #090b10 !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 10px rgba(0, 0, 0, 0.42) !important;
+}
+
+.btn-gold:hover,
+.top-btn-gold:hover {
+  background: linear-gradient(180deg, #eed18e 0%, #d4ad5b 100%) !important;
+  border-color: rgba(254, 243, 199, 0.78) !important;
+  color: #05070a !important;
+  transform: translateY(-1px);
+}
+
+/* 3. Unified Monochrome Platinum-Carbon Segmented Controls & Filter Chips */
+.chip-btn,
+.intel-filter-pill,
+.tdx-nav-pill,
+.wealth-sim-chips .chip-btn {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 7px !important;
+  color: #9ba4b5 !important;
+  box-shadow: none !important;
+}
+
+.chip-btn:hover,
+.intel-filter-pill:hover,
+.tdx-nav-pill:hover {
+  background: rgba(255, 255, 255, 0.075) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f3f5f8 !important;
+}
+
+.chip-btn.active,
+.chip-btn.is-active,
+.intel-filter-pill.is-active,
+.tdx-nav-pill.is-active,
+.wealth-sim-chips .chip-btn.active {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+/* 4. Institutional Financial Tables (Bloomberg x Linear Precision) */
+table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+table thead th {
+  background: #0a0c10 !important;
+  color: #7f889a !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+
+table tbody td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.024) !important;
+}
+
+/* 5. Matte Obsidian Inputs, Selects & Enterprise Modals */
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  background: #080a0e !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 7px !important;
+  color: #f3f5f8 !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="search"]:focus,
+select:focus,
+textarea:focus {
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06) !important;
+  outline: none !important;
+}
+
+.modal-card,
+.shortcut-modal {
+  background: #0d1016 !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.80) !important;
+}
+
+/* 6. Quiet Outer Group Containers in Market Intel & Wealth Simulator */
+#tab-news .intel-group-box,
+#tab-news .intel-radar-group,
+#overviewWealthSimCard .wealth-sim-box,
+#overviewWealthSimCard .wealth-sim-col {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+}
+
+#tab-news .intel-timeline-item,
+#tab-news .intel-row {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  border-radius: 8px !important;
+}
