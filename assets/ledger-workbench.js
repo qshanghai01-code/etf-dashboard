@@ -572,3 +572,345 @@ function initLedgerWorkbenchUi() {}
   setTimeout(syncChangePasswordEntries, 1100);
   setInterval(syncChangePasswordEntries, 3500);
 })();
+
+
+// RELEASE 2026-12-09.58: Ledger CSV Export + Forgot-Password Guide + VIP Redeem Codes (User & Admin) + PWA Install Guide
+(function initProductPolishR58() {
+  if (typeof window === 'undefined' || window.__dyPolishR58Init) return;
+  window.__dyPolishR58Init = true;
+
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    syncAccountExtrasR58();
+  });
+
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function fmtBjShort(ms) {
+    const n = Number(ms);
+    if (!Number.isFinite(n) || n <= 0) return '--';
+    const d = new Date(n + 8 * 3600 * 1000);
+    return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+  }
+
+  // 1) Personal Ledger CSV Export (UTF-8 BOM for Excel Chinese compatibility)
+  function exportMyLedgerCsvR58() {
+    try {
+      const ledger = typeof window.loadMyLiveLedger === 'function' ? window.loadMyLiveLedger() : null;
+      const events = Array.isArray(ledger?.events) ? ledger.events : [];
+      if (!events.length) {
+        if (typeof window.showToast === 'function') window.showToast('当前暂无可导出的交易流水。');
+        return;
+      }
+      const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['日期', '类型', '代码', '名称', '价格', '股数', '手续费', '金额', '执行方式', '备注'];
+      const rows = events.map(ev => {
+        const typeMap = { BUY: '买入', SELL: '卖出', DEPOSIT: '追加本金', WITHDRAW: '转出资金' };
+        const amt = ev.type === 'DEPOSIT' || ev.type === 'WITHDRAW'
+          ? Number(ev.amount || 0).toFixed(2)
+          : (Number(ev.price || 0) * Number(ev.shares || 0)).toFixed(2);
+        const mode = String(ev.id || '').startsWith('AUTO_') ? '系统全自动' : (ev.type === 'DEPOSIT' || ev.type === 'WITHDRAW' ? '资金变动' : '历史记录');
+        return [
+          ev.date || '',
+          typeMap[ev.type] || ev.type || '',
+          ev.code || '',
+          ev.name || '',
+          ev.price != null ? Number(ev.price).toFixed(4) : '',
+          ev.shares != null ? Number(ev.shares) : '',
+          ev.fee != null ? Number(ev.fee).toFixed(2) : '0.00',
+          amt,
+          mode,
+          ev.note || ''
+        ].map(csvCell).join(',');
+      });
+      const csv = '\uFEFF' + [header.map(csvCell).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `dingying-ledger-${today}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      if (typeof window.showToast === 'function') window.showToast(`已导出 ${events.length} 条流水（Excel 可直接打开）。`);
+    } catch (_) {
+      if (typeof window.showToast === 'function') window.showToast('导出失败，请稍后重试。');
+    }
+  }
+  window.exportMyLedgerCsvR58 = exportMyLedgerCsvR58;
+
+  function mountCsvButtonR58() {
+    try {
+      const titleBar = document.querySelector('#ledgerWorkbench .ledger-list-title');
+      if (!titleBar || document.getElementById('btnExportLedgerCsvR58')) return;
+      const btn = document.createElement('button');
+      btn.id = 'btnExportLedgerCsvR58';
+      btn.type = 'button';
+      btn.className = 'chip-btn';
+      btn.style.cssText = 'margin-left:6px;border-color:rgba(212,175,55,0.32);color:#f5d996;';
+      btn.innerHTML = '<i class="fa-solid fa-file-csv" aria-hidden="true"></i> 导出 CSV';
+      btn.addEventListener('click', exportMyLedgerCsvR58);
+      titleBar.appendChild(btn);
+    } catch (_) {}
+  }
+
+  // 2) Forgot-Password Help Link on Login Modal & Login Page
+  function mountForgotPasswordHelpR58() {
+    ['modalFormLogin', 'pageLoginFb'].forEach((targetId, idx) => {
+      const host = document.getElementById(targetId);
+      if (!host) return;
+      const tipId = `dyForgotPwdWrapR58_${idx}`;
+      if (document.getElementById(tipId)) return;
+      const wrap = document.createElement('div');
+      wrap.id = tipId;
+      wrap.style.cssText = 'margin-top:8px;font-size:12px;color:#94a3b8;';
+      wrap.innerHTML = `
+        <button type="button" data-dy-fp-toggle style="border:none;background:transparent;color:#d4af37;font-size:12px;padding:0;cursor:pointer;text-decoration:underline;">忘记密码？</button>
+        <div data-dy-fp-panel hidden style="margin-top:6px;padding:9px 11px;border-radius:9px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.24);color:#cbd5e1;line-height:1.55;">
+          为保护账号安全，请联系管理员并提供你的<strong>用户名</strong>进行人工核验与重置；重置登录后，可随时在「账号 → 修改密码」中重设个人密码。
+        </div>`;
+      wrap.querySelector('[data-dy-fp-toggle]')?.addEventListener('click', () => {
+        const panel = wrap.querySelector('[data-dy-fp-panel]');
+        if (panel) panel.hidden = !panel.hidden;
+      });
+      if (targetId === 'modalFormLogin') host.appendChild(wrap);
+      else host.insertAdjacentElement('afterend', wrap);
+    });
+  }
+
+  // 3) User Account Tab: VIP Redeem Code Card + PWA Add-to-Home-Screen Guide
+  function isStandalonePwa() {
+    return window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator?.standalone === true;
+  }
+
+  function syncAccountExtrasR58() {
+    try {
+      const user = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
+      const loggedIn = Boolean(user && user.username);
+      const accHost = document.getElementById('accountPanelBody');
+      if (!accHost) return;
+
+      // VIP Redeem Card
+      const existingRedeem = document.getElementById('vipRedeemCardR58');
+      if (!loggedIn) {
+        if (existingRedeem) existingRedeem.remove();
+      } else if (!existingRedeem) {
+        const card = document.createElement('section');
+        card.id = 'vipRedeemCardR58';
+        card.style.cssText = 'margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(17,20,28,0.88);border:1px solid rgba(212,175,55,0.32);';
+        card.innerHTML = `
+          <div style="font-size:14px;font-weight:700;color:#f5d996;margin-bottom:4px;">
+            <i class="fa-solid fa-ticket" aria-hidden="true" style="margin-right:6px;"></i>VIP 卡密自助兑换
+          </div>
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">输入月卡 / 季卡 / 年卡兑换码，立即自动开通或叠加延长 VIP 有效期。</div>
+          <form data-dy-redeem-form style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input name="code" type="text" required maxlength="36" placeholder="例如 DY-30D-XXXX-XXXX" autocomplete="off" style="flex:1 1 200px;min-width:170px;padding:8px 11px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:#0b0e14;color:#f8fafc;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;" />
+            <button type="submit" data-dy-redeem-btn style="padding:8px 16px;border-radius:9px;border:1px solid rgba(212,175,55,0.55);background:linear-gradient(135deg,#d4af37,#b88c24);color:#0b0e14;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;">立即兑换</button>
+          </form>
+          <div data-dy-redeem-msg style="font-size:12px;margin-top:7px;min-height:16px;"></div>`;
+        const secCard = document.getElementById('accountSecurityCardR57');
+        if (secCard) accHost.insertBefore(card, secCard);
+        else accHost.appendChild(card);
+
+        const form = card.querySelector('[data-dy-redeem-form]');
+        const msgEl = card.querySelector('[data-dy-redeem-msg]');
+        const btn = card.querySelector('[data-dy-redeem-btn]');
+        form?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const code = String(new FormData(form).get('code') || '').trim().toUpperCase();
+          if (!code) return;
+          msgEl.style.color = '#94a3b8';
+          msgEl.textContent = '正在核销卡密…';
+          btn.disabled = true;
+          try {
+            const res = await window.apiRequest('/api/redeem-vip-code', {
+              method: 'POST',
+              body: JSON.stringify({ code })
+            });
+            msgEl.style.color = '#6ee7b7';
+            msgEl.textContent = res?.message || '兑换成功！';
+            form.reset();
+            if (typeof window.showToast === 'function') window.showToast(res?.message || 'VIP 兑换成功！');
+            if (typeof window.initializeAuthAndApp === 'function') {
+              await window.initializeAuthAndApp();
+            }
+          } catch (err) {
+            msgEl.style.color = '#fca5a5';
+            msgEl.textContent = err?.message || '兑换失败，请检查卡密后重试。';
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+
+      // PWA Install Guide Card (shown when not already installed as standalone app)
+      const existingPwa = document.getElementById('pwaInstallCardR58');
+      if (isStandalonePwa()) {
+        if (existingPwa) existingPwa.remove();
+      } else if (!existingPwa) {
+        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+        const pwa = document.createElement('section');
+        pwa.id = 'pwaInstallCardR58';
+        pwa.style.cssText = 'margin-top:14px;padding:12px 15px;border-radius:14px;background:rgba(17,20,28,0.72);border:1px solid rgba(148,163,184,0.18);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;';
+        pwa.innerHTML = `
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#e2e8f0;"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true" style="margin-right:6px;color:#f5d996;"></i>添加到手机主屏幕（全屏秒开）</div>
+            <div style="font-size:12px;color:#94a3b8;margin-top:2px;">${isIos ? 'Safari 点击底部「分享」图标 → 选择「添加到主屏幕」，即可像独立 App 一样全屏使用鼎盈。' : '点击右侧按钮或在浏览器菜单选择「添加到主屏幕」，即可全屏秒开鼎盈终端。'}</div>
+          </div>
+          ${deferredInstallPrompt ? '<button type="button" data-dy-pwa-install style="padding:7px 13px;border-radius:9px;border:1px solid rgba(212,175,55,0.45);background:rgba(212,175,55,0.12);color:#f5d996;font-size:12px;font-weight:600;cursor:pointer;">一键安装</button>' : ''}`;
+        pwa.querySelector('[data-dy-pwa-install]')?.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try { await deferredInstallPrompt.userChoice; } catch (_) {}
+          deferredInstallPrompt = null;
+          pwa.remove();
+        });
+        accHost.appendChild(pwa);
+      }
+    } catch (_) {}
+  }
+
+  // 4) Admin Redeem Code Management Card inside #adminPanelBody
+  let lastUnusedCodesR58 = [];
+
+  async function refreshAdminRedeemCodesR58() {
+    const card = document.getElementById('adminRedeemCodesCardR58');
+    const listEl = card?.querySelector('[data-dy-rc-list]');
+    const metaEl = card?.querySelector('[data-dy-rc-meta]');
+    if (!listEl || typeof window.apiRequest !== 'function') return;
+    try {
+      const data = await window.apiRequest('/api/admin/redeem-codes');
+      const items = Array.isArray(data?.items) ? data.items : [];
+      const sum = data?.summary || { total: items.length, unused: 0, redeemed: 0 };
+      lastUnusedCodesR58 = items.filter(i => !i.redeemed).map(i => i.code);
+      if (metaEl) {
+        metaEl.innerHTML = `累计 <strong>${sum.total}</strong> 张 · 未使用 <strong style="color:#6ee7b7;">${sum.unused}</strong> · 已核销 <strong style="color:#94a3b8;">${sum.redeemed}</strong>`;
+      }
+      if (!items.length) {
+        listEl.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:8px 0;">暂未生成兑换码，可在上方一键批量生成月卡 / 季卡 / 年卡。</div>';
+        return;
+      }
+      const rows = items.slice(0, 25).map(it => `
+        <tr style="border-top:1px solid rgba(148,163,184,0.12);">
+          <td style="padding:7px 6px;font-family:ui-monospace,monospace;font-size:12px;color:${it.redeemed ? '#64748b' : '#f5d996'};">${esc(it.code)}</td>
+          <td style="padding:7px 6px;white-space:nowrap;">${it.days} 天</td>
+          <td style="padding:7px 6px;">${it.redeemed
+            ? `<span style="font-size:11px;color:#94a3b8;">已核销（${esc(it.redeemedUsername || '--')} · ${fmtBjShort(it.redeemedAt)}）</span>`
+            : '<span style="display:inline-block;padding:1px 6px;border-radius:999px;font-size:11px;background:rgba(52,211,153,0.14);color:#6ee7b7;">未使用</span>'}</td>
+          <td style="padding:7px 6px;color:#94a3b8;font-size:11px;">${esc(it.note || '--')}</td>
+        </tr>`).join('');
+      listEl.innerHTML = `
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px;">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;color:#e2e8f0;min-width:500px;">
+            <thead><tr style="color:#94a3b8;font-size:11px;text-align:left;"><th style="padding:6px;">卡密</th><th style="padding:6px;">天数</th><th style="padding:6px;">状态</th><th style="padding:6px;">备注</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    } catch (err) {
+      listEl.innerHTML = `<div style="font-size:12px;color:#fca5a5;padding:8px 0;">加载兑换码失败：${esc(err?.message || '请重试')}</div>`;
+    }
+  }
+
+  function maybeMountAdminRedeemCardR58() {
+    try {
+      const user = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
+      const host = document.getElementById('adminPanelBody');
+      if (!host) return;
+      const existing = document.getElementById('adminRedeemCodesCardR58');
+      if (!user || user.role !== 'admin') {
+        if (existing) existing.remove();
+        return;
+      }
+      if (existing) return;
+
+      const card = document.createElement('section');
+      card.id = 'adminRedeemCodesCardR58';
+      card.style.cssText = 'margin-bottom:16px;padding:14px 16px;border-radius:14px;background:rgba(17,20,28,0.88);border:1px solid rgba(212,175,55,0.28);';
+      card.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:14px;font-weight:700;color:#f5d996;"><i class="fa-solid fa-ticket" aria-hidden="true" style="margin-right:6px;"></i>VIP 兑换码（卡密）批量管理</div>
+            <div data-dy-rc-meta style="font-size:11px;color:#94a3b8;margin-top:2px;">支持自助核销、防重复兑换</div>
+          </div>
+          <button type="button" data-dy-rc-copy style="padding:5px 11px;border-radius:8px;border:1px solid rgba(212,175,55,0.38);background:rgba(212,175,55,0.1);color:#f5d996;font-size:12px;cursor:pointer;">复制未用卡密</button>
+        </div>
+        <form data-dy-rc-gen style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+          <select name="days" style="padding:7px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.28);background:#0b0e14;color:#f8fafc;font-size:12px;">
+            <option value="30">月卡（30 天）</option>
+            <option value="90">季卡（90 天）</option>
+            <option value="365">年卡（365 天）</option>
+            <option value="7">体验卡（7 天）</option>
+          </select>
+          <input name="count" type="number" min="1" max="50" value="5" style="width:72px;padding:7px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.28);background:#0b0e14;color:#f8fafc;font-size:12px;" title="生成数量" />
+          <input name="note" type="text" maxlength="60" placeholder="备注（如 12月活动批次）" style="flex:1 1 160px;padding:7px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.28);background:#0b0e14;color:#f8fafc;font-size:12px;" />
+          <button type="submit" data-dy-rc-submit style="padding:7px 14px;border-radius:8px;border:1px solid rgba(212,175,55,0.55);background:linear-gradient(135deg,#d4af37,#b88c24);color:#0b0e14;font-weight:700;font-size:12px;cursor:pointer;">批量生成</button>
+        </form>
+        <div data-dy-rc-list></div>`;
+
+      const monitorCard = document.getElementById('adminSharingAnomaliesCardR56');
+      if (monitorCard && monitorCard.nextSibling) host.insertBefore(card, monitorCard.nextSibling);
+      else host.prepend(card);
+
+      card.querySelector('[data-dy-rc-copy]')?.addEventListener('click', async () => {
+        if (!lastUnusedCodesR58.length) {
+          if (typeof window.showToast === 'function') window.showToast('当前没有未使用的卡密。');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(lastUnusedCodesR58.join('\n'));
+          if (typeof window.showToast === 'function') window.showToast(`已复制 ${lastUnusedCodesR58.length} 条未使用卡密。`);
+        } catch (_) {
+          if (typeof window.showToast === 'function') window.showToast('复制失败，请手动选中复制。');
+        }
+      });
+
+      const form = card.querySelector('[data-dy-rc-gen]');
+      const submitBtn = card.querySelector('[data-dy-rc-submit]');
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        submitBtn.disabled = true;
+        submitBtn.textContent = '生成中…';
+        try {
+          const res = await window.apiRequest('/api/admin/redeem-codes/generate', {
+            method: 'POST',
+            body: JSON.stringify({
+              days: Number(fd.get('days') || 30),
+              count: Number(fd.get('count') || 5),
+              note: String(fd.get('note') || '')
+            })
+          });
+          if (typeof window.showToast === 'function') window.showToast(`已成功生成 ${res?.count || 0} 张 ${res?.days || 30} 天卡密。`);
+          refreshAdminRedeemCodesR58();
+        } catch (err) {
+          if (typeof window.showToast === 'function') window.showToast(`生成失败：${err?.message || '请重试'}`);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '批量生成';
+        }
+      });
+
+      refreshAdminRedeemCodesR58();
+    } catch (_) {}
+  }
+
+  function runPolishSync() {
+    mountCsvButtonR58();
+    mountForgotPasswordHelpR58();
+    syncAccountExtrasR58();
+    maybeMountAdminRedeemCardR58();
+  }
+
+  setTimeout(runPolishSync, 1200);
+  setInterval(runPolishSync, 3500);
+})();
