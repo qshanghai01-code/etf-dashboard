@@ -11662,3 +11662,136 @@ body {
     font-size: 10.5px !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.28: FIVE-TAB STRICT ABOVE-THE-FOLD FIRST-EYE LAYOUT (DUAL-END)
+   Unified first-screen vertical budget across all 5 core user tabs:
+   1. #tab-overview  2. #tab-calc  3. #tab-news  4. #tab-tdx  5. #tab-account
+   ========================================================================== */
+
+/* Tab 4 (策略说明): Remove redundant top intro banner (both Desktop & Mobile)
+   because #tdxSectionNav + #strategyVersionNotice already convey full context. */
+#vipTdxContent > .page-intro {
+  display: none !important;
+}
+
+@media (min-width: 769px) {
+  /* --- 1. 总览 (#tab-overview) --- */
+  #tab-overview .overview-hero-bento .telemetry-tile {
+    padding: 10px 14px !important;
+  }
+  #overviewBriefingStrip.overview-briefing-strip {
+    padding: 8px 14px !important;
+    min-height: 40px !important;
+  }
+
+  /* --- 2. 自动量化舱 (#tab-calc) --- */
+  #vipCalcContent > #aiAutopilotCalcBar.ai-autopilot-strip {
+    padding: 7px 14px !important;
+    margin-bottom: 8px !important;
+    border-radius: 11px !important;
+  }
+  #vipCalcContent > #calcSubViewBar {
+    margin: 0 0 8px !important;
+  }
+  #myPersonalLedger {
+    padding: 14px 16px !important;
+  }
+  #myPersonalLedger > .card-head {
+    margin-bottom: 8px !important;
+  }
+  #myAutoPilotBar {
+    padding: 7px 12px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* --- 3. 盘面情报 (#tab-news) --- */
+  #tab-news .intel-exec-card {
+    padding: 14px 18px !important;
+    margin-bottom: 10px !important;
+  }
+  #tab-news .intel-exec-card .card-head {
+    margin-bottom: 9px !important;
+  }
+  #tab-news .intel-barometer,
+  #tab-news .intel-sentiment-barometer {
+    padding: 7px 12px !important;
+    margin-bottom: 9px !important;
+  }
+  #tab-news .intel-briefing-grid {
+    gap: 10px !important;
+  }
+  #tab-news .intel-brief-col {
+    padding: 10px 12px !important;
+  }
+  #tab-news .intel-brief-col .ibc-v {
+    font-size: 12.5px !important;
+    line-height: 1.52 !important;
+    margin: 4px 0 0 !important;
+  }
+  #tab-news .intel-toolbar {
+    padding: 8px 12px !important;
+    margin-bottom: 10px !important;
+  }
+
+  /* --- 4. 策略说明 (#tab-tdx) --- */
+  #vipTdxContent > #tdxSectionNav.tdx-section-nav {
+    padding: 6px 12px !important;
+    margin-bottom: 9px !important;
+    border-radius: 11px !important;
+  }
+  #vipTdxContent > #strategyVersionNotice.strategy-hero-wrap {
+    padding: 11px 16px !important;
+    margin-bottom: 10px !important;
+  }
+  #vipTdxContent > .tdx-card {
+    padding: 14px 18px !important;
+    margin-bottom: 12px !important;
+  }
+  #vipTdxContent > .tdx-card .card-head {
+    margin-bottom: 8px !important;
+  }
+  #vipTdxContent > .tdx-card .chart-wrap {
+    padding: 8px 10px !important;
+  }
+
+  /* --- 5. 账号与会员 (#tab-account) --- */
+  #accountPanelBody > .page-intro {
+    padding: 10px 16px !important;
+    margin-bottom: 10px !important;
+  }
+  #accountPanelBody .grid-2 {
+    gap: 12px !important;
+  }
+  #accountPanelBody .card {
+    padding: 16px 18px !important;
+  }
+  #accountPanelBody > .card {
+    margin-top: 10px !important;
+  }
+  #accountPanelBody .field {
+    margin-bottom: 9px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Mobile parity: crisp first-screen density across News, Strategy & Account */
+  #tab-news .intel-exec-card {
+    padding: 12px !important;
+    margin-bottom: 10px !important;
+  }
+  #tab-news .intel-brief-col {
+    padding: 9px 11px !important;
+  }
+  #vipTdxContent > #tdxSectionNav.tdx-section-nav {
+    padding: 6px 10px !important;
+    margin-bottom: 8px !important;
+  }
+  #vipTdxContent > #strategyVersionNotice.strategy-hero-wrap {
+    padding: 10px 12px !important;
+    margin-bottom: 9px !important;
+  }
+  #accountPanelBody .card {
+    padding: 13px 14px !important;
+  }
+}
