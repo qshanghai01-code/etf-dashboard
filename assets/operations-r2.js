@@ -4271,7 +4271,7 @@ function buildStrategyPipelineHtml({ isPublic = false } = {}) {
         '<div class="dy-node-main">每周五 14:45</div>' +
         '<div class="dy-node-desc">按收盘趋势与风控指标扫描 10 只核心 ETF</div>' +
         '<div class="dy-mini-tags">' +
-          '<span class="is-atk">6 进攻龙头</span>' +
+          '<span class="is-atk">7 进攻龙头</span>' +
           '<span class="is-def">3 避险护盾</span>' +
         '</div>' +
       '</div>' +

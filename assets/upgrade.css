@@ -9283,7 +9283,7 @@ body {
   /* 1. App-Grade Global Shell & Vertical Rhythm */
   html,
   body {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     -webkit-tap-highlight-color: transparent;
   }
   body {
@@ -9512,9 +9512,9 @@ body {
   #overviewRegimeBar .regime-left {
     width: 100% !important;
     justify-content: flex-start !important;
-    flex-wrap: nowrap !important;
-    gap: 8px !important;
-    overflow: hidden;
+    flex-wrap: wrap !important;
+    gap: 6px 8px !important;
+    overflow: visible !important;
   }
   #overviewRegimeBar .regime-right {
     width: 100% !important;
@@ -10087,5 +10087,29 @@ body {
     -webkit-line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
+  }
+}
+
+/* ==========================================================================
+   RELEASE 2026-12-09.6 (PHASE 89): MOBILE STICKY-CLIP, ADMIN TABLE VISIBILITY & FORM ERGONOMICS
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  /* Restore Admin public live ledger events table on mobile (has no .mobile-cards-wrap fallback) */
+  #tab-admin .admin-danger-zone .desktop-table-wrap {
+    display: block !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    max-width: 100% !important;
+  }
+  #tab-admin .controls-3 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+  input[type="date"] {
+    font-size: 16px !important;
+    min-height: 40px !important;
+    border-radius: 10px !important;
   }
 }
