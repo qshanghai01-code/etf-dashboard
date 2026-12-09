@@ -11110,3 +11110,113 @@ body {
     transform: scale(0.96);
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.20 (PHASE 103): PILLAR 3 DUAL-END AI AUTOPILOT VERDICT BAR
+   Desktop (>768px): Single-row obsidian autopilot verdict & Friday window strip.
+   Mobile (<=768px): Compact 2-line scannable card with zero flex-basis height bloat.
+   ========================================================================== */
+
+.ai-autopilot-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(20, 29, 48, 0.78));
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.ai-autopilot-strip.is-window-live {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: linear-gradient(135deg, rgba(69, 10, 10, 0.42), rgba(15, 23, 42, 0.9));
+}
+.ai-ap-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ai-ap-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(248, 250, 252, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ai-ap-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+}
+.ai-autopilot-strip.is-window-live .ai-ap-dot {
+  background: #f87171;
+  box-shadow: 0 0 10px rgba(248, 113, 113, 0.85);
+}
+.ai-ap-verdict {
+  font-size: 12.5px;
+  color: #e2e8f0;
+  line-height: 1.45;
+  min-width: 0;
+}
+.ai-ap-verdict strong {
+  color: #ffffff;
+}
+.ai-ap-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ai-ap-countdown {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.48);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .ai-autopilot-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .ai-ap-left {
+    flex: 0 0 auto !important;
+    flex-basis: auto !important;
+    height: auto !important;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ai-ap-verdict {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .ai-ap-meta {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .ai-ap-countdown {
+    font-size: 11px;
+  }
+}

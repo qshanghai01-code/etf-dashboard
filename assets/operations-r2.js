@@ -5902,3 +5902,132 @@ if (typeof window !== 'undefined') {
     window.toggleShortcutHelpModal = toggleShortcutHelpModal;
   }
 })();
+
+// =========================================================================
+// PHASE103_AI_AUTOPILOT_VERDICT_V1: Dual-End AI Autopilot One-Line Verdict & Friday 14:45-14:56 BJT Rebalance Countdown
+// =========================================================================
+(function initPhase103AiAutopilotVerdict() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  function computeFridayRebalCountdown(nowDate) {
+    const d = nowDate instanceof Date ? nowDate : new Date();
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Shanghai',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).formatToParts(d);
+    const map = {};
+    for (const p of parts) map[p.type] = p.value;
+    const wkMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    const dow = wkMap[map.weekday] ?? 1;
+    const hh = Number(map.hour || 0);
+    const mm = Number(map.minute || 0);
+    const minsNow = hh * 60 + mm;
+    const winStart = 14 * 60 + 45;
+    const winEnd = 14 * 60 + 56;
+
+    if (dow === 5 && minsNow >= winStart && minsNow <= winEnd) {
+      return {
+        live: true,
+        badge: '尾盘窗口进行中',
+        countdown: '14:45–14:56 换仓终审',
+        actionLine: '当前正处于周五尾盘定型窗口，请核对自动量化舱指令并按「先卖后买」执行。'
+      };
+    }
+    if (dow === 5 && minsNow < winStart) {
+      const diff = winStart - minsNow;
+      const dh = Math.floor(diff / 60);
+      const dm = diff % 60;
+      return {
+        live: false,
+        badge: '今日为调仓日',
+        countdown: '距尾盘终审 ' + dh + '小时' + dm + '分',
+        actionLine: '今日周五收盘定型调仓，14:45 前保持观察、无需盘中抢跑。'
+      };
+    }
+    if (dow === 5 && minsNow > winEnd) {
+      return {
+        live: false,
+        badge: '全自动巡航中',
+        countdown: '本周调仓已定格',
+        actionLine: '本周收盘纪律已执行完毕，云端继续自动跟踪 10 大 ETF 动量与宏观情报。'
+      };
+    }
+    const daysLeft = dow === 6 ? 6 : (dow === 0 ? 5 : (5 - dow));
+    return {
+      live: false,
+      badge: '全自动巡航中',
+      countdown: '距周五尾盘 ' + daysLeft + ' 天',
+      actionLine: '非调仓日保持耐心持有，系统每小时自动巡航净值与 24h 宏观情报。'
+    };
+  }
+  window.computeFridayRebalCountdown = computeFridayRebalCountdown;
+
+  function summarizeIntelPulse() {
+    const items = Array.isArray(window.marketNewsCache?.data?.items)
+      ? window.marketNewsCache.data.items
+      : (typeof marketNewsCache !== 'undefined' && Array.isArray(marketNewsCache?.data?.items) ? marketNewsCache.data.items : []);
+    if (!items.length) return '';
+    let bull = 0;
+    let bear = 0;
+    for (const it of items) {
+      if (it.impact === '利好') bull += 1;
+      else if (it.impact === '利空') bear += 1;
+    }
+    return '24h 情报：偏多 ' + bull + ' / 偏空 ' + bear + '（共 ' + items.length + ' 条）';
+  }
+
+  function renderAiAutopilotVerdictBar() {
+    const st = computeFridayRebalCountdown(new Date());
+    const pulse = summarizeIntelPulse();
+    const targets = [
+      { id: 'aiAutopilotOverviewBar', parent: document.getElementById('tab-overview') },
+      { id: 'aiAutopilotCalcBar', parent: document.getElementById('vipCalcContent') }
+    ];
+    for (const t of targets) {
+      if (!t.parent) continue;
+      let el = document.getElementById(t.id);
+      if (!el) {
+        el = document.createElement('section');
+        el.id = t.id;
+        el.className = 'ai-autopilot-strip';
+        el.setAttribute('aria-label', 'AI 全自动巡航今日结论');
+        t.parent.insertBefore(el, t.parent.firstChild);
+      }
+      el.classList.toggle('is-window-live', Boolean(st.live));
+      el.innerHTML =
+        '<div class="ai-ap-left">' +
+          '<span class="ai-ap-badge"><span class="ai-ap-dot" aria-hidden="true"></span>' + st.badge + '</span>' +
+          '<span class="ai-ap-verdict"><strong>今日 AI 巡航结论：</strong>' + st.actionLine + (pulse ? ' · ' + pulse : '') + '</span>' +
+        '</div>' +
+        '<div class="ai-ap-meta">' +
+          '<span class="ai-ap-countdown"><i class="fa-regular fa-clock" aria-hidden="true"></i> ' + st.countdown + '</span>' +
+        '</div>';
+    }
+  }
+  window.renderAiAutopilotVerdictBar = renderAiAutopilotVerdictBar;
+
+  if (typeof renderMarketNewsIntelData === 'function') {
+    const _prevP103News = renderMarketNewsIntelData;
+    renderMarketNewsIntelData = function phase103RenderMarketNews() {
+      const r = _prevP103News.apply(this, arguments);
+      renderAiAutopilotVerdictBar();
+      return r;
+    };
+    window.renderMarketNewsIntelData = renderMarketNewsIntelData;
+  }
+
+  const boot = () => {
+    renderAiAutopilotVerdictBar();
+    if (!window.__dyPhase103Timer) {
+      window.__dyPhase103Timer = setInterval(renderAiAutopilotVerdictBar, 60000);
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+})();
