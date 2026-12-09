@@ -61,6 +61,7 @@ function renderDecisionIntelStrip(decision) {
     <span class="intel-chip ${intel.shieldReady ? 'is-def' : ''}"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>${intel.shieldReady ? '护盾就绪' : '护盾待命'}</span>
     ${(intel.limitUpBlockedCodes || []).length ? `<span class="intel-chip is-high" title="已自动跳过接近涨停无法买入的标的"><i class="fa-solid fa-bolt" aria-hidden="true"></i>涨停熔断已避开 ${escapeHtml(intel.limitUpBlockedCodes.join('/'))}</span>` : ''}
     ${(intel.premiumBlockedCodes || []).length ? `<span class="intel-chip is-high" title="已自动跳过场内溢价超 5% 的标的"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i>高溢价已跳过 ${escapeHtml(intel.premiumBlockedCodes.join('/'))}</span>` : ''}
+    ${typeof window.__buildMacroResonanceChipR52 === 'function' ? window.__buildMacroResonanceChipR52(decision) : ''}
   </div>`;
 }
 
@@ -1335,6 +1336,122 @@ function initWorkspaceR2() {
     handleLogout = window.handleLogout = function r51PurgeLedgerLogout() {
       clearLedgerSwr();
       return _prevLogoutR51.apply(this, arguments);
+    };
+  }
+})();
+
+
+// === RELEASE 2026-12-09.52: Decision Macro-Resonance Chip + Personal Ledger Execution Slippage Audit ===
+(function patchDecisionMacroAndSlippageR52() {
+  window.__jumpToMacroRadarR52 = function jumpToMacroRadarR52() {
+    try {
+      if (typeof switchTab === 'function') switchTab('news');
+      setTimeout(() => {
+        const el = document.getElementById('macroRadarCard');
+        if (el && typeof el.scrollIntoView === 'function') {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 180);
+    } catch (_) {}
+  };
+
+  window.__buildMacroResonanceChipR52 = function buildMacroResonanceChipR52(decision) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('dy_macro_radar_cache_v2') || 'null');
+      const intel = saved?.data?.intelligence;
+      if (!intel || !intel.regimeTitle) return '';
+      const conv = decision?.intelligence?.conviction || 'moderate';
+      const sigs = Array.isArray(intel.signals) ? intel.signals : [];
+      const warnCnt = sigs.filter(s => s && (s.tone === 'warn' || s.tone === 'bad')).length;
+      const goodCnt = sigs.filter(s => s && s.tone === 'good').length;
+      const titleShort = String(intel.regimeTitle).split('·')[0].trim();
+      const actionShort = String(intel.actionTag || titleShort).trim();
+
+      let cls = '';
+      let label = `宏观平稳 · ${titleShort}`;
+      let tip = `机构资金与宏观风向：${intel.regimeTitle}（${actionShort}）。点击前往盘面情报查看完整 4 层雷达。`;
+      if (conv === 'defensive' && warnCnt > 0) {
+        cls = 'is-def';
+        label = `防御共振 · 宏观预警`;
+      } else if (conv !== 'defensive' && warnCnt >= 2) {
+        cls = 'is-high';
+        label = `宏观警惕 · ${actionShort}`;
+      } else if (conv !== 'defensive' && goodCnt > 0 && warnCnt === 0) {
+        cls = 'is-mid';
+        label = `宏观共振 · ${titleShort}`;
+      }
+      return `<button type="button" class="intel-chip ${cls}" style="cursor:pointer;border:none;font:inherit;" title="${escapeHtml(tip)}" onclick="window.__jumpToMacroRadarR52()"><i class="fa-solid fa-radar" aria-hidden="true"></i>${escapeHtml(label)} ↗</button>`;
+    } catch (_) {
+      return '';
+    }
+  };
+
+  function computeSlippageAudit(ledger) {
+    const events = Array.isArray(ledger?.events) ? ledger.events : [];
+    const barsMap = typeof latestMarketBars === 'object' && latestMarketBars ? latestMarketBars : null;
+    if (!events.length || !barsMap) return null;
+
+    let matched = 0;
+    let totalNotional = 0;
+    let totalSlipYuan = 0; // positive = paid more / sold lower than close (slippage cost); negative = beat close
+    for (const ev of events) {
+      if (!ev || (ev.type !== 'BUY' && ev.type !== 'SELL')) continue;
+      const bars = Array.isArray(barsMap[ev.code]) ? barsMap[ev.code] : null;
+      if (!bars || !bars.length) continue;
+      const bar = bars.find(b => b && b.date === ev.date);
+      const closePx = Number(bar?.close);
+      const tradePx = Number(ev.price);
+      const shares = Number(ev.shares);
+      if (!(closePx > 0 && tradePx > 0 && shares > 0)) continue;
+      const notional = closePx * shares;
+      const diffYuan = ev.type === 'BUY'
+        ? (tradePx - closePx) * shares
+        : (closePx - tradePx) * shares;
+      matched += 1;
+      totalNotional += notional;
+      totalSlipYuan += diffYuan;
+    }
+    if (!matched || totalNotional <= 0) return null;
+    const avgBps = (totalSlipYuan / totalNotional) * 10000;
+    return { matched, totalNotional, totalSlipYuan, avgBps };
+  }
+
+  function renderSlippageAuditBar() {
+    try {
+      const list = document.getElementById('myLiveChartAndList');
+      if (!list || typeof loadMyLiveLedger !== 'function') return;
+      const existing = document.getElementById('mySlippageAuditBarR52');
+      const ledger = loadMyLiveLedger();
+      const audit = computeSlippageAudit(ledger);
+      if (!audit) {
+        if (existing) existing.remove();
+        return;
+      }
+      const beatClose = audit.totalSlipYuan <= 0;
+      const toneColor = beatClose ? '#34d399' : '#f59e0b';
+      const yuanTxt = `${beatClose ? '省下' : '偏离'} ¥${Math.abs(audit.totalSlipYuan).toFixed(2)}`;
+      const bpsTxt = `${audit.avgBps > 0 ? '+' : ''}${audit.avgBps.toFixed(1)} bp`;
+      const html = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 13px;margin:10px 0 4px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);font-size:12px;color:#cbd5e1;">
+        <span><i class="fa-solid fa-scale-balanced" style="color:#e6c687;margin-right:6px;" aria-hidden="true"></i><strong>实盘成交偏离体检</strong>（近 ${audit.matched} 笔可核对交易 vs 同日收盘参考价）</span>
+        <span>平均滑点 <strong style="color:${toneColor};">${bpsTxt}</strong> · 累计 <strong style="color:${toneColor};">${yuanTxt}</strong></span>
+      </div>`;
+      if (existing) {
+        existing.innerHTML = html;
+      } else {
+        const wrap = document.createElement('div');
+        wrap.id = 'mySlippageAuditBarR52';
+        wrap.innerHTML = html;
+        list.insertAdjacentElement('afterbegin', wrap);
+      }
+    } catch (_) {}
+  }
+
+  if (typeof window.renderPersonalLedgerV2 === 'function') {
+    const _prevLedgerR52 = window.renderPersonalLedgerV2;
+    renderPersonalLedgerV2 = window.renderPersonalLedgerV2 = function r52LedgerWithSlippage() {
+      const res = _prevLedgerR52.apply(this, arguments);
+      renderSlippageAuditBar();
+      return res;
     };
   }
 })();
