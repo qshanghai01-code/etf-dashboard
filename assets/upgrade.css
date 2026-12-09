@@ -11220,3 +11220,33 @@ body {
     font-size: 11px;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.21 (PHASE 104): PILLAR 4 PROACTIVE DUAL-END BUG FIXES
+   1. Elevate .shortcut-modal-backdrop z-index to 1050 (above 999 modals, below 1200 toast).
+   2. Prevent mobile flex-basis height voids on .bflow-hold-shield > div & .intel-search-wrap.
+   3. Align mobile sticky toolbars below safe-area topbar: calc(50px + env(safe-area-inset-top)).
+   4. Safe narrow-screen .card-head > div:first-child basis.
+   ========================================================================== */
+
+.shortcut-modal-backdrop {
+  z-index: 1050 !important;
+}
+
+@media (max-width: 768px) {
+  .bflow-hold-shield > div,
+  .intel-search-wrap {
+    flex: 0 0 auto !important;
+    flex-basis: auto !important;
+    height: auto !important;
+    width: 100%;
+  }
+  .intel-filter-toolbar,
+  .tdx-section-nav {
+    top: calc(50px + env(safe-area-inset-top)) !important;
+  }
+  .card-head > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+}
