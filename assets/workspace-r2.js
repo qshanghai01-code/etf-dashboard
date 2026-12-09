@@ -80,7 +80,7 @@ function planSummaryMarkup(decision, message) {
   const currentHold = details
     ? (details.positions.length ? `账本组合(${details.positions.map(p => p.code).join('+')})` : '账本空仓现金')
     : (select.options[select.selectedIndex]?.textContent || '待核对');
-  return `<div class="summary-heading"><div><span class="summary-kicker">跟单算股摘要 · ${escapeHtml(preset.label)}${details ? ' · 已联动自动账本' : ''}</span><h2>${escapeHtml(headline)}</h2><p>${escapeHtml(explanation)}</p></div><span class="pill ${ready ? 'pill-top' : 'pill-warn'}">${state}</span></div>${ready ? renderDecisionIntelStrip(decision) : ''}<div class="summary-facts"><div><span>价格更新时间</span><strong>${ready ? escapeHtml(formatBjTime(decision.context.marketAsOf)) : '尚未同步'}</strong></div><div><span>核算总资产</span><strong>${moneyText(inputCapital)}</strong></div><div><span>当前持仓</span><strong>${escapeHtml(currentHold)}</strong></div></div><div class="summary-actions"><button class="btn btn-primary" data-market-refresh data-summary-refresh="true" onclick="fetchLiveMarketData(false)" ${marketFetchInFlight ? 'disabled' : ''}>${marketFetchInFlight ? '正在更新…' : '刷新价格'}</button><button class="btn btn-ghost" data-copy-plan onclick="copyOrderMemo()" ${ready && summary.copyable ? '' : 'disabled'}>复制下单清单</button><button class="btn summary-link" onclick="jumpToCalcStep(event,3)">查看详细买卖股数 ↓</button></div><div class="summary-footnote">${ready ? `盘中自动更新已开启 · 本轮有效至 ${escapeHtml(formatBjTime(summary.expiresAt))}；调整金额或持仓后自动重算。` : '价格就绪前不生成旧清单，避免误下单。'}</div>`;
+  return `<div class="summary-heading"><div><span class="summary-kicker">跟单算股摘要 · ${escapeHtml(preset.label)}${details ? ' · 已联动自动账本' : ''}</span><h2>${escapeHtml(headline)}</h2><p>${escapeHtml(explanation)}</p></div><span class="pill ${ready ? 'pill-top' : 'pill-warn'}">${state}</span></div>${ready ? renderDecisionIntelStrip(decision) : ''}<div class="summary-facts"><div><span>价格更新时间</span><strong>${ready ? escapeHtml(formatBjTime(decision.context.marketAsOf)) : '尚未同步'}</strong></div><div><span>核算总资产</span><strong>${moneyText(inputCapital)}</strong></div><div><span>当前持仓</span><strong>${escapeHtml(currentHold)}</strong></div></div><div class="summary-actions"><button class="btn btn-primary" data-market-refresh data-summary-refresh="true" onclick="fetchLiveMarketData(false)" ${marketFetchInFlight ? 'disabled' : ''}>${marketFetchInFlight ? '正在更新…' : '刷新价格'}</button><button class="btn btn-ghost" data-copy-plan onclick="copyOrderMemo()" ${ready && summary.copyable ? '' : 'disabled'}>复制下单清单</button><button class="btn btn-ghost" type="button" onclick="window.__downloadFridayReminderIcsR53 && window.__downloadFridayReminderIcsR53()" title="导出每周五 14:45（北京时间）系统日历提醒，支持手机与电脑"><i class="fa-regular fa-bell" aria-hidden="true" style="margin-right:4px;"></i>周五 14:45 提醒</button><button class="btn summary-link" onclick="jumpToCalcStep(event,3)">查看详细买卖股数 ↓</button></div>${typeof window.__buildIntraWeekRiskAlertR53 === 'function' ? window.__buildIntraWeekRiskAlertR53(decision) : ''}<div class="summary-footnote">${ready ? `盘中自动更新已开启 · 本轮有效至 ${escapeHtml(formatBjTime(summary.expiresAt))}；调整金额或持仓后自动重算。` : '价格就绪前不生成旧清单，避免误下单。'}</div>`;
 }
 
 function renderPlanSummary(decision = null, message = '') {
@@ -1454,4 +1454,175 @@ function initWorkspaceR2() {
       return res;
     };
   }
+})();
+
+
+// === RELEASE 2026-12-09.53: Friday 14:45 Rebalance Calendar (.ics) Reminder + Intra-Week Black-Swan Holding Alert ===
+(function patchFridayReminderAndIntraWeekAlertR53() {
+  const LIMIT_20_SET = new Set(['159915', '588000']);
+
+  function getNextBeijingFridayYmd() {
+    const bjNow = new Date(Date.now() + 8 * 3600 * 1000);
+    const wd = bjNow.getUTCDay(); // 0=Sun..5=Fri..6=Sat
+    let add = (5 - wd + 7) % 7;
+    const bjMins = bjNow.getUTCHours() * 60 + bjNow.getUTCMinutes();
+    if (add === 0 && bjMins >= 15 * 60) add = 7;
+    const target = new Date(bjNow.getTime() + add * 86400000);
+    const y = target.getUTCFullYear();
+    const m = String(target.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(target.getUTCDate()).padStart(2, '0');
+    return `${y}${m}${d}`;
+  }
+
+  window.__buildFridayReminderIcsTextR53 = function buildFridayReminderIcsTextR53() {
+    const startYmd = getNextBeijingFridayYmd();
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    return [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Dingying//Weekly Rebalance Reminder//CN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VTIMEZONE',
+      'TZID:Asia/Shanghai',
+      'BEGIN:STANDARD',
+      'DTSTART:19700101T000000',
+      'TZOFFSETFROM:+0800',
+      'TZOFFSETTO:+0800',
+      'TZNAME:CST',
+      'END:STANDARD',
+      'END:VTIMEZONE',
+      'BEGIN:VEVENT',
+      `UID:dingying-friday-rebalance-1445@dingying.ccwu.cc`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;TZID=Asia/Shanghai:${startYmd}T144500`,
+      `DTEND;TZID=Asia/Shanghai:${startYmd}T145600`,
+      'RRULE:FREQ=WEEKLY;BYDAY=FR',
+      'SUMMARY:鼎盈量化 · 周五尾盘调仓窗口 (14:45-14:56)',
+      'DESCRIPTION:打开鼎盈终端核对本周调仓信号：\n1. 刷新实时行情并核对涨停熔断与高溢价提示\n2. 在 14:45-14:56 尾盘定型后按算股清单执行\n直达链接：https://dingying.ccwu.cc/',
+      'URL:https://dingying.ccwu.cc/',
+      'BEGIN:VALARM',
+      'TRIGGER:-PT5M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:5分钟后进入鼎盈周五尾盘调仓窗口 (14:45)',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n') + '\r\n';
+  };
+
+  window.__downloadFridayReminderIcsR53 = function downloadFridayReminderIcsR53() {
+    try {
+      const ics = window.__buildFridayReminderIcsTextR53();
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dingying-friday-rebalance.ics';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (_) {}
+      }, 400);
+      if (typeof showToast === 'function') {
+        showToast('已导出「每周五 14:45 调仓提醒」日历文件，打开即可添加到手机或电脑日历。');
+      }
+    } catch (_) {
+      if (typeof showToast === 'function') showToast('导出日历文件失败，请稍后重试。', true);
+    }
+  };
+
+  // Collect currently held codes (personal ledger positions if active, else curHold selector)
+  function collectActiveHeldCodes() {
+    try {
+      if (typeof getActiveLedgerPositionDetails === 'function') {
+        const det = getActiveLedgerPositionDetails();
+        if (det && Array.isArray(det.positions) && det.positions.length) {
+          return det.positions.map(p => String(p.code));
+        }
+      }
+      if (typeof hasVipAccess === 'function' && hasVipAccess() && typeof loadMyLiveLedger === 'function' && typeof computeLivePortfolioMetrics === 'function') {
+        const m = computeLivePortfolioMetrics(loadMyLiveLedger(), typeof liveSpotPrices === 'object' ? liveSpotPrices : {});
+        if (m && m.valid && Array.isArray(m.openPositions) && m.openPositions.length) {
+          return m.openPositions.map(p => String(p.code));
+        }
+      }
+      const sel = document.getElementById('curHold');
+      if (sel && sel.value && sel.value !== 'NONE') return [String(sel.value)];
+    } catch (_) {}
+    return [];
+  }
+
+  function inspectHeldStress(codes) {
+    const barsMap = typeof latestMarketBars === 'object' && latestMarketBars ? latestMarketBars : null;
+    if (!barsMap || !codes.length) return [];
+    const alerts = [];
+    for (const code of codes) {
+      const bars = Array.isArray(barsMap[code]) ? barsMap[code] : [];
+      if (bars.length < 4) continue;
+      const lastBar = bars[bars.length - 1];
+      const prevBar = bars[bars.length - 2];
+      const bar3Ago = bars[bars.length - 4];
+      const spot = typeof liveSpotPrices === 'object' && liveSpotPrices && Number(liveSpotPrices[code]) > 0
+        ? Number(liveSpotPrices[code])
+        : Number(lastBar?.close);
+      const prevClose = Number(prevBar?.close);
+      const close3Ago = Number(bar3Ago?.close);
+      if (!(spot > 0 && prevClose > 0)) continue;
+
+      const dayChg = (spot / prevClose - 1) * 100;
+      const chg3d = close3Ago > 0 ? (spot / close3Ago - 1) * 100 : 0;
+      let ma30Pct = null;
+      if (bars.length >= 30) {
+        const slice30 = bars.slice(-30);
+        const sum30 = slice30.reduce((s, b) => s + (Number(b?.close) || 0), 0);
+        const ma30 = sum30 / slice30.length;
+        if (ma30 > 0) ma30Pct = (spot / ma30 - 1) * 100;
+      }
+
+      const dayThr = LIMIT_20_SET.has(code) ? -7.0 : -4.5;
+      const reasons = [];
+      if (dayChg <= dayThr) reasons.push(`单日急跌 ${dayChg.toFixed(2)}%`);
+      if (chg3d <= -8.0) reasons.push(`近3日累计 ${chg3d.toFixed(2)}%`);
+      if (ma30Pct !== null && ma30Pct <= -3.0) reasons.push(`跌破 MA30 (${ma30Pct.toFixed(1)}%)`);
+      if (reasons.length) {
+        const name = (window.DingyingCatalog?.ETF_CATALOG?.[code]?.name) || code;
+        alerts.push({ code, name, reasons });
+      }
+    }
+    return alerts;
+  }
+
+  window.__buildIntraWeekRiskAlertR53 = function buildIntraWeekRiskAlertR53() {
+    try {
+      const held = collectActiveHeldCodes();
+      const alerts = inspectHeldStress(held);
+      if (!alerts.length) return '';
+      const summary = alerts.map(a => `<strong>${escapeHtml(a.code)} ${escapeHtml(a.name)}</strong>（${escapeHtml(a.reasons.join(' · '))}）`).join('；');
+      return `<div id="intraWeekRiskAlertR53" style="margin-top:10px;padding:10px 13px;border-radius:10px;background:rgba(248,113,113,0.09);border:1px solid rgba(248,113,113,0.32);font-size:12px;line-height:1.55;color:#fecaca;">
+        <div style="font-weight:700;color:#fca5a5;margin-bottom:2px;"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true" style="margin-right:6px;"></i>周内持仓异动风控预警</div>
+        <div>检测到当前持仓触发急跌阈值：${summary}。主策略默认遵循周五收盘纪律以防周中震荡洗盘；若属突发黑天鹅，请结合风险承受度评估是否提前减仓切入国债/黄金护盾。</div>
+      </div>`;
+    } catch (_) {
+      return '';
+    }
+  };
+
+  // In-tab Beijing Friday 14:45-14:56 live toast reminder (once per Friday)
+  function checkFridayWindowToast() {
+    try {
+      const bj = new Date(Date.now() + 8 * 3600 * 1000);
+      if (bj.getUTCDay() !== 5) return;
+      const mins = bj.getUTCHours() * 60 + bj.getUTCMinutes();
+      if (mins < 14 * 60 + 45 || mins > 14 * 60 + 56) return;
+      const todayKey = bj.toISOString().slice(0, 10);
+      if (localStorage.getItem('dy_fri_alert_day_v1') === todayKey) return;
+      localStorage.setItem('dy_fri_alert_day_v1', todayKey);
+      if (typeof showToast === 'function') {
+        showToast('已进入周五 14:45–14:56 调仓窗口，请点击「刷新价格」核对本周最终买卖股数！');
+      }
+    } catch (_) {}
+  }
+  setTimeout(checkFridayWindowToast, 4000);
+  setInterval(checkFridayWindowToast, 60000);
 })();
