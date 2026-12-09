@@ -12946,3 +12946,144 @@ textarea:focus {
   color: #ffffff !important;
   font-weight: 600 !important;
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.38: MARKET INTEL LUMINOUS FLAGSHIP BEAUTIFICATION & DUPLICATE BAR REMOVAL (DUAL-END)
+   1. Remove exact duplicate #intelSentimentBalanceBar inside .intel-radar-card.
+   2. Add subtle obsidian-gold ambient depth, 22x22 icon wells & crisp executive
+      typography to Card 1 (.intel-exec-card) & 3-column briefing cards.
+   3. Give 10-ETF heatmap cells jewel-like top-down semantic ambient sheen &
+      smooth hover lift (rich, luminous, flagship-grade on Desktop & Mobile).
+   ========================================================================== */
+
+/* 1. Remove the exact duplicate sentiment bar in Card 2 */
+#intelSentimentBalanceBar {
+  display: none !important;
+}
+
+/* 2. Luminous Flagship Card 1 Surface & 3-Column Executive Briefing */
+#tab-news .intel-exec-card {
+  background:
+    radial-gradient(ellipse 60% 170px at 14% 0%, rgba(234, 197, 118, 0.065), transparent 72%),
+    linear-gradient(180deg, #121620 0%, #0b0d13 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.095) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 14px 36px -18px rgba(0, 0, 0, 0.78) !important;
+}
+
+#tab-news .intel-brief-col {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.015) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.085) !important;
+  border-radius: 10px !important;
+  padding: 13px 15px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+#tab-news .intel-brief-col:hover {
+  border-color: rgba(255, 255, 255, 0.17) !important;
+}
+
+#tab-news .intel-brief-col.is-holding {
+  border-top: 2px solid rgba(234, 197, 118, 0.48) !important;
+  background:
+    linear-gradient(180deg, rgba(234, 197, 118, 0.065) 0%, rgba(255, 255, 255, 0.015) 55%) !important;
+}
+
+#tab-news .intel-brief-col .ibc-k {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  color: #aeb7c7 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+}
+
+#tab-news .intel-brief-col .ibc-k i {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 6px !important;
+  background: rgba(234, 197, 118, 0.11) !important;
+  border: 1px solid rgba(234, 197, 118, 0.25) !important;
+  color: #ecd6a0 !important;
+  font-size: 10.5px !important;
+  margin-right: 0 !important;
+}
+
+#tab-news .intel-brief-col .ibc-v {
+  color: #f3f5f8 !important;
+  font-size: 13.5px !important;
+  line-height: 1.58 !important;
+  margin-top: 8px !important;
+  font-weight: 450 !important;
+}
+
+#tab-news .ibc-tone-pill {
+  background: rgba(234, 197, 118, 0.10) !important;
+  border: 1px solid rgba(234, 197, 118, 0.30) !important;
+  color: #f4dfaa !important;
+  font-weight: 600 !important;
+}
+
+/* 3. Jewel-Like 10-ETF Heatmap Tiles with Subtle Semantic Top Sheen */
+#tab-news .intel-radar-card {
+  background: linear-gradient(180deg, #11151e 0%, #0b0d13 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+#tab-news .intel-heat-chip {
+  padding: 11px 12px !important;
+  border-radius: 9px !important;
+}
+
+#tab-news .intel-heat-chip strong {
+  font-size: 13.5px !important;
+  letter-spacing: -0.01em !important;
+  margin-bottom: 2px !important;
+}
+
+#tab-news .intel-heat-chip span {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+
+#tab-news .intel-heat-chip.is-bull {
+  background: linear-gradient(180deg, rgba(248, 113, 113, 0.13) 0%, #0e1118 52%) !important;
+  border-color: rgba(248, 113, 113, 0.22) !important;
+  border-top: 2px solid #f87171 !important;
+  box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.20) !important;
+}
+
+#tab-news .intel-heat-chip.is-bear {
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.12) 0%, #0e1118 52%) !important;
+  border-color: rgba(52, 211, 153, 0.22) !important;
+  border-top: 2px solid #34d399 !important;
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.18) !important;
+}
+
+#tab-news .intel-heat-chip.is-neutral {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, #0e1118 52%) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  border-top: 2px solid rgba(255, 255, 255, 0.34) !important;
+}
+
+#tab-news .intel-heat-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.72) !important;
+}
+
+@media (max-width: 768px) {
+  #tab-news .intel-brief-col {
+    padding: 11px 12px !important;
+  }
+  #tab-news .intel-brief-col .ibc-v {
+    font-size: 12.5px !important;
+    margin-top: 6px !important;
+  }
+  #tab-news .intel-heat-chip {
+    padding: 9px 10px !important;
+  }
+}
