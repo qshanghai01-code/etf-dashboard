@@ -1269,3 +1269,72 @@ function initWorkspaceR2() {
     };
   }
 })();
+
+
+// === RELEASE 2026-12-09.51: Public Live Ledger 0ms SWR Cache (Guest + VIP Isolated) ===
+(function patchPublicLedgerSwrR51() {
+  const PUB_LEDGER_SWR_KEY = 'dy_public_ledger_swr_v1';
+
+  function ledgerScopeSig() {
+    try {
+      const t = typeof getSessionToken === 'function' ? (getSessionToken() || '') : '';
+      return t ? ('u:' + t.slice(-16)) : 'guest';
+    } catch (_) { return 'guest'; }
+  }
+
+  function clearLedgerSwr() {
+    try { localStorage.removeItem(PUB_LEDGER_SWR_KEY); } catch (_) {}
+  }
+
+  // Hydrate public ledger globals before network /api/public-ledger returns
+  if (typeof window.__hydrateInstantShellR50 === 'function') {
+    const _prevHydrate = window.__hydrateInstantShellR50;
+    window.__hydrateInstantShellR50 = function hydrateInstantShellR51() {
+      try {
+        const scope = ledgerScopeSig();
+        const cached = JSON.parse(localStorage.getItem(PUB_LEDGER_SWR_KEY) || 'null');
+        if (cached && cached.scope === scope && cached.ledger && (Date.now() - (cached.at || 0)) < 12 * 3600 * 1000) {
+          if (typeof publicLedgerLoaded !== 'undefined' && !publicLedgerLoaded) {
+            if (typeof publicLedgerCache !== 'undefined') publicLedgerCache = cached.ledger;
+            if (typeof publicLedgerUpdatedAt !== 'undefined' && cached.updatedAt != null) publicLedgerUpdatedAt = cached.updatedAt;
+            if (typeof publicLedgerVisibility !== 'undefined' && cached.visibility) publicLedgerVisibility = cached.visibility;
+            if (typeof publicLedgerCutoffQuotes !== 'undefined' && cached.cutoffQuotes) publicLedgerCutoffQuotes = cached.cutoffQuotes;
+            if (typeof publicLedgerValuationSeries !== 'undefined' && Array.isArray(cached.valuationSeries)) publicLedgerValuationSeries = cached.valuationSeries;
+            publicLedgerLoaded = true;
+          }
+        }
+      } catch (_) {}
+      return _prevHydrate.apply(this, arguments);
+    };
+  }
+
+  // Persist fresh public ledger snapshot whenever renderPublicLiveOverview runs with loaded data
+  if (typeof window.renderPublicLiveOverview === 'function') {
+    const _prevRenderPubR51 = window.renderPublicLiveOverview;
+    renderPublicLiveOverview = window.renderPublicLiveOverview = function r51PersistPublicLedger() {
+      const res = _prevRenderPubR51.apply(this, arguments);
+      try {
+        if (typeof publicLedgerLoaded !== 'undefined' && publicLedgerLoaded && typeof publicLedgerCache === 'object' && publicLedgerCache) {
+          localStorage.setItem(PUB_LEDGER_SWR_KEY, JSON.stringify({
+            at: Date.now(),
+            scope: ledgerScopeSig(),
+            ledger: publicLedgerCache,
+            updatedAt: typeof publicLedgerUpdatedAt !== 'undefined' ? publicLedgerUpdatedAt : null,
+            visibility: typeof publicLedgerVisibility !== 'undefined' ? publicLedgerVisibility : null,
+            cutoffQuotes: typeof publicLedgerCutoffQuotes !== 'undefined' ? publicLedgerCutoffQuotes : null,
+            valuationSeries: typeof publicLedgerValuationSeries !== 'undefined' ? publicLedgerValuationSeries : []
+          }));
+        }
+      } catch (_) {}
+      return res;
+    };
+  }
+
+  if (typeof window.handleLogout === 'function') {
+    const _prevLogoutR51 = window.handleLogout;
+    handleLogout = window.handleLogout = function r51PurgeLedgerLogout() {
+      clearLedgerSwr();
+      return _prevLogoutR51.apply(this, arguments);
+    };
+  }
+})();
