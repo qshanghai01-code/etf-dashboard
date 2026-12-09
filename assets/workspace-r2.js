@@ -194,7 +194,7 @@ function initWorkspaceR2() {
     if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
   });
 }
-// === RELEASE 2026-12-09.45: NATIONAL TEAM BROAD-ETF FLOW PROXY + 4-LAYER INTELLIGENCE & INTERPRETATION ENGINE (DUAL-END) ===
+// === RELEASE 2026-12-09.46: NATIONAL TEAM BROAD-ETF FLOW PROXY + 4-LAYER INTELLIGENCE & INTERPRETATION ENGINE (DUAL-END) ===
 (function initInstitutionalMacroRadar() {
   let radarData = null;
   let radarFetching = false;
@@ -620,7 +620,8 @@ function initWorkspaceR2() {
         </div>
         <span class="mr-intel-action">${escHtml(I.actionTag)}</span>
       </div>
-      <div class="mr-intel-signals">${(I.signals || []).slice(0, 2).map(sig =>
+      ${I.regimePlain ? `<div class="mr-intel-plain">${escHtml(I.regimePlain)}</div>` : ''}
+      <div class="mr-intel-signals">${(I.signals || []).slice(0, 3).map(sig =>
         `<div class="mr-sig-pill tone-${escHtml(sig.tone || 'neu')}"><span class="mr-sig-badge">${escHtml(sig.tag)}</span><span>${escHtml(sig.text)}</span></div>`
       ).join('')}</div>
     </div>` : '';

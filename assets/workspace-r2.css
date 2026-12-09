@@ -694,3 +694,23 @@
   .mr-guide-now { text-align: left; }
   .mr-guide-grid { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* === RELEASE 2026-12-09.46: Plain-Chinese Executive Summary in Intelligence Banner === */
+.mr-intel-plain {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #e2e8f0;
+  background: rgba(230, 198, 135, 0.055);
+  border-left: 2.5px solid rgba(230, 198, 135, 0.72);
+  padding: 8px 12px;
+  border-radius: 0 8px 8px 0;
+  margin: 8px 0 10px;
+}
+@media (max-width: 768px) {
+  .mr-intel-plain {
+    font-size: 12px;
+    line-height: 1.55;
+    padding: 7px 10px;
+    margin: 6px 0 8px;
+  }
+}
