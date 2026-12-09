@@ -195,8 +195,7 @@ function initWorkspaceR2() {
     if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
   });
 }
-
-// === RELEASE 2026-12-09.41: INSTITUTIONAL MACRO RADAR WORKBENCH (DUAL-END) ===
+// === RELEASE 2026-12-09.42: INSTITUTIONAL MACRO RADAR + 4-INDEX SENTIMENT GAUGE (DUAL-END) ===
 (function initInstitutionalMacroRadar() {
   let radarData = null;
   let radarFetching = false;
@@ -218,7 +217,7 @@ function initWorkspaceR2() {
   }
 
   function buildDualChartSvg(history, mode) {
-    const pts = (history || []).filter(r => mode === 'cffex' ? (r.ns != null && r.sh != null) : (r.erp != null));
+    const pts = (history || []).filter(r => mode === 'cffex' ? (r.ns != null && r.sh != null) : (mode === 'sent' ? (Array.isArray(r.st) && r.st.length === 4) : (r.erp != null)));
     if (pts.length < 2) {
       return '<div style="padding:26px 0;text-align:center;color:#7d8898;font-size:12px;">暂无足够历史数据</div>';
     }
@@ -254,12 +253,18 @@ function initWorkspaceR2() {
       ).join('');
 
       const hitRects = pts.map((p, i) => {
-        const x = xAt(i), w = cw / pts.length;
+        const x = xAt(i);
+        const w = cw / pts.length;
         return `<rect class="mr-hit" x="${(x - w / 2).toFixed(1)}" y="${PT}" width="${Math.max(4, w).toFixed(1)}" height="${ch}" fill="transparent" data-idx="${i}"/>`;
       }).join('');
 
       return `<svg class="mr-svg" viewBox="0 0 ${W} ${H}" data-mode="cffex">
-        <defs><linearGradient id="mrNsGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(217,179,108,0.28)"/><stop offset="100%" stop-color="rgba(217,179,108,0.01)"/></linearGradient></defs>
+        <defs>
+          <linearGradient id="mrNsGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(217,179,108,0.28)"/>
+            <stop offset="100%" stop-color="rgba(217,179,108,0.01)"/>
+          </linearGradient>
+        </defs>
         ${gridLines}${xLabels}
         <path d="${areaPath}" fill="url(#mrNsGrad)"/>
         <path d="${nsPath}" fill="none" stroke="#e6c687" stroke-width="2" stroke-linejoin="round"/>
@@ -270,6 +275,39 @@ function initWorkspaceR2() {
       </svg>`;
     }
 
+    if (mode === 'sent') {
+      const yS = v => PT + ch - (Math.max(0, Math.min(100, Number(v))) / 100) * ch;
+      const colors = ['#e6c687', '#e2e8f0', '#34d399', '#f87171'];
+      const paths = [0, 1, 2, 3].map(ci => {
+        const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yS(p.st[ci]).toFixed(1)}`).join(' ');
+        return `<path d="${d}" fill="none" stroke="${colors[ci]}" stroke-width="${ci === 0 ? 2 : 1.6}" stroke-linejoin="round" opacity="${ci === 1 ? 0.9 : 0.95}"/>`;
+      }).join('');
+      const gridLines = [0, 25, 50, 75, 100].map(v => {
+        const y = yS(v);
+        return `<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W - PR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.055)" stroke-dasharray="3,4"/>
+          <text x="${PL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#8b95a5" font-size="10">${v}</text>`;
+      }).join('');
+      const yIce = yS(15).toFixed(1), yHot = yS(93).toFixed(1);
+      const xLabels = [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1].map(idx =>
+        `<text x="${xAt(idx).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#7d8898" font-size="10">${pts[idx].d.slice(2)}</text>`
+      ).join('');
+      const hitRects = pts.map((p, i) => {
+        const x = xAt(i), w = cw / pts.length;
+        return `<rect class="mr-hit" x="${(x - w / 2).toFixed(1)}" y="${PT}" width="${Math.max(4, w).toFixed(1)}" height="${ch}" fill="transparent" data-idx="${i}"/>`;
+      }).join('');
+      return `<svg class="mr-svg" viewBox="0 0 ${W} ${H}" data-mode="sent">
+        ${gridLines}${xLabels}
+        <line x1="${PL}" y1="${yHot}" x2="${W - PR}" y2="${yHot}" stroke="rgba(52,211,153,0.75)" stroke-width="1.3" stroke-dasharray="5,3"/>
+        <text x="${W - PR + 5}" y="${(Number(yHot) + 3.5).toFixed(1)}" fill="#34d399" font-size="9.5">93 过热</text>
+        <line x1="${PL}" y1="${yIce}" x2="${W - PR}" y2="${yIce}" stroke="rgba(52,211,153,0.75)" stroke-width="1.3" stroke-dasharray="5,3"/>
+        <text x="${W - PR + 5}" y="${(Number(yIce) + 3.5).toFixed(1)}" fill="#34d399" font-size="9.5">15 冰点</text>
+        ${paths}
+        <line id="mrCrossX" x1="0" y1="${PT}" x2="0" y2="${PT + ch}" stroke="rgba(230,198,135,0.45)" stroke-dasharray="3,3" style="display:none;"/>
+        ${hitRects}
+      </svg>`;
+    }
+
+    // ERP ±2σ chart
     const erpVals = pts.map(p => Number(p.erp));
     const upVals = pts.map(p => p.eu != null ? Number(p.eu) : Number(p.erp));
     const loVals = pts.map(p => p.el != null ? Number(p.el) : Number(p.erp));
@@ -345,7 +383,7 @@ function initWorkspaceR2() {
     const svg = card.querySelector('svg.mr-svg');
     const tip = card.querySelector('.mr-tip');
     if (!svg || !tip) return;
-    const pts = (history || []).filter(r => mode === 'cffex' ? (r.ns != null && r.sh != null) : (r.erp != null));
+    const pts = (history || []).filter(r => mode === 'cffex' ? (r.ns != null && r.sh != null) : (mode === 'sent' ? (Array.isArray(r.st) && r.st.length === 4) : (r.erp != null)));
     const cross = svg.querySelector('#mrCrossX');
     const showIdx = idx => {
       const p = pts[idx];
@@ -361,6 +399,11 @@ function initWorkspaceR2() {
         tip.innerHTML = `<div style="color:#e6c687;font-weight:700;">${escHtml(p.d)}</div>
           <div>机构净空单：<strong>${(Number(p.ns) / 10000).toFixed(2)} 万手</strong>（${sign}${Number(p.nd || 0).toLocaleString('en-US')}手）</div>
           <div>上证指数：<strong>${Number(p.sh).toFixed(1)}</strong></div>`;
+      } else if (mode === 'sent') {
+        const avg = ((p.st[0] + p.st[1] + p.st[2] + p.st[3]) / 4).toFixed(1);
+        tip.innerHTML = `<div style="color:#e6c687;font-weight:700;">${escHtml(p.d)} · 均值 ${avg}</div>
+          <div>上证50 <strong>${p.st[0]}</strong> · 沪深300 <strong>${p.st[1]}</strong></div>
+          <div>中证500 <strong>${p.st[2]}</strong> · 中证1000 <strong>${p.st[3]}</strong></div>`;
       } else {
         tip.innerHTML = `<div style="color:#e6c687;font-weight:700;">${escHtml(p.d)}</div>
           <div>股债利差 ERP：<strong>${Number(p.erp).toFixed(2)}%</strong>（2.5年分位 ${p.ep != null ? Number(p.ep).toFixed(1) + '%' : '--'}）</div>
@@ -420,11 +463,31 @@ function initWorkspaceR2() {
             <span class="mr-legend-item"><span class="mr-dot" style="background:#f87171"></span>-2σ 警惕轨 (${L.erpLower2s ?? '--'}%)</span>
           </div>
           <span>2.5年均值 ${L.erpMean25y ?? '--'}% · 当前分位 ${L.erpPctile ?? '--'}%</span>`
-        : `<span>6 只核心宽基单日成交额与 20 日量比（单日破百亿或量比 ≥2.2x 高亮）</span><span>${escHtml(L.surgeAlert || '')}</span>`);
+        : (activeSubTab === 'sent'
+          ? `<div class="mr-legend">
+              <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>上证50</span>
+              <span class="mr-legend-item"><span class="mr-dot" style="background:#e2e8f0"></span>沪深300</span>
+              <span class="mr-legend-item"><span class="mr-dot" style="background:#34d399"></span>中证500</span>
+              <span class="mr-legend-item"><span class="mr-dot" style="background:#f87171"></span>中证1000</span>
+            </div>
+            <span>警戒轨：≤15 冰点修复 · ≥93 过热警惕（日线四因子合成）</span>`
+          : `<span>6 只核心宽基单日成交额与 20 日量比（单日破百亿或量比 ≥2.2x 高亮）</span><span>${escHtml(L.surgeAlert || '')}</span>`));
 
+    const s4 = L.sentiment4 || null;
+    const sentStrip = activeSubTab === 'sent' && s4
+      ? `<div class="mr-sent-strip">${[
+          ['上证50', s4.sz50, '#e6c687'],
+          ['沪深300', s4.hs300, '#e2e8f0'],
+          ['中证500', s4.zz500, '#34d399'],
+          ['中证1000', s4.zz1000, '#f87171']
+        ].map(([nm, v, clr]) => {
+          const cls = Number(v) <= 15 ? ' is-ice' : (Number(v) >= 93 ? ' is-hot' : '');
+          return `<div class="mr-sent-tile"><span class="mr-sent-name"><span class="mr-dot" style="background:${clr}"></span>${nm}</span><span class="mr-sent-num${cls}">${Number(v).toFixed(1)}</span></div>`;
+        }).join('')}</div>`
+      : '';
     const stageBody = activeSubTab === 'broad'
       ? renderBroadPanel(L)
-      : `<div class="mr-svg-wrap">${buildDualChartSvg(radarData.history, activeSubTab)}<div class="mr-tip"></div></div>`;
+      : `<div class="mr-svg-wrap">${buildDualChartSvg(radarData.history, activeSubTab)}<div class="mr-tip"></div></div>${sentStrip}`;
 
     card.innerHTML = `
       <div class="mr-head">
@@ -432,7 +495,7 @@ function initWorkspaceR2() {
           <span class="mr-icon-well"><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i></span>
           <div>
             <div class="mr-title">机构资金与宏观风向 <span class="mr-badge-ref">纯投研参考 · 不干预 v4a</span></div>
-            <div class="mr-sub">中金所 IF+IH+IC+IM 前20净空单 · 沪深300 股债利差 ERP · 6只宽基托底与期权 PCR</div>
+            <div class="mr-sub">中金所 IF+IH+IC+IM 前20净空单 · 沪深300 股债利差 ERP · 6只宽基托底与期权 PCR · 四大指数情绪</div>
           </div>
         </div>
         <div class="mr-controls">
@@ -441,6 +504,7 @@ function initWorkspaceR2() {
             <button type="button" class="mr-tab${activeSubTab === 'cffex' ? ' active' : ''}" data-mr-tab="cffex">机构净空单</button>
             <button type="button" class="mr-tab${activeSubTab === 'erp' ? ' active' : ''}" data-mr-tab="erp">股债利差 ERP</button>
             <button type="button" class="mr-tab${activeSubTab === 'broad' ? ' active' : ''}" data-mr-tab="broad">宽基与 PCR</button>
+            <button type="button" class="mr-tab${activeSubTab === 'sent' ? ' active' : ''}" data-mr-tab="sent">四大指数情绪</button>
           </div>
         </div>
       </div>
@@ -459,6 +523,11 @@ function initWorkspaceR2() {
           <div class="mr-kpi-label"><span>6只宽基成交 & 300期权PCR</span><span>${Number(L.broadEtfSurgeCount) > 0 ? L.broadEtfSurgeCount + ' 只放量' : '成交平稳'}</span></div>
           <div class="mr-kpi-val">${L.broadEtfTurnoverYi != null ? Number(L.broadEtfTurnoverYi).toFixed(1) + ' 亿' : '--'} <span class="mr-kpi-delta is-neu">PCR ${L.pcrValue != null ? Number(L.pcrValue).toFixed(3) : '--'}</span></div>
           <div class="mr-kpi-meta">${escHtml(L.surgeAlert || '')} · 期权情绪：${escHtml(L.pcrLabel || '--')}</div>
+        </div>
+        <div class="mr-kpi">
+          <div class="mr-kpi-label"><span>四大宽基情绪温度</span><span style="color:#e6c687;">${escHtml(s4 ? s4.regime : '同步中')}</span></div>
+          <div class="mr-kpi-val">${s4 && s4.avg != null ? Number(s4.avg).toFixed(1) : '--'} <span class="mr-kpi-delta is-neu">0–100 轨</span></div>
+          <div class="mr-chip-row">${s4 ? `<span class="mr-mini-chip">50·${s4.sz50}</span><span class="mr-mini-chip">300·${s4.hs300}</span><span class="mr-mini-chip">500·${s4.zz500}</span><span class="mr-mini-chip">1000·${s4.zz1000}</span>` : '<span class="mr-mini-chip">≤15冰点 · ≥93过热</span>'}</div>
         </div>
       </div>
       <div class="mr-stage">
