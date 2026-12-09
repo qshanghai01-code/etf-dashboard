@@ -11473,3 +11473,192 @@ body {
     gap: 6px;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.27 (PHASE 110): OBSIDIAN LUXURY ELEVATION, BLACK-GOLD VIP BADGE & ABOVE-FOLD TICKER
+   1. Deeper obsidian canvas & elevated primary glass cards with 1px specular rim.
+   2. Black-Gold Champagne VIP badge & Obsidian Platinum Admin badge (dual-end).
+   3. Quieter hairline utility strips (autopilot, radar, trust rail, ticker) to
+      establish unmistakable focal hierarchy & fit #overviewBriefingStrip 100%
+      above the fold on Desktop for VIP, Admin, and Guest.
+   ========================================================================== */
+
+body {
+  background-color: #060a12 !important;
+  background-image: radial-gradient(ellipse 85% 420px at 50% -110px, rgba(37, 99, 235, 0.085), transparent 72%) !important;
+}
+
+/* Primary elevated glass surfaces */
+.overview-hero-bento > .overview-next,
+.overview-hero-bento .telemetry-tile,
+.card {
+  background: linear-gradient(180deg, rgba(16, 23, 38, 0.92) 0%, rgba(10, 15, 26, 0.96) 100%) !important;
+  border-color: rgba(148, 163, 184, 0.13) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 12px 30px -14px rgba(0, 0, 0, 0.58) !important;
+}
+
+.overview-hero-bento .telemetry-tile:hover {
+  border-color: rgba(203, 213, 225, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 32px -12px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Refined Champagne-Gold Kicker & Titanium Sapphire Primary CTA */
+.overview-hero-bento .overview-next-kicker {
+  background: rgba(234, 197, 118, 0.07) !important;
+  border: 1px solid rgba(234, 197, 118, 0.22) !important;
+  color: #ebd5a1 !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em !important;
+}
+
+.btn-primary,
+.overview-next-actions .btn-primary {
+  background: linear-gradient(180deg, #2b63d9 0%, #1d4ed8 100%) !important;
+  border: 1px solid rgba(147, 197, 253, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px -8px rgba(29, 78, 216, 0.62) !important;
+  color: #f8fafc !important;
+}
+
+.btn-primary:hover,
+.overview-next-actions .btn-primary:hover {
+  background: linear-gradient(180deg, #3570eb 0%, #2254e0 100%) !important;
+  border-color: rgba(191, 219, 254, 0.42) !important;
+  transform: translateY(-1px);
+}
+
+/* Black-Gold VIP Badge & Obsidian Platinum Admin Badge */
+.user-bar .vip-tag.active {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 26px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, rgba(46, 35, 14, 0.94) 0%, rgba(24, 19, 10, 0.98) 100%) !important;
+  border: 1px solid rgba(234, 197, 118, 0.46) !important;
+  color: #f6e1ad !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  font-variant-numeric: tabular-nums !important;
+  box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.22), 0 2px 8px rgba(0, 0, 0, 0.36) !important;
+}
+
+.user-bar .vip-tag.active i.fa-crown {
+  color: #f5c451 !important;
+  margin-right: 1px !important;
+  font-size: 10.5px !important;
+  filter: drop-shadow(0 0 4px rgba(245, 196, 81, 0.32));
+}
+
+.user-bar .vip-tag.active:has(i.fa-shield-halved) {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
+  border-color: rgba(203, 213, 225, 0.32) !important;
+  color: #e2e8f0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.32) !important;
+}
+
+.user-bar .vip-tag.active i.fa-shield-halved {
+  color: #cbd5e1 !important;
+  margin-right: 1px !important;
+  font-size: 10.5px !important;
+}
+
+/* Quieter Hairline Utility Strips to eliminate stacked-box visual fatigue */
+.ai-autopilot-strip,
+#overviewRegimeBar.overview-regime-bar,
+#overviewTrustRail .trust-pill,
+#overviewBriefingStrip.overview-briefing-strip {
+  background: rgba(11, 16, 28, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.10) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Desktop (>768px): Tighter First-Screen Vertical Rhythm so #overviewBriefingStrip fits 100% Above the Fold */
+@media (min-width: 769px) {
+  .topbar {
+    padding-top: 10px !important;
+    padding-bottom: 8px !important;
+  }
+  .tabs-wrap {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  .container {
+    padding-top: 10px !important;
+  }
+  #tab-overview > #aiAutopilotOverviewBar.ai-autopilot-strip {
+    padding: 7px 14px !important;
+    margin-bottom: 10px !important;
+    border-radius: 11px !important;
+  }
+  #tab-overview .overview-hero-bento {
+    gap: 14px !important;
+    margin-bottom: 10px !important;
+  }
+  #tab-overview .overview-hero-bento > .overview-next {
+    padding: 19px 24px !important;
+    gap: 12px !important;
+  }
+  #tab-overview .overview-hero-bento .overview-next-kicker {
+    margin-bottom: 7px !important;
+    padding: 3px 10px !important;
+  }
+  #tab-overview .overview-hero-bento .overview-next h2 {
+    font-size: 24px !important;
+    line-height: 1.3 !important;
+    letter-spacing: -0.025em !important;
+    margin: 0 !important;
+  }
+  #tab-overview .overview-hero-bento .overview-next p {
+    margin: 8px 0 12px !important;
+    font-size: 12.5px !important;
+    line-height: 1.62 !important;
+    color: rgba(203, 213, 225, 0.78) !important;
+  }
+  #tab-overview .overview-hero-bento .overview-next-steps {
+    margin-bottom: 2px !important;
+  }
+  #tab-overview .overview-hero-bento .overview-next-actions .btn {
+    min-height: 39px !important;
+  }
+  #tab-overview .overview-hero-bento > .auto-telemetry-grid {
+    gap: 10px !important;
+  }
+  #tab-overview .overview-hero-bento .telemetry-tile {
+    padding: 11px 15px !important;
+  }
+  #overviewRegimeBar.overview-regime-bar {
+    padding: 8px 14px !important;
+    margin-bottom: 8px !important;
+    border-radius: 12px !important;
+  }
+  #overviewTrustRail.overview-trust-rail {
+    gap: 8px !important;
+    margin: 0 0 8px 0 !important;
+  }
+  #overviewTrustRail .trust-pill {
+    padding: 7px 12px !important;
+    border-radius: 10px !important;
+  }
+  #overviewBriefingStrip.overview-briefing-strip {
+    padding: 9px 14px !important;
+    margin-bottom: 14px !important;
+    border-radius: 12px !important;
+  }
+  .user-bar .top-btn {
+    height: 28px !important;
+    padding: 0 11px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+}
+
+/* Mobile (<=768px): Preserve Black-Gold VIP elegance in compact topbar */
+@media (max-width: 768px) {
+  .user-bar .vip-tag.active {
+    height: 22px !important;
+    padding: 0 7px !important;
+    font-size: 10.5px !important;
+  }
+}
