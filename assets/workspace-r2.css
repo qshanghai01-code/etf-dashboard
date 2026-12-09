@@ -414,3 +414,299 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tab-panel.active { animation: none !important; }
 }
+
+
+/* ============================================================================
+   RELEASE 2026-12-09.61: Enterprise Dark-Gold Toast/Modal, Offline Banner &
+   ETF Rebalancing Lot-Sizing Calculator
+   ============================================================================ */
+.dy-toast-stack-r61 {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.dy-toast-r61 {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(14, 18, 28, 0.96);
+  border: 1px solid rgba(229, 193, 88, 0.34);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #eef2f9;
+  font-size: 13px;
+  line-height: 1.5;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: dyToastInR61 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.dy-toast-r61[data-type="success"] { border-color: rgba(52, 211, 153, 0.45); }
+.dy-toast-r61[data-type="error"] { border-color: rgba(248, 113, 113, 0.48); }
+.dy-toast-r61[data-type="warn"] { border-color: rgba(251, 191, 36, 0.48); }
+.dy-toast-dot-r61 {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+  background: #e5c158;
+}
+.dy-toast-r61[data-type="success"] .dy-toast-dot-r61 { background: #34d399; }
+.dy-toast-r61[data-type="error"] .dy-toast-dot-r61 { background: #f87171; }
+.dy-toast-r61[data-type="warn"] .dy-toast-dot-r61 { background: #fbbf24; }
+.dy-toast-msg-r61 { flex: 1; word-break: break-word; }
+.dy-toast-close-r61 {
+  background: transparent;
+  border: 0;
+  color: #8b95a8;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+}
+.dy-toast-close-r61:hover { color: #eef2f9; }
+@keyframes dyToastInR61 {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dy-modal-backdrop-r61 {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(4, 6, 11, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: dyFadeInR61 0.16s ease-out both;
+}
+.dy-modal-box-r61 {
+  width: min(420px, 100%);
+  background: linear-gradient(180deg, #131926 0%, #0d111b 100%);
+  border: 1px solid rgba(229, 193, 88, 0.28);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #eef2f9;
+}
+.dy-modal-title-r61 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #f6e3a8;
+  margin: 0 0 8px;
+}
+.dy-modal-msg-r61 {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b8c2d4;
+  margin: 0 0 18px;
+  white-space: pre-wrap;
+}
+.dy-modal-actions-r61 {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.dy-modal-btn-r61 {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d3dbe8;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.dy-modal-btn-r61:hover { background: rgba(255, 255, 255, 0.09); }
+.dy-modal-btn-r61.primary {
+  background: linear-gradient(135deg, #d4af37, #e5c158);
+  border-color: #e5c158;
+  color: #0b0e14;
+}
+.dy-modal-btn-r61.danger {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fca5a5;
+}
+.dy-modal-btn-r61.danger:hover { background: rgba(239, 68, 68, 0.28); }
+@keyframes dyFadeInR61 { from { opacity: 0; } to { opacity: 1; } }
+
+.dy-net-banner-r61 {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 9px 16px;
+  background: rgba(38, 25, 10, 0.96);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+  font-size: 13px;
+  backdrop-filter: blur(8px);
+}
+.dy-net-banner-r61 button {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fef3c7;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dy-lot-calc-r61 {
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(18, 24, 38, 0.92), rgba(11, 15, 24, 0.95));
+  border: 1px solid rgba(229, 193, 88, 0.22);
+  position: relative;
+}
+.dy-lot-head-r61 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.dy-lot-title-r61 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f6e3a8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dy-lot-badge-r61 {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(229, 193, 88, 0.12);
+  border: 1px solid rgba(229, 193, 88, 0.28);
+  color: #e5c158;
+}
+.dy-lot-grid-r61 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.dy-lot-field-r61 label {
+  display: block;
+  font-size: 12px;
+  color: #8f9bb0;
+  margin-bottom: 6px;
+}
+.dy-lot-field-r61 input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(8, 10, 15, 0.72);
+  color: #f1f5f9;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.dy-lot-field-r61 input:focus {
+  outline: none;
+  border-color: rgba(229, 193, 88, 0.6);
+}
+.dy-lot-pills-r61 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.dy-lot-pill-r61 {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(255, 255, 255, 0.03);
+  color: #a6b2c6;
+  cursor: pointer;
+}
+.dy-lot-pill-r61:hover {
+  border-color: rgba(229, 193, 88, 0.45);
+  color: #f6e3a8;
+}
+.dy-lot-kpis-r61 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dy-lot-kpi-r61 {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(8, 10, 15, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+.dy-lot-kpi-r61.accent {
+  border-color: rgba(229, 193, 88, 0.32);
+  background: linear-gradient(135deg, rgba(229, 193, 88, 0.1), rgba(8, 10, 15, 0.75));
+}
+.dy-lot-kpi-label-r61 {
+  font-size: 11px;
+  color: #8b95a8;
+  margin-bottom: 4px;
+}
+.dy-lot-kpi-val-r61 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f1f5f9;
+  font-variant-numeric: tabular-nums;
+}
+.dy-lot-kpi-r61.accent .dy-lot-kpi-val-r61 { color: #f6e3a8; }
+.dy-lot-kpi-sub-r61 {
+  font-size: 11px;
+  color: #7c889c;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.dy-lot-foot-r61 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #8b95a8;
+}
+.dy-lot-copy-btn-r61 {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 193, 88, 0.42);
+  background: rgba(229, 193, 88, 0.12);
+  color: #f6e3a8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dy-lot-copy-btn-r61:hover { background: rgba(229, 193, 88, 0.22); }
+@media (max-width: 768px) {
+  .dy-lot-grid-r61, .dy-lot-kpis-r61 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dy-toast-stack-r61 { right: 12px; left: 12px; max-width: none; }
+}
