@@ -11795,3 +11795,189 @@ body {
     padding: 13px 14px !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.29: MOBILE MARQUEE PACING & STRICT 5-TAB FIRST-SCREEN PARITY
+   1. Slow down mobile marquee speed by 2.3x + touch-hold pause (:active).
+   2. Refine .obs-ticker-tag to obsidian-slate (retire remaining cyan accent).
+   3. Mirror Desktop first-screen completeness & elegance on Mobile (<=768px)
+      across all 5 core tabs (#tab-overview, #tab-calc, #tab-news, #tab-tdx, #tab-account).
+   ========================================================================== */
+
+.obs-ticker-tag {
+  background: rgba(148, 163, 184, 0.12) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  color: #e2e8f0 !important;
+}
+
+@media (max-width: 768px) {
+  /* 1. Comfortable mobile ticker speed (2.3x slower than desktop duration) + press-to-pause */
+  .obs-ticker-track {
+    animation-duration: calc(var(--obs-ticker-dur, 28s) * 2.3) !important;
+  }
+  .obs-ticker-viewport:active .obs-ticker-track {
+    animation-play-state: paused !important;
+  }
+
+  /* 2. Tab 1: 总览 (#tab-overview) — Sleek Desktop-Parity First Screen */
+  #tab-overview > #aiAutopilotOverviewBar.ai-autopilot-strip {
+    padding: 7px 10px !important;
+    margin-bottom: 8px !important;
+    gap: 5px !important;
+    border-radius: 11px !important;
+  }
+  #tab-overview .overview-hero-bento {
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+  }
+  #tab-overview .overview-hero-bento > .overview-next {
+    padding: 13px 14px !important;
+    gap: 8px !important;
+  }
+  #tab-overview .overview-hero-bento .overview-next-kicker {
+    padding: 2px 8px !important;
+    font-size: 10.5px !important;
+    margin-bottom: 5px !important;
+  }
+  #tab-overview .overview-hero-bento .overview-next h2 {
+    font-size: 18px !important;
+    line-height: 1.28 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 0 4px !important;
+  }
+  #tab-overview .overview-hero-bento .overview-next p {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+  #tab-overview .overview-next-actions .btn {
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+    border-radius: 10px !important;
+  }
+  #tab-overview #overviewAutoMatrix.auto-telemetry-grid {
+    gap: 7px !important;
+  }
+  #tab-overview #overviewAutoMatrix .telemetry-tile {
+    padding: 9px 10px !important;
+    border-radius: 11px !important;
+  }
+  #overviewRegimeBar.overview-regime-bar {
+    padding: 8px 10px !important;
+    margin-bottom: 7px !important;
+    gap: 6px !important;
+    border-radius: 11px !important;
+  }
+  #overviewTrustRail.overview-trust-rail {
+    margin-bottom: 7px !important;
+    padding: 1px 22px 2px 0 !important;
+  }
+  /* Sleek single-row mobile ticker bar matching Desktop proportions */
+  #overviewBriefingStrip.overview-briefing-strip {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 8px 10px !important;
+    border-radius: 11px !important;
+    margin-bottom: 10px !important;
+  }
+  #overviewBriefingStrip .obs-left {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 24px !important;
+    gap: 6px !important;
+  }
+  #overviewBriefingStrip .obs-enter-btn {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-height: 28px !important;
+    padding: 0 9px !important;
+    font-size: 11px !important;
+    border-radius: 8px !important;
+    white-space: nowrap !important;
+  }
+
+  /* 3. Tab 2: 自动量化舱 (#tab-calc) — Complete Hero Card Above Bottom Nav */
+  #vipCalcContent > #aiAutopilotCalcBar.ai-autopilot-strip {
+    padding: 7px 10px !important;
+    margin-bottom: 7px !important;
+    gap: 5px !important;
+    border-radius: 11px !important;
+  }
+  #vipCalcContent > #calcSubViewBar {
+    margin: 0 0 7px !important;
+  }
+  #myPersonalLedger {
+    padding: 11px 12px !important;
+  }
+  #myPersonalLedger > .card-head {
+    margin-bottom: 7px !important;
+  }
+  #myAutoPilotBar {
+    padding: 6px 10px !important;
+    margin-bottom: 7px !important;
+  }
+
+  /* 4. Tab 3: 盘面情报 (#tab-news) — Complete Executive Briefing + Toolbar */
+  #tab-news .intel-exec-card {
+    padding: 11px 12px !important;
+    margin-bottom: 8px !important;
+  }
+  #tab-news .intel-exec-card .card-head {
+    margin-bottom: 8px !important;
+  }
+  #tab-news .intel-barometer,
+  #tab-news .intel-sentiment-barometer {
+    padding: 6px 10px !important;
+    margin-bottom: 8px !important;
+  }
+  #tab-news .intel-briefing-grid {
+    gap: 7px !important;
+  }
+  #tab-news .intel-brief-col {
+    padding: 8px 10px !important;
+  }
+  #tab-news .intel-brief-col .ibc-v {
+    font-size: 12px !important;
+    line-height: 1.46 !important;
+    margin: 3px 0 0 !important;
+  }
+  #tab-news .intel-toolbar {
+    padding: 7px 10px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* 5. Tab 4: 策略说明 (#tab-tdx) — Section Nav + Hero + 6-Year NAV Curve */
+  #vipTdxContent > #tdxSectionNav.tdx-section-nav {
+    padding: 5px 10px !important;
+    margin-bottom: 7px !important;
+  }
+  #vipTdxContent > #strategyVersionNotice.strategy-hero-wrap {
+    padding: 9px 11px !important;
+    margin-bottom: 8px !important;
+  }
+  #vipTdxContent > .tdx-card {
+    padding: 11px 12px !important;
+    margin-bottom: 10px !important;
+  }
+  #vipTdxContent > .tdx-card .card-head {
+    margin-bottom: 7px !important;
+  }
+
+  /* 6. Tab 5: 账号与会员 (#tab-account) — Complete Account & VIP Status */
+  #accountPanelBody > .page-intro {
+    padding: 9px 12px !important;
+    margin-bottom: 8px !important;
+  }
+  #accountPanelBody .grid-2 {
+    gap: 9px !important;
+  }
+  #accountPanelBody .card {
+    padding: 12px 13px !important;
+  }
+  #accountPanelBody .field {
+    margin-bottom: 8px !important;
+  }
+}
