@@ -122,3 +122,307 @@ function goLedgerPage(delta) {
 
 function cancelLedgerEdit() {}
 function initLedgerWorkbenchUi() {}
+
+// RELEASE 2026-12-09.56: Anti-VIP-Sharing Client Defense (Layers 3 & 4)
+// - Layer 3: Evicted-session friendly modal + login kick-out toast + tab-return session check
+// - Layer 4A: Subtle dynamic diagonal user watermark on VIP real-time holdings & AI macro intel views
+// - Layer 4B: Admin 7-day sharing & multi-subnet anomaly leaderboard with one-click force-logout
+(function initAntiSharingClientR56() {
+  if (typeof window === 'undefined' || window.__dyAntiSharingR56Init) return;
+  window.__dyAntiSharingR56Init = true;
+
+  let lastEvictModalAt = 0;
+  let lastWmKey = '';
+
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function maskUserLabel(username) {
+    const u = String(username || '').trim();
+    if (!u) return 'VIP';
+    if (u.length <= 2) return u[0] + '*';
+    if (u.length <= 4) return u.slice(0, 1) + '**' + u.slice(-1);
+    return u.slice(0, 2) + '***' + u.slice(-2);
+  }
+
+  function showSessionEvictedModal(message, reason) {
+    const now = Date.now();
+    if (now - lastEvictModalAt < 4000) return;
+    lastEvictModalAt = now;
+
+    const existing = document.getElementById('dySessionEvictedModalR56');
+    if (existing) existing.remove();
+
+    const isGuard = reason === 'SHARING_GUARD';
+    const isAdmin = reason === 'ADMIN_REVOKED';
+    const title = isGuard
+      ? '账号触发防共享安全保护'
+      : (isAdmin ? '会话已被管理员下线' : '账号已在其他设备登录');
+    const accent = isGuard || isAdmin ? '#f87171' : '#f59e0b';
+    const border = isGuard || isAdmin ? 'rgba(248,113,113,0.42)' : 'rgba(245,158,11,0.42)';
+    const bg = isGuard || isAdmin ? 'rgba(248,113,113,0.12)' : 'rgba(245,158,11,0.12)';
+
+    const wrap = document.createElement('div');
+    wrap.id = 'dySessionEvictedModalR56';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,8,13,0.78);backdrop-filter:blur(6px);';
+    wrap.innerHTML = `
+      <div style="width:100%;max-width:420px;border-radius:16px;background:#11141c;border:1px solid ${border};box-shadow:0 24px 64px rgba(0,0,0,0.65);padding:20px 20px 18px;color:#e5e7eb;font-family:inherit;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:${bg};color:${accent};font-size:16px;flex-shrink:0;">
+            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+          </div>
+          <div style="font-size:15px;font-weight:700;color:#f8fafc;">${esc(title)}</div>
+        </div>
+        <div style="font-size:13px;line-height:1.65;color:#cbd5e1;margin-bottom:16px;">${esc(message || '当前设备会话已失效，请重新登录。')}</div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button type="button" data-dy-evict-close style="padding:8px 14px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:transparent;color:#cbd5e1;font-size:13px;cursor:pointer;">我知道了</button>
+          <button type="button" data-dy-evict-relogin style="padding:8px 16px;border-radius:9px;border:1px solid rgba(212,175,55,0.55);background:linear-gradient(135deg,#d4af37,#b88c24);color:#0b0e14;font-weight:700;font-size:13px;cursor:pointer;">重新登录</button>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
+
+    wrap.querySelector('[data-dy-evict-close]')?.addEventListener('click', () => wrap.remove());
+    wrap.querySelector('[data-dy-evict-relogin]')?.addEventListener('click', () => {
+      wrap.remove();
+      if (typeof window.openAuthModal === 'function') window.openAuthModal('login');
+    });
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
+  }
+
+  // Layer 3: Intercept /api/* responses to surface eviction notices & login kick-out toasts
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function wrappedFetchR56(input, init) {
+    const res = await origFetch(input, init);
+    try {
+      const urlStr = typeof input === 'string' ? input : String(input?.url || '');
+      if (urlStr.includes('/api/')) {
+        if (res.status === 401) {
+          res.clone().json().then((data) => {
+            if (data && data.sessionEvicted) {
+              showSessionEvictedModal(data.error, data.evictedReason);
+            }
+          }).catch(() => {});
+        } else if (res.ok && urlStr.includes('/api/login')) {
+          res.clone().json().then((data) => {
+            if (data && data.ok && Number(data.evictedOlderSessions) > 0 && typeof window.showToast === 'function') {
+              window.showToast(`登录成功（已自动下线较早登录的 ${data.evictedOlderSessions} 台设备，单账号最多 2 台同时在线）`);
+            }
+            setTimeout(() => { syncVipWatermarks(); maybeMountAdminMonitor(); }, 400);
+          }).catch(() => {});
+        } else if (res.ok && (urlStr.includes('/api/me') || urlStr.includes('/api/logout'))) {
+          setTimeout(() => { syncVipWatermarks(); maybeMountAdminMonitor(); }, 250);
+        }
+      }
+    } catch (_) {}
+    return res;
+  };
+
+  // Layer 3: Silent session check when returning to tab after >= 3 minutes away
+  let hiddenSince = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      hiddenSince = Date.now();
+    } else if (hiddenSince && Date.now() - hiddenSince >= 3 * 60 * 1000) {
+      hiddenSince = 0;
+      try {
+        if (typeof window.getSessionToken === 'function' && window.getSessionToken() && typeof window.apiRequest === 'function') {
+          window.apiRequest('/api/me').catch(() => {});
+        }
+      } catch (_) {}
+    }
+  });
+
+  // Layer 4A: Ultra-subtle dynamic diagonal watermark on VIP real-time holdings & AI macro intel views
+  const WM_TARGETS = ['vipCalcContent', 'marketIntelHost', 'vipTdxContent'];
+
+  function buildWatermarkDataUri(labelText) {
+    const safe = esc(labelText);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="170" viewBox="0 0 320 170"><text x="160" y="92" fill="#f5d996" fill-opacity="0.048" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="600" text-anchor="middle" transform="rotate(-22 160 92)">${safe}</text></svg>`;
+    return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+  }
+
+  function syncVipWatermarks() {
+    try {
+      const user = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
+      const isVip = Boolean(user && typeof window.hasVipAccess === 'function' && window.hasVipAccess(user));
+      const todayBj = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+      const wmKey = isVip ? `${user.id || 0}:${user.username || ''}:${todayBj}` : '';
+
+      if (!isVip) {
+        if (lastWmKey !== '') {
+          lastWmKey = '';
+          WM_TARGETS.forEach(id => {
+            const el = document.getElementById(id);
+            const ov = el?.querySelector(':scope > .dy-vip-wm-r56');
+            if (ov) ov.remove();
+          });
+        }
+        return;
+      }
+
+      const label = `鼎盈 VIP · ${maskUserLabel(user.username)} · #${user.id || '--'} · ${todayBj}`;
+      const bgImg = buildWatermarkDataUri(label);
+      WM_TARGETS.forEach(id => {
+        const host = document.getElementById(id);
+        if (!host) return;
+        const cs = window.getComputedStyle(host);
+        if (cs.position === 'static') host.style.position = 'relative';
+        let ov = host.querySelector(':scope > .dy-vip-wm-r56');
+        if (!ov) {
+          ov = document.createElement('div');
+          ov.className = 'dy-vip-wm-r56';
+          ov.setAttribute('aria-hidden', 'true');
+          ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;user-select:none;z-index:4;border-radius:inherit;background-repeat:repeat;';
+          host.appendChild(ov);
+        }
+        if (ov.dataset.wmKey !== wmKey) {
+          ov.style.backgroundImage = bgImg;
+          ov.dataset.wmKey = wmKey;
+        }
+      });
+      lastWmKey = wmKey;
+    } catch (_) {}
+  }
+
+  // Layer 4B: Admin 7-day sharing & multi-subnet anomaly leaderboard inside #adminPanelBody
+  function fmtBjShort(ms) {
+    const n = Number(ms);
+    if (!Number.isFinite(n) || n <= 0) return '--';
+    const d = new Date(n + 8 * 3600 * 1000);
+    return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+  }
+
+  function riskBadgeHtml(level) {
+    if (level === 'high') {
+      return '<span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(248,113,113,0.16);color:#fca5a5;border:1px solid rgba(248,113,113,0.35);">高危</span>';
+    }
+    if (level === 'watch') {
+      return '<span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(245,158,11,0.16);color:#fcd34d;border:1px solid rgba(245,158,11,0.35);">关注</span>';
+    }
+    return '<span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(52,211,153,0.12);color:#6ee7b7;border:1px solid rgba(52,211,153,0.28);">正常</span>';
+  }
+
+  async function refreshAdminMonitor() {
+    const card = document.getElementById('adminSharingAnomaliesCardR56');
+    const bodyEl = card?.querySelector('[data-dy-anomalies-body]');
+    const metaEl = card?.querySelector('[data-dy-anomalies-meta]');
+    if (!bodyEl || typeof window.apiRequest !== 'function') return;
+    bodyEl.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:10px 0;">正在拉取近 7 天异常登录与互踢审计…</div>';
+    try {
+      const data = await window.apiRequest('/api/admin/sharing-anomalies');
+      const items = Array.isArray(data?.items) ? data.items : [];
+      const sum = data?.summary || { totalTracked: items.length, highRisk: 0, watch: 0 };
+      if (metaEl) {
+        metaEl.innerHTML = `已追踪 <strong>${sum.totalTracked}</strong> 个活跃账号 · 高危 <strong style="color:#fca5a5;">${sum.highRisk}</strong> · 关注 <strong style="color:#fcd34d;">${sum.watch}</strong>`;
+      }
+      if (!items.length) {
+        bodyEl.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:10px 0;">近 7 天暂无非管理员登录审计记录。</div>';
+        return;
+      }
+      const rowsHtml = items.map(it => `
+        <tr style="border-top:1px solid rgba(148,163,184,0.12);">
+          <td style="padding:8px 6px;white-space:nowrap;">
+            <span style="font-weight:600;color:#f8fafc;">${esc(it.username)}</span>
+            <span style="font-size:11px;color:#94a3b8;margin-left:4px;">#${it.userId}</span>
+            ${it.isVip ? '<span style="margin-left:4px;font-size:10px;padding:1px 5px;border-radius:4px;background:rgba(212,175,55,0.18);color:#f5d996;">VIP</span>' : ''}
+          </td>
+          <td style="padding:8px 6px;">${riskBadgeHtml(it.riskLevel)}</td>
+          <td style="padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${it.subnets24h > 6 ? '#fca5a5' : (it.subnets24h >= 4 ? '#fcd34d' : '#e2e8f0')};">${it.subnets24h}</td>
+          <td style="padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums;">${it.subnets7d}</td>
+          <td style="padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${it.evictions7d >= 3 ? '#fca5a5' : (it.evictions7d >= 1 ? '#fcd34d' : '#94a3b8')};">${it.evictions7d}</td>
+          <td style="padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums;">${it.activeSessions}</td>
+          <td style="padding:8px 6px;white-space:nowrap;color:#94a3b8;font-size:11px;">${fmtBjShort(it.lastSeenAt)}</td>
+          <td style="padding:8px 6px;text-align:right;">
+            <button type="button" data-dy-revoke-uid="${it.userId}" data-dy-revoke-name="${esc(it.username)}" style="padding:4px 9px;border-radius:7px;border:1px solid rgba(248,113,113,0.38);background:rgba(248,113,113,0.1);color:#fecaca;font-size:11px;cursor:pointer;">强制下线</button>
+          </td>
+        </tr>`).join('');
+      bodyEl.innerHTML = `
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;color:#e2e8f0;min-width:560px;">
+            <thead>
+              <tr style="color:#94a3b8;font-size:11px;text-align:left;">
+                <th style="padding:6px;">账号</th>
+                <th style="padding:6px;">风险</th>
+                <th style="padding:6px;text-align:right;">24h网段</th>
+                <th style="padding:6px;text-align:right;">7天网段</th>
+                <th style="padding:6px;text-align:right;">7天互踢</th>
+                <th style="padding:6px;text-align:right;">在线数</th>
+                <th style="padding:6px;">最近活跃</th>
+                <th style="padding:6px;text-align:right;">处置</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>`;
+      bodyEl.querySelectorAll('[data-dy-revoke-uid]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const uid = Number(btn.getAttribute('data-dy-revoke-uid'));
+          const uname = btn.getAttribute('data-dy-revoke-name') || String(uid);
+          if (!uid || !window.confirm(`确认强制下线账号「${uname}」的全部在线设备吗？`)) return;
+          btn.disabled = true;
+          btn.textContent = '处理中…';
+          try {
+            const res = await window.apiRequest('/api/admin/revoke-user-sessions', {
+              method: 'POST',
+              body: JSON.stringify({ userId: uid })
+            });
+            if (typeof window.showToast === 'function') {
+              window.showToast(`已强制下线 ${uname} 的 ${res?.revokedCount ?? 0} 个在线会话`);
+            }
+            refreshAdminMonitor();
+          } catch (err) {
+            if (typeof window.showToast === 'function') window.showToast(`下线失败：${err?.message || '请重试'}`);
+            btn.disabled = false;
+            btn.textContent = '强制下线';
+          }
+        });
+      });
+    } catch (err) {
+      bodyEl.innerHTML = `<div style="font-size:12px;color:#fca5a5;padding:8px 0;">加载防共享监控失败：${esc(err?.message || '请稍后重试')}</div>`;
+    }
+  }
+
+  function maybeMountAdminMonitor() {
+    try {
+      const user = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
+      const host = document.getElementById('adminPanelBody');
+      if (!host) return;
+      const existing = document.getElementById('adminSharingAnomaliesCardR56');
+      if (!user || user.role !== 'admin') {
+        if (existing) existing.remove();
+        return;
+      }
+      if (existing) return;
+
+      const card = document.createElement('section');
+      card.id = 'adminSharingAnomaliesCardR56';
+      card.style.cssText = 'margin-bottom:16px;padding:14px 16px;border-radius:14px;background:rgba(17,20,28,0.88);border:1px solid rgba(212,175,55,0.28);';
+      card.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:14px;font-weight:700;color:#f5d996;">
+              <i class="fa-solid fa-user-shield" aria-hidden="true" style="margin-right:6px;"></i>防共享与异地登录监控（近 7 天）
+            </div>
+            <div data-dy-anomalies-meta style="font-size:11px;color:#94a3b8;margin-top:2px;">上限 2 台并发设备 · 24h 跨网段 &gt; 6 自动熔断</div>
+          </div>
+          <button type="button" data-dy-anomalies-refresh style="padding:6px 12px;border-radius:8px;border:1px solid rgba(212,175,55,0.38);background:rgba(212,175,55,0.1);color:#f5d996;font-size:12px;cursor:pointer;">
+            <i class="fa-solid fa-rotate" aria-hidden="true" style="margin-right:5px;"></i>刷新监控
+          </button>
+        </div>
+        <div data-dy-anomalies-body></div>`;
+      host.prepend(card);
+      card.querySelector('[data-dy-anomalies-refresh]')?.addEventListener('click', refreshAdminMonitor);
+      refreshAdminMonitor();
+    } catch (_) {}
+  }
+
+  setTimeout(() => { syncVipWatermarks(); maybeMountAdminMonitor(); }, 1000);
+  setInterval(() => { syncVipWatermarks(); maybeMountAdminMonitor(); }, 4000);
+})();
