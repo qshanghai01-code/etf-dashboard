@@ -10879,3 +10879,33 @@ body {
     text-align: center;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.16 (PHASE 99): DUAL-END ACCOUNT PANEL POLISH & QUICK-SEARCH ERGONOMICS
+   Desktop (>768px): Tabular-nums dates/codes, crisp card alignment & button spacing.
+   Mobile (<=768px): 40px touch buttons & 16px anti-zoom inputs in #tab-account.
+   ========================================================================== */
+
+#tab-account #accountPanelBody {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 769px) {
+  #tab-account #accountPanelBody .card {
+    transition: border-color 0.16s ease;
+  }
+  #tab-account #accountPanelBody .card:hover {
+    border-color: rgba(148, 163, 184, 0.28);
+  }
+}
+
+@media (max-width: 768px) {
+  #tab-account #accountPanelBody input,
+  #tab-account #accountPanelBody select {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  #tab-account #accountPanelBody .btn {
+    min-height: 40px;
+  }
+}

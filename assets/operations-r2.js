@@ -5850,3 +5850,55 @@ if (typeof window !== 'undefined') {
     mountTdxSectionNav();
   }
 })();
+
+// =========================================================================
+// PHASE99_SLASH_INTEL_SEARCH_V1: Desktop "/" Quick-Focus Market Intel Search + Shortcut Modal Sync
+// =========================================================================
+(function initPhase99SlashSearch() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  function focusIntelSearchBox() {
+    if (typeof switchTab === 'function') switchTab('news');
+    const tryFocus = () => {
+      const inp = document.getElementById('intelKeywordInput');
+      if (!inp) return false;
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inp.focus();
+      inp.select?.();
+      return true;
+    };
+    setTimeout(() => {
+      if (!tryFocus()) setTimeout(tryFocus, 360);
+    }, 80);
+  }
+  window.focusIntelSearchBox = focusIntelSearchBox;
+
+  if (!window.__dyPhase99SlashBound) {
+    window.__dyPhase99SlashBound = true;
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== '/' || ev.shiftKey || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const t = ev.target;
+      const tag = (t?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return;
+      ev.preventDefault();
+      focusIntelSearchBox();
+    });
+  }
+
+  if (typeof toggleShortcutHelpModal === 'function') {
+    const _prevP99Toggle = toggleShortcutHelpModal;
+    toggleShortcutHelpModal = function phase99ToggleShortcutModal() {
+      const r = _prevP99Toggle.apply(this, arguments);
+      const list = document.querySelector('#shortcutHelpModal .shortcut-list');
+      if (list && !list.querySelector('[data-sc-slash]')) {
+        const row = document.createElement('div');
+        row.className = 'shortcut-row';
+        row.setAttribute('data-sc-slash', '1');
+        row.innerHTML = '<span>直达盘面情报并聚焦关键词搜索</span><span class="shortcut-keys"><kbd>/</kbd></span>';
+        list.appendChild(row);
+      }
+      return r;
+    };
+    window.toggleShortcutHelpModal = toggleShortcutHelpModal;
+  }
+})();
