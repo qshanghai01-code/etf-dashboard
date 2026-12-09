@@ -5435,3 +5435,185 @@ if (typeof window !== 'undefined') {
     mountDualNav();
   }
 })();
+
+// =========================================================================
+// PHASE95_DUAL_INTEL_FILTER_V1: Dual-End Live Keyword Search, Sentiment Filter Pills & Desktop Expand/Collapse-All
+// =========================================================================
+(function initPhase95DualIntelFilter() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  window.__dyIntelSentiment = window.__dyIntelSentiment || 'ALL';
+  window.__dyIntelKeyword = window.__dyIntelKeyword || '';
+
+  function getRowSentiment(row) {
+    if (row.classList.contains('is-bull')) return '利好';
+    if (row.classList.contains('is-bear')) return '利空';
+    return '中性';
+  }
+
+  function syncExpandAllButtonLabel() {
+    const btn = document.getElementById('btnToggleAllIntelRows');
+    if (!btn) return;
+    const rows = Array.from(document.querySelectorAll('#marketIntelHost .intel-row')).filter((r) => r.style.display !== 'none');
+    const allOpen = rows.length > 0 && rows.every((r) => r.classList.contains('is-open'));
+    btn.textContent = allOpen ? '折叠全部' : '展开全部';
+  }
+
+  function applyIntelToolbarFilter() {
+    const card = document.querySelector('#marketIntelHost .intel-timeline-card');
+    if (!card) return;
+    const timeline = card.querySelector('.intel-timeline');
+    if (!timeline) return;
+    const rows = Array.from(timeline.querySelectorAll('.intel-row'));
+    const sent = window.__dyIntelSentiment || 'ALL';
+    const kw = String(window.__dyIntelKeyword || '').trim().toLowerCase();
+
+    let visibleCount = 0;
+    for (const row of rows) {
+      const rowSent = getRowSentiment(row);
+      const sentOk = sent === 'ALL' || rowSent === sent;
+      const text = (row.textContent || '').toLowerCase();
+      const kwOk = !kw || text.includes(kw);
+      const show = sentOk && kwOk;
+      row.style.display = show ? '' : 'none';
+      if (show) visibleCount += 1;
+    }
+
+    const badge = document.getElementById('intelMatchCount');
+    if (badge) {
+      badge.textContent = rows.length ? ('命中 ' + visibleCount + '/' + rows.length + ' 条') : '共 0 条';
+    }
+
+    const resetBtn = document.getElementById('btnResetIntelFilters');
+    const etfActive = typeof marketNewsEtfFilter !== 'undefined' && marketNewsEtfFilter !== 'ALL';
+    if (resetBtn) {
+      resetBtn.style.display = (sent !== 'ALL' || kw.length > 0 || etfActive) ? '' : 'none';
+    }
+
+    let emptyEl = timeline.querySelector('.intel-filter-empty');
+    if (rows.length > 0 && visibleCount === 0) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.className = 'intel-filter-empty';
+        emptyEl.innerHTML = '当前筛选条件下暂无匹配情报，<button type="button" class="chip-btn" onclick="resetAllIntelFilters()" style="margin-left:6px;">一键重置筛选</button>';
+        timeline.appendChild(emptyEl);
+      }
+      emptyEl.style.display = '';
+    } else if (emptyEl) {
+      emptyEl.style.display = 'none';
+    }
+
+    card.querySelectorAll('.intel-sent-pill').forEach((p) => {
+      p.classList.toggle('is-active', p.getAttribute('data-sent') === sent);
+    });
+
+    syncExpandAllButtonLabel();
+  }
+  window.applyIntelToolbarFilter = applyIntelToolbarFilter;
+
+  function setIntelSentimentFilter(sent) {
+    window.__dyIntelSentiment = sent || 'ALL';
+    applyIntelToolbarFilter();
+  }
+  window.setIntelSentimentFilter = setIntelSentimentFilter;
+
+  function resetAllIntelFilters() {
+    window.__dyIntelSentiment = 'ALL';
+    window.__dyIntelKeyword = '';
+    const inp = document.getElementById('intelKeywordInput');
+    if (inp) inp.value = '';
+    if (typeof marketNewsEtfFilter !== 'undefined' && marketNewsEtfFilter !== 'ALL' && typeof toggleIntelAssetFilter === 'function') {
+      toggleIntelAssetFilter('ALL');
+    } else {
+      applyIntelToolbarFilter();
+    }
+  }
+  window.resetAllIntelFilters = resetAllIntelFilters;
+
+  function toggleAllIntelRows() {
+    const rows = Array.from(document.querySelectorAll('#marketIntelHost .intel-row')).filter((r) => r.style.display !== 'none');
+    if (!rows.length) return;
+    const allOpen = rows.every((r) => r.classList.contains('is-open'));
+    const nextOpen = !allOpen;
+    for (const row of rows) {
+      const id = row.getAttribute('data-intel-id') || '';
+      row.classList.toggle('is-open', nextOpen);
+      const trigger = row.querySelector('.intel-row-trigger');
+      if (trigger) trigger.setAttribute('aria-expanded', String(nextOpen));
+      if (typeof marketNewsExpandedIds !== 'undefined' && id) {
+        if (nextOpen) marketNewsExpandedIds.add(id);
+        else marketNewsExpandedIds.delete(id);
+      }
+    }
+    syncExpandAllButtonLabel();
+  }
+  window.toggleAllIntelRows = toggleAllIntelRows;
+
+  function mountIntelFilterToolbar() {
+    const card = document.querySelector('#marketIntelHost .intel-timeline-card');
+    const timeline = card?.querySelector('.intel-timeline');
+    if (!card || !timeline) return;
+    if (card.querySelector('.intel-filter-toolbar')) {
+      applyIntelToolbarFilter();
+      return;
+    }
+    const bar = document.createElement('div');
+    bar.className = 'intel-filter-toolbar';
+    bar.setAttribute('aria-label', '情报检索与情绪筛选');
+    bar.innerHTML =
+      '<div class="intel-search-wrap">' +
+        '<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>' +
+        '<input id="intelKeywordInput" class="intel-search-input" type="search" autocomplete="off" placeholder="搜索关键词（如 黄金 / 美联储 / 纳指 / 红利）" />' +
+      '</div>' +
+      '<div class="intel-sentiment-pills" role="group" aria-label="按情绪筛选">' +
+        '<button type="button" class="intel-sent-pill" data-sent="ALL">全部</button>' +
+        '<button type="button" class="intel-sent-pill is-bull" data-sent="利好">利好</button>' +
+        '<button type="button" class="intel-sent-pill is-bear" data-sent="利空">利空</button>' +
+        '<button type="button" class="intel-sent-pill" data-sent="中性">中性</button>' +
+      '</div>' +
+      '<div class="intel-toolbar-actions">' +
+        '<span id="intelMatchCount" class="intel-match-badge"></span>' +
+        '<button type="button" id="btnResetIntelFilters" class="chip-btn" style="display:none;">重置</button>' +
+        '<button type="button" id="btnToggleAllIntelRows" class="chip-btn">展开全部</button>' +
+      '</div>';
+    card.insertBefore(bar, timeline);
+
+    bar.querySelectorAll('.intel-sent-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setIntelSentimentFilter(btn.getAttribute('data-sent') || 'ALL');
+      });
+    });
+    bar.querySelector('#btnResetIntelFilters')?.addEventListener('click', resetAllIntelFilters);
+    bar.querySelector('#btnToggleAllIntelRows')?.addEventListener('click', toggleAllIntelRows);
+
+    const inp = bar.querySelector('#intelKeywordInput');
+    if (inp) {
+      inp.value = window.__dyIntelKeyword || '';
+      inp.addEventListener('input', () => {
+        window.__dyIntelKeyword = inp.value;
+        applyIntelToolbarFilter();
+      });
+    }
+    applyIntelToolbarFilter();
+  }
+
+  if (typeof renderMarketNewsIntelData === 'function') {
+    const _prevP95Render = renderMarketNewsIntelData;
+    renderMarketNewsIntelData = function phase95RenderMarketNews() {
+      const r = _prevP95Render.apply(this, arguments);
+      mountIntelFilterToolbar();
+      return r;
+    };
+    window.renderMarketNewsIntelData = renderMarketNewsIntelData;
+  }
+
+  if (typeof openIntelFromTicker === 'function') {
+    const _prevP95Ticker = openIntelFromTicker;
+    openIntelFromTicker = function phase95OpenIntelFromTicker(itemId) {
+      window.__dyIntelSentiment = 'ALL';
+      window.__dyIntelKeyword = '';
+      return _prevP95Ticker.apply(this, arguments);
+    };
+    window.openIntelFromTicker = openIntelFromTicker;
+  }
+})();
