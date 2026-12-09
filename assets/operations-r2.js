@@ -6031,3 +6031,70 @@ if (typeof window !== 'undefined') {
     boot();
   }
 })();
+
+// =========================================================================
+// PHASE108_SMART_RESUME_SYNC_V1: Dual-End Visibility-Aware Smart Auto-Resume (>5 min) & Autopilot Quick-Action Pill
+// =========================================================================
+(function initPhase108SmartResumeSync() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  let lastSmartSyncAt = Date.now();
+
+  function attachAutopilotQuickActions() {
+    const ovMeta = document.querySelector('#aiAutopilotOverviewBar .ai-ap-meta');
+    if (ovMeta && !ovMeta.querySelector('.ai-ap-jump-btn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ai-ap-jump-btn';
+      btn.textContent = '进入自动舱 →';
+      btn.addEventListener('click', () => {
+        if (typeof switchTab === 'function') switchTab('calc');
+      });
+      ovMeta.appendChild(btn);
+    }
+    const calcMeta = document.querySelector('#aiAutopilotCalcBar .ai-ap-meta');
+    if (calcMeta && !calcMeta.querySelector('.ai-ap-jump-btn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ai-ap-jump-btn';
+      btn.textContent = '看盘面情报 →';
+      btn.addEventListener('click', () => {
+        if (typeof switchTab === 'function') switchTab('news');
+      });
+      calcMeta.appendChild(btn);
+    }
+  }
+
+  if (typeof renderAiAutopilotVerdictBar === 'function') {
+    const _prevP108Bar = renderAiAutopilotVerdictBar;
+    renderAiAutopilotVerdictBar = function phase108RenderBar() {
+      const r = _prevP108Bar.apply(this, arguments);
+      attachAutopilotQuickActions();
+      return r;
+    };
+    window.renderAiAutopilotVerdictBar = renderAiAutopilotVerdictBar;
+  }
+
+  if (!window.__dyPhase108VisBound) {
+    window.__dyPhase108VisBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      if (typeof renderAiAutopilotVerdictBar === 'function') {
+        renderAiAutopilotVerdictBar();
+      }
+      if (now - lastSmartSyncAt >= 5 * 60 * 1000) {
+        lastSmartSyncAt = now;
+        if (typeof loadMarketNewsIntel === 'function') {
+          Promise.resolve(loadMarketNewsIntel(false)).catch(() => {});
+        }
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attachAutopilotQuickActions, { once: true });
+  } else {
+    attachAutopilotQuickActions();
+  }
+})();
