@@ -10113,3 +10113,26 @@ body {
     border-radius: 10px !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.7 (PHASE 90): CURE MOBILE FLEX-BASIS VERTICAL VOID IN AI RADAR & ALL COLUMN FLEX CARDS
+   In flex-direction: column containers on <=768px, desktop `flex: 1 1 360px` / `280px`
+   becomes 360px of vertical height (giant empty void). Reset to `flex: 0 0 auto`.
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  #overviewRegimeBar .regime-left,
+  #overviewRegimeBar .regime-right,
+  #intradayRiskGuardBar .irg-left,
+  .regime-copy,
+  .verdict-main,
+  .public-lock-cta-copy,
+  .bottom-cta-copy,
+  .bflow-hold-shield > div,
+  .ifo-copy {
+    flex: 0 0 auto !important;
+    flex-basis: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+}
