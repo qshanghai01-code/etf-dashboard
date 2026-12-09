@@ -426,3 +426,149 @@ function initLedgerWorkbenchUi() {}
   setTimeout(() => { syncVipWatermarks(); maybeMountAdminMonitor(); }, 1000);
   setInterval(() => { syncVipWatermarks(); maybeMountAdminMonitor(); }, 4000);
 })();
+
+// RELEASE 2026-12-09.57: Self-Service Change Password UI (Desktop #userBar + Desktop/Mobile #accountPanelBody)
+// Closes the anti-sharing security loop: changing password revokes all other active device sessions immediately.
+(function initChangePasswordUiR57() {
+  if (typeof window === 'undefined' || window.__dyChangePasswordR57Init) return;
+  window.__dyChangePasswordR57Init = true;
+
+  function openChangePasswordModalR57() {
+    const existing = document.getElementById('dyChangePasswordModalR57');
+    if (existing) existing.remove();
+
+    const wrap = document.createElement('div');
+    wrap.id = 'dyChangePasswordModalR57';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,8,13,0.78);backdrop-filter:blur(6px);';
+    wrap.innerHTML = `
+      <div style="width:100%;max-width:400px;border-radius:16px;background:#11141c;border:1px solid rgba(212,175,55,0.36);box-shadow:0 24px 64px rgba(0,0,0,0.68);padding:20px;color:#e5e7eb;font-family:inherit;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <div style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:rgba(212,175,55,0.14);color:#f5d996;font-size:15px;">
+              <i class="fa-solid fa-key" aria-hidden="true"></i>
+            </div>
+            <div style="font-size:15px;font-weight:700;color:#f8fafc;">修改账号密码</div>
+          </div>
+          <button type="button" data-dy-cp-close aria-label="关闭" style="border:none;background:transparent;color:#94a3b8;font-size:18px;cursor:pointer;padding:2px 6px;">&times;</button>
+        </div>
+        <div style="font-size:12px;line-height:1.55;color:#94a3b8;margin-bottom:14px;">修改成功后将自动下线其他所有已登录设备（当前设备保持登录）。</div>
+        <form data-dy-cp-form style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">当前密码</label>
+            <input name="currentPassword" type="password" required autocomplete="current-password" placeholder="请输入当前密码" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:#0b0e14;color:#f8fafc;font-size:13px;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">新密码（6–128 位）</label>
+            <input name="newPassword" type="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="请输入新密码" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:#0b0e14;color:#f8fafc;font-size:13px;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">确认新密码</label>
+            <input name="confirmPassword" type="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="请再次输入新密码" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:#0b0e14;color:#f8fafc;font-size:13px;" />
+          </div>
+          <div data-dy-cp-msg style="font-size:12px;min-height:16px;color:#fca5a5;"></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+            <button type="button" data-dy-cp-close style="padding:8px 14px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:transparent;color:#cbd5e1;font-size:13px;cursor:pointer;">取消</button>
+            <button type="submit" data-dy-cp-submit style="padding:8px 16px;border-radius:9px;border:1px solid rgba(212,175,55,0.55);background:linear-gradient(135deg,#d4af37,#b88c24);color:#0b0e14;font-weight:700;font-size:13px;cursor:pointer;">确认修改</button>
+          </div>
+        </form>
+      </div>`;
+    document.body.appendChild(wrap);
+
+    wrap.querySelectorAll('[data-dy-cp-close]').forEach(btn => btn.addEventListener('click', () => wrap.remove()));
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
+
+    const form = wrap.querySelector('[data-dy-cp-form]');
+    const msgEl = wrap.querySelector('[data-dy-cp-msg]');
+    const submitBtn = wrap.querySelector('[data-dy-cp-submit]');
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const currentPassword = String(fd.get('currentPassword') || '');
+      const newPassword = String(fd.get('newPassword') || '');
+      const confirmPassword = String(fd.get('confirmPassword') || '');
+      if (newPassword.length < 6) {
+        msgEl.textContent = '新密码长度至少为 6 个字符。';
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        msgEl.textContent = '两次输入的新密码不一致。';
+        return;
+      }
+      if (currentPassword === newPassword) {
+        msgEl.textContent = '新密码不能与当前密码相同。';
+        return;
+      }
+      msgEl.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = '提交中…';
+      try {
+        await window.apiRequest('/api/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword })
+        });
+        wrap.remove();
+        if (typeof window.showToast === 'function') {
+          window.showToast('密码已修改，其他设备会话已自动下线。');
+        }
+      } catch (err) {
+        msgEl.textContent = err?.message || '修改失败，请检查当前密码后重试。';
+        submitBtn.disabled = false;
+        submitBtn.textContent = '确认修改';
+      }
+    });
+  }
+  window.openChangePasswordModalR57 = openChangePasswordModalR57;
+
+  function syncChangePasswordEntries() {
+    try {
+      const user = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
+      const loggedIn = Boolean(user && user.username);
+
+      // 1) Compact chip in desktop/top #userBar
+      const userBar = document.getElementById('userBar');
+      if (userBar) {
+        const existingBtn = document.getElementById('btnChangePasswordTopR57');
+        if (!loggedIn) {
+          if (existingBtn) existingBtn.remove();
+        } else if (!existingBtn) {
+          const btn = document.createElement('button');
+          btn.id = 'btnChangePasswordTopR57';
+          btn.type = 'button';
+          btn.className = 'btn btn-ghost btn-sm';
+          btn.style.cssText = 'padding:5px 10px;font-size:12px;border-color:rgba(212,175,55,0.32);color:#f5d996;';
+          btn.innerHTML = '<i class="fa-solid fa-key" aria-hidden="true" style="margin-right:4px;"></i>改密';
+          btn.addEventListener('click', openChangePasswordModalR57);
+          userBar.appendChild(btn);
+        }
+      }
+
+      // 2) Full Security & Device Protection card inside #accountPanelBody (Desktop + Mobile)
+      const accHost = document.getElementById('accountPanelBody');
+      if (accHost) {
+        const existingCard = document.getElementById('accountSecurityCardR57');
+        if (!loggedIn) {
+          if (existingCard) existingCard.remove();
+        } else if (!existingCard) {
+          const card = document.createElement('section');
+          card.id = 'accountSecurityCardR57';
+          card.style.cssText = 'margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(17,20,28,0.88);border:1px solid rgba(212,175,55,0.26);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;';
+          card.innerHTML = `
+            <div>
+              <div style="font-size:14px;font-weight:700;color:#f5d996;"><i class="fa-solid fa-shield-halved" aria-hidden="true" style="margin-right:6px;"></i>账号安全与防共享保护</div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:3px;line-height:1.5;">当前账号最多允许 2 台设备同时在线（电脑 + 手机）；如怀疑密码泄露，修改密码后将立即下线其他全部设备。</div>
+            </div>
+            <button type="button" data-dy-open-cp style="padding:8px 14px;border-radius:9px;border:1px solid rgba(212,175,55,0.48);background:rgba(212,175,55,0.12);color:#f5d996;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap;">
+              <i class="fa-solid fa-key" aria-hidden="true" style="margin-right:5px;"></i>修改密码并下线其他设备
+            </button>`;
+          card.querySelector('[data-dy-open-cp]')?.addEventListener('click', openChangePasswordModalR57);
+          accHost.appendChild(card);
+        }
+      }
+    } catch (_) {}
+  }
+
+  setTimeout(syncChangePasswordEntries, 1100);
+  setInterval(syncChangePasswordEntries, 3500);
+})();
