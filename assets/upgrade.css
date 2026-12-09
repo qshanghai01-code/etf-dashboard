@@ -10136,3 +10136,107 @@ body {
     min-height: 0 !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.8 (PHASE 91): MOBILE BACK-TO-TOP, SWIPE EDGE MASKS & BROKER TICKET ERGONOMICS
+   ========================================================================== */
+
+.mobile-back-top-btn {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* 1. Lightweight GPU-composited Mobile Back-to-Top Pill */
+  .mobile-back-top-btn {
+    position: fixed;
+    right: 14px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 58;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #e0f2fe;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 22px rgba(2, 6, 23, 0.5);
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.92);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    cursor: pointer;
+  }
+  .mobile-back-top-btn.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    pointer-events: auto;
+  }
+  .mobile-back-top-btn:active {
+    transform: scale(0.94);
+  }
+
+  /* 2. Right-Edge Fade Masks on Mobile Horizontal Swipe Ribbons (Visual Swipe Affordance) */
+  #overviewTrustRail.overview-trust-rail,
+  #overviewWealthSimCard .wealth-sim-chips,
+  #tab-news .intel-heat-strip {
+    padding-right: 22px !important;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 20px), transparent 100%);
+  }
+
+  /* 3. Broker Order Workbench Mobile Ergonomics (.exec-card & .bflow-diagram) */
+  #calcViewWorkbench .exec-card {
+    padding: 13px !important;
+    border-radius: 14px !important;
+  }
+  #calcViewWorkbench .exec-copy-code-btn {
+    width: 100% !important;
+    min-height: 40px !important;
+    margin-top: 8px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border-radius: 10px !important;
+    justify-content: center !important;
+  }
+  #calcViewWorkbench .bflow-diagram {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #calcViewWorkbench .bflow-bridge {
+    flex-direction: row !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 2px 0 !important;
+  }
+  #calcViewWorkbench .bflow-bridge i {
+    transform: rotate(90deg);
+  }
+
+  /* 4. Market Intel Mobile Active Filter Bar Polish */
+  #tab-news .intel-radar-head {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+  }
+  #tab-news .intel-radar-meta {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+  #tab-news .intel-radar-meta .chip-btn {
+    min-height: 32px !important;
+    padding: 4px 12px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+  }
+}

@@ -5158,3 +5158,43 @@ if (typeof renderPersonalLedgerV2 === 'function') {
 if (typeof window !== 'undefined') {
   setTimeout(applyPhase59VisualOverTextWave3, 820);
 }
+
+// =========================================================================
+// PHASE91_MOBILE_BACK_TO_TOP_V1: Lightweight GPU-composited Mobile Back-to-Top Floating Pill
+// =========================================================================
+(function initMobileBackToTopPill() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const mount = () => {
+    if (document.getElementById('mobileBackToTop')) return;
+    const btn = document.createElement('button');
+    btn.id = 'mobileBackToTop';
+    btn.type = 'button';
+    btn.className = 'mobile-back-top-btn';
+    btn.setAttribute('aria-label', '返回顶部');
+    btn.innerHTML = '<i class="fa-solid fa-arrow-up" aria-hidden="true"></i>';
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.body.appendChild(btn);
+
+    let ticking = false;
+    const syncVisibility = () => {
+      ticking = false;
+      const show = window.innerWidth <= 768 && window.scrollY > 420;
+      btn.classList.toggle('is-visible', show);
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(syncVisibility);
+      }
+    }, { passive: true });
+    window.addEventListener('resize', syncVisibility, { passive: true });
+    syncVisibility();
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount, { once: true });
+  } else {
+    mount();
+  }
+})();
