@@ -5617,3 +5617,104 @@ if (typeof window !== 'undefined') {
     window.openIntelFromTicker = openIntelFromTicker;
   }
 })();
+
+// =========================================================================
+// PHASE96_DUAL_CALC_DIGEST_COPY_V1: Dual-End One-Click Copy Today's Rebalance Digest (Workbench + Ledger Fallback)
+// =========================================================================
+(function initPhase96DualCalcDigestCopy() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  function buildTodayRebalDigestText() {
+    const bjDate = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Shanghai',
+      dateStyle: 'short',
+      timeStyle: 'short'
+    }).format(new Date());
+    const lines = ['【鼎盈 · 今日调仓指令摘要】', '生成时间：' + bjDate + '（北京时间）'];
+
+    const stripTime = document.getElementById('stripData')?.textContent?.trim();
+    if (stripTime && stripTime !== '尚未刷新') {
+      lines.push('行情基准：' + stripTime);
+    }
+
+    const execCards = Array.from(document.querySelectorAll('#decisionBox .exec-card'));
+    if (execCards.length > 0) {
+      lines.push('');
+      lines.push('▸ 券商执行指令：');
+      execCards.forEach((card, idx) => {
+        const clean = (card.textContent || '')
+          .replace(/复制\s*(?:51|56|58|159)\d{3,4}/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (clean) lines.push((idx + 1) + '. ' + clean);
+      });
+    } else {
+      const kpiCards = Array.from(document.querySelectorAll('#myLiveKpis .kpi, #myLiveKpis .kpi-card'));
+      if (kpiCards.length > 0) {
+        lines.push('');
+        lines.push('▸ 当前自动账本概览：');
+        kpiCards.slice(0, 4).forEach((k) => {
+          const txt = (k.textContent || '').replace(/\s+/g, ' ').trim();
+          if (txt) lines.push('- ' + txt);
+        });
+      }
+      const holdEl = document.getElementById('stripHold')?.textContent?.trim();
+      if (holdEl) lines.push('当前持仓参考：' + holdEl);
+    }
+
+    lines.push('');
+    lines.push('纪律提示：系统遵循周五收盘定型换仓（尾盘 14:45–14:56），先卖旧仓再买新标的。');
+    return lines.join('\n');
+  }
+
+  async function copyTodayRebalDigest() {
+    const text = buildTodayRebalDigestText();
+    try {
+      if (typeof writeClipboard === 'function') {
+        await writeClipboard(text);
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('clipboard_unavailable');
+      }
+      if (typeof showToast === 'function') {
+        showToast('今日调仓指令摘要已复制，可直接粘贴至备忘录或微信。');
+      }
+    } catch {
+      if (typeof showToast === 'function') {
+        showToast('剪贴板权限受限，请手动复制指令卡片内容。', true);
+      }
+    }
+  }
+  window.copyTodayRebalDigest = copyTodayRebalDigest;
+
+  function mountRebalDigestBar() {
+    const box = document.getElementById('decisionBox');
+    if (!box || !box.parentNode) return;
+    if (document.getElementById('rebalDigestBar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'rebalDigestBar';
+    bar.className = 'rebal-digest-bar';
+    bar.innerHTML =
+      '<span class="rebal-digest-hint"><i class="fa-solid fa-bolt" aria-hidden="true"></i> 含代码、方向与仓位要点，适合粘贴到备忘录或微信群复核</span>' +
+      '<button type="button" id="btnCopyRebalDigest" class="btn-copy-rebal-digest"><i class="fa-regular fa-copy" aria-hidden="true"></i> 一键复制今日调仓指令摘要</button>';
+    box.parentNode.insertBefore(bar, box);
+    bar.querySelector('#btnCopyRebalDigest')?.addEventListener('click', copyTodayRebalDigest);
+  }
+
+  if (typeof renderServerDecision === 'function') {
+    const _prevP96Dec = renderServerDecision;
+    renderServerDecision = function phase96RenderServerDecision() {
+      const r = _prevP96Dec.apply(this, arguments);
+      mountRebalDigestBar();
+      return r;
+    };
+    window.renderServerDecision = renderServerDecision;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountRebalDigestBar, { once: true });
+  } else {
+    mountRebalDigestBar();
+  }
+})();
