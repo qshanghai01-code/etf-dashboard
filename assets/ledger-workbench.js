@@ -914,3 +914,73 @@ function initLedgerWorkbenchUi() {}
   setTimeout(runPolishSync, 1200);
   setInterval(runPolishSync, 3500);
 })();
+
+
+// RELEASE 2026-12-09.59: Institutional Dark Footer & Unified Black-Gold Brand Polish
+(function initEnterpriseLayoutR59() {
+  if (typeof window === 'undefined' || window.__dyEnterpriseLayoutR59Init) return;
+  window.__dyEnterpriseLayoutR59Init = true;
+
+  function mountInstitutionalFooterR59() {
+    try {
+      if (document.getElementById('dyInstitutionalFooterR59')) return;
+      const container = document.querySelector('.container');
+      if (!container) return;
+      const brandLogoSrc = document.querySelector('.brand-logo')?.getAttribute('src') || '';
+
+      const footer = document.createElement('footer');
+      footer.id = 'dyInstitutionalFooterR59';
+      footer.className = 'dy-inst-footer';
+      footer.setAttribute('aria-label', '机构信息与合规声明');
+      footer.innerHTML = `
+        <div class="dy-inst-footer-grid">
+          <div>
+            <div class="dy-inst-footer-brand">
+              ${brandLogoSrc ? `<img src="${brandLogoSrc}" alt="鼎盈标志" />` : ''}
+              <strong>鼎盈 · A股交易决策终端</strong>
+            </div>
+            <p>跨资产 ETF 周频轮动与全自动复利账本系统，覆盖 A 股宽基、跨境指数、黄金、商品与国债避险资产。</p>
+          </div>
+          <div>
+            <h5>数据与核算口径</h5>
+            <p>历史回测严格计入现金分红再投资与双边交易摩擦成本，实盘示范账本与历史回测独立分账，行情数据同步交易所公开日线与实时报价。</p>
+          </div>
+          <div>
+            <h5>快捷导航</h5>
+            <div class="dy-inst-footer-links">
+              <button type="button" data-dy-ft-tab="overview">实盘总览</button>
+              <button type="button" data-dy-ft-tab="news">盘面情报</button>
+              <button type="button" data-dy-ft-tab="tdx">策略说明</button>
+              <button type="button" data-dy-ft-tab="account">账号与安全</button>
+              <button type="button" data-dy-ft-top>返回顶部 ↑</button>
+            </div>
+          </div>
+        </div>
+        <div class="dy-inst-footer-bottom">
+          <span>风险提示：本系统仅提供量化模型跟踪与个人账本记录工具，不构成个体投资建议。市场有风险，投资需谨慎。</span>
+          <span class="dy-inst-ver-pill">版本 2026-12-09.59 · 全天候巡航</span>
+        </div>`;
+
+      footer.querySelectorAll('[data-dy-ft-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-dy-ft-tab');
+          if (tab && typeof window.switchTab === 'function') {
+            window.switchTab(tab);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+      footer.querySelector('[data-dy-ft-top]')?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      container.appendChild(footer);
+    } catch (_) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(mountInstitutionalFooterR59, 300));
+  } else {
+    setTimeout(mountInstitutionalFooterR59, 300);
+  }
+})();
