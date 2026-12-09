@@ -5718,3 +5718,76 @@ if (typeof window !== 'undefined') {
     mountRebalDigestBar();
   }
 })();
+
+// =========================================================================
+// PHASE97_DUAL_OVERVIEW_SNAPSHOT_V1: Dual-End Public Demo Ledger Snapshot Copy
+// =========================================================================
+(function initPhase97OverviewSnapshot() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  function buildPublicSnapshotText() {
+    const bjDate = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Shanghai',
+      dateStyle: 'short',
+      timeStyle: 'short'
+    }).format(new Date());
+    const lines = ['【鼎盈 · 公开全自动示范账本简报】', '快照时间：' + bjDate + '（北京时间）'];
+    const scope = document.getElementById('publicScopeBadge')?.textContent?.trim();
+    if (scope) lines.push('公示范围：' + scope);
+    const spot = document.getElementById('publicSpotStatus')?.textContent?.trim();
+    if (spot) lines.push('净值状态：' + spot);
+
+    const kpis = Array.from(document.querySelectorAll('#publicLiveKpis .kpi, #publicLiveKpis .kpi-card'));
+    if (kpis.length > 0) {
+      lines.push('');
+      lines.push('▸ 核心指标：');
+      kpis.slice(0, 4).forEach((el) => {
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt) lines.push('- ' + txt);
+      });
+    }
+    lines.push('');
+    lines.push('查看实时示范账本：https://dingying.ccwu.cc/');
+    return lines.join('\n');
+  }
+
+  async function copyPublicLedgerSnapshot() {
+    const text = buildPublicSnapshotText();
+    try {
+      if (typeof writeClipboard === 'function') {
+        await writeClipboard(text);
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('clipboard_unavailable');
+      }
+      if (typeof showToast === 'function') {
+        showToast('示范账本核心简报已复制，可直接分享或存档。');
+      }
+    } catch {
+      if (typeof showToast === 'function') {
+        showToast('剪贴板权限受限，请稍后重试。', true);
+      }
+    }
+  }
+  window.copyPublicLedgerSnapshot = copyPublicLedgerSnapshot;
+
+  function mountPublicSnapshotBtn() {
+    const spotBtn = document.getElementById('btnPublicLiveSpot');
+    if (!spotBtn || !spotBtn.parentNode) return;
+    if (document.getElementById('btnCopyPublicSnapshot')) return;
+    const btn = document.createElement('button');
+    btn.id = 'btnCopyPublicSnapshot';
+    btn.type = 'button';
+    btn.className = 'btn-copy-public-snapshot';
+    btn.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i> 复制净值简报';
+    btn.addEventListener('click', copyPublicLedgerSnapshot);
+    spotBtn.parentNode.appendChild(btn);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountPublicSnapshotBtn, { once: true });
+  } else {
+    mountPublicSnapshotBtn();
+  }
+})();
