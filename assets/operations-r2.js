@@ -5791,3 +5791,62 @@ if (typeof window !== 'undefined') {
     mountPublicSnapshotBtn();
   }
 })();
+
+// =========================================================================
+// PHASE98_DUAL_STRATEGY_NAV_V1: Dual-End Strategy Tab (#tab-tdx) Sticky Section Quick-Jump Navigator
+// =========================================================================
+(function initPhase98StrategyNav() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  function jumpToTdxSection(sectionKey) {
+    const nav = document.getElementById('tdxSectionNav');
+    if (nav) {
+      nav.querySelectorAll('.tdx-nav-pill').forEach((p) => {
+        p.classList.toggle('is-active', p.getAttribute('data-target') === sectionKey);
+      });
+    }
+    let target = null;
+    if (sectionKey === 'curve') {
+      target = document.getElementById('refSvgChart')?.closest('.card') || document.getElementById('refSvgChart');
+    } else if (sectionKey === 'yearly') {
+      const mobileYearly = document.getElementById('refYearlyMobile');
+      const desktopYearly = document.getElementById('refYearlyHead')?.closest('table') || document.getElementById('refYearlyBody');
+      target = (window.innerWidth <= 768 && mobileYearly && getComputedStyle(mobileYearly).display !== 'none')
+        ? mobileYearly
+        : (desktopYearly || mobileYearly);
+    } else if (sectionKey === 'rules') {
+      target = document.getElementById('vipRulesBody')?.closest('.card') || document.getElementById('vipRulesBody');
+    }
+    if (target && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  window.jumpToTdxSection = jumpToTdxSection;
+
+  function mountTdxSectionNav() {
+    const content = document.getElementById('vipTdxContent');
+    if (!content) return;
+    if (document.getElementById('tdxSectionNav')) return;
+    const nav = document.createElement('nav');
+    nav.id = 'tdxSectionNav';
+    nav.className = 'tdx-section-nav';
+    nav.setAttribute('aria-label', '策略说明章节导航');
+    nav.innerHTML =
+      '<span class="tdx-nav-label"><i class="fa-solid fa-compass" aria-hidden="true"></i> 章节直达</span>' +
+      '<button type="button" class="tdx-nav-pill is-active" data-target="curve">净值曲线</button>' +
+      '<button type="button" class="tdx-nav-pill" data-target="yearly">历年收益拆解</button>' +
+      '<button type="button" class="tdx-nav-pill" data-target="rules">核心风控与纪律</button>';
+    nav.querySelectorAll('.tdx-nav-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        jumpToTdxSection(btn.getAttribute('data-target') || 'curve');
+      });
+    });
+    content.insertBefore(nav, content.firstChild);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountTdxSectionNav, { once: true });
+  } else {
+    mountTdxSectionNav();
+  }
+})();

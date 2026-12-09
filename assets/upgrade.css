@@ -10782,3 +10782,100 @@ body {
     box-shadow: 6px 0 10px -6px rgba(0, 0, 0, 0.65);
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.15 (PHASE 98): DUAL-END STRATEGY SECTION NAV & YEARLY TABLE POLISH
+   Desktop (>768px): Sticky quick-jump pills, sticky yearly table header, tabular-nums.
+   Mobile (<=768px): Frosted sticky anchor strip & crisp #refYearlyMobile cards.
+   ========================================================================== */
+
+.tdx-section-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.tdx-nav-label {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 600;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+.tdx-nav-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(30, 41, 59, 0.52);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.tdx-nav-pill:hover,
+.tdx-nav-pill.is-active {
+  background: rgba(248, 250, 252, 0.14);
+  border-color: rgba(248, 250, 252, 0.44);
+  color: #ffffff;
+}
+
+#tab-tdx table th,
+#tab-tdx table td,
+#refYearlyMobile {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 769px) {
+  .tdx-section-nav {
+    position: sticky;
+    top: 10px;
+    z-index: 16;
+  }
+  #tab-tdx table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: rgba(15, 23, 42, 0.96);
+  }
+  #tab-tdx table tbody tr {
+    transition: background 0.14s ease;
+  }
+  #tab-tdx table tbody tr:hover td {
+    background: rgba(148, 163, 184, 0.08);
+  }
+}
+
+@media (max-width: 768px) {
+  .tdx-section-nav {
+    position: sticky;
+    top: 52px;
+    z-index: 18;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 10px;
+    background: rgba(10, 15, 28, 0.92);
+  }
+  .tdx-section-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .tdx-nav-label {
+    display: none;
+  }
+  .tdx-nav-pill {
+    flex: 1 0 auto;
+    height: 32px;
+    text-align: center;
+  }
+}
