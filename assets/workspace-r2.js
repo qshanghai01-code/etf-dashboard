@@ -59,6 +59,8 @@ function renderDecisionIntelStrip(decision) {
     <span class="intel-chip"><i class="fa-solid fa-compass" aria-hidden="true"></i>广度 <b>${escapeHtml(breadthTxt)}</b></span>
     <span class="intel-chip intel-runway" title="距 13% MA30 防追高红线的安全余量"><span>安全余量</span><span class="intel-bar"><i style="width:${runwayFill}%"></i></span><b>+${runway.toFixed(1)}%</b></span>
     <span class="intel-chip ${intel.shieldReady ? 'is-def' : ''}"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>${intel.shieldReady ? '护盾就绪' : '护盾待命'}</span>
+    ${(intel.limitUpBlockedCodes || []).length ? `<span class="intel-chip is-high" title="已自动跳过接近涨停无法买入的标的"><i class="fa-solid fa-bolt" aria-hidden="true"></i>涨停熔断已避开 ${escapeHtml(intel.limitUpBlockedCodes.join('/'))}</span>` : ''}
+    ${(intel.premiumBlockedCodes || []).length ? `<span class="intel-chip is-high" title="已自动跳过场内溢价超 5% 的标的"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i>高溢价已跳过 ${escapeHtml(intel.premiumBlockedCodes.join('/'))}</span>` : ''}
   </div>`;
 }
 
@@ -194,7 +196,7 @@ function initWorkspaceR2() {
     if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
   });
 }
-// === RELEASE 2026-12-09.47: NATIONAL TEAM BROAD-ETF FLOW PROXY + 4-LAYER INTELLIGENCE & INTERPRETATION ENGINE (DUAL-END) ===
+// === RELEASE 2026-12-09.48: NATIONAL TEAM BROAD-ETF FLOW PROXY + 4-LAYER INTELLIGENCE & INTERPRETATION ENGINE (DUAL-END) ===
 (function initInstitutionalMacroRadar() {
   let radarData = null;
   let radarFetching = false;
@@ -833,7 +835,7 @@ function initWorkspaceR2() {
   window.addEventListener('hashchange', () => setTimeout(loadMacroRadarData, 250));
 })();
 
-// === RELEASE 2026-12-09.47: Market-News Instant-Paint SWR Cache + Auto-Retry + Retry Button ===
+// === RELEASE 2026-12-09.48: Market-News Instant-Paint SWR Cache + Auto-Retry + Retry Button ===
 (function patchMarketNewsIntelSwr() {
   const orig = window.loadMarketNewsIntel;
   if (typeof orig !== 'function') return;
