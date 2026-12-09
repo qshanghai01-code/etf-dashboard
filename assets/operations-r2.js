@@ -6119,3 +6119,38 @@ if (typeof window !== 'undefined') {
     window.refreshEntireApp = refreshEntireApp;
   }
 })();
+
+// =========================================================================
+// ENTERPRISE_FOOTER_MOUNT_2026_12_09_34: Mount Institutional Enterprise Footer & Compliance Bar
+// =========================================================================
+(function initEnterpriseFooter() {
+  if (typeof document === 'undefined') return;
+  function mountFooter() {
+    if (document.getElementById('dyEnterpriseFooter')) return;
+    const container = document.querySelector('.container');
+    if (!container) return;
+    const footer = document.createElement('footer');
+    footer.id = 'dyEnterpriseFooter';
+    footer.className = 'ent-footer';
+    footer.setAttribute('aria-label', '机构合规声明与系统状态');
+    footer.innerHTML =
+      '<div class="ent-footer-top">' +
+        '<div class="ent-footer-brand">' +
+          '<span>鼎盈 · A股 ETF 量化决策终端</span>' +
+          '<span class="ent-footer-sep" aria-hidden="true">|</span>' +
+          '<span style="color:#8b94a5;font-weight:400;">全天候自适应轮动与云端复利跟踪系统</span>' +
+        '</div>' +
+        '<span class="ent-footer-status"><span class="ent-footer-dot" aria-hidden="true"></span>云端风控引擎运行中 · 沪深交易所日历同步</span>' +
+      '</div>' +
+      '<div class="ent-footer-meta">' +
+        '<span>合规提示：本终端基于公开市场数据提供定量轮动测算与复盘辅助，策略信号与券商实盘账户完全独立，历史回测不代表未来收益；市场有风险，决策须谨慎。</span>' +
+        '<span>Institutional Obsidian Terminal</span>' +
+      '</div>';
+    container.appendChild(footer);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountFooter, { once: true });
+  } else {
+    mountFooter();
+  }
+})();

@@ -12480,3 +12480,128 @@ textarea:focus {
   border-color: rgba(255, 255, 255, 0.06) !important;
   border-radius: 8px !important;
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.34: ENTERPRISE FOOTER, ARCHITECTURAL CARD DIVIDERS & RULE PANELS (DUAL-END)
+   1. Architectural hairline card-head dividers on major analytical modules.
+   2. Understated carbon-obsidian .rule-box panels & restrained .btn-success.
+   3. Institutional enterprise footer & compliance disclosure bar (Dual-End).
+   ========================================================================== */
+
+/* 1. Architectural Card-Head Hairline Dividers */
+#publicLedgerCard > .card-head,
+#overviewWealthSimCard > .card-head,
+#myPersonalLedger > .card-head,
+#tab-news .intel-exec-card > .card-head,
+#vipTdxContent > .tdx-card > .card-head {
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+/* 2. Understated Architectural Rule-Box Panels */
+.rule-box {
+  background: rgba(255, 255, 255, 0.022) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-left: 2px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 8px !important;
+  padding: 12px 14px !important;
+}
+
+.rule-box h4 {
+  color: #f3f5f8 !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.rule-box p {
+  color: #9ba4b5 !important;
+}
+
+/* Restrained institutional emerald action button (e.g., Register) */
+.btn-success {
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+  border: 1px solid rgba(74, 222, 128, 0.34) !important;
+  color: #f8fafc !important;
+  font-weight: 600 !important;
+}
+
+.btn-success:hover {
+  background: linear-gradient(180deg, #1fb355 0%, #168c43 100%) !important;
+}
+
+/* 3. Institutional Enterprise Footer & Compliance Disclosure Bar */
+.ent-footer {
+  margin-top: 24px;
+  padding: 18px 2px 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+  color: #7c8598;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.ent-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+
+.ent-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #d6dce6;
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+}
+
+.ent-footer-sep {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.ent-footer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #9ba4b5;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ent-footer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.55);
+}
+
+.ent-footer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 11.5px;
+  color: #6b7487;
+}
+
+@media (max-width: 768px) {
+  .ent-footer {
+    margin-top: 16px;
+    padding: 14px 2px 22px;
+    font-size: 11.5px;
+  }
+  .ent-footer-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
