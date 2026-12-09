@@ -10989,3 +10989,66 @@ body {
     font-size: 10px !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.18 (PHASE 101): PILLAR 1 DUAL-END BENTO LAYOUT & SPATIAL RHYTHM
+   Desktop (>768px): Unified Bento grid equal-height stretch & 16px section rhythm.
+   Mobile (<=768px): Tight 10px card rhythm & clean narrow-screen header wrapping.
+   ========================================================================== */
+
+@media (min-width: 769px) {
+  .tab-panel.active > .card + .card,
+  .tab-panel.active > section.card + section.card,
+  #marketIntelHost > section.card + section.card {
+    margin-top: 16px;
+  }
+  .grid.grid-2,
+  .grid.grid-3,
+  .intel-briefing-grid {
+    align-items: stretch;
+  }
+  .grid.grid-2 > .card,
+  .grid.grid-3 > .card,
+  .intel-briefing-grid > .intel-brief-col {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-head > div:first-child {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .tab-panel.active > .card + .card,
+  .tab-panel.active > section.card + section.card,
+  #marketIntelHost > section.card + section.card {
+    margin-top: 10px !important;
+  }
+  .tab-panel .card {
+    padding: 12px 13px !important;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 10px;
+  }
+  .card-head > div:first-child {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  .card-title {
+    line-height: 1.35;
+  }
+  .card-sub {
+    line-height: 1.45;
+  }
+}
