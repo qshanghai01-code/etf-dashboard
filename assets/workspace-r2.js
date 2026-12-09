@@ -828,9 +828,9 @@ function initWorkspaceR2() {
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(observeMarketIntelHost, 300), { once: true });
+    document.addEventListener('DOMContentLoaded', observeMarketIntelHost, { once: true });
   } else {
-    setTimeout(observeMarketIntelHost, 300);
+    observeMarketIntelHost();
   }
   window.addEventListener('hashchange', () => setTimeout(loadMacroRadarData, 250));
 })();
@@ -883,5 +883,286 @@ function initWorkspaceR2() {
       try { localStorage.setItem(lsKey, JSON.stringify({ at: Date.now(), data: marketNewsCache.data })); } catch (_) {}
     }
   };
-  window.loadMarketNewsIntel = patched;
+  try {
+    const vipInit = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
+    const savedInit = JSON.parse(localStorage.getItem('dy_market_news_swr_v1_' + (vipInit ? 'vip' : 'std')) || 'null');
+    if (savedInit && savedInit.data && savedInit.data.ok && (Date.now() - (savedInit.at || 0)) < 12 * 3600 * 1000) {
+      if (typeof renderMarketNewsIntelData === 'function' && document.getElementById('marketIntelHost')) {
+        renderMarketNewsIntelData(savedInit.data);
+      }
+    }
+  } catch (_) {}
+
+  loadMarketNewsIntel = window.loadMarketNewsIntel = patched;
+
+  // Idle background warmup so tapping 盘面情报 on Mobile/Desktop paints in 0ms
+  setTimeout(() => {
+    try {
+      if (typeof marketNewsInFlight !== 'undefined' && marketNewsInFlight) return;
+      patched(false);
+    } catch (_) {}
+  }, 180);
+})();
+// === RELEASE 2026-12-09.49: Full Top-3 / Champion Reconciliation (Desktop Yearly Summary, Cache Sig, 3-Regime Proof Card, Overview Sim Pillar Label) ===
+(function patchBacktestReconciliationR49() {
+  function getFullSummary() {
+    const ref = window.__refChartFullBacktestRef || (typeof decodedVipPayload === 'object' ? decodedVipPayload?.backtest_ref : null);
+    if (ref && window.DingyingBacktest?.summarizeBacktest) {
+      return { ref, summary: window.DingyingBacktest.summarizeBacktest(ref) };
+    }
+    const sum = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
+    return { ref, summary: sum };
+  }
+
+  function reconcileDesktopYearlySummary() {
+    const tdxCard = document.querySelector('#vipTdxContent .tdx-card');
+    const tbody = tdxCard?.querySelector('table tbody');
+    const { summary } = getFullSummary();
+    if (!tbody || !summary?.variants) return;
+
+    const top3 = (Array.isArray(summary.topKeys) && summary.topKeys.length ? summary.topKeys : ['v4a', 'v4', 'v4v'])
+      .filter(k => summary.variants[k])
+      .slice(0, 3);
+    const hs = summary.variants.hs300;
+    const cell = (val, isDd = false) => {
+      if (!isNumber(val)) return '<td>—</td>';
+      const num = isDd ? -Math.abs(val) : val;
+      const cls = isDd ? 'down' : directionClass(num);
+      return '<td class="' + cls + '">' + escapeHtml(formatPct(num, !isDd)) + '</td>';
+    };
+
+    tbody.querySelectorAll('tr.yearly-summary-row').forEach(tr => tr.remove());
+    const totalTr = document.createElement('tr');
+    totalTr.className = 'yearly-summary-row is-total';
+    totalTr.innerHTML = '<td><strong>近 6 年累计</strong></td>' +
+      top3.map(k => cell(summary.variants[k]?.totalReturnPct)).join('') +
+      cell(hs?.totalReturnPct);
+
+    const ddTr = document.createElement('tr');
+    ddTr.className = 'yearly-summary-row is-dd';
+    ddTr.innerHTML = '<td><strong>最大回撤</strong></td>' +
+      top3.map(k => cell(summary.variants[k]?.maxDrawdownPct, true)).join('') +
+      cell(hs?.maxDrawdownPct, true);
+
+    tbody.appendChild(totalTr);
+    tbody.appendChild(ddTr);
+  }
+
+  function reconcileMarketProofCard() {
+    const proofCard = document.getElementById('strategyMarketProofCard');
+    const { ref, summary } = getFullSummary();
+    const yearly = Array.isArray(ref?.yearly) ? ref.yearly : [];
+    if (!proofCard || !yearly.length || !summary?.variants) return;
+
+    const findYr = yr => yearly.find(r => String(r?.yr) === String(yr));
+    const y22 = findYr('2022'), y24 = findYr('2024'), y25 = findYr('2025');
+    const yLatest = yearly[yearly.length - 1];
+    if (!y22 || !y24 || !y25 || !yLatest) return;
+
+    const labels = window.DingyingCatalog?.VARIANT_LABELS || { v4a: 'AI 广度自适应版', v4: '标准版', v4v: '风控版', v4m: '医药增强版' };
+    const top3 = (Array.isArray(summary.topKeys) && summary.topKeys.length ? summary.topKeys : ['v4a', 'v4', 'v4v']).filter(k => summary.variants[k]);
+    const leadKey = (summary.bestKey && summary.variants[summary.bestKey]) ? summary.bestKey : (top3[0] || 'v4a');
+    const runnerKey = top3.find(k => k !== leadKey) || (leadKey === 'v4a' ? 'v4' : 'v4v');
+    const leadLabel = labels[leadKey] || '领跑策略';
+    const runnerLabel = labels[runnerKey] || '对照策略';
+
+    const valOf = (row, k) => Number(row?.[k] ?? row?.v4a ?? row?.v4v);
+    const l22 = valOf(y22, leadKey);
+    const lBull = ((1 + valOf(y24, leadKey) / 100) * (1 + valOf(y25, leadKey) / 100) - 1) * 100;
+    const rBull = ((1 + valOf(y24, runnerKey) / 100) * (1 + valOf(y25, runnerKey) / 100) - 1) * 100;
+    const hsBull = ((1 + Number(y24.hs300) / 100) * (1 + Number(y25.hs300) / 100) - 1) * 100;
+    const lLatest = valOf(yLatest, leadKey);
+    const bearAlpha = l22 - Number(y22.hs300);
+    const latestAlpha = lLatest - Number(yLatest.hs300);
+
+    const mkBars = (stratV, hsV) => {
+      const maxAbs = Math.max(Math.abs(stratV), Math.abs(hsV), 15);
+      const mkRow = (lbl, val, isStrat) => {
+        const w = Math.max(6, Math.round((Math.abs(val) / maxAbs) * 100));
+        const tone = val >= 0 ? 'is-up' : 'is-down';
+        return '<div class="evb-row">' +
+          '<span class="evb-lbl">' + escapeHtml(lbl) + '</span>' +
+          '<div class="evb-track"><div class="evb-fill ' + tone + (isStrat ? ' is-strat' : '') + '" style="width:' + w + '%"></div></div>' +
+          '<b class="evb-val ' + (val >= 0 ? 'up' : 'down') + '">' + (val >= 0 ? '+' : '') + val.toFixed(1) + '%</b>' +
+        '</div>';
+      };
+      return '<div class="era-vis-bars">' + mkRow('领跑', stratV, true) + mkRow('沪深300', hsV, false) + '</div>';
+    };
+
+    proofCard.innerHTML = `<div class="card-head">
+        <div>
+          <div class="card-title"><i class="fa-solid fa-award" aria-hidden="true"></i> 三轮极端行情真实答卷：涨时跟得上，跌时守得住</div>
+          <div class="card-sub">直接提取自上方同源前复权逐年成绩单（当前领跑「${escapeHtml(leadLabel)}」· 已含分红与手续费）</div>
+        </div>
+        <span class="pill pill-top">跨越完整牛熊周期</span>
+      </div>
+      <div class="market-proof-grid">
+        <article class="proof-era-card is-bear">
+          <div class="era-badge-row">
+            <span class="era-tag">2022 · 深度熊市</span>
+            <span class="pill pill-ok">逆市跑赢 ${escapeHtml(formatPct(bearAlpha))}</span>
+          </div>
+          <h4>大盘普跌时，守住钱袋子</h4>
+          <div class="era-nums">
+            <div><span>${escapeHtml(leadLabel)}</span><strong class="${directionClass(l22)}">${escapeHtml(formatPct(l22))}</strong></div>
+            <div><span>同期沪深300</span><strong class="${directionClass(y22.hs300)}">${escapeHtml(formatPct(y22.hs300))}</strong></div>
+          </div>
+          ${mkBars(l22, Number(y22.hs300))}
+          <p>当多数权益资产单边下挫时，系统果断切入黄金、豆粕与国债避险，避免本金腰斩，大跌行情也能睡安稳觉。</p>
+        </article>
+        <article class="proof-era-card is-bull">
+          <div class="era-badge-row">
+            <span class="era-tag">2024–2025 · 主升浪行情</span>
+            <span class="pill pill-gold">两年复利爆发</span>
+          </div>
+          <h4>风口来临时，紧跟领涨龙头</h4>
+          <div class="era-nums">
+            <div><span>${escapeHtml(leadLabel)} / ${escapeHtml(runnerLabel)}</span><strong class="up">${escapeHtml(formatPct(lBull))} / ${escapeHtml(formatPct(rBull))}</strong></div>
+            <div><span>同期沪深300</span><strong class="${directionClass(hsBull)}">${escapeHtml(formatPct(hsBull))}</strong></div>
+          </div>
+          ${mkBars(lBull, hsBull)}
+          <p>行情反转启动时第一时间切回最强宽基主线，不踏空、不早早下车，把主升浪转化为实打实的本金滚雪球。</p>
+        </article>
+        <article class="proof-era-card is-chop">
+          <div class="era-badge-row">
+            <span class="era-tag">${escapeHtml(yLatest.yr)} · 震荡分化期</span>
+            <span class="pill pill-ok">跑赢大盘 ${escapeHtml(formatPct(latestAlpha))}</span>
+          </div>
+          <h4>市场转弱时，把利润留在账上</h4>
+          <div class="era-nums">
+            <div><span>${escapeHtml(leadLabel)}</span><strong class="${directionClass(lLatest)}">${escapeHtml(formatPct(lLatest))}</strong></div>
+            <div><span>同期沪深300</span><strong class="${directionClass(yLatest.hs300)}">${escapeHtml(formatPct(yLatest.hs300))}</strong></div>
+          </div>
+          ${mkBars(lLatest, Number(yLatest.hs300))}
+          <p>热点快速轮动、大盘承压回落阶段，靠严格纪律避开高位接盘与跨境高溢价陷阱，稳步保住牛市胜利果实。</p>
+        </article>
+      </div>`;
+  }
+
+  function reconcileOverviewSimPillarLabel() {
+    const duet = document.getElementById('simVisualDuet');
+    if (!duet) return;
+    const variantKey = (typeof overviewWealthSimState === 'object' && ['v4a', 'v4', 'v4v'].includes(overviewWealthSimState?.variant))
+      ? overviewWealthSimState.variant
+      : 'v4a';
+    const labelMap = { v4a: 'AI 广度自适应版', v4: '进取标准版', v4v: '稳健风控版' };
+    const correctLabel = '鼎盈 · ' + (labelMap[variantKey] || 'AI 广度自适应版');
+    const lbls = duet.querySelectorAll('.dy-pillar-stage .dy-pillar-lbl');
+    if (lbls.length >= 2) {
+      lbls[1].textContent = correctLabel;
+    }
+  }
+
+  function runAllReconciles() {
+    try { reconcileDesktopYearlySummary(); } catch (_) {}
+    try { reconcileMarketProofCard(); } catch (_) {}
+    try { reconcileOverviewSimPillarLabel(); } catch (_) {}
+  }
+
+  if (typeof window.renderYearlyWinbarStrip === 'function') {
+    const _prevWinbarR49 = window.renderYearlyWinbarStrip;
+    renderYearlyWinbarStrip = window.renderYearlyWinbarStrip = function r49ReconciledWinbar() {
+      const host = document.getElementById('yearlyWinbarStrip');
+      const { summary } = getFullSummary();
+      const topSig = (summary?.topKeys || []).join(',') + '|' + (summary?.variants?.[summary?.bestKey]?.totalReturnPct ?? '');
+      if (host && host.dataset.r49TopSig !== topSig) {
+        host.dataset.winbarSig = '';
+        host.dataset.r49TopSig = topSig;
+      }
+      const res = _prevWinbarR49.apply(this, arguments);
+      reconcileDesktopYearlySummary();
+      return res;
+    };
+  }
+
+  if (typeof window.renderBacktestRefChart === 'function') {
+    const _prevChartR49 = window.renderBacktestRefChart;
+    renderBacktestRefChart = window.renderBacktestRefChart = function r49ReconciledChart() {
+      const res = _prevChartR49.apply(this, arguments);
+      runAllReconciles();
+      return res;
+    };
+  }
+
+  if (typeof window.renderOverviewSimVisualDuet === 'function') {
+    const _prevDuetR49 = window.renderOverviewSimVisualDuet;
+    renderOverviewSimVisualDuet = window.renderOverviewSimVisualDuet = function r49ReconciledDuet() {
+      const res = _prevDuetR49.apply(this, arguments);
+      reconcileOverviewSimPillarLabel();
+      return res;
+    };
+  }
+
+  if (typeof window.renderOverviewWealthSimulator === 'function') {
+    const _prevSimR49 = window.renderOverviewWealthSimulator;
+    renderOverviewWealthSimulator = window.renderOverviewWealthSimulator = function r49ReconciledSim() {
+      const res = _prevSimR49.apply(this, arguments);
+      reconcileOverviewSimPillarLabel();
+      return res;
+    };
+  }
+
+  setTimeout(runAllReconciles, 400);
+})();
+// === RELEASE 2026-12-09.49: Hero Right-Side (#overviewAutoMatrix) Instant-Paint SWR Cache (Zero Blank Delay) ===
+(function patchHeroAutoMatrixInstantPaintR49() {
+  const SUMMARY_SWR_KEY = 'dy_public_bt_summary_swr_v1';
+
+  function readSummarySwr() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(SUMMARY_SWR_KEY) || 'null');
+      if (obj && obj.summary && obj.summary.variants && (Date.now() - (obj.at || 0)) < 24 * 3600 * 1000) {
+        return obj.summary;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function writeSummarySwr(sum) {
+    if (!sum || !sum.variants) return;
+    try {
+      localStorage.setItem(SUMMARY_SWR_KEY, JSON.stringify({ at: Date.now(), summary: sum }));
+    } catch (_) {}
+  }
+
+  // 1. Hydrate publicBacktestSummaryCache synchronously before async Worker boot completes
+  try {
+    if (typeof publicBacktestSummaryCache !== 'undefined' && !publicBacktestSummaryCache) {
+      const cached = readSummarySwr();
+      if (cached) publicBacktestSummaryCache = cached;
+    }
+  } catch (_) {}
+
+  // 2. Wrap renderOverviewAutoMatrix to persist any fresh summary into SWR cache
+  if (typeof window.renderOverviewAutoMatrix === 'function') {
+    const _prevMatrixR49 = window.renderOverviewAutoMatrix;
+    renderOverviewAutoMatrix = window.renderOverviewAutoMatrix = function r49SwrAutoMatrix() {
+      const res = _prevMatrixR49.apply(this, arguments);
+      try {
+        const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
+        if (s && s.variants && (s.variants.v4a || s.variants.v4v || s.variants.v4)) {
+          writeSummarySwr(s);
+        }
+      } catch (_) {}
+      return res;
+    };
+  }
+
+  // 3. Paint Hero right-side telemetry matrix immediately on script parse (0ms, no blank void)
+  function paintNow() {
+    try {
+      if (typeof renderOverviewAutoMatrix === 'function' && document.getElementById('overviewAutoMatrix')) {
+        renderOverviewAutoMatrix();
+      }
+      if (typeof renderOverviewWealthSimulator === 'function' && document.getElementById('overviewWealthSimCard')) {
+        renderOverviewWealthSimulator();
+      }
+    } catch (_) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', paintNow, { once: true });
+  } else {
+    paintNow();
+  }
 })();
