@@ -15,18 +15,74 @@ Object.assign(window, {
   DingyingCalendar: Calendar
 });
 
-// RELEASE 2026-12-09.68: Weekly rebalance & offense/defense regime markers on live & backtest curves
+// RELEASE 2026-12-09.69: Underwater Drawdown sub-chart + Mobile Native App Shell + Rebalance/Regime markers
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = '2026-12-09.68';
+  window.__dyReleaseVersion = '2026-12-09.69';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
   if (!document.getElementById('dy-r68-style')) {
     const st = document.createElement('style');
     st.id = 'dy-r68-style';
-    st.textContent = '.dy-markers-off .dy-regime-markers-r68{display:none !important}.dy-regime-markers-r68 text{font-family:Inter,system-ui,-apple-system,sans-serif}';
+    st.textContent = `
+.dy-markers-off .dy-regime-markers-r68{display:none !important}
+.dy-regime-markers-r68 text{font-family:Inter,system-ui,-apple-system,sans-serif}
+.dy-dd-off .dy-dd-pane-r69{display:none !important}
+.dy-dd-pane-r69{margin-top:6px;padding:7px 8px 4px;border-radius:10px;background:linear-gradient(180deg,rgba(14,17,24,0.92),rgba(9,11,16,0.96));border:1px solid rgba(255,255,255,0.06);border-top:1px dashed rgba(244,63,94,0.28)}
+.dy-dd-head-r69{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;color:#94a3b8;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.dy-dd-title-r69{display:inline-flex;align-items:center;gap:6px;color:#cbd5e1;font-weight:700}
+.dy-dd-dot-r69{width:7px;height:7px;border-radius:50%;background:#fb7185;box-shadow:0 0 8px rgba(251,113,133,0.65)}
+.dy-dd-stats-r69{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dy-dd-pill-r69{padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:rgba(244,63,94,0.12);border:1px solid rgba(251,113,133,0.3);color:#fda4af}
+.dy-dd-pill-r69.is-ath{background:rgba(16,185,129,0.12);border-color:rgba(52,211,153,0.32);color:#6ee7b7}
+.dy-dd-hover-r69{color:#f8fafc;font-weight:700}
+.dy-dd-svg-r69{display:block;width:100%;height:84px;overflow:visible;cursor:crosshair}
+
+/* Mobile Native App Shell (<= 768px only; desktop > 768px untouched) */
+.dy-mapp-seg-r69,.dy-mapp-chips-r69,.dy-mapp-title-r69{display:none}
+@media (max-width:768px){
+  html,body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom)) !important}
+  .topbar{position:sticky;top:0;z-index:85;padding:calc(8px + env(safe-area-inset-top)) 12px 8px !important;background:rgba(8,10,15,0.92) !important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,0.08) !important;box-shadow:0 6px 20px rgba(0,0,0,0.45) !important}
+  .topbar-flex{gap:8px !important;flex-wrap:nowrap !important;align-items:center !important}
+  .brand-lockup{min-height:36px !important;gap:9px !important}
+  .brand-logo{width:32px !important;height:32px !important;flex:0 0 32px !important}
+  .brand-copy h1{font-size:16px !important;letter-spacing:0.3px !important}
+  .brand-copy p,.brand-sub,.topbar-subtitle,.brand-tagline{display:none !important}
+  .dy-mapp-title-r69{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fae5a5;background:rgba(229,193,88,0.12);border:1px solid rgba(229,193,88,0.28);white-space:nowrap}
+  .tabs-wrap,.workflow-guide,.page-intro{display:none !important}
+  .user-bar{gap:6px !important}
+  .user-bar .btn{padding:5px 9px !important;font-size:11.5px !important;border-radius:9px !important}
+
+  /* Permanently docked native bottom tab bar */
+  .mobile-nav,#mobileNav{display:flex !important;position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:95 !important;transform:none !important;opacity:1 !important;pointer-events:auto !important;background:rgba(8,10,15,0.94) !important;backdrop-filter:blur(20px) !important;-webkit-backdrop-filter:blur(20px) !important;border-top:1px solid rgba(255,255,255,0.09) !important;padding:6px 6px calc(8px + env(safe-area-inset-bottom)) !important;box-shadow:0 -8px 26px rgba(0,0,0,0.55) !important}
+  .mobile-nav .mnav-btn{flex:1;min-height:48px;border-radius:12px !important;gap:3px !important;font-size:11px !important;color:#8b9bb4 !important;transition:background .18s ease,color .18s ease,transform .12s ease}
+  .mobile-nav .mnav-btn:active{transform:scale(0.95)}
+  .mobile-nav .mnav-btn.active{color:#e5c158 !important;background:rgba(229,193,88,0.12) !important;font-weight:700 !important}
+
+  /* Native App Segmented Sub-Page Switcher */
+  .dy-mapp-seg-r69{display:flex;position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:70;gap:4px;padding:4px;margin:0 0 12px;border-radius:12px;background:rgba(13,16,23,0.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.08);box-shadow:0 6px 18px rgba(0,0,0,0.35)}
+  .dy-mapp-seg-btn{flex:1;border:0;background:transparent;color:#94a3b8;font-size:12.5px;font-weight:600;padding:8px 6px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:all .16s ease}
+  .dy-mapp-seg-btn.active{background:linear-gradient(180deg,rgba(229,193,88,0.22),rgba(229,193,88,0.11));color:#fae5a5;box-shadow:inset 0 0 0 1px rgba(229,193,88,0.38)}
+  .dy-mapp-hidden-r69{display:none !important}
+
+  /* Replace tedious native <select> dropdowns with one-tap horizontal App chips */
+  .dy-mapp-select-replaced{display:none !important}
+  .dy-mapp-chips-r69{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;padding:2px 0 4px;margin-top:4px;width:100%}
+  .dy-mapp-chips-r69::-webkit-scrollbar{display:none}
+  .dy-mapp-chip-r69{flex:0 0 auto;border:1px solid rgba(148,163,184,0.22);background:rgba(16,19,26,0.92);color:#cbd5e1;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
+  .dy-mapp-chip-r69.active{background:rgba(229,193,88,0.18);border-color:#e5c158;color:#fae5a5}
+
+  /* Compact App card rhythm */
+  .container,.app-shell,main{padding-left:10px !important;padding-right:10px !important}
+  .card{border-radius:14px !important;padding:13px !important;margin-bottom:10px !important}
+  .dy-tv-bar-r65{padding:5px 7px !important;gap:5px !important}
+  .dy-tv-hint{display:none !important}
+  .dy-dd-svg-r69{height:74px}
+}
+`;
     document.head.appendChild(st);
   }
 
@@ -83,73 +139,193 @@ function initRegimeMarkersR68() {
     return el;
   }
 
+  // --- PART 1: Underwater Drawdown Sub-Chart (r69) ---
+  function renderUnderwaterDrawdownR69(svg) {
+    if (!svg || !svg.id) return;
+    const reg = window.__dyChartSeriesR67 && window.__dyChartSeriesR67[svg.id];
+    if (!reg || !Array.isArray(reg.dates) || !Array.isArray(reg.navs) || reg.navs.length < 2) return;
+    const wrap = svg.closest('.chart-wrap') || svg.parentElement;
+    if (!wrap) return;
+
+    const n = reg.navs.length;
+    const sig = `${svg.id}|${n}|${reg.dates[0]}|${reg.dates[n - 1]}|${Number(reg.navs[n - 1]).toFixed(4)}`;
+    let pane = wrap.querySelector(`.dy-dd-pane-r69[data-for="${svg.id}"]`);
+    if (pane && pane.dataset.ddSig === sig) return;
+
+    let peak = -Infinity, maxDd = 0, maxDdIdx = 0;
+    const dds = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const v = Number(reg.navs[i]);
+      if (!Number.isFinite(v) || v <= 0) { dds[i] = 0; continue; }
+      if (v > peak) peak = v;
+      const dd = peak > 0 ? ((v / peak) - 1) * 100 : 0;
+      dds[i] = dd;
+      if (dd < maxDd) { maxDd = dd; maxDdIdx = i; }
+    }
+    const curDd = dds[n - 1] || 0;
+    const minY = Math.min(-2, maxDd * 1.18);
+    const W = 960, H = 88;
+    const padL = reg.padL || 64, padR = reg.padR || 22, padT = 8, padB = 18;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const xAt = (i) => padL + (i / (n - 1)) * plotW;
+    const yAt = (v) => padT + ((0 - v) / (0 - minY)) * plotH;
+
+    const coords = dds.map((v, i) => [xAt(i), yAt(v)]);
+    const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+    const areaD = `M${padL},${padT} ` + coords.map((c) => `L${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ') + ` L${(padL + plotW).toFixed(1)},${padT} Z`;
+    const gradId = `${svg.id}_dd_grad_r69`;
+    const maxY = yAt(maxDd);
+    const midY = yAt(minY / 2);
+    const [mx, my] = coords[maxDdIdx];
+
+    if (!pane) {
+      pane = document.createElement('div');
+      pane.className = 'dy-dd-pane-r69';
+      pane.setAttribute('data-for', svg.id);
+      wrap.appendChild(pane);
+    }
+    pane.dataset.ddSig = sig;
+    const isAth = curDd > -0.05;
+    pane.innerHTML = `
+      <div class="dy-dd-head-r69">
+        <span class="dy-dd-title-r69"><span class="dy-dd-dot-r69"></span>动态回撤副图</span>
+        <span class="dy-dd-stats-r69">
+          <span class="dy-dd-hover-r69" data-dd-hover></span>
+          <span class="dy-dd-pill-r69 ${isAth ? 'is-ath' : ''}">${isAth ? '创区间新高 0.00%' : `当前 ${curDd.toFixed(2)}%`}</span>
+          <span class="dy-dd-pill-r69">最大 ${maxDd.toFixed(2)}% (${esc(reg.dates[maxDdIdx] || '')})</span>
+        </span>
+      </div>
+      <svg class="dy-dd-svg-r69" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fb7185" stop-opacity="0.06" />
+            <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.34" />
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(148,163,184,0.28)" stroke-width="1" />
+        <line x1="${padL}" y1="${midY.toFixed(1)}" x2="${W - padR}" y2="${midY.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" stroke-width="1" />
+        <line x1="${padL}" y1="${maxY.toFixed(1)}" x2="${W - padR}" y2="${maxY.toFixed(1)}" stroke="rgba(251,113,133,0.42)" stroke-dasharray="4 3" stroke-width="1" />
+        <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="#8b9bb4" font-size="10.5">0%</text>
+        <text x="${padL - 8}" y="${(midY + 3).toFixed(1)}" text-anchor="end" fill="#8b9bb4" font-size="10.5">${(minY / 2).toFixed(1)}%</text>
+        <text x="${padL - 8}" y="${(maxY + 3).toFixed(1)}" text-anchor="end" fill="#fda4af" font-size="10.5">${maxDd.toFixed(1)}%</text>
+        <path d="${areaD}" fill="url(#${gradId})" />
+        <path d="${lineD}" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round" />
+        <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3.6" fill="#f43f5e" stroke="#0b0d12" stroke-width="1.4" />
+        <line data-dd-vline x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="rgba(229,193,88,0.65)" stroke-dasharray="3 3" stroke-width="1.1" style="display:none" />
+        <circle data-dd-dot cx="0" cy="0" r="3.8" fill="#e5c158" stroke="#0b0d12" stroke-width="1.4" style="display:none" />
+      </svg>`;
+
+    const ddSvg = pane.querySelector('svg.dy-dd-svg-r69');
+    const vline = pane.querySelector('[data-dd-vline]');
+    const dot = pane.querySelector('[data-dd-dot]');
+    const hoverEl = pane.querySelector('[data-dd-hover]');
+
+    const syncAtClientX = (clientX, refEl) => {
+      const r = refEl.getBoundingClientRect();
+      if (r.width < 40) return;
+      const relX = ((clientX - r.left) / r.width) * W;
+      const ratio = Math.min(1, Math.max(0, (relX - padL) / Math.max(plotW, 1)));
+      const idx = Math.round(ratio * (n - 1));
+      const [cx, cy] = coords[idx];
+      if (vline) { vline.setAttribute('x1', cx.toFixed(1)); vline.setAttribute('x2', cx.toFixed(1)); vline.style.display = ''; }
+      if (dot) { dot.setAttribute('cx', cx.toFixed(1)); dot.setAttribute('cy', cy.toFixed(1)); dot.style.display = ''; }
+      if (hoverEl) hoverEl.textContent = `${reg.dates[idx]} · 回撤 ${dds[idx].toFixed(2)}%`;
+    };
+    const clearSync = () => {
+      if (vline) vline.style.display = 'none';
+      if (dot) dot.style.display = 'none';
+      if (hoverEl) hoverEl.textContent = '';
+    };
+
+    if (ddSvg) {
+      ddSvg.addEventListener('pointermove', (e) => syncAtClientX(e.clientX, ddSvg));
+      ddSvg.addEventListener('pointerleave', clearSync);
+    }
+    if (!svg.dataset.r69SyncBound) {
+      svg.dataset.r69SyncBound = '1';
+      svg.addEventListener('pointermove', (e) => {
+        const curPane = wrap.querySelector(`.dy-dd-pane-r69[data-for="${svg.id}"]`);
+        if (curPane && typeof curPane._syncR69 === 'function') curPane._syncR69(e.clientX, svg);
+      });
+      svg.addEventListener('pointerleave', () => {
+        const curPane = wrap.querySelector(`.dy-dd-pane-r69[data-for="${svg.id}"]`);
+        if (curPane && typeof curPane._clearR69 === 'function') curPane._clearR69();
+      });
+    }
+    pane._syncR69 = syncAtClientX;
+    pane._clearR69 = clearSync;
+  }
+
   function decorateLiveSvg(svgId, tipId, navPoints) {
     const svg = document.getElementById(svgId);
     if (!svg || !Array.isArray(navPoints) || navPoints.length < 2) return;
     const sig = `${navPoints.length}|${navPoints[0]?.date}|${navPoints[navPoints.length - 1]?.date}|${svg.dataset?.dyLog || '0'}`;
-    if (svg.dataset.r68Sig === sig && svg.querySelector('g.dy-regime-markers-r68')) return;
-    svg.dataset.r68Sig = sig;
-    const old = svg.querySelector('g.dy-regime-markers-r68');
-    if (old) old.remove();
-    const evMap = buildEventMap(svgId);
-    const vb = parseVb(svg);
-    const reg = window.__dyChartSeriesR67 && window.__dyChartSeriesR67[svgId];
-    const padL = reg?.padL || 66, padR = reg?.padR || 22, padT = 18;
-    const padB = Math.max(30, vb.h - 240);
-    const plotW = Math.max(100, vb.w - padL - padR);
-    const plotH = Math.max(80, vb.h - padT - padB);
-    const useLog = Boolean(svg.dataset && svg.dataset.dyLog === '1');
-    const toVal = (n) => useLog ? Math.log(Math.max(0.05, Number(n) || 1)) : (Number(n) - 1) * 100;
-    const allVals = [0];
-    for (const p of navPoints) {
-      if (Number.isFinite(Number(p.nav))) allVals.push(toVal(p.nav));
-      if (Number.isFinite(Number(p.benchNav))) allVals.push(toVal(p.benchNav));
-    }
-    let minV = Math.min(...allVals), maxV = Math.max(...allVals);
-    const span = Math.max(maxV - minV, 1.2);
-    minV -= span * 0.14;
-    maxV += span * 0.14;
-    const xAt = (i) => padL + (i / (navPoints.length - 1)) * plotW;
-    const yAt = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
-
-    const g = svgEl('g', { class: 'dy-regime-markers-r68', 'pointer-events': 'none' });
-    let lastLblX = -999;
-    navPoints.forEach((p, i) => {
-      if (!p.hasTrade && !evMap.has(p.date)) return;
-      const cx = xAt(i), cy = yAt(toVal(p.nav));
-      const info = classifyDate(evMap, p.date);
-      g.appendChild(svgEl('line', {
-        x1: cx.toFixed(1), y1: cy.toFixed(1), x2: cx.toFixed(1), y2: (padT + plotH).toFixed(1),
-        stroke: info.color, 'stroke-opacity': '0.26', 'stroke-dasharray': '3 3', 'stroke-width': '1'
-      }));
-      g.appendChild(svgEl('circle', {
-        cx: cx.toFixed(1), cy: cy.toFixed(1), r: '4.4',
-        fill: info.color, stroke: '#0b0d12', 'stroke-width': '1.6'
-      }));
-      if (cx - lastLblX >= 76) {
-        lastLblX = cx;
-        const txt = info.shortTag.slice(0, 10);
-        const bw = Math.min(118, Math.max(48, txt.length * 8.6 + 14));
-        const bx = Math.min(vb.w - padR - bw, Math.max(padL, cx - bw / 2));
-        const by = Math.max(padT + 2, cy - 26);
-        const bg = info.kind === 'defense' ? 'rgba(6,78,59,0.92)' : (info.kind === 'offense' ? 'rgba(66,48,14,0.94)' : 'rgba(12,74,110,0.92)');
-        g.appendChild(svgEl('line', {
-          x1: cx.toFixed(1), y1: (by + 16).toFixed(1), x2: cx.toFixed(1), y2: cy.toFixed(1),
-          stroke: info.color, 'stroke-opacity': '0.55', 'stroke-dasharray': '2 2', 'stroke-width': '1'
-        }));
-        g.appendChild(svgEl('rect', {
-          x: bx.toFixed(1), y: by.toFixed(1), width: bw.toFixed(1), height: '16', rx: '4',
-          fill: bg, stroke: info.color, 'stroke-width': '0.9'
-        }));
-        g.appendChild(svgEl('text', {
-          x: (bx + bw / 2).toFixed(1), y: (by + 11.5).toFixed(1),
-          'text-anchor': 'middle', fill: '#f8fafc', 'font-size': '9.5', 'font-weight': '700'
-        }, txt));
+    if (svg.dataset.r68Sig !== sig || !svg.querySelector('g.dy-regime-markers-r68')) {
+      svg.dataset.r68Sig = sig;
+      const old = svg.querySelector('g.dy-regime-markers-r68');
+      if (old) old.remove();
+      const evMap = buildEventMap(svgId);
+      const vb = parseVb(svg);
+      const reg = window.__dyChartSeriesR67 && window.__dyChartSeriesR67[svgId];
+      const padL = reg?.padL || 66, padR = reg?.padR || 22, padT = 18;
+      const padB = Math.max(30, vb.h - 240);
+      const plotW = Math.max(100, vb.w - padL - padR);
+      const plotH = Math.max(80, vb.h - padT - padB);
+      const useLog = Boolean(svg.dataset && svg.dataset.dyLog === '1');
+      const toVal = (n) => useLog ? Math.log(Math.max(0.05, Number(n) || 1)) : (Number(n) - 1) * 100;
+      const allVals = [0];
+      for (const p of navPoints) {
+        if (Number.isFinite(Number(p.nav))) allVals.push(toVal(p.nav));
+        if (Number.isFinite(Number(p.benchNav))) allVals.push(toVal(p.benchNav));
       }
-    });
-    const hit = document.getElementById(`${svgId}_hit`);
-    if (hit && hit.parentNode === svg) svg.insertBefore(g, hit);
-    else svg.appendChild(g);
+      let minV = Math.min(...allVals), maxV = Math.max(...allVals);
+      const span = Math.max(maxV - minV, 1.2);
+      minV -= span * 0.14;
+      maxV += span * 0.14;
+      const xAt = (i) => padL + (i / (navPoints.length - 1)) * plotW;
+      const yAt = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
+
+      const g = svgEl('g', { class: 'dy-regime-markers-r68', 'pointer-events': 'none' });
+      let lastLblX = -999;
+      navPoints.forEach((p, i) => {
+        if (!p.hasTrade && !evMap.has(p.date)) return;
+        const cx = xAt(i), cy = yAt(toVal(p.nav));
+        const info = classifyDate(evMap, p.date);
+        g.appendChild(svgEl('line', {
+          x1: cx.toFixed(1), y1: cy.toFixed(1), x2: cx.toFixed(1), y2: (padT + plotH).toFixed(1),
+          stroke: info.color, 'stroke-opacity': '0.26', 'stroke-dasharray': '3 3', 'stroke-width': '1'
+        }));
+        g.appendChild(svgEl('circle', {
+          cx: cx.toFixed(1), cy: cy.toFixed(1), r: '4.4',
+          fill: info.color, stroke: '#0b0d12', 'stroke-width': '1.6'
+        }));
+        if (cx - lastLblX >= 76) {
+          lastLblX = cx;
+          const txt = info.shortTag.slice(0, 10);
+          const bw = Math.min(118, Math.max(48, txt.length * 8.6 + 14));
+          const bx = Math.min(vb.w - padR - bw, Math.max(padL, cx - bw / 2));
+          const by = Math.max(padT + 2, cy - 26);
+          const bg = info.kind === 'defense' ? 'rgba(6,78,59,0.92)' : (info.kind === 'offense' ? 'rgba(66,48,14,0.94)' : 'rgba(12,74,110,0.92)');
+          g.appendChild(svgEl('line', {
+            x1: cx.toFixed(1), y1: (by + 16).toFixed(1), x2: cx.toFixed(1), y2: cy.toFixed(1),
+            stroke: info.color, 'stroke-opacity': '0.55', 'stroke-dasharray': '2 2', 'stroke-width': '1'
+          }));
+          g.appendChild(svgEl('rect', {
+            x: bx.toFixed(1), y: by.toFixed(1), width: bw.toFixed(1), height: '16', rx: '4',
+            fill: bg, stroke: info.color, 'stroke-width': '0.9'
+          }));
+          g.appendChild(svgEl('text', {
+            x: (bx + bw / 2).toFixed(1), y: (by + 11.5).toFixed(1),
+            'text-anchor': 'middle', fill: '#f8fafc', 'font-size': '9.5', 'font-weight': '700'
+          }, txt));
+        }
+      });
+      const hit = document.getElementById(`${svgId}_hit`);
+      if (hit && hit.parentNode === svg) svg.insertBefore(g, hit);
+      else svg.appendChild(g);
+    }
+
+    renderUnderwaterDrawdownR69(svg);
 
     const tip = document.getElementById(tipId);
     if (tip && !tip.dataset.r68Bound) {
@@ -187,116 +363,304 @@ function initRegimeMarkersR68() {
     const reg = window.__dyChartSeriesR67 && window.__dyChartSeriesR67[svg.id];
     const fullRef = window.__refChartFullBacktestRef || (typeof decodedVipPayload !== 'undefined' ? decodedVipPayload?.backtest_ref : null);
     if (!reg || !Array.isArray(reg.dates) || !Array.isArray(reg.navs) || reg.navs.length < 30) return;
+
     const sig = `${reg.dates.length}|${reg.dates[0]}|${reg.dates[reg.dates.length - 1]}`;
-    if (svg.dataset.r68Sig === sig && svg.querySelector('g.dy-regime-markers-r68')) return;
-    svg.dataset.r68Sig = sig;
-    const old = svg.querySelector('g.dy-regime-markers-r68');
-    if (old) old.remove();
+    if (svg.dataset.r68Sig !== sig || !svg.querySelector('g.dy-regime-markers-r68')) {
+      svg.dataset.r68Sig = sig;
+      const old = svg.querySelector('g.dy-regime-markers-r68');
+      if (old) old.remove();
 
-    let hs = Array.isArray(reg.hs300) ? reg.hs300 : null;
-    if (!hs && fullRef && Array.isArray(fullRef.dates) && Array.isArray(fullRef.hs300)) {
-      const startIdx = fullRef.dates.indexOf(reg.dates[0]);
-      if (startIdx >= 0 && startIdx + reg.dates.length <= fullRef.hs300.length) {
-        hs = fullRef.hs300.slice(startIdx, startIdx + reg.dates.length);
+      let hs = Array.isArray(reg.hs300) ? reg.hs300 : null;
+      if (!hs && fullRef && Array.isArray(fullRef.dates) && Array.isArray(fullRef.hs300)) {
+        const startIdx = fullRef.dates.indexOf(reg.dates[0]);
+        if (startIdx >= 0 && startIdx + reg.dates.length <= fullRef.hs300.length) {
+          hs = fullRef.hs300.slice(startIdx, startIdx + reg.dates.length);
+        }
       }
+
+      const vb = parseVb(svg);
+      const padL = reg.padL || 64, padR = reg.padR || 22, padT = 22, padB = 34;
+      const plotW = Math.max(100, vb.w - padL - padR);
+      const n = reg.navs.length;
+      const markers = [];
+
+      if (hs && hs.length === n) {
+        let peakIdx = 0, peakVal = Number(hs[0]) || 1, bestDd = 0, ddStart = 0, ddEnd = 0;
+        for (let i = 1; i < n; i++) {
+          const v = Number(hs[i]);
+          if (!Number.isFinite(v) || v <= 0) continue;
+          if (v > peakVal) { peakVal = v; peakIdx = i; }
+          const dd = (v - peakVal) / peakVal;
+          if (dd < bestDd) { bestDd = dd; ddStart = peakIdx; ddEnd = i; }
+        }
+        if (bestDd <= -0.10 && ddEnd > ddStart + 10) {
+          const s0 = Number(reg.navs[ddStart]) || 1, s1 = Number(reg.navs[ddEnd]) || 1;
+          const stratPct = ((s1 / s0) - 1) * 100;
+          const hsPct = bestDd * 100;
+          markers.push({
+            idx: ddEnd, kind: 'defense',
+            tag: `🛡 避险护盘 ${stratPct >= 0 ? '+' : ''}${stratPct.toFixed(0)}% (沪深${hsPct.toFixed(0)}%)`
+          });
+        }
+      }
+
+      const win = Math.min(60, Math.max(20, Math.floor(n / 6)));
+      let bestGain = -999, bestGainEnd = -1;
+      for (let i = win; i < n; i++) {
+        const a = Number(reg.navs[i - win]), b = Number(reg.navs[i]);
+        if (a > 0 && b > 0) {
+          const g = (b / a) - 1;
+          if (g > bestGain) { bestGain = g; bestGainEnd = i; }
+        }
+      }
+      if (bestGain >= 0.12 && bestGainEnd > 0) {
+        const conflict = markers.some((m) => Math.abs(m.idx - bestGainEnd) < Math.max(12, n * 0.14));
+        if (!conflict) {
+          markers.push({ idx: bestGainEnd, kind: 'offense', tag: `⚡ 主线进攻 +${(bestGain * 100).toFixed(0)}%` });
+        }
+      }
+
+      const g = svgEl('g', { class: 'dy-regime-markers-r68', 'pointer-events': 'none' });
+      markers.forEach((m, mi) => {
+        const cx = padL + (m.idx / (n - 1)) * plotW;
+        const color = m.kind === 'defense' ? '#34d399' : '#e5c158';
+        const bg = m.kind === 'defense' ? 'rgba(6,78,59,0.88)' : 'rgba(66,48,14,0.92)';
+        g.appendChild(svgEl('line', {
+          x1: cx.toFixed(1), x2: cx.toFixed(1),
+          y1: (padT + 20 + mi * 22).toFixed(1), y2: (vb.h - padB).toFixed(1),
+          stroke: color, 'stroke-opacity': '0.45', 'stroke-dasharray': '3 3', 'stroke-width': '1.1'
+        }));
+        const pillW = Math.min(224, Math.max(118, m.tag.length * 7.6 + 18));
+        const px = Math.min(vb.w - padR - pillW - 2, Math.max(padL + 2, cx - pillW / 2));
+        const py = padT + 4 + mi * 22;
+        g.appendChild(svgEl('rect', {
+          x: px.toFixed(1), y: py.toFixed(1), width: pillW.toFixed(1), height: '18', rx: '5',
+          fill: bg, stroke: color, 'stroke-width': '0.9'
+        }));
+        g.appendChild(svgEl('text', {
+          x: (px + pillW / 2).toFixed(1), y: (py + 12.5).toFixed(1),
+          'text-anchor': 'middle', fill: '#f8fafc', 'font-size': '10.2', 'font-weight': '700'
+        }, m.tag));
+      });
+      svg.appendChild(g);
     }
-
-    const vb = parseVb(svg);
-    const padL = reg.padL || 64, padR = reg.padR || 22, padT = 22, padB = 34;
-    const plotW = Math.max(100, vb.w - padL - padR);
-    const n = reg.navs.length;
-    const markers = [];
-
-    if (hs && hs.length === n) {
-      let peakIdx = 0, peakVal = Number(hs[0]) || 1, bestDd = 0, ddStart = 0, ddEnd = 0;
-      for (let i = 1; i < n; i++) {
-        const v = Number(hs[i]);
-        if (!Number.isFinite(v) || v <= 0) continue;
-        if (v > peakVal) { peakVal = v; peakIdx = i; }
-        const dd = (v - peakVal) / peakVal;
-        if (dd < bestDd) { bestDd = dd; ddStart = peakIdx; ddEnd = i; }
-      }
-      if (bestDd <= -0.10 && ddEnd > ddStart + 10) {
-        const s0 = Number(reg.navs[ddStart]) || 1, s1 = Number(reg.navs[ddEnd]) || 1;
-        const stratPct = ((s1 / s0) - 1) * 100;
-        const hsPct = bestDd * 100;
-        markers.push({
-          idx: ddEnd, kind: 'defense',
-          tag: `🛡 避险护盘 ${stratPct >= 0 ? '+' : ''}${stratPct.toFixed(0)}% (沪深${hsPct.toFixed(0)}%)`
-        });
-      }
-    }
-
-    const win = Math.min(60, Math.max(20, Math.floor(n / 6)));
-    let bestGain = -999, bestGainEnd = -1;
-    for (let i = win; i < n; i++) {
-      const a = Number(reg.navs[i - win]), b = Number(reg.navs[i]);
-      if (a > 0 && b > 0) {
-        const g = (b / a) - 1;
-        if (g > bestGain) { bestGain = g; bestGainEnd = i; }
-      }
-    }
-    if (bestGain >= 0.12 && bestGainEnd > 0) {
-      const conflict = markers.some((m) => Math.abs(m.idx - bestGainEnd) < Math.max(12, n * 0.14));
-      if (!conflict) {
-        markers.push({ idx: bestGainEnd, kind: 'offense', tag: `⚡ 主线进攻 +${(bestGain * 100).toFixed(0)}%` });
-      }
-    }
-
-    const g = svgEl('g', { class: 'dy-regime-markers-r68', 'pointer-events': 'none' });
-    markers.forEach((m, mi) => {
-      const cx = padL + (m.idx / (n - 1)) * plotW;
-      const color = m.kind === 'defense' ? '#34d399' : '#e5c158';
-      const bg = m.kind === 'defense' ? 'rgba(6,78,59,0.88)' : 'rgba(66,48,14,0.92)';
-      g.appendChild(svgEl('line', {
-        x1: cx.toFixed(1), x2: cx.toFixed(1),
-        y1: (padT + 20 + mi * 22).toFixed(1), y2: (vb.h - padB).toFixed(1),
-        stroke: color, 'stroke-opacity': '0.45', 'stroke-dasharray': '3 3', 'stroke-width': '1.1'
-      }));
-      const pillW = Math.min(224, Math.max(118, m.tag.length * 7.6 + 18));
-      const px = Math.min(vb.w - padR - pillW - 2, Math.max(padL + 2, cx - pillW / 2));
-      const py = padT + 4 + mi * 22;
-      g.appendChild(svgEl('rect', {
-        x: px.toFixed(1), y: py.toFixed(1), width: pillW.toFixed(1), height: '18', rx: '5',
-        fill: bg, stroke: color, 'stroke-width': '0.9'
-      }));
-      g.appendChild(svgEl('text', {
-        x: (px + pillW / 2).toFixed(1), y: (py + 12.5).toFixed(1),
-        'text-anchor': 'middle', fill: '#f8fafc', 'font-size': '10.2', 'font-weight': '700'
-      }, m.tag));
-    });
-    svg.appendChild(g);
+    renderUnderwaterDrawdownR69(svg);
   }
 
-  function mountMarkerToggleButtons() {
+  function mountToolbarButtons() {
     document.querySelectorAll('.dy-tv-bar-r65').forEach((bar) => {
-      if (bar.querySelector('[data-tv-act="markers"]')) return;
       const btns = bar.querySelector('.dy-tv-btns');
       if (!btns) return;
-      const mkBtn = document.createElement('button');
-      mkBtn.type = 'button';
-      mkBtn.className = 'dy-tv-btn-r65 active';
-      mkBtn.setAttribute('data-tv-act', 'markers');
-      mkBtn.title = '显示/隐藏调仓与攻防标注';
-      mkBtn.textContent = '标注';
-      mkBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const wrap = bar.closest('.chart-wrap') || bar.parentElement;
-        if (!wrap) return;
-        const off = wrap.classList.toggle('dy-markers-off');
-        mkBtn.classList.toggle('active', !off);
-      });
-      const logBtn = btns.querySelector('[data-tv-act="log"]');
-      if (logBtn && logBtn.nextSibling) btns.insertBefore(mkBtn, logBtn.nextSibling);
-      else btns.prepend(mkBtn);
+      if (!bar.querySelector('[data-tv-act="markers"]')) {
+        const mkBtn = document.createElement('button');
+        mkBtn.type = 'button';
+        mkBtn.className = 'dy-tv-btn-r65 active';
+        mkBtn.setAttribute('data-tv-act', 'markers');
+        mkBtn.title = '显示/隐藏调仓与攻防标注';
+        mkBtn.textContent = '标注';
+        mkBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const wrap = bar.closest('.chart-wrap') || bar.parentElement;
+          if (!wrap) return;
+          const off = wrap.classList.toggle('dy-markers-off');
+          mkBtn.classList.toggle('active', !off);
+        });
+        const logBtn = btns.querySelector('[data-tv-act="log"]');
+        if (logBtn && logBtn.nextSibling) btns.insertBefore(mkBtn, logBtn.nextSibling);
+        else btns.prepend(mkBtn);
+      }
+      if (!bar.querySelector('[data-tv-act="dd"]')) {
+        const ddBtn = document.createElement('button');
+        ddBtn.type = 'button';
+        ddBtn.className = 'dy-tv-btn-r65 active';
+        ddBtn.setAttribute('data-tv-act', 'dd');
+        ddBtn.title = '显示/隐藏动态回撤副图';
+        ddBtn.textContent = '回撤';
+        ddBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const wrap = bar.closest('.chart-wrap') || bar.parentElement;
+          if (!wrap) return;
+          const off = wrap.classList.toggle('dy-dd-off');
+          ddBtn.classList.toggle('active', !off);
+        });
+        const mkBtn = btns.querySelector('[data-tv-act="markers"]');
+        if (mkBtn && mkBtn.nextSibling) btns.insertBefore(ddBtn, mkBtn.nextSibling);
+        else btns.prepend(ddBtn);
+      }
     });
+  }
+
+  // --- PART 2: Mobile Native App Shell (Segmented Sub-Pages + One-Tap Pill Chips) ---
+  function initMobileAppShellR69() {
+    const TAB_TITLES = {
+      overview: '总览',
+      calc: '自动量化舱',
+      news: '盘面情报',
+      tdx: '策略说明',
+      account: '我的账号',
+      admin: '管理后台'
+    };
+
+    const brandCopy = document.querySelector('.brand-copy');
+    let titlePill = document.getElementById('dyMobileAppTitleR69');
+    if (brandCopy && !titlePill) {
+      titlePill = document.createElement('span');
+      titlePill.id = 'dyMobileAppTitleR69';
+      titlePill.className = 'dy-mapp-title-r69';
+      titlePill.textContent = '总览';
+      brandCopy.appendChild(titlePill);
+    }
+
+    function syncHeaderTitle() {
+      const active = document.querySelector('.tab-panel.active, .tab-content.active');
+      const id = active?.id?.replace(/^tab-/, '') || 'overview';
+      if (titlePill) titlePill.textContent = TAB_TITLES[id] || '总览';
+    }
+
+    function classifyOverviewChild(el) {
+      if (!el || el.classList?.contains('dy-mapp-seg-r69')) return 'keep';
+      const id = el.id || '';
+      if (id === 'publicLedgerCard') return 'live';
+      if (/sim|calculator|duet|cta|bottom/i.test(id) || el.querySelector?.('#overviewSimCard, #overviewSimDuet, #overviewBottomCtaBar')) return 'sim';
+      return 'core';
+    }
+
+    function classifyTdxChild(el) {
+      if (!el || el.classList?.contains('dy-mapp-seg-r69')) return 'keep';
+      const id = el.id || '';
+      if (el.querySelector?.('#refChartSvg, #refSvgChart') || id.includes('refChart')) return 'chart';
+      if (/flow|pipeline|method|faq|proof|discipline|rule/i.test(id) || el.querySelector?.('.dy-pipe-card, .methodology-drawer, .investor-faq-item')) return 'rules';
+      return 'perf';
+    }
+
+    function mountSegmentedControl(container, storageKey, tabs, classifier, onSwitch) {
+      if (!container) return;
+      let seg = container.querySelector(`:scope > .dy-mapp-seg-r69[data-seg="${storageKey}"]`);
+      if (!seg) {
+        seg = document.createElement('div');
+        seg.className = 'dy-mapp-seg-r69';
+        seg.setAttribute('data-seg', storageKey);
+        seg.setAttribute('role', 'tablist');
+        seg.innerHTML = tabs.map((t, idx) =>
+          `<button type="button" class="dy-mapp-seg-btn${idx === 0 ? ' active' : ''}" data-seg-val="${t.id}" role="tab">${t.label}</button>`
+        ).join('');
+        container.prepend(seg);
+        seg.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-seg-val]');
+          if (!btn) return;
+          const val = btn.getAttribute('data-seg-val');
+          container.dataset.mappSeg = val;
+          seg.querySelectorAll('.dy-mapp-seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          applyVisibility();
+          if (typeof onSwitch === 'function') onSwitch(val);
+          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
+        });
+      }
+      function applyVisibility() {
+        const isMobile = window.innerWidth <= 768;
+        const activeVal = container.dataset.mappSeg || tabs[0].id;
+        for (const child of Array.from(container.children)) {
+          if (child === seg) continue;
+          if (!isMobile) {
+            child.classList.remove('dy-mapp-hidden-r69');
+            continue;
+          }
+          const group = classifier(child);
+          if (group === 'keep') continue;
+          child.classList.toggle('dy-mapp-hidden-r69', group !== activeVal);
+        }
+      }
+      applyVisibility();
+      container._applyMappSegR69 = applyVisibility;
+    }
+
+    function enhanceSelectsToMobileChips() {
+      const targetIds = ['myAutoPresetSelect', 'strategyPreset', 'stratMode', 'poolType'];
+      const isMobile = window.innerWidth <= 768;
+      for (const id of targetIds) {
+        const sel = document.getElementById(id);
+        if (!sel || !sel.options || sel.options.length < 2 || sel.options.length > 6) continue;
+        let bar = sel.nextElementSibling;
+        if (!bar || !bar.classList.contains('dy-mapp-chips-r69')) {
+          bar = document.createElement('div');
+          bar.className = 'dy-mapp-chips-r69';
+          bar.setAttribute('data-for-select', id);
+          sel.insertAdjacentElement('afterend', bar);
+          sel.addEventListener('change', () => renderChips(sel, bar));
+        }
+        sel.classList.toggle('dy-mapp-select-replaced', isMobile);
+        renderChips(sel, bar);
+      }
+    }
+
+    function renderChips(sel, bar) {
+      const opts = Array.from(sel.options);
+      const sig = opts.map((o) => `${o.value}:${o.selected ? '1' : '0'}`).join('|');
+      if (bar.dataset.chipSig === sig) return;
+      bar.dataset.chipSig = sig;
+      bar.innerHTML = '';
+      opts.forEach((opt) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'dy-mapp-chip-r69' + (opt.value === sel.value ? ' active' : '');
+        b.textContent = opt.textContent.replace(/（.*?）/g, '').trim().slice(0, 14);
+        b.addEventListener('click', () => {
+          if (sel.value === opt.value) return;
+          sel.value = opt.value;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          renderChips(sel, bar);
+        });
+        bar.appendChild(b);
+      });
+    }
+
+    function syncMobileAppShell() {
+      syncHeaderTitle();
+      const ov = document.getElementById('tab-overview');
+      if (ov) {
+        mountSegmentedControl(ov, 'overview', [
+          { id: 'core', label: '核心概览' },
+          { id: 'live', label: '公开实盘' },
+          { id: 'sim', label: '收益测算' }
+        ], classifyOverviewChild, (val) => {
+          if (val === 'live' && typeof window.renderPublicLiveOverview === 'function') {
+            setTimeout(() => { try { window.renderPublicLiveOverview(); } catch (_) {} }, 60);
+          }
+        });
+      }
+      const tdx = document.getElementById('vipTdxContent');
+      if (tdx) {
+        mountSegmentedControl(tdx, 'tdx', [
+          { id: 'perf', label: '核心业绩' },
+          { id: 'chart', label: '牛熊曲线' },
+          { id: 'rules', label: '纪律原理' }
+        ], classifyTdxChild, (val) => {
+          if (val === 'chart' && typeof window.renderBacktestRefChart === 'function') {
+            setTimeout(() => { try { window.renderBacktestRefChart(); decorateRefSvg(); } catch (_) {} }, 60);
+          }
+        });
+      }
+      enhanceSelectsToMobileChips();
+    }
+
+    if (typeof window.switchTab === 'function') {
+      const prevSwitch = window.switchTab;
+      window.switchTab = function r69SwitchTab() {
+        const res = prevSwitch.apply(this, arguments);
+        setTimeout(syncMobileAppShell, 40);
+        return res;
+      };
+    }
+    window.addEventListener('resize', () => setTimeout(syncMobileAppShell, 120), { passive: true });
+    window.__syncMobileAppShellR69 = syncMobileAppShell;
+    setTimeout(syncMobileAppShell, 350);
   }
 
   if (typeof window.renderLiveSvgChartV2 === 'function') {
     const prevLive = window.renderLiveSvgChartV2;
     window.renderLiveSvgChartV2 = function r68RenderLiveSvgChartV2(svgId, tipId, navPoints, opts) {
       const res = prevLive.apply(this, arguments);
-      try { decorateLiveSvg(svgId, tipId, navPoints); mountMarkerToggleButtons(); } catch (_) {}
+      try { decorateLiveSvg(svgId, tipId, navPoints); mountToolbarButtons(); } catch (_) {}
       return res;
     };
   }
@@ -305,32 +669,37 @@ function initRegimeMarkersR68() {
     const prevRef = window.renderBacktestRefChart;
     window.renderBacktestRefChart = function r68RenderBacktestRefChart() {
       const res = prevRef.apply(this, arguments);
-      try { decorateRefSvg(); mountMarkerToggleButtons(); } catch (_) {}
+      try { decorateRefSvg(); mountToolbarButtons(); } catch (_) {}
       return res;
     };
   }
+
+  initMobileAppShellR69();
 
   let rafPending = 0;
   const domObs = new MutationObserver(() => {
     if (rafPending) return;
     rafPending = requestAnimationFrame(() => {
       rafPending = 0;
-      mountMarkerToggleButtons();
+      mountToolbarButtons();
+      if (typeof window.__syncMobileAppShellR69 === 'function') {
+        try { window.__syncMobileAppShellR69(); } catch (_) {}
+      }
       const refSvg = document.getElementById('refChartSvg') || document.getElementById('refSvgChart');
-      if (refSvg && refSvg.childElementCount > 0 && !refSvg.querySelector('g.dy-regime-markers-r68')) {
+      if (refSvg && refSvg.childElementCount > 0) {
         try { decorateRefSvg(); } catch (_) {}
       }
       for (const id of ['publicLiveSvg', 'myLiveSvg']) {
         const reg = window.__dyLiveChartCallR67 && window.__dyLiveChartCallR67[id];
         const el = document.getElementById(id);
-        if (reg && el && el.childElementCount > 0 && !el.querySelector('g.dy-regime-markers-r68')) {
+        if (reg && el && el.childElementCount > 0) {
           try { decorateLiveSvg(reg.svgId, reg.tipId, reg.navPoints); } catch (_) {}
         }
       }
     });
   });
   domObs.observe(document.body, { childList: true, subtree: true });
-  setTimeout(() => { mountMarkerToggleButtons(); try { decorateRefSvg(); } catch (_) {} }, 400);
+  setTimeout(() => { mountToolbarButtons(); try { decorateRefSvg(); } catch (_) {} }, 400);
 }
 
 try {
