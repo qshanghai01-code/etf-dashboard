@@ -41,7 +41,6 @@ function setMarketBusy(busy) {
   });
 }
 
-
 function renderDecisionIntelStrip(decision) {
   const intel = decision?.intelligence;
   const regime = decision?.marketRegime;
@@ -195,7 +194,7 @@ function initWorkspaceR2() {
     if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
   });
 }
-// === RELEASE 2026-12-09.42: INSTITUTIONAL MACRO RADAR + 4-INDEX SENTIMENT GAUGE (DUAL-END) ===
+// === RELEASE 2026-12-09.43: CITIC FUTURES NET SHORT PRIMARY + 4-INDEX SENTIMENT GAUGE (DUAL-END) ===
 (function initInstitutionalMacroRadar() {
   let radarData = null;
   let radarFetching = false;
@@ -217,7 +216,7 @@ function initWorkspaceR2() {
   }
 
   function buildDualChartSvg(history, mode) {
-    const pts = (history || []).filter(r => mode === 'cffex' ? (r.ns != null && r.sh != null) : (mode === 'sent' ? (Array.isArray(r.st) && r.st.length === 4) : (r.erp != null)));
+    const pts = (history || []).filter(r => mode === 'cffex' ? ((r.cn != null || r.ns != null) && r.sh != null) : (mode === 'sent' ? (Array.isArray(r.st) && r.st.length === 4) : (r.erp != null)));
     if (pts.length < 2) {
       return '<div style="padding:26px 0;text-align:center;color:#7d8898;font-size:12px;">暂无足够历史数据</div>';
     }
@@ -226,17 +225,21 @@ function initWorkspaceR2() {
     const xAt = i => PL + (i / (pts.length - 1)) * cw;
 
     if (mode === 'cffex') {
+      const hasCitic = pts.some(p => p.cn != null);
+      const cnVals = pts.map(p => Number(hasCitic ? (p.cn ?? p.ns) : p.ns) / 10000);
       const nsVals = pts.map(p => Number(p.ns) / 10000);
       const shVals = pts.map(p => Number(p.sh));
-      const nsMin = Math.floor(Math.min(...nsVals) * 10 - 3) / 10;
-      const nsMax = Math.ceil(Math.max(...nsVals) * 10 + 3) / 10;
+      const allShort = hasCitic ? [...cnVals, ...nsVals] : cnVals;
+      const nsMin = Math.floor(Math.min(...allShort) * 10 - 3) / 10;
+      const nsMax = Math.ceil(Math.max(...allShort) * 10 + 3) / 10;
       const shMin = Math.floor(Math.min(...shVals) / 50) * 50 - 30;
       const shMax = Math.ceil(Math.max(...shVals) / 50) * 50 + 30;
       const yNs = v => PT + ch - ((v - nsMin) / Math.max(0.1, nsMax - nsMin)) * ch;
       const ySh = v => PT + ch - ((v - shMin) / Math.max(1, shMax - shMin)) * ch;
 
-      const nsPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yNs(nsVals[i]).toFixed(1)}`).join(' ');
-      const areaPath = `${nsPath} L${xAt(pts.length - 1).toFixed(1)},${(PT + ch).toFixed(1)} L${xAt(0).toFixed(1)},${(PT + ch).toFixed(1)} Z`;
+      const cnPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yNs(cnVals[i]).toFixed(1)}`).join(' ');
+      const areaPath = `${cnPath} L${xAt(pts.length - 1).toFixed(1)},${(PT + ch).toFixed(1)} L${xAt(0).toFixed(1)},${(PT + ch).toFixed(1)} Z`;
+      const top20Path = hasCitic ? pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yNs(nsVals[i]).toFixed(1)}`).join(' ') : '';
       const shPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${ySh(shVals[i]).toFixed(1)}`).join(' ');
 
       const gridLines = [0, 0.33, 0.66, 1].map(t => {
@@ -253,23 +256,23 @@ function initWorkspaceR2() {
       ).join('');
 
       const hitRects = pts.map((p, i) => {
-        const x = xAt(i);
-        const w = cw / pts.length;
+        const x = xAt(i), w = cw / pts.length;
         return `<rect class="mr-hit" x="${(x - w / 2).toFixed(1)}" y="${PT}" width="${Math.max(4, w).toFixed(1)}" height="${ch}" fill="transparent" data-idx="${i}"/>`;
       }).join('');
 
       return `<svg class="mr-svg" viewBox="0 0 ${W} ${H}" data-mode="cffex">
         <defs>
           <linearGradient id="mrNsGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="rgba(217,179,108,0.28)"/>
+            <stop offset="0%" stop-color="rgba(217,179,108,0.30)"/>
             <stop offset="100%" stop-color="rgba(217,179,108,0.01)"/>
           </linearGradient>
         </defs>
         ${gridLines}${xLabels}
         <path d="${areaPath}" fill="url(#mrNsGrad)"/>
-        <path d="${nsPath}" fill="none" stroke="#e6c687" stroke-width="2" stroke-linejoin="round"/>
-        <path d="${shPath}" fill="none" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round" opacity="0.88"/>
-        <circle cx="${xAt(pts.length - 1).toFixed(1)}" cy="${yNs(nsVals[pts.length - 1]).toFixed(1)}" r="3.5" fill="#e6c687" stroke="#0b0d12" stroke-width="1.5"/>
+        ${top20Path ? `<path d="${top20Path}" fill="none" stroke="rgba(217,179,108,0.42)" stroke-width="1.2" stroke-dasharray="4,3"/>` : ''}
+        <path d="${cnPath}" fill="none" stroke="#e6c687" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="${shPath}" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linejoin="round" opacity="0.86"/>
+        <circle cx="${xAt(pts.length - 1).toFixed(1)}" cy="${yNs(cnVals[pts.length - 1]).toFixed(1)}" r="3.5" fill="#e6c687" stroke="#0b0d12" stroke-width="1.5"/>
         <line id="mrCrossX" x1="0" y1="${PT}" x2="0" y2="${PT + ch}" stroke="rgba(230,198,135,0.45)" stroke-dasharray="3,3" style="display:none;"/>
         ${hitRects}
       </svg>`;
@@ -383,7 +386,7 @@ function initWorkspaceR2() {
     const svg = card.querySelector('svg.mr-svg');
     const tip = card.querySelector('.mr-tip');
     if (!svg || !tip) return;
-    const pts = (history || []).filter(r => mode === 'cffex' ? (r.ns != null && r.sh != null) : (mode === 'sent' ? (Array.isArray(r.st) && r.st.length === 4) : (r.erp != null)));
+    const pts = (history || []).filter(r => mode === 'cffex' ? ((r.cn != null || r.ns != null) && r.sh != null) : (mode === 'sent' ? (Array.isArray(r.st) && r.st.length === 4) : (r.erp != null)));
     const cross = svg.querySelector('#mrCrossX');
     const showIdx = idx => {
       const p = pts[idx];
@@ -395,9 +398,11 @@ function initWorkspaceR2() {
         cross.style.display = '';
       }
       if (mode === 'cffex') {
-        const sign = Number(p.nd) > 0 ? '+' : '';
+        const cSign = Number(p.cd) > 0 ? '+' : '';
+        const nSign = Number(p.nd) > 0 ? '+' : '';
         tip.innerHTML = `<div style="color:#e6c687;font-weight:700;">${escHtml(p.d)}</div>
-          <div>机构净空单：<strong>${(Number(p.ns) / 10000).toFixed(2)} 万手</strong>（${sign}${Number(p.nd || 0).toLocaleString('en-US')}手）</div>
+          ${p.cn != null ? `<div>中信期货净空：<strong>${(Number(p.cn) / 10000).toFixed(2)} 万手</strong>（${cSign}${Number(p.cd || 0).toLocaleString('en-US')}手）</div>` : ''}
+          <div>前20合计净空：<strong>${(Number(p.ns) / 10000).toFixed(2)} 万手</strong>（${nSign}${Number(p.nd || 0).toLocaleString('en-US')}手）</div>
           <div>上证指数：<strong>${Number(p.sh).toFixed(1)}</strong></div>`;
       } else if (mode === 'sent') {
         const avg = ((p.st[0] + p.st[1] + p.st[2] + p.st[3]) / 4).toFixed(1);
@@ -441,10 +446,11 @@ function initWorkspaceR2() {
 
     const L = radarData.latest;
     const S = radarData.stats || {};
-    const delta = Number(L.cffexDelta) || 0;
-    const deltaCls = delta > 0 ? 'is-up' : (delta < 0 ? 'is-dn' : 'is-neu');
-    const deltaTxt = `${delta > 0 ? '+' : ''}${delta.toLocaleString('en-US')} 手`;
-    const det = L.cffexDetail || {};
+    const hasCitic = L.citicNetShortWan != null;
+    const cDelta = Number(hasCitic ? L.citicDelta : L.cffexDelta) || 0;
+    const deltaCls = cDelta > 0 ? 'is-up' : (cDelta < 0 ? 'is-dn' : 'is-neu');
+    const deltaTxt = `${cDelta > 0 ? '+' : ''}${cDelta.toLocaleString('en-US')} 手`;
+    const det = (hasCitic ? L.citicDetail : L.cffexDetail) || {};
     const detChips = ['IF', 'IH', 'IC', 'IM']
       .filter(k => det[k] != null)
       .map(k => `<span class="mr-mini-chip">${k} ${(Number(det[k]) / 10000).toFixed(2)}万</span>`)
@@ -452,10 +458,11 @@ function initWorkspaceR2() {
 
     const stageBar = activeSubTab === 'cffex'
       ? `<div class="mr-legend">
-          <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>中金所前20会员净空单（万手）</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>中信期货（中信证券）净空单</span>
+          <span class="mr-legend-item"><span class="mr-dot" style="background:rgba(217,179,108,0.45)"></span>前20合计对照</span>
           <span class="mr-legend-item"><span class="mr-dot" style="background:#cbd5e1"></span>上证指数</span>
         </div>
-        <span>近1年极值：谷 ${S.cffexMin != null ? (S.cffexMin / 10000).toFixed(2) : '--'}万（${escHtml((S.cffexMinDate || '').slice(5))}） · 峰 ${S.cffexMax != null ? (S.cffexMax / 10000).toFixed(2) : '--'}万（${escHtml((S.cffexMaxDate || '').slice(5))}）</span>`
+        <span>中信近1年极值：谷 ${S.citicMin != null ? (S.citicMin / 10000).toFixed(2) : '--'}万（${escHtml((S.citicMinDate || '').slice(5))}） · 峰 ${S.citicMax != null ? (S.citicMax / 10000).toFixed(2) : '--'}万（${escHtml((S.citicMaxDate || '').slice(5))}）</span>`
       : (activeSubTab === 'erp'
         ? `<div class="mr-legend">
             <span class="mr-legend-item"><span class="mr-dot" style="background:#e6c687"></span>沪深300 股债利差 ERP</span>
@@ -495,13 +502,13 @@ function initWorkspaceR2() {
           <span class="mr-icon-well"><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i></span>
           <div>
             <div class="mr-title">机构资金与宏观风向 <span class="mr-badge-ref">纯投研参考 · 不干预 v4a</span></div>
-            <div class="mr-sub">中金所 IF+IH+IC+IM 前20净空单 · 沪深300 股债利差 ERP · 6只宽基托底与期权 PCR · 四大指数情绪</div>
+            <div class="mr-sub">中信期货（中信证券）净空单 · 沪深300 股债利差 ERP · 6只宽基托底与期权 PCR · 四大指数情绪</div>
           </div>
         </div>
         <div class="mr-controls">
           <span class="mr-date-pill">${escHtml(L.tradeDate)} 收盘</span>
           <div class="mr-tabs" role="tablist">
-            <button type="button" class="mr-tab${activeSubTab === 'cffex' ? ' active' : ''}" data-mr-tab="cffex">机构净空单</button>
+            <button type="button" class="mr-tab${activeSubTab === 'cffex' ? ' active' : ''}" data-mr-tab="cffex">中信净空单</button>
             <button type="button" class="mr-tab${activeSubTab === 'erp' ? ' active' : ''}" data-mr-tab="erp">股债利差 ERP</button>
             <button type="button" class="mr-tab${activeSubTab === 'broad' ? ' active' : ''}" data-mr-tab="broad">宽基与 PCR</button>
             <button type="button" class="mr-tab${activeSubTab === 'sent' ? ' active' : ''}" data-mr-tab="sent">四大指数情绪</button>
@@ -510,9 +517,10 @@ function initWorkspaceR2() {
       </div>
       <div class="mr-kpi-grid">
         <div class="mr-kpi is-accent">
-          <div class="mr-kpi-label"><span>中金所前20净空单</span><span>IF+IH+IC+IM</span></div>
-          <div class="mr-kpi-val">${L.cffexNetShortWan != null ? L.cffexNetShortWan.toFixed(2) + ' 万手' : '--'} <span class="mr-kpi-delta ${deltaCls}">${deltaTxt}</span></div>
+          <div class="mr-kpi-label"><span>中信期货净空单</span><span>${L.citicSharePct != null ? '占前20 ' + L.citicSharePct + '%' : 'IF+IH+IC+IM'}</span></div>
+          <div class="mr-kpi-val">${hasCitic ? L.citicNetShortWan.toFixed(2) + ' 万手' : (L.cffexNetShortWan != null ? L.cffexNetShortWan.toFixed(2) + ' 万手' : '--')} <span class="mr-kpi-delta ${deltaCls}">${deltaTxt}</span></div>
           <div class="mr-chip-row">${detChips || '<span class="mr-mini-chip">全合约汇总</span>'}</div>
+          ${hasCitic && L.cffexNetShortWan != null ? `<div class="mr-kpi-meta">前20合计 ${L.cffexNetShortWan.toFixed(2)} 万手（日变动 ${Number(L.cffexDelta) > 0 ? '+' : ''}${Number(L.cffexDelta || 0).toLocaleString('en-US')}手）</div>` : ''}
         </div>
         <div class="mr-kpi">
           <div class="mr-kpi-label"><span>沪深300 股债利差 ERP</span><span style="color:#e6c687;">${escHtml(L.erpRegime || '')}</span></div>
