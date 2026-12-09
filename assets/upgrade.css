@@ -12280,3 +12280,42 @@ body {
     color: #ffffff !important;
   }
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-09.32: UNIFORM GLOBAL SECTION RHYTHM (ZERO SCROLL GAPS, DUAL-END)
+   Strictly uniform 14px Desktop / 10px Mobile vertical section spacing across
+   all 5 core tabs — zero artificial black voids when scrolling down.
+   ========================================================================== */
+
+@media (min-width: 769px) {
+  #overviewBriefingStrip.overview-briefing-strip {
+    margin-bottom: 14px !important;
+  }
+  #myPersonalLedger .wealth-pulse-card {
+    margin-bottom: 14px !important;
+  }
+  #tab-news .intel-radar-card {
+    margin-bottom: 14px !important;
+  }
+  #vipTdxContent > .tdx-card .chart-wrap {
+    margin-bottom: 14px !important;
+  }
+  #vipTdxContent > .tdx-card {
+    margin-bottom: 14px !important;
+  }
+  #accountPanelBody {
+    padding-bottom: 16px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #overviewBriefingStrip.overview-briefing-strip {
+    margin-bottom: 10px !important;
+  }
+  #myPersonalLedger .wealth-pulse-card {
+    margin-bottom: 10px !important;
+  }
+  #tab-news .intel-radar-card {
+    margin-bottom: 10px !important;
+  }
+}
