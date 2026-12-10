@@ -8,8 +8,21 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.92'
+  release: '2026-12-09.93'
 };
+// 2026-12-09.93: Synchronously evict pre-calibration SWR cache (24h localStorage) before workspace-r2 paints
+try {
+  var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
+  if (_swrRaw) {
+    var _swrObj = JSON.parse(_swrRaw);
+    var _swrSum = _swrObj && _swrObj.summary;
+    var _swrUpd = Number(_swrSum && _swrSum.updatedAt || 0);
+    var _swrV4a = Number(_swrSum && _swrSum.variants && _swrSum.variants.v4a && _swrSum.variants.v4a.totalReturnPct || 0);
+    if (!_swrSum || _swrUpd < 1796878597000 || _swrV4a > 1000) {
+      localStorage.removeItem('dy_public_bt_summary_swr_v1');
+    }
+  }
+} catch (_) {}
 window.__DY_ALPHA_STATE__ = {
   modelName: 'DingYing-Alpha',
   displayName: '鼎盈·Alpha',
@@ -335,12 +348,14 @@ window.__DY_ALPHA_STATE__ = {
 
   function unifyTdxLegend() {
     try {
-      var lbl = document.querySelector('#tab-tdx [data-ref-legend="v4a"]');
-      if (!lbl) return;
-      for (var i = 0; i < lbl.childNodes.length; i++) {
-        var n = lbl.childNodes[i];
-        if (n.nodeType === 3 && /广度自适应/.test(n.nodeValue || '')) {
-          n.nodeValue = n.nodeValue.replace(/AI\s*广度自适应版/g, VER);
+      var nodes = document.querySelectorAll('#tab-tdx [data-ref-legend="v4a"], #tab-tdx .pill, #tab-tdx .chip, #tab-tdx .ref-chip, #tab-tdx span');
+      for (var j = 0; j < nodes.length; j++) {
+        var el = nodes[j];
+        for (var i = 0; i < el.childNodes.length; i++) {
+          var n = el.childNodes[i];
+          if (n.nodeType === 3 && /广度自适应/.test(n.nodeValue || '')) {
+            n.nodeValue = n.nodeValue.replace(/AI\s*广度自适应版?/g, VER);
+          }
         }
       }
     } catch (_) {}
@@ -438,14 +453,22 @@ window.__DY_ALPHA_STATE__ = {
       .then(function (d) {
         var s = d && d.ok && d.summary;
         if (!s || !s.bestKey || !s.variants || !s.variants[s.bestKey]) return;
+        try {
+          localStorage.setItem('dy_public_bt_summary_swr_v1', JSON.stringify({ at: Date.now(), summary: s }));
+        } catch (_) {}
         var v = s.variants[s.bestKey];
         var st = window.__DY_ALPHA_STATE__;
-        if (!st) return;
-        st.activeStrategyKey = s.bestKey;
-        if (typeof v.totalReturnPct === 'number') st.totalRet = v.totalReturnPct;
-        if (typeof v.cagrPct === 'number') st.cagr = v.cagrPct;
-        if (typeof v.maxDrawdownPct === 'number') st.maxDd = -Math.abs(v.maxDrawdownPct);
-        renderBanner(st);
+        if (st) {
+          st.activeStrategyKey = s.bestKey;
+          if (typeof v.totalReturnPct === 'number') st.totalRet = v.totalReturnPct;
+          if (typeof v.cagrPct === 'number') st.cagr = v.cagrPct;
+          if (typeof v.maxDrawdownPct === 'number') st.maxDd = -Math.abs(v.maxDrawdownPct);
+          renderBanner(st);
+        }
+        try {
+          if (typeof window.renderOverviewAutoMatrix === 'function') window.renderOverviewAutoMatrix();
+          if (typeof window.renderOverviewWealthSimulator === 'function') window.renderOverviewWealthSimulator();
+        } catch (_) {}
       })
       .catch(function () {});
   }
