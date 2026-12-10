@@ -8,18 +8,17 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.94'
+  release: '2026-12-09.95'
 };
-// 2026-12-09.94: Synchronously evict BOTH stale public-summary & logged-in session vipPayload SWR caches before workspace-r2 hydrates
+// 2026-12-09.95: Evict any pre-r7/partial-10ETF cached SWR snapshots before workspace-r2 hydrates
 try {
-  var _cutoffTs = 1796878597000;
+  var _cutoffTs = 1796879800000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
     var _swrSum = _swrObj && _swrObj.summary;
     var _swrUpd = Number(_swrSum && _swrSum.updatedAt || 0);
-    var _swrV4a = Number(_swrSum && _swrSum.variants && _swrSum.variants.v4a && _swrSum.variants.v4a.totalReturnPct || 0);
-    if (!_swrSum || _swrUpd < _cutoffTs || _swrV4a > 1000) {
+    if (!_swrSum || _swrUpd < _cutoffTs) {
       localStorage.removeItem('dy_public_bt_summary_swr_v1');
     }
   }
@@ -28,8 +27,7 @@ try {
     var _sessObj = JSON.parse(_sessRaw);
     var _vpRef = _sessObj && _sessObj.vipPayload && _sessObj.vipPayload.backtest_ref;
     var _vpUpd = Number(_vpRef && _vpRef.updatedAt || 0);
-    var _vpV4aEnd = Array.isArray(_vpRef && _vpRef.v4a) && _vpRef.v4a.length ? Number(_vpRef.v4a[_vpRef.v4a.length - 1]) : 0;
-    if (_vpRef && (_vpUpd < _cutoffTs || _vpV4aEnd > 1000000)) {
+    if (_vpRef && _vpUpd < _cutoffTs) {
       localStorage.removeItem('dy_session_swr_v1');
     }
   }
@@ -39,11 +37,11 @@ window.__DY_ALPHA_STATE__ = {
   displayName: '鼎盈·Alpha',
   shortName: 'DY-Alpha',
   activeVersion: 'DY-Alpha 4.0',
-  activeStrategyKey: 'v4',
+  activeStrategyKey: 'v4a',
   regimeLabel: '正常进攻（满仓许可）',
-  totalRet: 803.66,
-  cagr: 47.22,
-  maxDd: -15.89,
+  totalRet: 1062.06,
+  cagr: 53.87,
+  maxDd: -14.80,
   effectiveCapPct: 100,
   statusLight: 'green',
   statusLabel: '状态良好 · 安心持有',
@@ -430,7 +428,7 @@ window.__DY_ALPHA_STATE__ = {
         '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
         '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85' + dotCls + '"></span>' + esc(state.statusLabel || (VER + ' 运行中')) + '</span>' +
         '</div>' +
-        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 803.66).toFixed(2) + '%</strong> · 年化 <strong>' + Number(state.cagr || 47.22).toFixed(1) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -15.89).toFixed(1) + '%</div>' +
+        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1062.06).toFixed(2) + '%</strong> · 年化 <strong>' + Number(state.cagr || 53.87).toFixed(1) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.80).toFixed(1) + '%</div>' +
         '</div>' +
         '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。') + '</div>';
     }
