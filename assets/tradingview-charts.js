@@ -1,5 +1,7 @@
-/* TradingView Lightweight Charts integration for Dingying System (Release 2026-12-10.1)
- * 100% self-hosted, zero external network requests, automatic SVG fallback.
+/* TradingView Lightweight Charts integration for Dingying System (Release 2026-12-10.2)
+ * Wave 1: Interactive Backtest & Live Equity Curves
+ * Wave 2: 14-ETF Watchlist + Daily Candlestick (K线) + MA30/MA10 + Volume Terminal
+ * 100% self-hosted engine, direct domestic Tencent/Eastmoney OHLCV feeds, automatic SVG fallback.
  */
 (function () {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -10,6 +12,25 @@
   var TV_GRID = 'rgba(42, 46, 57, 0.55)';
   var TV_BORDER = '#2a2e39';
   var TV_TEXT = '#94a3b8';
+
+  var WATCHLIST_ETFS = [
+    { code: '510300', name: '沪深300ETF', group: 'G8A', qq: 'sh510300', em: '1.510300' },
+    { code: '159915', name: '创业板ETF', group: 'G8A', qq: 'sz159915', em: '0.159915' },
+    { code: '588000', name: '科创50ETF', group: 'G8A', qq: 'sh588000', em: '1.588000' },
+    { code: '510880', name: '红利ETF', group: 'G8A', qq: 'sh510880', em: '1.510880' },
+    { code: '518880', name: '黄金ETF', group: 'G8A', qq: 'sh518880', em: '1.518880' },
+    { code: '513100', name: '纳指ETF', group: 'G8A', qq: 'sh513100', em: '1.513100' },
+    { code: '513180', name: '恒生科技ETF', group: 'G8A', qq: 'sh513180', em: '1.513180' },
+    { code: '159981', name: '能源化工ETF', group: 'G8A', qq: 'sz159981', em: '0.159981' },
+    { code: '511260', name: '十年国债ETF', group: '避险', qq: 'sh511260', em: '1.511260' },
+    { code: '159985', name: '豆粕ETF', group: '避险', qq: 'sz159985', em: '0.159985' },
+    { code: '511010', name: '国债ETF', group: '避险', qq: 'sh511010', em: '1.511010' },
+    { code: '512010', name: '医药ETF', group: '扩展', qq: 'sh512010', em: '1.512010' },
+    { code: '510500', name: '中证500ETF', group: '扩展', qq: 'sh510500', em: '1.510500' },
+    { code: '512480', name: '半导体ETF', group: '扩展', qq: 'sh512480', em: '1.512480' }
+  ];
+  var ETF_BY_CODE = {};
+  WATCHLIST_ETFS.forEach(function (item) { ETF_BY_CODE[item.code] = item; });
 
   function injectTvStyles() {
     if (document.getElementById('dyTvChartStyles')) return;
@@ -24,7 +45,7 @@
       '.dy-tv-btn.is-active{color:#fff;background:#2962ff;border-color:rgba(96,165,250,0.45);}',
       '.dy-tv-stage{position:relative;width:100%;height:360px;touch-action:none;}',
       '.dy-tv-stage.is-live{height:300px;}',
-      '.dy-tv-hud{position:absolute;top:10px;left:12px;z-index:5;pointer-events:none;background:rgba(19,23,34,0.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.09);border-radius:8px;padding:7px 10px;max-width:calc(100% - 96px);font-size:11.5px;line-height:1.5;color:#e2e8f0;font-variant-numeric:tabular-nums;}',
+      '.dy-tv-hud{position:absolute;top:10px;left:12px;z-index:5;pointer-events:none;background:rgba(19,23,34,0.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.09);border-radius:8px;padding:7px 10px;max-width:calc(100% - 96px);font-size:11.5px;line-height:1.5;color:#e2e8f0;font-variant-numeric:tabular-nums;}',
       '.dy-tv-hud-date{font-weight:800;color:#cbd5e1;margin-bottom:2px;font-size:11.5px;}',
       '.dy-tv-hud-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;}',
       '.dy-tv-hud-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}',
@@ -33,7 +54,41 @@
       '.chart-wrap.dy-tv-active{overflow-x:hidden !important;}',
       '.chart-wrap.dy-tv-active > svg.chart-svg{display:none !important;}',
       '.chart-wrap.dy-tv-active + .chart-scroll-hint{display:none !important;}',
-      '@media(max-width:768px){.dy-tv-stage{height:300px;}.dy-tv-stage.is-live{height:255px;}.dy-tv-bar{padding:6px 8px;gap:6px;}.dy-tv-btn{padding:4px 7px;font-size:11px;}.dy-tv-hud{top:6px;left:8px;padding:5px 8px;font-size:10.5px;max-width:calc(100% - 70px);}}'
+      '.dy-tv-launch-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(56,189,248,0.38);background:linear-gradient(135deg,rgba(41,98,255,0.22),rgba(14,165,233,0.16));color:#bae6fd;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;min-height:32px;transition:all .15s;}',
+      '.dy-tv-launch-btn:hover{background:linear-gradient(135deg,rgba(41,98,255,0.38),rgba(14,165,233,0.28));color:#fff;border-color:rgba(96,165,250,0.65);}',
+      '.dy-tv-modal-bg{position:fixed;inset:0;z-index:1200;background:rgba(2,6,18,0.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;}',
+      '.dy-tv-modal-bg.is-open{display:flex;}',
+      '.dy-tv-terminal{width:100%;max-width:1160px;height:min(86vh,700px);background:#131722;border:1px solid #2a2e39;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,0.65);}',
+      '.dy-tv-term-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#181d2a;border-bottom:1px solid #2a2e39;flex-shrink:0;}',
+      '.dy-tv-term-title{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0;}',
+      '.dy-tv-term-symbol{font-size:16px;font-weight:850;color:#f8fafc;letter-spacing:0.2px;}',
+      '.dy-tv-term-px{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;}',
+      '.dy-tv-term-sig{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:700;}',
+      '.dy-tv-sig-pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid transparent;}',
+      '.dy-tv-sig-pill.ok{background:rgba(16,185,129,0.16);color:#6ee7b7;border-color:rgba(16,185,129,0.35);}',
+      '.dy-tv-sig-pill.warn{background:rgba(245,158,11,0.16);color:#fcd34d;border-color:rgba(245,158,11,0.35);}',
+      '.dy-tv-sig-pill.no{background:rgba(239,68,68,0.15);color:#fca5a5;border-color:rgba(239,68,68,0.32);}',
+      '.dy-tv-term-body{display:grid;grid-template-columns:236px 1fr;flex:1;min-height:0;}',
+      '.dy-tv-watchlist{background:#0f131d;border-right:1px solid #2a2e39;overflow-y:auto;padding:8px 6px;display:flex;flex-direction:column;gap:3px;}',
+      '.dy-tv-wl-grp{font-size:10.5px;font-weight:800;color:#64748b;padding:6px 8px 3px;letter-spacing:0.4px;}',
+      '.dy-tv-wl-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:8px;border:1px solid transparent;background:transparent;color:#cbd5e1;cursor:pointer;text-align:left;width:100%;transition:all .12s;font-variant-numeric:tabular-nums;}',
+      '.dy-tv-wl-item:hover{background:rgba(255,255,255,0.05);}',
+      '.dy-tv-wl-item.is-active{background:rgba(41,98,255,0.18);border-color:rgba(59,130,246,0.45);color:#fff;}',
+      '.dy-tv-wl-left{min-width:0;display:flex;flex-direction:column;}',
+      '.dy-tv-wl-code{font-size:12.5px;font-weight:800;line-height:1.2;}',
+      '.dy-tv-wl-name{font-size:11px;color:#78849e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.dy-tv-wl-right{text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px;}',
+      '.dy-tv-wl-px{font-size:12px;font-weight:700;color:#e2e8f0;}',
+      '.dy-tv-wl-chg{font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:4px;}',
+      '.dy-tv-wl-chg.up{color:#fca5a5;background:rgba(239,68,68,0.16);}',
+      '.dy-tv-wl-chg.dn{color:#6ee7b7;background:rgba(16,185,129,0.16);}',
+      '.dy-tv-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:#131722;}',
+      '.dy-tv-kstage-wrap{position:relative;flex:1;min-height:260px;}',
+      '.dy-tv-kstage{position:absolute;inset:0;touch-action:none;}',
+      '.dy-tv-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;font-weight:700;background:rgba(19,23,34,0.75);z-index:6;}',
+      '.dy-tv-close-btn{border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#e2e8f0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;}',
+      '.dy-tv-close-btn:hover{background:rgba(239,68,68,0.22);border-color:rgba(239,68,68,0.45);color:#fff;}',
+      '@media(max-width:768px){.dy-tv-stage{height:300px;}.dy-tv-stage.is-live{height:255px;}.dy-tv-bar{padding:6px 8px;gap:6px;}.dy-tv-btn{padding:4px 7px;font-size:11px;}.dy-tv-hud{top:6px;left:8px;padding:5px 8px;font-size:10.5px;max-width:calc(100% - 70px);}.dy-tv-modal-bg{padding:0;}.dy-tv-terminal{height:100dvh;max-height:100dvh;border-radius:0;border:none;}.dy-tv-term-body{grid-template-columns:1fr;grid-template-rows:auto 1fr;}.dy-tv-watchlist{flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid #2a2e39;padding:6px 8px;gap:6px;}.dy-tv-wl-grp{display:none;}.dy-tv-wl-item{width:auto;min-width:118px;flex:0 0 auto;padding:5px 8px;}}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -51,10 +106,7 @@
 
   function applyRange(chart, allDates, rangeKey) {
     if (!chart || !allDates || allDates.length < 2) return;
-    if (rangeKey === 'ALL') {
-      chart.timeScale().fitContent();
-      return;
-    }
+    if (rangeKey === 'ALL') { chart.timeScale().fitContent(); return; }
     var last = allDates[allDates.length - 1];
     var targetStart = allDates[0];
     if (rangeKey === '1M') targetStart = dateSubtractDays(last, 31);
@@ -69,18 +121,16 @@
       if (allDates[i] >= targetStart) { fromIdx = i; break; }
     }
     if (fromIdx >= allDates.length - 2) fromIdx = Math.max(0, allDates.length - 5);
-    try {
-      chart.timeScale().setVisibleRange({ from: allDates[fromIdx], to: last });
-    } catch (_) {
-      chart.timeScale().fitContent();
-    }
+    try { chart.timeScale().setVisibleRange({ from: allDates[fromIdx], to: last }); }
+    catch (_) { chart.timeScale().fitContent(); }
   }
 
   function createBaseChart(stageEl, opts) {
     var LWC = window.LightweightCharts;
     var w = Math.max(stageEl.clientWidth || 640, 280);
     var h = Math.max(stageEl.clientHeight || (opts.isLive ? 300 : 360), 220);
-    var chart = LWC.createChart(stageEl, {
+    var isPrice = Boolean(opts && opts.isPrice);
+    return LWC.createChart(stageEl, {
       width: w,
       height: h,
       layout: {
@@ -90,10 +140,7 @@
         fontSize: 11,
         attributionLogo: false
       },
-      grid: {
-        vertLines: { color: TV_GRID },
-        horzLines: { color: TV_GRID }
-      },
+      grid: { vertLines: { color: TV_GRID }, horzLines: { color: TV_GRID } },
       crosshair: {
         mode: LWC.CrosshairMode.Magnet,
         vertLine: { color: 'rgba(148,163,184,0.45)', width: 1, style: LWC.LineStyle.Dashed, labelBackgroundColor: '#2962ff' },
@@ -101,28 +148,21 @@
       },
       rightPriceScale: {
         borderColor: TV_BORDER,
-        scaleMargins: { top: 0.14, bottom: 0.08 }
+        scaleMargins: isPrice ? { top: 0.12, bottom: 0.24 } : { top: 0.14, bottom: 0.08 }
       },
-      timeScale: {
-        borderColor: TV_BORDER,
-        timeVisible: false,
-        rightOffset: 4,
-        minBarSpacing: 0.5
-      },
+      timeScale: { borderColor: TV_BORDER, timeVisible: false, rightOffset: 5, minBarSpacing: 0.5 },
       localization: {
         locale: 'zh-CN',
-        priceFormatter: function (p) {
-          return (p >= 0 ? '+' : '') + Number(p).toFixed(1) + '%';
-        }
+        priceFormatter: isPrice
+          ? function (p) { return Number(p).toFixed(3); }
+          : function (p) { return (p >= 0 ? '+' : '') + Number(p).toFixed(1) + '%'; }
       },
       handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
       handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }
     });
-    return chart;
   }
 
   var chartRegistry = new Map();
-
   function destroyChartFor(key) {
     var rec = chartRegistry.get(key);
     if (!rec) return;
@@ -142,9 +182,7 @@
 
     var p = window.ensureVipMapsLoaded();
     var checked = window.DingyingBacktest.normalizeBacktestRef(p && p.backtest_ref);
-    if (!checked || !checked.ok || !checked.ref || !Array.isArray(checked.ref.dates) || checked.ref.dates.length < 5) {
-      return false;
-    }
+    if (!checked || !checked.ok || !checked.ref || !Array.isArray(checked.ref.dates) || checked.ref.dates.length < 5) return false;
 
     injectTvStyles();
     var refData = checked.ref;
@@ -159,9 +197,7 @@
     ].filter(function (s) { return Array.isArray(refData[s.key]) && refData[s.key].length === n; });
 
     rawMeta.sort(function (a, b) {
-      var ra = refData[a.key][n - 1] / (refData[a.key][0] || 1);
-      var rb = refData[b.key][n - 1] / (refData[b.key][0] || 1);
-      return rb - ra;
+      return (refData[b.key][n - 1] / (refData[b.key][0] || 1)) - (refData[a.key][n - 1] / (refData[a.key][0] || 1));
     });
     var visibleMeta = rawMeta.slice(0, 3);
     visibleMeta.push({ key: 'hs300', name: '沪深300基准', color: '#94a3b8', dashed: true });
@@ -205,7 +241,6 @@
     var chart = createBaseChart(stageEl, { isLive: false });
     var LWC = window.LightweightCharts;
 
-    var seriesList = [];
     var valueByDate = new Map();
     for (var i = 0; i < n; i++) valueByDate.set(dates[i], {});
 
@@ -220,27 +255,10 @@
         var row = valueByDate.get(dates[j]);
         if (row) row[meta.key] = pct;
       }
-      var s;
-      if (idx === 0 && !meta.dashed) {
-        s = chart.addAreaSeries({
-          lineColor: meta.color,
-          topColor: 'rgba(245, 158, 11, 0.28)',
-          bottomColor: 'rgba(245, 158, 11, 0.01)',
-          lineWidth: 2.5,
-          priceLineVisible: true,
-          lastValueVisible: true
-        });
-      } else {
-        s = chart.addLineSeries({
-          color: meta.color,
-          lineWidth: meta.dashed ? 1.5 : 2,
-          lineStyle: meta.dashed ? LWC.LineStyle.Dashed : LWC.LineStyle.Solid,
-          priceLineVisible: false,
-          lastValueVisible: true
-        });
-      }
+      var s = (idx === 0 && !meta.dashed)
+        ? chart.addAreaSeries({ lineColor: meta.color, topColor: 'rgba(245, 158, 11, 0.28)', bottomColor: 'rgba(245, 158, 11, 0.01)', lineWidth: 2.5, priceLineVisible: true, lastValueVisible: true })
+        : chart.addLineSeries({ color: meta.color, lineWidth: meta.dashed ? 1.5 : 2, lineStyle: meta.dashed ? LWC.LineStyle.Dashed : LWC.LineStyle.Solid, priceLineVisible: false, lastValueVisible: true });
       s.setData(pts);
-      seriesList.push({ meta: meta, series: s });
     });
 
     function renderHud(dateStr) {
@@ -249,31 +267,21 @@
       var items = shownSeries.map(function (m) {
         var v = row[m.key];
         var cls = Number.isFinite(v) ? (v >= 0 ? '#f87171' : '#34d399') : '#94a3b8';
-        return '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:' + m.color + '"></span>' +
-          '<span>' + m.name + '</span><strong style="color:' + cls + '">' + fmtPct(v) + '</strong></span>';
+        return '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:' + m.color + '"></span><span>' + m.name + '</span><strong style="color:' + cls + '">' + fmtPct(v) + '</strong></span>';
       });
       var topKey = shownSeries[0] && shownSeries[0].key;
       if (topKey && topKey !== 'hs300' && Number.isFinite(row[topKey]) && Number.isFinite(row.hs300)) {
-        var alpha = row[topKey] - row.hs300;
-        items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额 ' + fmtPct(alpha) + '</strong></span>');
+        items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额 ' + fmtPct(row[topKey] - row.hs300) + '</strong></span>');
       }
       hudEl.innerHTML = '<div class="dy-tv-hud-date">' + d + '</div><div class="dy-tv-hud-row">' + items.join('') + '</div>';
     }
     renderHud(dates[n - 1]);
 
     chart.subscribeCrosshairMove(function (param) {
-      if (!param || !param.time) {
-        renderHud(dates[n - 1]);
-        return;
-      }
-      var t = typeof param.time === 'string' ? param.time : null;
-      if (t) renderHud(t);
+      if (!param || !param.time) { renderHud(dates[n - 1]); return; }
+      if (typeof param.time === 'string') renderHud(param.time);
     });
-
-    stageEl.addEventListener('dblclick', function () {
-      chart.timeScale().fitContent();
-    });
-
+    stageEl.addEventListener('dblclick', function () { chart.timeScale().fitContent(); });
     host.querySelectorAll('[data-range]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.remove('is-active'); });
@@ -281,7 +289,6 @@
         applyRange(chart, dates, btn.getAttribute('data-range'));
       });
     });
-
     host.querySelectorAll('[data-scale]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         host.querySelectorAll('[data-scale]').forEach(function (b) { b.classList.remove('is-active'); });
@@ -290,19 +297,14 @@
         chart.priceScale('right').applyOptions({ mode: mode });
       });
     });
-
     var resetBtn = host.querySelector('[data-reset]');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        host.querySelectorAll('[data-range]').forEach(function (b) {
-          b.classList.toggle('is-active', b.getAttribute('data-range') === 'ALL');
-        });
+        host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-range') === 'ALL'); });
         chart.timeScale().fitContent();
       });
     }
-
     chart.timeScale().fitContent();
-
     var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
       for (var k = 0; k < entries.length; k++) {
         var cw = Math.floor(entries[k].contentRect.width);
@@ -310,7 +312,6 @@
       }
     }) : null;
     if (ro) ro.observe(stageEl);
-
     chartRegistry.set('refSvgChart', { chart: chart, ro: ro, dates: dates });
     return true;
   }
@@ -355,58 +356,34 @@
     var chart = createBaseChart(stageEl, { isLive: true });
     var LWC = window.LightweightCharts;
 
-    var mainPts = [];
-    var benchPts = [];
-    var byDate = new Map();
-    var dates = [];
+    var mainPts = [], benchPts = [], byDate = new Map(), dates = [];
     for (var i = 0; i < navPoints.length; i++) {
       var pt = navPoints[i];
-      if (!pt || !pt.date || !Number.isFinite(Number(pt.nav))) continue;
+      if (!pt || !pt.date || !Number.isFinite(Number(pt.nav)) || byDate.has(pt.date)) continue;
       var retPct = (Number(pt.nav) - 1) * 100;
       var benchPct = Number.isFinite(Number(pt.benchNav)) ? (Number(pt.benchNav) - 1) * 100 : null;
-      if (byDate.has(pt.date)) continue;
       dates.push(pt.date);
       mainPts.push({ time: pt.date, value: Number(retPct.toFixed(2)) });
       if (benchPct !== null) benchPts.push({ time: pt.date, value: Number(benchPct.toFixed(2)) });
-      byDate.set(pt.date, {
-        date: pt.date,
-        retPct: retPct,
-        benchPct: benchPct,
-        nav: Number(pt.nav),
-        equity: Number(pt.equity)
-      });
+      byDate.set(pt.date, { date: pt.date, retPct: retPct, benchPct: benchPct, nav: Number(pt.nav), equity: Number(pt.equity) });
     }
-    if (mainPts.length < 2) {
-      destroyChartFor(svgId);
-      wrap.classList.remove('dy-tv-active');
-      return false;
-    }
+    if (mainPts.length < 2) { destroyChartFor(svgId); wrap.classList.remove('dy-tv-active'); return false; }
 
     var mainSeries = chart.addAreaSeries({
-      lineColor: '#3b82f6',
-      topColor: 'rgba(59, 130, 246, 0.30)',
-      bottomColor: 'rgba(59, 130, 246, 0.02)',
-      lineWidth: 2.4,
-      priceLineVisible: true,
-      lastValueVisible: true
+      lineColor: '#3b82f6', topColor: 'rgba(59, 130, 246, 0.30)', bottomColor: 'rgba(59, 130, 246, 0.02)',
+      lineWidth: 2.4, priceLineVisible: true, lastValueVisible: true
     });
     mainSeries.setData(mainPts);
 
-    // Overlay Buy/Sell markers from matching ledger events when present
     try {
-      var ledgerSrc = svgId.toLowerCase().indexOf('public') >= 0
-        ? (window.publicLedger || window.__publicLedger)
-        : (window.myLedger || window.__myLedger);
+      var ledgerSrc = svgId.toLowerCase().indexOf('public') >= 0 ? (window.publicLedger || window.__publicLedger) : (window.myLedger || window.__myLedger);
       var evs = ledgerSrc && Array.isArray(ledgerSrc.events) ? ledgerSrc.events : [];
       var markers = [];
       for (var e = 0; e < evs.length; e++) {
         var ev = evs[e];
         if (!ev || !ev.date || !byDate.has(ev.date)) continue;
-        if (ev.type === 'BUY') {
-          markers.push({ time: ev.date, position: 'belowBar', color: '#f87171', shape: 'arrowUp', text: '买 ' + (ev.code || '') });
-        } else if (ev.type === 'SELL') {
-          markers.push({ time: ev.date, position: 'aboveBar', color: '#34d399', shape: 'arrowDown', text: '卖 ' + (ev.code || '') });
-        }
+        if (ev.type === 'BUY') markers.push({ time: ev.date, position: 'belowBar', color: '#f87171', shape: 'arrowUp', text: '买 ' + (ev.code || '') });
+        else if (ev.type === 'SELL') markers.push({ time: ev.date, position: 'aboveBar', color: '#34d399', shape: 'arrowDown', text: '卖 ' + (ev.code || '') });
       }
       if (markers.length && typeof mainSeries.setMarkers === 'function') {
         markers.sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
@@ -415,13 +392,7 @@
     } catch (_) {}
 
     if (benchPts.length >= 2) {
-      var benchSeries = chart.addLineSeries({
-        color: '#94a3b8',
-        lineWidth: 1.5,
-        lineStyle: LWC.LineStyle.Dashed,
-        priceLineVisible: false,
-        lastValueVisible: true
-      });
+      var benchSeries = chart.addLineSeries({ color: '#94a3b8', lineWidth: 1.5, lineStyle: LWC.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: true });
       benchSeries.setData(benchPts);
     }
 
@@ -430,27 +401,19 @@
       var r = byDate.get(d) || byDate.get(dates[dates.length - 1]);
       if (!r) return;
       var cls = r.retPct >= 0 ? '#f87171' : '#34d399';
-      var parts = [
-        '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:#3b82f6"></span>' +
-          label + ' <strong style="color:' + cls + '">' + fmtPct(r.retPct) + '</strong></span>'
-      ];
+      var parts = ['<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:#3b82f6"></span>' + label + ' <strong style="color:' + cls + '">' + fmtPct(r.retPct) + '</strong></span>'];
       if (r.benchPct !== null) {
-        parts.push('<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:#94a3b8"></span>' +
-          benchmarkLabel + ' <strong>' + fmtPct(r.benchPct) + '</strong></span>');
+        parts.push('<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:#94a3b8"></span>' + benchmarkLabel + ' <strong>' + fmtPct(r.benchPct) + '</strong></span>');
         parts.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额 ' + fmtPct(r.retPct - r.benchPct) + '</strong></span>');
       }
-      if (Number.isFinite(r.equity) && r.equity > 0) {
-        parts.push('<span class="dy-tv-hud-item" style="color:#cbd5e1">资产 ¥' + Math.round(r.equity).toLocaleString('zh-CN') + '</span>');
-      }
+      if (Number.isFinite(r.equity) && r.equity > 0) parts.push('<span class="dy-tv-hud-item" style="color:#cbd5e1">资产 ¥' + Math.round(r.equity).toLocaleString('zh-CN') + '</span>');
       hudEl.innerHTML = '<div class="dy-tv-hud-date">' + r.date + '</div><div class="dy-tv-hud-row">' + parts.join('') + '</div>';
     }
     renderHud(dates[dates.length - 1]);
-
     chart.subscribeCrosshairMove(function (param) {
       if (!param || !param.time) { renderHud(dates[dates.length - 1]); return; }
       if (typeof param.time === 'string') renderHud(param.time);
     });
-
     stageEl.addEventListener('dblclick', function () { chart.timeScale().fitContent(); });
     host.querySelectorAll('[data-range]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -462,13 +425,10 @@
     var resetBtn = host.querySelector('[data-reset]');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        host.querySelectorAll('[data-range]').forEach(function (b) {
-          b.classList.toggle('is-active', b.getAttribute('data-range') === 'ALL');
-        });
+        host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-range') === 'ALL'); });
         chart.timeScale().fitContent();
       });
     }
-
     chart.timeScale().fitContent();
     var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
       for (var k = 0; k < entries.length; k++) {
@@ -477,12 +437,357 @@
       }
     }) : null;
     if (ro) ro.observe(stageEl);
-
     chartRegistry.set(svgId, { chart: chart, ro: ro, dates: dates });
     return true;
   }
 
+  /* ================= Wave 2: 14-ETF Watchlist + Daily Candlestick Terminal ================= */
+  var klineCache = new Map();
+  var KLINE_TTL_MS = 5 * 60 * 1000;
+  var terminalState = { open: false, code: '513100', range: '6M', showMa10: true, showMa30: true };
+
+  async function fetchEtfOhlcv(code) {
+    var meta = ETF_BY_CODE[code];
+    if (!meta) throw new Error('未知标的: ' + code);
+    var cached = klineCache.get(code);
+    if (cached && Date.now() - cached.ts < KLINE_TTL_MS && cached.bars.length >= 30) return cached.bars;
+
+    var bars = [];
+    try {
+      var u = 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=' + meta.qq + ',day,,,260,qfq';
+      var r = await fetch(u, { mode: 'cors' });
+      if (r.ok) {
+        var j = await r.json();
+        var d = j && j.data && j.data[meta.qq];
+        var raw = (d && (d.qfqday || d.day)) || [];
+        for (var i = 0; i < raw.length; i++) {
+          var row = raw[i];
+          var time = String(row[0] || '').slice(0, 10);
+          var open = parseFloat(row[1]), close = parseFloat(row[2]), high = parseFloat(row[3]), low = parseFloat(row[4]);
+          var volume = parseFloat(row[5]) || 0;
+          if (time && Number.isFinite(open) && Number.isFinite(close) && Number.isFinite(high) && Number.isFinite(low)) {
+            bars.push({ time: time, open: open, high: high, low: low, close: close, volume: volume });
+          }
+        }
+      }
+    } catch (_) {}
+
+    if (bars.length < 30) {
+      bars = [];
+      try {
+        var emUrl = 'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=' + meta.em + '&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=1&end=20500101&lmt=260';
+        var er = await fetch(emUrl, { mode: 'cors' });
+        if (er.ok) {
+          var ej = await er.json();
+          var kl = (ej && ej.data && ej.data.klines) || [];
+          for (var k = 0; k < kl.length; k++) {
+            var p = String(kl[k]).split(',');
+            var t = p[0], o = parseFloat(p[1]), c = parseFloat(p[2]), h = parseFloat(p[3]), l = parseFloat(p[4]), v = parseFloat(p[5]) || 0;
+            if (t && Number.isFinite(o) && Number.isFinite(c) && Number.isFinite(h) && Number.isFinite(l)) {
+              bars.push({ time: t, open: o, high: h, low: l, close: c, volume: v });
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    var dedup = [], seen = new Set();
+    bars.sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
+    for (var m = 0; m < bars.length; m++) {
+      if (!seen.has(bars[m].time)) { seen.add(bars[m].time); dedup.push(bars[m]); }
+    }
+    if (dedup.length >= 20) klineCache.set(code, { ts: Date.now(), bars: dedup });
+    return dedup;
+  }
+
+  function calcSma(bars, period) {
+    var out = [], sum = 0;
+    for (var i = 0; i < bars.length; i++) {
+      sum += bars[i].close;
+      if (i >= period) sum -= bars[i - period].close;
+      if (i >= period - 1) out.push({ time: bars[i].time, value: Number((sum / period).toFixed(4)) });
+    }
+    return out;
+  }
+
+  function computeDyAlphaSignal(bars) {
+    if (!bars || bars.length < 30) return null;
+    var last = bars[bars.length - 1], prev = bars[bars.length - 2], base20 = bars[bars.length - 21];
+    var dayChgPct = prev && prev.close > 0 ? (last.close / prev.close - 1) * 100 : 0;
+    var ret20Pct = base20 && base20.close > 0 ? (last.close / base20.close - 1) * 100 : 0;
+    var ma30Sum = 0;
+    for (var i = bars.length - 30; i < bars.length; i++) ma30Sum += bars[i].close;
+    var ma30 = ma30Sum / 30;
+    var aboveMa30 = last.close >= ma30;
+    var ma30DistPct = ma30 > 0 ? (last.close / ma30 - 1) * 100 : 0;
+    var passRet20 = ret20Pct >= 1.5;
+    return { price: last.close, dayChgPct: dayChgPct, ret20Pct: ret20Pct, ma30: ma30, aboveMa30: aboveMa30, ma30DistPct: ma30DistPct, passRet20: passRet20, eligible: aboveMa30 && passRet20 };
+  }
+
+  function ensureTerminalModal() {
+    injectTvStyles();
+    var bg = document.getElementById('dyTvTerminalModal');
+    if (bg) return bg;
+    bg = document.createElement('div');
+    bg.id = 'dyTvTerminalModal';
+    bg.className = 'dy-tv-modal-bg';
+    bg.innerHTML =
+      '<div class="dy-tv-terminal" role="dialog" aria-modal="true" aria-label="鼎盈 TradingView 行情终端">' +
+        '<div class="dy-tv-term-head">' +
+          '<div class="dy-tv-term-title">' +
+            '<span class="dy-tv-term-symbol" id="dyTvTermSymbol">513100 纳指ETF</span>' +
+            '<span class="dy-tv-term-px" id="dyTvTermPx">—</span>' +
+            '<div class="dy-tv-term-sig" id="dyTvTermSig"></div>' +
+          '</div>' +
+          '<button type="button" class="dy-tv-close-btn" id="dyTvTermClose">关闭 (ESC)</button>' +
+        '</div>' +
+        '<div class="dy-tv-term-body">' +
+          '<div class="dy-tv-watchlist" id="dyTvWatchlist"></div>' +
+          '<div class="dy-tv-main">' +
+            '<div class="dy-tv-bar">' +
+              '<div class="dy-tv-group" id="dyTvKRangeGroup">' +
+                '<button type="button" class="dy-tv-btn" data-krange="1M">1M</button>' +
+                '<button type="button" class="dy-tv-btn" data-krange="3M">3M</button>' +
+                '<button type="button" class="dy-tv-btn is-active" data-krange="6M">6M</button>' +
+                '<button type="button" class="dy-tv-btn" data-krange="1Y">1Y</button>' +
+              '</div>' +
+              '<div class="dy-tv-group">' +
+                '<button type="button" class="dy-tv-btn is-active" id="dyTvBtnMa30" style="color:#fbbf24">MA30 生命线</button>' +
+                '<button type="button" class="dy-tv-btn is-active" id="dyTvBtnMa10" style="color:#38bdf8">MA10</button>' +
+                '<button type="button" class="dy-tv-btn" id="dyTvKReset">重置</button>' +
+                '<span class="dy-tv-badge">↑↓ 切换标的 · 滚轮缩放</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="dy-tv-kstage-wrap">' +
+              '<div class="dy-tv-kstage" id="dyTvKStage"></div>' +
+              '<div class="dy-tv-hud" id="dyTvKHud"></div>' +
+              '<div class="dy-tv-loading" id="dyTvKLoading" style="display:none">正在加载前复权日 K 线...</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(bg);
+
+    bg.addEventListener('click', function (ev) { if (ev.target === bg) closeEtfKlineTerminal(); });
+    bg.querySelector('#dyTvTermClose').addEventListener('click', closeEtfKlineTerminal);
+    bg.querySelectorAll('[data-krange]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        terminalState.range = btn.getAttribute('data-krange');
+        bg.querySelectorAll('[data-krange]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        var rec = chartRegistry.get('klineTerminal');
+        if (rec && rec.chart && rec.dates) applyRange(rec.chart, rec.dates, terminalState.range);
+      });
+    });
+    bg.querySelector('#dyTvBtnMa30').addEventListener('click', function (ev) {
+      terminalState.showMa30 = !terminalState.showMa30;
+      ev.currentTarget.classList.toggle('is-active', terminalState.showMa30);
+      var rec = chartRegistry.get('klineTerminal');
+      if (rec && rec.ma30Series) rec.ma30Series.applyOptions({ visible: terminalState.showMa30 });
+    });
+    bg.querySelector('#dyTvBtnMa10').addEventListener('click', function (ev) {
+      terminalState.showMa10 = !terminalState.showMa10;
+      ev.currentTarget.classList.toggle('is-active', terminalState.showMa10);
+      var rec = chartRegistry.get('klineTerminal');
+      if (rec && rec.ma10Series) rec.ma10Series.applyOptions({ visible: terminalState.showMa10 });
+    });
+    bg.querySelector('#dyTvKReset').addEventListener('click', function () {
+      var rec = chartRegistry.get('klineTerminal');
+      if (rec && rec.chart) rec.chart.timeScale().fitContent();
+    });
+    renderWatchlistSidebar();
+    return bg;
+  }
+
+  function renderWatchlistSidebar() {
+    var el = document.getElementById('dyTvWatchlist');
+    if (!el) return;
+    var groups = ['G8A', '避险', '扩展'];
+    var groupLabels = { G8A: '核心进攻池 · G8A', '避险': '避险三宝 · 防守', '扩展': '扩展观察池' };
+    var html = '';
+    groups.forEach(function (g) {
+      html += '<div class="dy-tv-wl-grp">' + groupLabels[g] + '</div>';
+      WATCHLIST_ETFS.filter(function (x) { return x.group === g; }).forEach(function (item) {
+        var cached = klineCache.get(item.code);
+        var sig = cached ? computeDyAlphaSignal(cached.bars) : null;
+        var activeCls = terminalState.code === item.code ? ' is-active' : '';
+        var pxText = sig ? sig.price.toFixed(3) : '—';
+        var chgHtml = sig
+          ? '<span class="dy-tv-wl-chg ' + (sig.dayChgPct >= 0 ? 'up' : 'dn') + '">' + fmtPct(sig.dayChgPct) + '</span>'
+          : '<span class="dy-tv-wl-chg" style="color:#64748b">点击看K线</span>';
+        html +=
+          '<button type="button" class="dy-tv-wl-item' + activeCls + '" data-wl-code="' + item.code + '">' +
+            '<span class="dy-tv-wl-left"><span class="dy-tv-wl-code">' + item.code + '</span><span class="dy-tv-wl-name">' + item.name + '</span></span>' +
+            '<span class="dy-tv-wl-right"><span class="dy-tv-wl-px">' + pxText + '</span>' + chgHtml + '</span>' +
+          '</button>';
+      });
+    });
+    el.innerHTML = html;
+    el.querySelectorAll('[data-wl-code]').forEach(function (btn) {
+      btn.addEventListener('click', function () { loadEtfIntoTerminal(btn.getAttribute('data-wl-code')); });
+    });
+  }
+
+  async function loadEtfIntoTerminal(code) {
+    if (!ETF_BY_CODE[code]) code = '513100';
+    terminalState.code = code;
+    var meta = ETF_BY_CODE[code];
+    var bg = ensureTerminalModal();
+    renderWatchlistSidebar();
+
+    var symEl = bg.querySelector('#dyTvTermSymbol');
+    var pxEl = bg.querySelector('#dyTvTermPx');
+    var sigEl = bg.querySelector('#dyTvTermSig');
+    var loadingEl = bg.querySelector('#dyTvKLoading');
+    var stageEl = bg.querySelector('#dyTvKStage');
+    var hudEl = bg.querySelector('#dyTvKHud');
+
+    symEl.textContent = meta.code + ' ' + meta.name;
+    pxEl.textContent = '加载中...';
+    pxEl.style.color = '#94a3b8';
+    sigEl.innerHTML = '';
+    loadingEl.style.display = 'flex';
+    loadingEl.textContent = '正在加载 ' + meta.code + ' 前复权日 K 线...';
+
+    var bars = [];
+    try { bars = await fetchEtfOhlcv(code); } catch (_) {}
+    if (terminalState.code !== code) return;
+    if (!bars || bars.length < 20 || !window.LightweightCharts) {
+      loadingEl.textContent = '暂未获取到 ' + meta.code + ' K 线数据，请稍后重试。';
+      return;
+    }
+
+    loadingEl.style.display = 'none';
+    renderWatchlistSidebar();
+
+    var sig = computeDyAlphaSignal(bars);
+    if (sig) {
+      pxEl.textContent = sig.price.toFixed(3) + ' (' + fmtPct(sig.dayChgPct) + ')';
+      pxEl.style.color = sig.dayChgPct >= 0 ? '#f87171' : '#34d399';
+      sigEl.innerHTML =
+        '<span class="dy-tv-sig-pill ' + (sig.aboveMa30 ? 'ok' : 'no') + '">' + (sig.aboveMa30 ? '站上 MA30' : '跌破 MA30') + ' (' + fmtPct(sig.ma30DistPct) + ')</span>' +
+        '<span class="dy-tv-sig-pill ' + (sig.passRet20 ? 'ok' : 'warn') + '">20日动量 ' + fmtPct(sig.ret20Pct) + '</span>' +
+        '<span class="dy-tv-sig-pill ' + (sig.eligible ? 'ok' : 'no') + '">' + (sig.eligible ? '满足 DY-Alpha 进攻门槛' : '暂不满足进攻门槛') + '</span>';
+    }
+
+    destroyChartFor('klineTerminal');
+    stageEl.innerHTML = '';
+    var chart = createBaseChart(stageEl, { isPrice: true });
+
+    var candleSeries = chart.addCandlestickSeries({
+      upColor: '#ef4444', downColor: '#10b981',
+      borderUpColor: '#ef4444', borderDownColor: '#10b981',
+      wickUpColor: '#ef4444', wickDownColor: '#10b981'
+    });
+    candleSeries.setData(bars.map(function (b) { return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close }; }));
+
+    var volSeries = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
+    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
+    volSeries.setData(bars.map(function (b) {
+      return { time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(239, 68, 68, 0.36)' : 'rgba(16, 185, 129, 0.36)' };
+    }));
+
+    var ma30Pts = calcSma(bars, 30), ma10Pts = calcSma(bars, 10);
+    var ma30Map = new Map(ma30Pts.map(function (p) { return [p.time, p.value]; }));
+    var ma10Map = new Map(ma10Pts.map(function (p) { return [p.time, p.value]; }));
+
+    var ma30Series = chart.addLineSeries({ color: '#f59e0b', lineWidth: 2, priceLineVisible: false, lastValueVisible: true, visible: terminalState.showMa30 });
+    ma30Series.setData(ma30Pts);
+    var ma10Series = chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, visible: terminalState.showMa10 });
+    ma10Series.setData(ma10Pts);
+
+    var barByDate = new Map(bars.map(function (b) { return [b.time, b]; }));
+    var dates = bars.map(function (b) { return b.time; });
+
+    function renderKHud(dateStr) {
+      var d = dateStr || dates[dates.length - 1];
+      var b = barByDate.get(d) || bars[bars.length - 1];
+      if (!b) return;
+      var m30 = ma30Map.get(b.time), m10 = ma10Map.get(b.time);
+      var cColor = b.close >= b.open ? '#f87171' : '#34d399';
+      var volWan = b.volume >= 1e4 ? (b.volume / 1e4).toFixed(1) + '万' : String(Math.round(b.volume));
+      hudEl.innerHTML =
+        '<div class="dy-tv-hud-date">' + b.time + ' · ' + meta.code + ' ' + meta.name + '</div>' +
+        '<div class="dy-tv-hud-row">' +
+          '<span class="dy-tv-hud-item">开 <strong>' + b.open.toFixed(3) + '</strong></span>' +
+          '<span class="dy-tv-hud-item">高 <strong>' + b.high.toFixed(3) + '</strong></span>' +
+          '<span class="dy-tv-hud-item">低 <strong>' + b.low.toFixed(3) + '</strong></span>' +
+          '<span class="dy-tv-hud-item">收 <strong style="color:' + cColor + '">' + b.close.toFixed(3) + '</strong></span>' +
+          '<span class="dy-tv-hud-item">量 <strong>' + volWan + '</strong></span>' +
+          (Number.isFinite(m30) ? '<span class="dy-tv-hud-item" style="color:#fbbf24">MA30 <strong>' + m30.toFixed(3) + '</strong></span>' : '') +
+          (Number.isFinite(m10) ? '<span class="dy-tv-hud-item" style="color:#38bdf8">MA10 <strong>' + m10.toFixed(3) + '</strong></span>' : '') +
+        '</div>';
+    }
+    renderKHud(dates[dates.length - 1]);
+    chart.subscribeCrosshairMove(function (param) {
+      if (!param || !param.time) { renderKHud(dates[dates.length - 1]); return; }
+      if (typeof param.time === 'string') renderKHud(param.time);
+    });
+    stageEl.addEventListener('dblclick', function () { chart.timeScale().fitContent(); });
+    applyRange(chart, dates, terminalState.range);
+
+    var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
+      for (var k = 0; k < entries.length; k++) {
+        var cw = Math.floor(entries[k].contentRect.width);
+        var ch = Math.floor(entries[k].contentRect.height);
+        if (cw > 120 && ch > 120) chart.applyOptions({ width: cw, height: ch });
+      }
+    }) : null;
+    if (ro) ro.observe(stageEl);
+    chartRegistry.set('klineTerminal', { chart: chart, ro: ro, dates: dates, ma30Series: ma30Series, ma10Series: ma10Series });
+  }
+
+  function openEtfKlineTerminal(code) {
+    if (!window.LightweightCharts) return;
+    var bg = ensureTerminalModal();
+    terminalState.open = true;
+    bg.classList.add('is-open');
+    loadEtfIntoTerminal(code || terminalState.code || '513100');
+  }
+
+  function closeEtfKlineTerminal() {
+    var bg = document.getElementById('dyTvTerminalModal');
+    if (bg) bg.classList.remove('is-open');
+    terminalState.open = false;
+  }
+
+  function mountTopbarLauncher() {
+    injectTvStyles();
+    if (document.getElementById('dyTvTopbarLaunchBtn')) return;
+    var bar = document.querySelector('.user-bar');
+    if (!bar) return;
+    var btn = document.createElement('button');
+    btn.id = 'dyTvTopbarLaunchBtn';
+    btn.type = 'button';
+    btn.className = 'dy-tv-launch-btn';
+    btn.title = '打开 14 只 ETF TradingView 行情 K 线终端 (快捷键 K)';
+    btn.innerHTML = '<i class="fa-solid fa-chart-line" aria-hidden="true"></i> K线行情';
+    btn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
+    bar.insertBefore(btn, bar.firstChild);
+  }
+
+  function installKeyboardShortcuts() {
+    document.addEventListener('keydown', function (ev) {
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : '';
+      var isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable);
+      if (terminalState.open) {
+        if (ev.key === 'Escape') { ev.preventDefault(); closeEtfKlineTerminal(); }
+        else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+          ev.preventDefault();
+          var idx = WATCHLIST_ETFS.findIndex(function (x) { return x.code === terminalState.code; });
+          var nextIdx = ev.key === 'ArrowDown' ? (idx + 1) % WATCHLIST_ETFS.length : (idx - 1 + WATCHLIST_ETFS.length) % WATCHLIST_ETFS.length;
+          loadEtfIntoTerminal(WATCHLIST_ETFS[nextIdx].code);
+        }
+        return;
+      }
+      if (!isTyping && !ev.ctrlKey && !ev.metaKey && !ev.altKey && (ev.key === 'k' || ev.key === 'K')) {
+        ev.preventDefault();
+        openEtfKlineTerminal(terminalState.code);
+      }
+    });
+  }
+
   function installWrappers() {
+    mountTopbarLauncher();
     if (typeof window.renderBacktestRefChart === 'function' && !window.renderBacktestRefChart.__dyTvWrapped) {
       var origRef = window.renderBacktestRefChart;
       var wrappedRef = function () {
@@ -493,7 +798,6 @@
       wrappedRef.__dyTvWrapped = true;
       window.renderBacktestRefChart = wrappedRef;
     }
-
     if (typeof window.renderLiveSvgChartV2 === 'function' && !window.renderLiveSvgChartV2.__dyTvWrapped) {
       var origLive = window.renderLiveSvgChartV2;
       var wrappedLive = function (svgId, tipId, navPoints, opts) {
@@ -504,8 +808,6 @@
       wrappedLive.__dyTvWrapped = true;
       window.renderLiveSvgChartV2 = wrappedLive;
     }
-
-    // Re-hydrate any live charts already drawn before this script loaded
     try {
       var calls = window.__dyLiveChartCallR67 || {};
       Object.keys(calls).forEach(function (k) {
@@ -513,21 +815,21 @@
         if (c && c.svgId && c.navPoints) renderLiveTv(c.svgId, c.tipId, c.navPoints, c.opts);
       });
     } catch (_) {}
-
     try { renderRefBacktestTv(); } catch (_) {}
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.1',
+    version: '2026-12-10.2',
+    watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
-    renderLiveTv: renderLiveTv
+    renderLiveTv: renderLiveTv,
+    openEtfKlineTerminal: openEtfKlineTerminal,
+    closeEtfKlineTerminal: closeEtfKlineTerminal
   };
 
+  installKeyboardShortcuts();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      installWrappers();
-      setTimeout(installWrappers, 350);
-    });
+    document.addEventListener('DOMContentLoaded', function () { installWrappers(); setTimeout(installWrappers, 350); });
   } else {
     installWrappers();
     setTimeout(installWrappers, 350);
