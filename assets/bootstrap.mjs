@@ -15,11 +15,11 @@ Object.assign(window, {
   DingyingCalendar: Calendar
 });
 
-// RELEASE 2026-12-09.73: Anti-Squeeze Typography & Complete Mobile Native App Framing (<=768px only; desktop untouched) + Underwater Drawdown + Regime Markers
+// RELEASE 2026-12-09.74: Clean Native Mobile App Topbar (replaces 5-button desktop userBar clutter on <=768px) + Clean Home Framing + Underwater Drawdown + Regime Markers
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = '2026-12-09.73';
+  window.__dyReleaseVersion = '2026-12-09.74';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -64,27 +64,31 @@ function initRegimeMarkersR68() {
 .dy-dd-svg-r69{display:block;width:100%;height:84px;overflow:visible;cursor:crosshair}
 
 /* Refactored Mobile Native Fintech App UI (<= 768px ONLY; desktop > 768px untouched) */
-.dy-mapp-seg-r69,.dy-mapp-chips-r69,.dy-mapp-title-r69,.dy-mapp-home-r70,.dy-mapp-sim-fallback-r73{display:none}
+.dy-mapp-seg-r69,.dy-mapp-chips-r69,.dy-mapp-title-r69,.dy-mapp-home-r70,.dy-mapp-sim-fallback-r73,.dy-mapp-top-actions-r74{display:none}
 @keyframes dyAppViewInR72{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media (max-width:768px){
   *,*::before,*::after{box-sizing:border-box}
   html,body{background:#080a0f !important;overflow-x:clip !important;max-width:100vw !important;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
   body{padding-bottom:calc(90px + env(safe-area-inset-bottom)) !important;font-size:14px !important;line-height:1.5 !important}
 
-  /* Native App Navigation Bar — zero squeezing */
-  .topbar{position:sticky !important;top:0 !important;z-index:90 !important;padding:calc(8px + env(safe-area-inset-top)) 14px 9px !important;background:rgba(8,10,15,0.9) !important;backdrop-filter:blur(22px) saturate(160%) !important;-webkit-backdrop-filter:blur(22px) saturate(160%) !important;border-bottom:1px solid rgba(255,255,255,0.07) !important;box-shadow:none !important}
+  /* Native App Navigation Bar — zero desktop button clutter, zero clipping */
+  .topbar{position:sticky !important;top:0 !important;z-index:90 !important;padding:calc(8px + env(safe-area-inset-top)) 14px 9px !important;background:rgba(8,10,15,0.92) !important;backdrop-filter:blur(22px) saturate(160%) !important;-webkit-backdrop-filter:blur(22px) saturate(160%) !important;border-bottom:1px solid rgba(255,255,255,0.07) !important;box-shadow:none !important}
   .topbar-inner{padding:0 !important;max-width:100% !important}
-  .topbar-flex{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;flex-wrap:nowrap !important;min-width:0 !important}
-  .topbar-flex > div:first-child{min-width:0 !important;flex:1 1 auto !important;overflow:hidden !important}
+  .topbar-flex{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:10px !important;flex-wrap:nowrap !important;min-width:0 !important;width:100% !important}
+  .topbar-flex > div:first-child{min-width:0 !important;flex:1 1 auto !important;overflow:visible !important}
   .brand-lockup{display:flex !important;align-items:center !important;min-height:34px !important;gap:8px !important;min-width:0 !important}
   .brand-logo{width:28px !important;height:28px !important;flex:0 0 28px !important}
-  .brand-copy{display:flex !important;align-items:center !important;gap:6px !important;min-width:0 !important;flex-wrap:nowrap !important}
-  .brand-copy h1{font-size:16px !important;font-weight:800 !important;line-height:1.2 !important;letter-spacing:0.2px !important;white-space:nowrap !important;margin:0 !important;flex:0 0 auto !important}
+  .brand-copy{display:flex !important;align-items:center !important;gap:7px !important;min-width:0 !important;flex-wrap:nowrap !important}
+  .brand-copy h1{font-size:17px !important;font-weight:800 !important;line-height:1.2 !important;letter-spacing:0.3px !important;white-space:nowrap !important;margin:0 !important;flex:0 0 auto !important;color:#f8fafc !important}
   .brand-row,.brand-copy p,.brand-sub,.topbar-subtitle,.brand-tagline,.brand-copy .subtitle{display:none !important}
-  .dy-mapp-title-r69{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.3;color:#fae5a5;background:rgba(229,193,88,0.13);border:1px solid rgba(229,193,88,0.28);white-space:nowrap;flex:0 0 auto}
-  #userBar,.user-bar{flex:0 0 auto !important;display:flex !important;align-items:center !important;justify-content:flex-end !important;gap:6px !important;flex-wrap:nowrap !important;margin:0 !important}
-  #userBar .btn,#userBar button{white-space:nowrap !important;padding:6px 10px !important;font-size:12px !important;line-height:1.2 !important;min-height:32px !important;border-radius:10px !important}
-  #userBar .user-pill,#userBar .pill,#userBar .badge{max-width:126px !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;font-size:11.5px !important;line-height:1.25 !important}
+  .dy-mapp-title-r69{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.3;color:#fae5a5;background:rgba(229,193,88,0.13);border:1px solid rgba(229,193,88,0.28);white-space:nowrap;flex:0 0 auto}
+
+  /* Hide bulky 5-button desktop #userBar on mobile and show compact native App pill actions */
+  #userBar,.user-bar{display:none !important}
+  .dy-mapp-top-actions-r74{display:flex !important;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 auto}
+  .dy-mapp-top-btn-r74{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:#e2e8f0;min-height:32px;transition:transform .1s ease}
+  .dy-mapp-top-btn-r74:active{transform:scale(0.94)}
+  .dy-mapp-top-btn-r74.is-gold{border-color:rgba(229,193,88,0.45);background:linear-gradient(135deg,#f5d98a 0%,#e5c158 100%);color:#0b0d12}
 
   /* Strip desktop webpage clutter & enforce clean App viewport framing */
   .tabs-wrap,.workflow-guide,.page-intro,#tdxSectionNav,.mobile-back-top-btn,#dyEnterpriseFooter,.ent-footer,footer,.overview-hero-bento > .overview-next{display:none !important}
@@ -593,7 +597,7 @@ function initRegimeMarkersR68() {
     });
   }
 
-  // --- PART 2: Refactored Mobile Native Fintech App UI (r73) ---
+  // --- PART 2: Refactored Mobile Native Fintech App UI (r74) ---
   function initMobileAppShellR69() {
     const TAB_TITLES = {
       overview: '首页',
@@ -612,6 +616,47 @@ function initRegimeMarkersR68() {
       titlePill.className = 'dy-mapp-title-r69';
       titlePill.textContent = '首页';
       brandCopy.appendChild(titlePill);
+    }
+
+    function syncMobileTopbarActions() {
+      const topFlex = document.querySelector('.topbar-flex');
+      const userBar = document.getElementById('userBar');
+      if (!topFlex || !userBar) return;
+      let wrap = document.getElementById('dyMobileTopActionsR74');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'dyMobileTopActionsR74';
+        wrap.className = 'dy-mapp-top-actions-r74';
+        topFlex.appendChild(wrap);
+      }
+      const txt = (userBar.textContent || '').replace(/\s+/g, ' ');
+      const isLoggedIn = /退出|改密|会员管理|管理员|VIP|账号/.test(txt);
+      const isAdmin = /管理员|会员管理/.test(txt) || (document.getElementById('adminDesktopTab')?.style.display !== 'none' && !!document.getElementById('adminDesktopTab'));
+      const sig = `${isLoggedIn ? '1' : '0'}|${isAdmin ? '1' : '0'}`;
+      if (wrap.dataset.sig === sig) return;
+      wrap.dataset.sig = sig;
+      if (!isLoggedIn) {
+        wrap.innerHTML = `<button type="button" class="dy-mapp-top-btn-r74 is-gold" data-mtop="login"><i class="fa-solid fa-right-to-bracket"></i> 登录</button>`;
+      } else if (isAdmin) {
+        wrap.innerHTML = `
+          <button type="button" class="dy-mapp-top-btn-r74 is-gold" data-mtop="admin"><i class="fa-solid fa-shield-halved"></i> 管理</button>
+          <button type="button" class="dy-mapp-top-btn-r74" data-mtop="account"><i class="fa-solid fa-user"></i> 账号</button>`;
+      } else {
+        wrap.innerHTML = `<button type="button" class="dy-mapp-top-btn-r74" data-mtop="account"><i class="fa-solid fa-user"></i> 我的</button>`;
+      }
+      wrap.onclick = (e) => {
+        const btn = e.target.closest('[data-mtop]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-mtop');
+        if (act === 'login') {
+          if (typeof window.openAuthModal === 'function') window.openAuthModal('login');
+          else userBar.querySelector('button')?.click();
+        } else if (act === 'admin' && typeof window.switchTab === 'function') {
+          window.switchTab('admin');
+        } else if (act === 'account' && typeof window.switchTab === 'function') {
+          window.switchTab('account');
+        }
+      };
     }
 
     function syncHeaderTitle() {
@@ -733,7 +778,6 @@ function initRegimeMarkersR68() {
         if (elI && bTxt) elI.textContent = bTxt.slice(0, 36);
       }
 
-      // Ensure 收益测算 tab always has a complete frame if dynamic sim card hasn't mounted yet
       const hasSimNode = Array.from(ov.children).some((ch) =>
         ch.id !== 'dyMobileSimFallbackR73' &&
         (/sim|calculator|duet|cta|bottom/i.test(ch.id || '') || ch.querySelector?.('#overviewSimCard, #overviewSimDuet, #overviewBottomCtaBar'))
@@ -766,9 +810,9 @@ function initRegimeMarkersR68() {
       if (!el || el.classList?.contains('dy-mapp-seg-r69')) return 'keep';
       const id = el.id || '';
       const cls = el.className || '';
-      if (id === 'dyMobileAppHomeR70' || id === 'overviewCalBanner' || id === 'vipTeaserBanner') return 'core';
+      if (id === 'dyMobileAppHomeR70' || id === 'vipTeaserBanner') return 'core';
       if (id === 'publicLedgerCard' || (cls.includes('grid-2') && !id)) return 'live';
-      if (cls.includes('overview-hero-bento') || id === 'overviewRegimeBar' || id === 'overviewAutoMatrix' || id === 'aiAutopilotOverviewBar' || id === 'overviewBriefingStrip' || cls.includes('overview-regime-bar')) return 'radar';
+      if (id === 'overviewCalBanner' || cls.includes('overview-hero-bento') || id === 'overviewRegimeBar' || id === 'overviewAutoMatrix' || id === 'aiAutopilotOverviewBar' || id === 'overviewBriefingStrip' || cls.includes('overview-regime-bar')) return 'radar';
       if (id === 'dyMobileSimFallbackR73' || /sim|calculator|duet|cta|bottom/i.test(id) || el.querySelector?.('#overviewSimCard, #overviewSimDuet, #overviewBottomCtaBar')) return 'sim';
       return 'desktopOnly';
     }
@@ -906,6 +950,7 @@ function initRegimeMarkersR68() {
         }
       }
       enhanceSelectsToMobileChips();
+      syncMobileTopbarActions();
       syncHeaderTitle();
     }
 
