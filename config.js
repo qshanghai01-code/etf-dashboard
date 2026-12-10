@@ -8,18 +8,18 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.89'
+  release: '2026-12-09.92'
 };
 window.__DY_ALPHA_STATE__ = {
   modelName: 'DingYing-Alpha',
   displayName: '鼎盈·Alpha',
   shortName: 'DY-Alpha',
   activeVersion: 'DY-Alpha 4.0',
-  activeStrategyKey: 'v4a',
+  activeStrategyKey: 'v4',
   regimeLabel: '正常进攻（满仓许可）',
-  totalRet: 1062.06,
-  cagr: 53.7,
-  maxDd: -14.8,
+  totalRet: 803.66,
+  cagr: 47.22,
+  maxDd: -15.89,
   effectiveCapPct: 100,
   statusLight: 'green',
   statusLabel: '状态良好 · 安心持有',
@@ -333,10 +333,24 @@ window.__DY_ALPHA_STATE__ = {
     ['策略逻辑与近 6 年牛熊成绩单', 'DY-Alpha 模型逻辑与近 6 年牛熊成绩单']
   ];
 
+  function unifyTdxLegend() {
+    try {
+      var lbl = document.querySelector('#tab-tdx [data-ref-legend="v4a"]');
+      if (!lbl) return;
+      for (var i = 0; i < lbl.childNodes.length; i++) {
+        var n = lbl.childNodes[i];
+        if (n.nodeType === 3 && /广度自适应/.test(n.nodeValue || '')) {
+          n.nodeValue = n.nodeValue.replace(/AI\s*广度自适应版/g, VER);
+        }
+      }
+    } catch (_) {}
+  }
+
   function unifyCopy() {
     if (document.title && document.title.indexOf('DY-Alpha') === -1) {
       document.title = '鼎盈 · ' + VER + ' 智能决策终端';
     }
+    unifyTdxLegend();
     var sel = 'option,.telemetry-sub,.telemetry-k,.dy-mapp-big-label,.dy-mapp-hero-label,.sim-seg-btn,.dy-pillar-lbl,.card-title,.card-sub,button,h2,h3,h4,small,span,strong';
     var nodes = document.querySelectorAll(sel);
     for (var i = 0; i < nodes.length; i++) {
@@ -390,7 +404,7 @@ window.__DY_ALPHA_STATE__ = {
         '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
         '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85' + dotCls + '"></span>' + esc(state.statusLabel || (VER + ' 运行中')) + '</span>' +
         '</div>' +
-        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1062.06).toFixed(2) + '%</strong> · 年化 <strong>' + Number(state.cagr || 53.7).toFixed(1) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.8).toFixed(1) + '%</div>' +
+        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 803.66).toFixed(2) + '%</strong> · 年化 <strong>' + Number(state.cagr || 47.22).toFixed(1) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -15.89).toFixed(1) + '%</div>' +
         '</div>' +
         '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。') + '</div>';
     }
@@ -416,10 +430,31 @@ window.__DY_ALPHA_STATE__ = {
     renderBanner(state);
   }
 
+  function syncChampionFromSummary() {
+    var base = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+    if (typeof fetch !== 'function') return;
+    fetch(base + '/api/public-backtest-summary', { mode: 'cors', credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var s = d && d.ok && d.summary;
+        if (!s || !s.bestKey || !s.variants || !s.variants[s.bestKey]) return;
+        var v = s.variants[s.bestKey];
+        var st = window.__DY_ALPHA_STATE__;
+        if (!st) return;
+        st.activeStrategyKey = s.bestKey;
+        if (typeof v.totalReturnPct === 'number') st.totalRet = v.totalReturnPct;
+        if (typeof v.cagrPct === 'number') st.cagr = v.cagrPct;
+        if (typeof v.maxDrawdownPct === 'number') st.maxDd = -Math.abs(v.maxDrawdownPct);
+        renderBanner(st);
+      })
+      .catch(function () {});
+  }
+
   function hydrateBriefIdle() {
     var briefUrl = window.DINGYING_CONFIG && window.DINGYING_CONFIG.alphaBriefApi;
     if (!briefUrl || typeof fetch !== 'function') return;
     var run = function () {
+      syncChampionFromSummary();
       fetch(briefUrl, { mode: 'cors', credentials: 'omit' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
