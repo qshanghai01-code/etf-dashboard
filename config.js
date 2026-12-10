@@ -8,11 +8,11 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.96'
+  release: '2026-12-09.97'
 };
-// 2026-12-09.96: Evict any pre-r7/partial-10ETF cached SWR snapshots before workspace-r2 hydrates
+// 2026-12-09.97: Evict any pre-r97 cached SWR snapshots before workspace-r2 hydrates
 try {
-  var _cutoffTs = 1796879800000;
+  var _cutoffTs = 1796881850000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
@@ -39,9 +39,9 @@ window.__DY_ALPHA_STATE__ = {
   activeVersion: 'DY-Alpha 4.0',
   activeStrategyKey: 'v4a',
   regimeLabel: '正常进攻（满仓许可）',
-  totalRet: 1062.06,
-  cagr: 53.87,
-  maxDd: -14.80,
+  totalRet: 1075.28,
+  cagr: 54.17,
+  maxDd: -14.24,
   effectiveCapPct: 100,
   statusLight: 'green',
   statusLabel: '状态良好 · 安心持有',
@@ -437,7 +437,7 @@ window.__DY_ALPHA_STATE__ = {
         '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
         '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85' + dotCls + '"></span>' + esc(state.statusLabel || (VER + ' 运行中')) + '</span>' +
         '</div>' +
-        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1062.06).toFixed(2) + '%</strong> · 年化 <strong>' + Number(state.cagr || 53.87).toFixed(1) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.80).toFixed(1) + '%</div>' +
+        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1075.28).toFixed(2) + '%</strong> · 年化 <strong>' + Number(state.cagr || 54.17).toFixed(1) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.24).toFixed(1) + '%</div>' +
         '</div>' +
         '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。') + '</div>';
     }
