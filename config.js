@@ -1,12 +1,13 @@
 window.DINGYING_CONFIG = {
   apiBase: 'https://api.dingying.ccwu.cc',
+  alphaRuntimeApi: 'https://alpha.dingying.ccwu.cc/api/dy-alpha/live',
   supportUrl: '',
   supportLabel: '联系管理员了解开通方式',
   membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 4.0 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.80'
+  release: '2026-12-09.81'
 };
 
 /* DY_ALPHA_STATE_START */
@@ -16,7 +17,8 @@ window.__DY_ALPHA_STATE__ = {
   "shortName": "DY-Alpha",
   "activeVersion": "DY-Alpha 4.0",
   "activeStrategyKey": "v4a",
-  "trainingLevel": "L2-Atomic+MacroGate",
+  "trainingLevel": "L3-LiveD1-Runtime",
+  "runtimeLinked": false,
   "activeGenome": {
     "momShortDays": 15,
     "momLongDays": 25,
@@ -70,27 +72,28 @@ window.__DY_ALPHA_STATE__ = {
       "epochNo": 1,
       "runDate": "2026-12-09",
       "modelVersion": "DY-Alpha 4.0",
-      "decisionLabel": "L2 宏观雷达风控门控上线",
-      "summary": "已将 104 日宏观雷达（ERP 6.08% / 70.9%分位、中金所净空 10.48 万手、情绪 56.4 / PCR 0.72、宽基资金 +6.65 亿）正式接入 DY-Alpha 攻守仓位门控；当前综合宏观风险分 41.3/100，动态仓位上限 100%（正常进攻）。"
+      "decisionLabel": "L3 Worker 与 D1 现役基因动态联动上线",
+      "summary": "已部署独立云端运行时 Worker（alpha.dingying.ccwu.cc）直连 D1 现役基因表与宏观门控表，并配置交易日 15:25 自动刷新宏观门控；后续 D1 权重晋升后前端与运行态即时生效，无需重新发布。"
     }
   ]
 };
 /* DY_ALPHA_STATE_END */
 
 (function () {
-  if (typeof document === 'undefined' || window.__dyAlphaCockpitR80) return;
-  window.__dyAlphaCockpitR80 = true;
+  if (typeof document === 'undefined' || window.__dyAlphaCockpitR81) return;
+  window.__dyAlphaCockpitR81 = true;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   function injectStyles() {
-    if (document.getElementById('dyAlphaStylesR80')) return;
+    if (document.getElementById('dyAlphaStylesR81')) return;
     var st = document.createElement('style');
-    st.id = 'dyAlphaStylesR80';
+    st.id = 'dyAlphaStylesR81';
     st.textContent =
       '.dy-alpha-badge-r76{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#f3d77d;background:linear-gradient(135deg,rgba(229,193,88,.18),rgba(229,193,88,.06));border:1px solid rgba(229,193,88,.38);vertical-align:middle;white-space:nowrap}' +
+      '.dy-alpha-badge-r76.is-live{color:#6ee7b7;background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.35)}' +
       '.dy-alpha-dot-r76{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.85);flex-shrink:0}' +
       '.dy-alpha-cockpit-r76{margin:0 0 18px 0;padding:18px 20px;border-radius:16px;background:linear-gradient(145deg,rgba(16,20,28,.96),rgba(10,13,19,.98));border:1px solid rgba(229,193,88,.28);box-shadow:0 12px 32px rgba(0,0,0,.35)}' +
       '.dy-alpha-head-r76{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}' +
@@ -100,7 +103,7 @@ window.__DY_ALPHA_STATE__ = {
       '.dy-alpha-kpi-r76{padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);min-width:0}' +
       '.dy-alpha-kpi-lbl-r76{font-size:11px;color:rgba(148,163,184,.9);margin-bottom:4px}' +
       '.dy-alpha-kpi-val-r76{font-size:18px;font-weight:700;color:#f8fafc;font-variant-numeric:tabular-nums}' +
-      '.dy-alpha-kpi-val-r76.is-gold{color:#e5c158}.dy-alpha-kpi-val-r76.is-up{color:#f87171}.dy-alpha-kpi-val-r76.is-ok{color:#34d399}' +
+      '.dy-alpha-kpi-val-r76.is-gold{color:#e5c158}.dy-alpha-kpi-val-r76.is-up{color:#f87171}' +
       '.dy-alpha-kpi-note-r76{font-size:11px;color:rgba(148,163,184,.78);margin-top:2px}' +
       '.dy-alpha-genome-r79{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);align-items:center}' +
       '.dy-alpha-genome-lbl-r79{font-size:11px;font-weight:700;color:#e5c158;margin-right:4px;white-space:nowrap}' +
@@ -175,9 +178,8 @@ window.__DY_ALPHA_STATE__ = {
       brandTitle.appendChild(badge);
     }
     var mobileHeroSub = document.querySelector('.dy-mapp-hero-sub');
-    if (mobileHeroSub && !mobileHeroSub.dataset.dyAlphaTagged) {
-      mobileHeroSub.dataset.dyAlphaTagged = '1';
-      mobileHeroSub.textContent = ver + ' · Epoch #' + (state.epochNo || 1) + ' 持续训练中';
+    if (mobileHeroSub) {
+      mobileHeroSub.textContent = ver + ' · Epoch #' + (state.epochNo || 1) + (state.runtimeLinked ? ' · D1 实时直连' : ' 持续训练中');
     }
     var tabTdx = document.getElementById('tab-tdx');
     if (!tabTdx) return;
@@ -204,6 +206,9 @@ window.__DY_ALPHA_STATE__ = {
         (item.oosRet >= 0 ? '+' : '') + Number(item.oosRet).toFixed(2) + '%</td><td>' +
         Number(item.oosMaxDd).toFixed(2) + '%</td><td>' + Number(item.oosCalmar).toFixed(2) + '</td></tr>';
     }).join('');
+    var livePill = state.runtimeLinked
+      ? '<span class="dy-alpha-badge-r76 is-live"><span class="dy-alpha-dot-r76"></span>D1 实时直连</span>'
+      : '';
     var genomeHtml =
       '<div class="dy-alpha-genome-r79">' +
         '<span class="dy-alpha-genome-lbl-r79">7维原子因子基因</span>' +
@@ -233,7 +238,7 @@ window.__DY_ALPHA_STATE__ = {
     box.innerHTML =
       '<div class="dy-alpha-head-r76"><div class="dy-alpha-title-r76"><span>' + esc(state.displayName || '鼎盈·Alpha') +
       ' 持续训练进化舱</span><span class="dy-alpha-badge-r76"><span class="dy-alpha-dot-r76"></span>' + esc(ver) +
-      ' · Epoch #' + esc(state.epochNo || 1) + '</span></div><div class="dy-alpha-sub-r76">' + esc(state.scheduleDesc || '') + '</div></div>' +
+      ' · Epoch #' + esc(state.epochNo || 1) + '</span>' + livePill + '</div><div class="dy-alpha-sub-r76">' + esc(state.scheduleDesc || '') + '</div></div>' +
       '<div class="dy-alpha-kpis-r76">' +
       '<div class="dy-alpha-kpi-r76"><div class="dy-alpha-kpi-lbl-r76">已消化行情语料</div><div class="dy-alpha-kpi-val-r76 is-gold">' + Number(corpus.tradingDays || 1381).toLocaleString() + ' 日</div><div class="dy-alpha-kpi-note-r76">' + esc(corpus.dateStart || '') + ' ~ ' + esc(corpus.dateEnd || '') + '</div></div>' +
       '<div class="dy-alpha-kpi-r76"><div class="dy-alpha-kpi-lbl-r76">全周期累计收益</div><div class="dy-alpha-kpi-val-r76 is-up">+' + Number(full.totalRet || 0).toFixed(2) + '%</div><div class="dy-alpha-kpi-note-r76">年化 ' + Number(full.cagr || 0).toFixed(2) + '% · 回撤 ' + Number(full.maxDd || 0).toFixed(2) + '%</div></div>' +
@@ -245,10 +250,35 @@ window.__DY_ALPHA_STATE__ = {
       '<div class="dy-alpha-log-r76"><div class="dy-alpha-log-meta-r76"><span>最新进化日志 · Epoch #' + esc(latestRun.epochNo || 1) + '</span><span>日期 ' + esc(latestRun.runDate || '') + '</span><span>结论：' + esc(latestRun.decisionLabel || '') + '</span></div><div>' + esc(latestRun.summary || '') + '</div></div>';
   }
 
+  function hydrateLiveD1() {
+    var api = window.DINGYING_CONFIG && window.DINGYING_CONFIG.alphaRuntimeApi;
+    if (!api || typeof fetch !== 'function') return;
+    fetch(api, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (live) {
+        if (!live || !live.ok) return;
+        var st = window.__DY_ALPHA_STATE__ || {};
+        st.runtimeLinked = true;
+        if (live.activeVersion) st.activeVersion = live.activeVersion;
+        if (live.epochNo) st.epochNo = live.epochNo;
+        if (live.activeGenome) st.activeGenome = Object.assign({}, st.activeGenome || {}, live.activeGenome);
+        if (live.macroGate) st.macroGate = Object.assign({}, st.macroGate || {}, live.macroGate);
+        if (live.activeMetrics) st.activeMetrics = live.activeMetrics;
+        if (live.recentRuns && live.recentRuns.length) {
+          st.recentRuns = live.recentRuns.map(function (r) {
+            return { epochNo: r.epochNo, runDate: r.runDate, modelVersion: r.modelVersion, decisionLabel: r.decision || '现役运行中', summary: r.summary };
+          });
+        }
+        window.__DY_ALPHA_STATE__ = st;
+        mountAll();
+      })
+      .catch(function () {});
+  }
+
   function boot() {
     mountAll();
-    setTimeout(mountAll, 600);
-    setTimeout(mountAll, 1800);
+    hydrateLiveD1();
+    setTimeout(mountAll, 700);
     if (typeof MutationObserver !== 'undefined') {
       var timer = 0;
       var obs = new MutationObserver(function () {
