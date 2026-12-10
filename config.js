@@ -7,17 +7,15 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.81'
+  release: '2026-12-09.82'
 };
-
-/* DY_ALPHA_STATE_START */
 window.__DY_ALPHA_STATE__ = {
   "modelName": "DingYing-Alpha",
   "displayName": "鼎盈·Alpha",
   "shortName": "DY-Alpha",
   "activeVersion": "DY-Alpha 4.0",
   "activeStrategyKey": "v4a",
-  "trainingLevel": "L3-LiveD1-Runtime",
+  "trainingLevel": "L4-StressTested-Runtime",
   "runtimeLinked": false,
   "activeGenome": {
     "momShortDays": 15,
@@ -44,9 +42,26 @@ window.__DY_ALPHA_STATE__ = {
     "historyDays": 104,
     "distribution": { "full100": 28, "cap85": 27, "cap65": 35, "cap40": 14 }
   },
+  "stressTest": {
+    "modelVersion": "DY-Alpha 4.0",
+    "testedDate": "2026-12-09",
+    "tradingDays": 1381,
+    "passed": false,
+    "scenarios": [
+      { "id": "base_5bps", "label": "基准（收盘价 · 万5滑点）", "totalRet": 1062.06, "cagr": 53.7, "maxDd": -14.8, "calmar": 3.63, "sharpe": 1.81 },
+      { "id": "slip_20bps", "label": "高滑点抗压（千2滑点）", "totalRet": 668.38, "cagr": 42.95, "maxDd": -18.75, "calmar": 2.29, "sharpe": 1.51 },
+      { "id": "t1_delay_20bps", "label": "次日开盘延迟 + 千2滑点", "totalRet": 392.68, "cagr": 32.24, "maxDd": -22.56, "calmar": 1.43, "sharpe": 1.18 },
+      { "id": "black_swan_35bps", "label": "极端黑天鹅（千3.5 + 延迟）", "totalRet": 225.35, "cagr": 22.97, "maxDd": -26.22, "calmar": 0.88, "sharpe": 0.88 }
+    ],
+    "worstCrashes": [
+      { "start": "2022-01-24", "end": "2022-04-27", "hs300Ret": -18.62, "dyRet": -5.01, "alphaSpread": 13.61 },
+      { "start": "2022-07-26", "end": "2022-10-26", "hs300Ret": -13.87, "dyRet": 8.84, "alphaSpread": 22.72 },
+      { "start": "2026-08-11", "end": "2026-11-11", "hs300Ret": -12.61, "dyRet": 3.87, "alphaSpread": 16.48 }
+    ]
+  },
   "epochNo": 1,
   "status": "TRAINING_ACTIVE",
-  "scheduleDesc": "每周六 10:00 (UTC+8) 7维原子因子 + 宏观门控盲测训练",
+  "scheduleDesc": "每周六 10:00 (UTC+8) 7维原子因子 + 宏观门控 + 抗压盲测",
   "lastTrainDate": "2026-12-09",
   "corpus": {
     "tradingDays": 1381,
@@ -72,25 +87,21 @@ window.__DY_ALPHA_STATE__ = {
       "epochNo": 1,
       "runDate": "2026-12-09",
       "modelVersion": "DY-Alpha 4.0",
-      "decisionLabel": "L3 Worker 与 D1 现役基因动态联动上线",
-      "summary": "已部署独立云端运行时 Worker（alpha.dingying.ccwu.cc）直连 D1 现役基因表与宏观门控表，并配置交易日 15:25 自动刷新宏观门控；后续 D1 权重晋升后前端与运行态即时生效，无需重新发布。"
+      "decisionLabel": "L4 极端行情高滑点与黑天鹅抗压引擎上线",
+      "summary": "已完成近 6 年 1,381 日真实行情 4 档滑点与 T+1 延迟压力测试：在沪深300三大暴跌窗口中 DY-Alpha 均跑赢 +13.6%~+22.7%，但高滑点与次日延迟会将卡玛从 3.63 压至 2.29/1.43，印证严守周五 14:45~14:56 尾盘执行纪律的必要性。"
     }
   ]
 };
-/* DY_ALPHA_STATE_END */
-
 (function () {
-  if (typeof document === 'undefined' || window.__dyAlphaCockpitR81) return;
-  window.__dyAlphaCockpitR81 = true;
-
+  if (typeof document === 'undefined' || window.__dyAlphaCockpitR82) return;
+  window.__dyAlphaCockpitR82 = true;
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
-
   function injectStyles() {
-    if (document.getElementById('dyAlphaStylesR81')) return;
+    if (document.getElementById('dyAlphaStylesR82')) return;
     var st = document.createElement('style');
-    st.id = 'dyAlphaStylesR81';
+    st.id = 'dyAlphaStylesR82';
     st.textContent =
       '.dy-alpha-badge-r76{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#f3d77d;background:linear-gradient(135deg,rgba(229,193,88,.18),rgba(229,193,88,.06));border:1px solid rgba(229,193,88,.38);vertical-align:middle;white-space:nowrap}' +
       '.dy-alpha-badge-r76.is-live{color:#6ee7b7;background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.35)}' +
@@ -114,6 +125,17 @@ window.__DY_ALPHA_STATE__ = {
       '.dy-alpha-macro-grid-r80{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}' +
       '.dy-alpha-macro-cell-r80{padding:7px 9px;border-radius:8px;background:rgba(10,13,19,.55);border:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(203,213,225,.88)}' +
       '.dy-alpha-macro-cell-r80 strong{display:block;font-size:13px;color:#f8fafc;margin-top:2px;font-variant-numeric:tabular-nums}' +
+      '.dy-alpha-stress-r82{margin-bottom:12px;padding:11px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(245,158,11,.07),rgba(239,68,68,.04));border:1px solid rgba(245,158,11,.26)}' +
+      '.dy-alpha-stress-head-r82{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:700;color:#f1f5f9}' +
+      '.dy-alpha-stress-pill-r82{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.36)}' +
+      '.dy-alpha-stress-pill-r82.is-pass{background:rgba(52,211,153,.16);color:#6ee7b7;border-color:rgba(52,211,153,.36)}' +
+      '.dy-alpha-stress-grid-r82{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}' +
+      '.dy-alpha-stress-cell-r82{padding:8px 9px;border-radius:8px;background:rgba(10,13,19,.6);border:1px solid rgba(255,255,255,.07);font-size:11px;color:rgba(203,213,225,.88);min-width:0}' +
+      '.dy-alpha-stress-cell-r82 strong{display:block;font-size:13px;color:#f8fafc;margin:3px 0 2px;font-variant-numeric:tabular-nums}' +
+      '.dy-alpha-stress-cell-r82 .is-sub{font-size:10px;color:rgba(148,163,184,.88);font-variant-numeric:tabular-nums}' +
+      '.dy-alpha-crash-row-r82{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}' +
+      '.dy-alpha-crash-item-r82{padding:6px 8px;border-radius:7px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(226,232,240,.9);font-variant-numeric:tabular-nums}' +
+      '.dy-alpha-crash-item-r82 .is-alpha{color:#e5c158;font-weight:700}' +
       '.dy-alpha-arena-wrap-r76{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid rgba(255,255,255,.07);margin-bottom:12px}' +
       '.dy-alpha-arena-tbl-r76{width:100%;min-width:520px;border-collapse:collapse;font-size:12px}' +
       '.dy-alpha-arena-tbl-r76 th,.dy-alpha-arena-tbl-r76 td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}' +
@@ -121,10 +143,9 @@ window.__DY_ALPHA_STATE__ = {
       '.dy-alpha-arena-tbl-r76 tr.is-active td{background:rgba(229,193,88,.06);color:#f8fafc;font-weight:600}' +
       '.dy-alpha-log-r76{padding:10px 12px;border-radius:10px;background:rgba(229,193,88,.05);border:1px solid rgba(229,193,88,.18);font-size:12px;line-height:1.6;color:rgba(226,232,240,.92)}' +
       '.dy-alpha-log-meta-r76{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;font-size:11px;color:#e5c158;font-weight:600}' +
-      '@media(max-width:768px){.dy-alpha-badge-r76.is-topbar-only{display:none!important}.dy-alpha-cockpit-r76{padding:14px 13px;border-radius:14px}.dy-alpha-kpis-r76,.dy-alpha-macro-grid-r80{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dy-alpha-kpi-val-r76{font-size:15px}}';
+      '@media(max-width:768px){.dy-alpha-badge-r76.is-topbar-only{display:none!important}.dy-alpha-cockpit-r76{padding:14px 13px;border-radius:14px}.dy-alpha-kpis-r76,.dy-alpha-macro-grid-r80,.dy-alpha-stress-grid-r82{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dy-alpha-crash-row-r82{grid-template-columns:1fr;gap:6px}.dy-alpha-kpi-val-r76{font-size:15px}}';
     document.head.appendChild(st);
   }
-
   function alignDyAlphaCopy(state) {
     var ver = (state && state.activeVersion) || 'DY-Alpha 4.0';
     if (document.title && document.title.indexOf('DY-Alpha') === -1) {
@@ -162,7 +183,6 @@ window.__DY_ALPHA_STATE__ = {
       }
     });
   }
-
   function mountAll() {
     var state = window.__DY_ALPHA_STATE__;
     if (!state) return;
@@ -196,6 +216,7 @@ window.__DY_ALPHA_STATE__ = {
     var g = state.activeGenome || {};
     var mg = state.macroGate || {};
     var dist = mg.distribution || {};
+    var stTest = state.stressTest || null;
     var latestRun = (state.recentRuns && state.recentRuns[0]) || {};
     var rowsHtml = (state.shadowArena || []).map(function (item) {
       var cls = item.role === 'active' ? ' class="is-active"' : '';
@@ -211,30 +232,53 @@ window.__DY_ALPHA_STATE__ = {
       : '';
     var genomeHtml =
       '<div class="dy-alpha-genome-r79">' +
-        '<span class="dy-alpha-genome-lbl-r79">7维原子因子基因</span>' +
-        '<span class="dy-alpha-gene-r79">短动量 ' + esc(g.momShortDays || 15) + 'D</span>' +
-        '<span class="dy-alpha-gene-r79">长动量 ' + esc(g.momLongDays || 25) + 'D</span>' +
-        '<span class="dy-alpha-gene-r79">权重 ' + Math.round((g.momShortWeight || 0.6) * 100) + '/' + Math.round((1 - (g.momShortWeight || 0.6)) * 100) + '</span>' +
-        '<span class="dy-alpha-gene-r79">广度门槛 ' + Math.round((g.breadthMinRatio || 0.375) * 8) + '/8</span>' +
-        '<span class="dy-alpha-gene-r79">年化波控 ' + Math.round((g.volTargetAnn || 0.22) * 100) + '%</span>' +
-        '<span class="dy-alpha-gene-r79">急跌刹车 ' + Math.round((g.ddBrakePct || -0.07) * 100) + '%</span>' +
-        '<span class="dy-alpha-gene-r79">持仓 Top' + esc(g.topK || 1) + '</span>' +
-        '<span class="dy-alpha-gene-r79">宏观门控 ON</span>' +
+      '<span class="dy-alpha-genome-lbl-r79">7维原子因子基因</span>' +
+      '<span class="dy-alpha-gene-r79">短动量 ' + esc(g.momShortDays || 15) + 'D</span>' +
+      '<span class="dy-alpha-gene-r79">长动量 ' + esc(g.momLongDays || 25) + 'D</span>' +
+      '<span class="dy-alpha-gene-r79">权重 ' + Math.round((g.momShortWeight || 0.6) * 100) + '/' + Math.round((1 - (g.momShortWeight || 0.6)) * 100) + '</span>' +
+      '<span class="dy-alpha-gene-r79">广度门槛 ' + Math.round((g.breadthMinRatio || 0.375) * 8) + '/8</span>' +
+      '<span class="dy-alpha-gene-r79">年化波控 ' + Math.round((g.volTargetAnn || 0.22) * 100) + '%</span>' +
+      '<span class="dy-alpha-gene-r79">急跌刹车 ' + Math.round((g.ddBrakePct || -0.07) * 100) + '%</span>' +
+      '<span class="dy-alpha-gene-r79">持仓 Top' + esc(g.topK || 1) + '</span>' +
+      '<span class="dy-alpha-gene-r79">宏观门控 ON</span>' +
       '</div>';
     var macroHtml =
       '<div class="dy-alpha-macro-r80">' +
-        '<div class="dy-alpha-macro-head-r80">' +
-          '<span>宏观雷达仓位风控门控（' + esc(mg.tradeDate || '') + ' · 累计 ' + esc(mg.historyDays || 104) + ' 日）</span>' +
-          '<span class="dy-alpha-macro-pill-r80">风险分 ' + esc(mg.compositeRisk) + '/100 · 上限 ' + esc(mg.positionCapPct || 100) + '% · ' + esc(mg.regimeLabel || '') + '</span>' +
-        '</div>' +
-        '<div class="dy-alpha-macro-grid-r80">' +
-          '<div class="dy-alpha-macro-cell-r80">股债性价比 ERP<strong>' + esc(mg.erpPct) + '%（' + esc(mg.erpPctile) + '%分位）</strong></div>' +
-          '<div class="dy-alpha-macro-cell-r80">中金所 / 中信净空<strong>' + (Number(mg.cffexNetShort || 0) / 10000).toFixed(2) + '万 / ' + (Number(mg.citicNetShort || 0) / 10000).toFixed(2) + '万</strong></div>' +
-          '<div class="dy-alpha-macro-cell-r80">情绪均分 / PCR<strong>' + esc(mg.sentAvg) + ' / ' + esc(mg.pcr) + '</strong></div>' +
-          '<div class="dy-alpha-macro-cell-r80">宽基资金 / 104日触发<strong>' + (Number(mg.ntFlow) >= 0 ? '+' : '') + esc(mg.ntFlow) + '亿 · 控仓' + ((dist.cap85 || 0) + (dist.cap65 || 0) + (dist.cap40 || 0)) + '日</strong></div>' +
-        '</div>' +
+      '<div class="dy-alpha-macro-head-r80">' +
+      '<span>宏观雷达仓位风控门控（' + esc(mg.tradeDate || '') + ' · 累计 ' + esc(mg.historyDays || 104) + ' 日）</span>' +
+      '<span class="dy-alpha-macro-pill-r80">风险分 ' + esc(mg.compositeRisk) + '/100 · 上限 ' + esc(mg.positionCapPct || 100) + '% · ' + esc(mg.regimeLabel || '') + '</span>' +
+      '</div>' +
+      '<div class="dy-alpha-macro-grid-r80">' +
+      '<div class="dy-alpha-macro-cell-r80">股债性价比 ERP<strong>' + esc(mg.erpPct) + '%（' + esc(mg.erpPctile) + '%分位）</strong></div>' +
+      '<div class="dy-alpha-macro-cell-r80">中金所 / 中信净空<strong>' + (Number(mg.cffexNetShort || 0) / 10000).toFixed(2) + '万 / ' + (Number(mg.citicNetShort || 0) / 10000).toFixed(2) + '万</strong></div>' +
+      '<div class="dy-alpha-macro-cell-r80">情绪均分 / PCR<strong>' + esc(mg.sentAvg) + ' / ' + esc(mg.pcr) + '</strong></div>' +
+      '<div class="dy-alpha-macro-cell-r80">宽基资金 / 104日触发<strong>' + (Number(mg.ntFlow) >= 0 ? '+' : '') + esc(mg.ntFlow) + '亿 · 控仓' + ((dist.cap85 || 0) + (dist.cap65 || 0) + (dist.cap40 || 0)) + '日</strong></div>' +
+      '</div>' +
       '</div>';
-
+    var stressHtml = '';
+    if (stTest && Array.isArray(stTest.scenarios) && stTest.scenarios.length) {
+      var stPillCls = stTest.passed ? 'dy-alpha-stress-pill-r82 is-pass' : 'dy-alpha-stress-pill-r82';
+      var stPillTxt = stTest.passed ? '高滑点与延迟抗压认证通过' : '抗压诊断：延迟敏感 · 严守周五尾盘执行';
+      var scCells = stTest.scenarios.map(function (sc) {
+        return '<div class="dy-alpha-stress-cell-r82">' + esc(sc.label) +
+          '<strong>卡玛 ' + Number(sc.calmar || 0).toFixed(2) + ' · 年化 ' + Number(sc.cagr || 0).toFixed(1) + '%</strong>' +
+          '<div class="is-sub">累计 +' + Number(sc.totalRet || 0).toFixed(1) + '% · 回撤 ' + Number(sc.maxDd || 0).toFixed(1) + '%</div></div>';
+      }).join('');
+      var crashCells = (stTest.worstCrashes || []).map(function (c) {
+        return '<div class="dy-alpha-crash-item-r82">' + esc(c.start) + ' ~ ' + esc(c.end) +
+          ' · 沪深300 ' + Number(c.hs300Ret).toFixed(1) + '% vs DY ' + (c.dyRet >= 0 ? '+' : '') + Number(c.dyRet).toFixed(1) + '%' +
+          ' <span class="is-alpha">超额 +' + Number(c.alphaSpread).toFixed(1) + '%</span></div>';
+      }).join('');
+      stressHtml =
+        '<div class="dy-alpha-stress-r82">' +
+        '<div class="dy-alpha-stress-head-r82">' +
+        '<span>极端行情高滑点与黑天鹅抗压测试（' + esc(stTest.testedDate || '') + ' · ' + esc(stTest.tradingDays || 1381) + '日实测）</span>' +
+        '<span class="' + stPillCls + '">' + stPillTxt + '</span>' +
+        '</div>' +
+        '<div class="dy-alpha-stress-grid-r82">' + scCells + '</div>' +
+        (crashCells ? '<div class="dy-alpha-crash-row-r82">' + crashCells + '</div>' : '') +
+        '</div>';
+    }
     box.innerHTML =
       '<div class="dy-alpha-head-r76"><div class="dy-alpha-title-r76"><span>' + esc(state.displayName || '鼎盈·Alpha') +
       ' 持续训练进化舱</span><span class="dy-alpha-badge-r76"><span class="dy-alpha-dot-r76"></span>' + esc(ver) +
@@ -245,11 +289,10 @@ window.__DY_ALPHA_STATE__ = {
       '<div class="dy-alpha-kpi-r76"><div class="dy-alpha-kpi-lbl-r76">全周期卡玛 / 夏普</div><div class="dy-alpha-kpi-val-r76">' + Number(full.calmar || 0).toFixed(2) + ' / ' + Number(full.sharpe || 0).toFixed(2) + '</div><div class="dy-alpha-kpi-note-r76">宏观雷达已累计 ' + esc(corpus.macroRadarDays || 104) + ' 日</div></div>' +
       '<div class="dy-alpha-kpi-r76"><div class="dy-alpha-kpi-lbl-r76">样本外盲测卡玛</div><div class="dy-alpha-kpi-val-r76 is-gold">' + Number(oos.calmar || 0).toFixed(2) + '</div><div class="dy-alpha-kpi-note-r76">' + esc(corpus.oosSplitRatio || '70/30') + ' (' + esc(corpus.oosSplitDate || '') + '起)</div></div>' +
       '</div>' +
-      genomeHtml + macroHtml +
+      genomeHtml + macroHtml + stressHtml +
       '<div class="dy-alpha-arena-wrap-r76"><table class="dy-alpha-arena-tbl-r76"><thead><tr><th>模型 / 影子候选</th><th>角色</th><th>全周期收益</th><th>全周期回撤</th><th>全周期卡玛</th><th>样本外收益</th><th>样本外回撤</th><th>样本外卡玛</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
       '<div class="dy-alpha-log-r76"><div class="dy-alpha-log-meta-r76"><span>最新进化日志 · Epoch #' + esc(latestRun.epochNo || 1) + '</span><span>日期 ' + esc(latestRun.runDate || '') + '</span><span>结论：' + esc(latestRun.decisionLabel || '') + '</span></div><div>' + esc(latestRun.summary || '') + '</div></div>';
   }
-
   function hydrateLiveD1() {
     var api = window.DINGYING_CONFIG && window.DINGYING_CONFIG.alphaRuntimeApi;
     if (!api || typeof fetch !== 'function') return;
@@ -263,6 +306,7 @@ window.__DY_ALPHA_STATE__ = {
         if (live.epochNo) st.epochNo = live.epochNo;
         if (live.activeGenome) st.activeGenome = Object.assign({}, st.activeGenome || {}, live.activeGenome);
         if (live.macroGate) st.macroGate = Object.assign({}, st.macroGate || {}, live.macroGate);
+        if (live.stressTest) st.stressTest = live.stressTest;
         if (live.activeMetrics) st.activeMetrics = live.activeMetrics;
         if (live.recentRuns && live.recentRuns.length) {
           st.recentRuns = live.recentRuns.map(function (r) {
@@ -274,7 +318,6 @@ window.__DY_ALPHA_STATE__ = {
       })
       .catch(function () {});
   }
-
   function boot() {
     mountAll();
     hydrateLiveD1();
