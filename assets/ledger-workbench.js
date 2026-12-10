@@ -686,7 +686,7 @@ function initLedgerWorkbenchUi() {}
       wrap.id = tipId;
       wrap.style.cssText = 'margin-top:8px;font-size:12px;color:#94a3b8;';
       wrap.innerHTML = `
-        <button type="button" data-dy-fp-toggle style="border:none;background:transparent;color:#d4af37;font-size:12px;padding:0;cursor:pointer;text-decoration:underline;">忘记密码？</button>
+        <button type="button" data-dy-fp-toggle data-dy-fp-r111="1" style="border:none;background:transparent;color:#fbbf24;font-size:12.5px;font-weight:600;padding:2px 0;cursor:pointer;text-decoration:none;opacity:0.92;">忘记密码？</button>
         <div data-dy-fp-panel hidden style="margin-top:6px;padding:9px 11px;border-radius:9px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.24);color:#cbd5e1;line-height:1.55;">
           为保护账号安全，请联系管理员并提供你的<strong>用户名</strong>进行人工核验与重置；重置登录后，可随时在「账号 → 修改密码」中重设个人密码。
         </div>`;
@@ -694,8 +694,18 @@ function initLedgerWorkbenchUi() {}
         const panel = wrap.querySelector('[data-dy-fp-panel]');
         if (panel) panel.hidden = !panel.hidden;
       });
-      if (targetId === 'modalFormLogin') host.appendChild(wrap);
-      else host.insertAdjacentElement('afterend', wrap);
+      if (targetId === 'modalFormLogin') {
+        host.appendChild(wrap);
+      } else {
+        const card = host.closest('.card');
+        if (card) {
+          wrap.style.marginTop = '12px';
+          wrap.style.textAlign = 'right';
+          card.appendChild(wrap);
+        } else {
+          host.insertAdjacentElement('afterend', wrap);
+        }
+      }
     });
   }
 
@@ -1282,13 +1292,20 @@ function initLedgerWorkbenchUi() {}
 
   function syncNetworkBanner() {
     let banner = document.getElementById('dyNetBannerR61');
-    if (navigator.onLine === false) {
+    if (navigator.onLine === false && !window.__DY_NET_BANNER_DISMISSED__) {
       if (!banner && document.body) {
         banner = document.createElement('div');
         banner.id = 'dyNetBannerR61';
         banner.className = 'dy-net-banner-r61';
-        banner.innerHTML = '<span>当前网络已断开，页面暂显示本地缓存数据，恢复连接后自动同步。</span><button type="button" id="dyNetRetryR61">重新检测</button>';
+        banner.innerHTML = '<span>当前网络已断开，页面暂显示本地缓存数据，恢复连接后自动同步。</span><button type="button" id="dyNetRetryR61">重新检测</button><button type="button" id="dyNetCloseR61" aria-label="关闭离线提示" style="margin-left:6px;border:none;background:transparent;color:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:0 6px;opacity:0.85;">×</button>';
         document.body.appendChild(banner);
+        const closeBtn = document.getElementById('dyNetCloseR61');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            window.__DY_NET_BANNER_DISMISSED__ = true;
+            if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+          });
+        }
         const retryBtn = document.getElementById('dyNetRetryR61');
         if (retryBtn) {
           retryBtn.addEventListener('click', () => {

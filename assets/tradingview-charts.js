@@ -162,6 +162,13 @@
       '.dy-fri-ghost{border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#d1d5db;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700;cursor:pointer;}',
       '.dy-fri-ghost:hover{background:rgba(255,255,255,0.1);color:#fff;}',
       '@media(max-width:768px){.dy-fri-pill{padding:6px 9px;min-height:34px;border-radius:12px;font-size:11px;}.dy-fri-pill .dy-fri-long{display:none;}.dy-tv-watchlist{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;}.dy-tv-watchlist::-webkit-scrollbar{display:none;}.dy-tv-wl-item{scroll-snap-align:start;min-height:42px;}.dy-tv-btn,.dy-tv-chip{min-height:32px;padding:5px 8px;}.dy-tv-terminal{padding-bottom:env(safe-area-inset-bottom,0px);}.dy-tv-bar{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;}.dy-tv-bar::-webkit-scrollbar{display:none;}.dy-tv-group{flex-wrap:nowrap;flex-shrink:0;}}',
+            '#accountPanelBody .grid-2{align-items:stretch;}',
+      '#accountPanelBody .grid-2>.card{display:flex;flex-direction:column;height:100%;}',
+      '#accountPanelBody .grid-2>.card>button[data-auth-action]{margin-top:auto;width:100%;}',
+      '#accountPanelBody button[data-auth-action="login"],#accountPanelBody button[data-auth-action="register"],#authModal button[data-auth-action="login"],#authModal button[data-auth-action="register"]{background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 100%)!important;background-color:#f59e0b!important;color:#0b0d11!important;border:1px solid rgba(251,191,36,0.55)!important;font-weight:800!important;box-shadow:0 4px 14px rgba(245,158,11,0.22)!important;}',
+      '#accountPanelBody button[data-auth-action="login"]:hover,#accountPanelBody button[data-auth-action="register"]:hover,#authModal button[data-auth-action="login"]:hover,#authModal button[data-auth-action="register"]:hover{filter:brightness(1.06);}',
+      '.dy-vip-gate-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;}',
+      '@media(max-width:768px){.dy-tv-topbar-right{gap:6px;flex-wrap:nowrap;}.dy-fri-pill{padding:5px 8px;min-height:32px;font-size:11px;}.dy-tv-launch-btn{padding:5px 9px;min-height:32px;font-size:11.5px;}#accountPanelBody .grid-2{gap:14px;}#accountPanelBody .grid-2>.card{height:auto;}}',
       '.dy-tv-close-btn{border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#f3f4f6;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s;}',
       '.dy-tv-close-btn:hover{background:rgba(248,113,113,0.16);border-color:rgba(248,113,113,0.42);color:#fff;}',
       '@media(max-width:768px){.dy-tv-stage{height:300px;}.dy-tv-stage.is-live{height:255px;}.dy-tv-bar{padding:6px 8px;gap:5px;}.dy-tv-btn,.dy-tv-chip{padding:4px 7px;font-size:11px;}.dy-tv-hud{top:6px;left:8px;font-size:10.5px;max-width:calc(100% - 68px);}.dy-tv-modal-bg{padding:0;}.dy-tv-terminal{height:100dvh;max-height:100dvh;border-radius:0;border:none;}.dy-tv-term-body{grid-template-columns:1fr;grid-template-rows:auto 1fr;}.dy-tv-wl-head{display:none;}.dy-tv-watchlist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 8px;gap:4px;}.dy-tv-wl-grp{display:none;}.dy-tv-wl-item{width:auto;min-width:112px;flex:0 0 auto;padding:5px 8px;border-left:none;border-bottom:2px solid transparent;border-radius:8px;}.dy-tv-wl-item.is-active{border-bottom-color:#f59e0b;}.dy-tv-sub-wrap{height:114px;}.dy-tv-launch-btn{padding:6px 11px;min-height:34px;border-radius:12px;font-size:12px;}}'
@@ -905,7 +912,7 @@
       bg.className = 'dy-vip-gate-bg';
       bg.innerHTML =
         '<div class="dy-vip-gate-card" role="dialog" aria-modal="true" aria-labelledby="dyVipGateTitle">' +
-          '<span class="dy-vip-gate-badge">VIP 专属行情权限</span>' +
+          '<div class="dy-vip-gate-head"><span class="dy-vip-gate-badge">VIP 专属行情权限</span><button type="button" class="dy-tv-close-btn" id="dyVipGateTopClose" aria-label="关闭弹窗">关闭</button></div>' +
           '<h3 class="dy-vip-gate-title" id="dyVipGateTitle">仅限 VIP 会员查看 K 线行情</h3>' +
           '<p class="dy-vip-gate-desc" id="dyVipGateDesc"></p>' +
           '<ul class="dy-vip-gate-list">' +
@@ -926,6 +933,8 @@
       bg.querySelector('#dyVipGateClose').addEventListener('click', function () {
         bg.classList.remove('is-open');
       });
+      var topClose = bg.querySelector('#dyVipGateTopClose');
+      if (topClose) topClose.addEventListener('click', function () { bg.classList.remove('is-open'); });
       bg.querySelector('#dyVipGateGoAccount').addEventListener('click', function () {
         bg.classList.remove('is-open');
         try {
@@ -2188,6 +2197,12 @@
         }
         return;
       }
+      if (ev.key === 'Escape') { /* __DY_MODAL_ESC_R111__ */
+        var vg = document.getElementById('dyVipKlineGateModal');
+        if (vg && vg.classList.contains('is-open')) { vg.classList.remove('is-open'); return; }
+        var fm = document.getElementById('dyFridayChecklistModal');
+        if (fm && fm.classList.contains('is-open')) { fm.classList.remove('is-open'); return; }
+      }
       if (!isTyping && !ev.ctrlKey && !ev.metaKey && !ev.altKey && (ev.key === 'k' || ev.key === 'K')) {
         ev.preventDefault();
         openEtfKlineTerminal(terminalState.code);
@@ -2198,6 +2213,10 @@
   function installWrappers() {
     mountTopbarLauncher();
     mountFridayDisciplineWidget();
+    if (!window.__DY_HASH_POLISH_R111__) {
+      window.__DY_HASH_POLISH_R111__ = true;
+      window.addEventListener('hashchange', function () { setTimeout(function () { polishHostDesignSystem(); fixHostLayoutOverlaps(); }, 120); });
+    }
     bindEtfClickJump();
     fixHostLayoutOverlaps();
     if (typeof window.renderBacktestRefChart === 'function' && !window.renderBacktestRefChart.__dyTvWrapped) {
@@ -2231,7 +2250,7 @@
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.11',
+    version: '2026-12-10.12',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,

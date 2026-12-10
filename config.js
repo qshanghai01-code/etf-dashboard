@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-10.11'
+  release: '2026-12-10.12'
 };
 // 2026-12-09.97: Evict any pre-r97 cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -17,6 +17,7 @@ try {
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
     var _swrSum = _swrObj && _swrObj.summary;
+    var __dySeedSummaryR111 = _swrSum && _swrSum.bestKey && _swrSum.variants && _swrSum.variants[_swrSum.bestKey];
     var _swrUpd = Number(_swrSum && _swrSum.updatedAt || 0);
     if (!_swrSum || _swrUpd < _cutoffTs) {
       localStorage.removeItem('dy_public_bt_summary_swr_v1');
@@ -39,14 +40,22 @@ window.__DY_ALPHA_STATE__ = {
   activeVersion: 'DY-Alpha 4.0',
   activeStrategyKey: 'v4a',
   regimeLabel: '正常进攻（满仓许可）',
-  totalRet: 1075.28,
-  cagr: 54.17,
+  totalRet: 1076.92,
+  cagr: 54.18,
   maxDd: -14.24,
   effectiveCapPct: 100,
   statusLight: 'green',
   statusLabel: '状态良好 · 安心持有',
   plainSummaryZh: '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。'
 };
+try {
+  if (typeof __dySeedSummaryR111 === 'object' && __dySeedSummaryR111) {
+    if (typeof __dySeedSummaryR111.totalReturnPct === 'number') window.__DY_ALPHA_STATE__.totalRet = __dySeedSummaryR111.totalReturnPct;
+    if (typeof __dySeedSummaryR111.cagrPct === 'number') window.__DY_ALPHA_STATE__.cagr = __dySeedSummaryR111.cagrPct;
+    if (typeof __dySeedSummaryR111.maxDrawdownPct === 'number') window.__DY_ALPHA_STATE__.maxDd = -Math.abs(__dySeedSummaryR111.maxDrawdownPct);
+    window.__DY_ALPHA_STATE__._syncedFromSummary = true;
+  }
+} catch (_) {}
 (function () {
   if (typeof window === 'undefined' || window.__dyEnterpriseR89) return;
   window.__dyEnterpriseR89 = true;
@@ -437,7 +446,7 @@ window.__DY_ALPHA_STATE__ = {
         '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
         '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85' + dotCls + '"></span>' + esc(state.statusLabel || (VER + ' 运行中')) + '</span>' +
         '</div>' +
-        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1075.28).toFixed(2) + '%</strong> · 年化 <strong>' + Number(state.cagr || 54.17).toFixed(1) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.24).toFixed(1) + '%</div>' +
+        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1076.92).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 54.18).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.24).toFixed(2) + '%</div>' +
         '</div>' +
         '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。') + '</div>';
     }
@@ -481,6 +490,7 @@ window.__DY_ALPHA_STATE__ = {
           if (typeof v.totalReturnPct === 'number') st.totalRet = v.totalReturnPct;
           if (typeof v.cagrPct === 'number') st.cagr = v.cagrPct;
           if (typeof v.maxDrawdownPct === 'number') st.maxDd = -Math.abs(v.maxDrawdownPct);
+        st._syncedFromSummary = true;
           renderBanner(st);
         }
         try {
@@ -502,9 +512,11 @@ window.__DY_ALPHA_STATE__ = {
         .then(function (d) {
           if (!d || !d.ok || !d.brief) return;
           var st = window.__DY_ALPHA_STATE__;
-          if (typeof d.totalRet === 'number') st.totalRet = d.totalRet;
-          if (typeof d.cagr === 'number') st.cagr = d.cagr;
-          if (typeof d.maxDd === 'number') st.maxDd = d.maxDd;
+          if (!st._syncedFromSummary) {
+            if (typeof d.totalRet === 'number') st.totalRet = d.totalRet;
+            if (typeof d.cagr === 'number') st.cagr = d.cagr;
+            if (typeof d.maxDd === 'number') st.maxDd = d.maxDd;
+          }
           st.effectiveCapPct = Number(d.brief.effectiveCapPct ?? 100);
           st.statusLight = d.brief.statusLight || 'green';
           st.statusLabel = d.brief.statusLabel || '状态良好 · 安心持有';
