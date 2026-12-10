@@ -34,6 +34,7 @@
     var st = document.createElement('style');
     st.id = 'dyTvChartStyles';
     st.textContent = [
+      '.dy-tv-topbar-right{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;}',
       '.dy-tv-wrap{position:relative;width:100%;background:var(--card,#121a2e);border:1px solid var(--line,rgba(255,255,255,0.09));border-radius:14px;overflow:hidden;}',
       '.dy-tv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(255,255,255,0.025);border-bottom:1px solid var(--line-soft,rgba(255,255,255,0.05));font-size:12px;}',
       '.dy-tv-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}',
@@ -120,6 +121,85 @@
     document.head.appendChild(st);
   }
 
+  function fixHostLayoutOverlaps() {
+    try {
+      /* 1. 修正顶部断网/离线横幅压盖 Topbar 的问题：改为 sticky 顺排不遮挡导航栏 */
+      var candidates = document.querySelectorAll('#offlineBanner, .offline-banner, [data-offline-banner], [role="alert"], [role="status"], div');
+      for (var i = 0; i < candidates.length; i++) {
+        var el = candidates[i];
+        if (!el || el.children.length > 6) continue;
+        var txt = (el.textContent || '').trim();
+        if (txt.indexOf('当前网络已断开') !== -1 && txt.length < 160) {
+          var cs = window.getComputedStyle(el);
+          if (cs.position === 'fixed') {
+            el.style.position = 'sticky';
+            el.style.top = '0px';
+            el.style.left = '0px';
+            el.style.right = '0px';
+            el.style.width = '100%';
+            el.style.zIndex = '1150';
+            if (el.parentNode === document.body && document.body.firstChild !== el) {
+              document.body.insertBefore(el, document.body.firstChild);
+            }
+          }
+          break;
+        }
+      }
+
+      /* 2. 修正「盘面情报」蓝色徽章遮挡后方滚动条首字的问题 */
+      var spans = document.querySelectorAll('span, div, strong, b');
+      for (var j = 0; j < spans.length; j++) {
+        var badge = spans[j];
+        if (!badge || badge.children.length > 2) continue;
+        var btxt = (badge.textContent || '').trim();
+        if (btxt === '盘面情报') {
+          var parent = badge.parentElement;
+          if (parent) {
+            var pStyle = window.getComputedStyle(parent);
+            if (pStyle.display === 'flex' || pStyle.display === 'inline-flex') {
+              badge.style.position = 'relative';
+              badge.style.zIndex = '2';
+              badge.style.flexShrink = '0';
+              var sib = badge.nextElementSibling;
+              if (sib) {
+                sib.style.marginLeft = '10px';
+                sib.style.paddingLeft = '6px';
+                sib.style.overflow = 'hidden';
+                sib.style.flex = '1';
+                sib.style.minWidth = '0';
+              }
+            }
+          }
+          break;
+        }
+      }
+
+      /* 3. 修正右下角返回顶部 ↑ 按钮遮挡卡片标签及回顶不彻底的问题 */
+      var btns = document.querySelectorAll('button, a');
+      for (var k = 0; k < btns.length; k++) {
+        var b = btns[k];
+        if (!b || b.__dyTopBtnFixed) continue;
+        var bt = (b.textContent || '').trim();
+        var aria = (b.getAttribute('aria-label') || '') + ' ' + (b.title || '') + ' ' + (b.id || '') + ' ' + (b.className || '');
+        var isTopBtn = bt === '↑' || /返回顶部|回到顶部|back.?to.?top|scroll.?top/i.test(aria);
+        if (isTopBtn) {
+          var bcs = window.getComputedStyle(b);
+          if (bcs.position === 'fixed') {
+            b.__dyTopBtnFixed = true;
+            b.style.bottom = '16px';
+            b.style.right = '14px';
+            b.style.zIndex = '950';
+            b.addEventListener('click', function (ev) {
+              ev.preventDefault();
+              try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
+              try { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (_) {}
+            }, true);
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
   function fmtPct(v) {
     if (!Number.isFinite(v)) return '—';
     return (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
@@ -131,9 +211,21 @@
     return new Date(ms - days * 86400000).toISOString().slice(0, 10);
   }
 
-  function applyRange(chart, allDates, rangeKey) {
+  function syncSubToMain(mainChart, subChart) {
+    if (!mainChart || !subChart) return;
+    try {
+      var lr = mainChart.timeScale().getVisibleLogicalRange();
+      if (lr) subChart.timeScale().setVisibleLogicalRange(lr);
+    } catch (_) {}
+  }
+
+  function applyRange(chart, allDates, rangeKey, subChart) {
     if (!chart || !allDates || allDates.length < 2) return;
-    if (rangeKey === 'ALL' || rangeKey === '2Y') { chart.timeScale().fitContent(); return; }
+    if (rangeKey === 'ALL' || rangeKey === '2Y') {
+      chart.timeScale().fitContent();
+      syncSubToMain(chart, subChart);
+      return;
+    }
     var last = allDates[allDates.length - 1];
     var targetStart = allDates[0];
     if (rangeKey === '1M') targetStart = dateSubtractDays(last, 31);
@@ -149,6 +241,7 @@
     if (fromIdx >= allDates.length - 2) fromIdx = Math.max(0, allDates.length - 5);
     try { chart.timeScale().setVisibleRange({ from: allDates[fromIdx], to: last }); }
     catch (_) { chart.timeScale().fitContent(); }
+    syncSubToMain(chart, subChart);
   }
 
   function createBaseChart(stageEl, opts) {
@@ -175,7 +268,8 @@
       },
       rightPriceScale: {
         borderColor: DY_BORDER,
-        scaleMargins: isSub ? { top: 0.18, bottom: 0.12 } : (isPrice ? { top: 0.14, bottom: 0.22 } : { top: 0.14, bottom: 0.08 })
+        minimumWidth: (isPrice || isSub) ? 68 : 58,
+        scaleMargins: isSub ? { top: 0.22, bottom: 0.14 } : (isPrice ? { top: 0.16, bottom: 0.22 } : { top: 0.15, bottom: 0.08 })
       },
       timeScale: {
         borderColor: DY_BORDER,
@@ -460,7 +554,7 @@
 
   var klineCache = new Map();
   var publicLedgerEventsCache = { ts: 0, events: [], promise: null };
-  var prefetchStarted = false;
+  var prefetchRunning = false;
 
   var terminalState = {
     open: false,
@@ -558,20 +652,23 @@
   }
 
   function prefetchWatchlistQuotes() {
-    if (prefetchStarted) return;
-    prefetchStarted = true;
-    var queue = WATCHLIST_ETFS.map(function (x) { return x.code; });
+    if (prefetchRunning) return;
+    prefetchRunning = true;
+    var queue = WATCHLIST_ETFS.map(function (x) { return x.code; }).filter(function (c) { return !klineCache.has(c); });
     var idx = 0;
     function next() {
-      if (idx >= queue.length || !terminalState.open) return;
+      if (idx >= queue.length || !terminalState.open) {
+        prefetchRunning = false;
+        return;
+      }
       var code = queue[idx++];
       if (klineCache.has(code)) { next(); return; }
       fetchEtfOhlcv(code).then(function () {
         if (terminalState.open) renderWatchlistSidebar();
-        setTimeout(next, 120);
-      }).catch(function () { setTimeout(next, 180); });
+        setTimeout(next, 110);
+      }).catch(function () { setTimeout(next, 160); });
     }
-    setTimeout(next, 450);
+    setTimeout(next, 350);
   }
 
   function isoWeekKey(dateStr) {
@@ -628,6 +725,7 @@
     return out;
   }
 
+  /* 补齐前 slow-1 根时间占位点 (whitespace)，确保 MACD 副图与主图 K 线逻辑索引 1:1 严格对齐 */
   function calcMacd(bars, fast, slow, signal) {
     fast = fast || 12; slow = slow || 26; signal = signal || 9;
     var closes = bars.map(function (b) { return b.close; });
@@ -636,11 +734,17 @@
     var difArr = closes.map(function (_, i) { return emaFast[i] - emaSlow[i]; });
     var deaArr = calcEmaValues(difArr, signal);
     var dif = [], dea = [], hist = [], byDate = new Map();
-    for (var i = slow - 1; i < bars.length; i++) {
+    for (var i = 0; i < bars.length; i++) {
+      var t = bars[i].time;
+      if (i < slow - 1) {
+        dif.push({ time: t });
+        dea.push({ time: t });
+        hist.push({ time: t });
+        continue;
+      }
       var dVal = Number(difArr[i].toFixed(4));
       var eVal = Number(deaArr[i].toFixed(4));
       var hVal = Number(((difArr[i] - deaArr[i]) * 2).toFixed(4));
-      var t = bars[i].time;
       dif.push({ time: t, value: dVal });
       dea.push({ time: t, value: eVal });
       hist.push({ time: t, value: hVal, color: hVal >= 0 ? 'rgba(248, 113, 113, 0.72)' : 'rgba(52, 211, 153, 0.72)' });
@@ -649,10 +753,18 @@
     return { dif: dif, dea: dea, hist: hist, byDate: byDate };
   }
 
+  /* 补齐前 period 根时间占位点 (whitespace)，确保 RSI 副图与主图 K 线逻辑索引 1:1 严格对齐 */
   function calcRsi(bars, period) {
     period = period || 14;
     var pts = [], byDate = new Map();
-    if (bars.length <= period) return { pts: pts, byDate: byDate };
+    if (!bars || bars.length === 0) return { pts: pts, byDate: byDate };
+    if (bars.length <= period) {
+      for (var z = 0; z < bars.length; z++) pts.push({ time: bars[z].time });
+      return { pts: pts, byDate: byDate };
+    }
+    for (var p0 = 0; p0 < period; p0++) {
+      pts.push({ time: bars[p0].time });
+    }
     var gainSum = 0, lossSum = 0;
     for (var i = 1; i <= period; i++) {
       var diff = bars[i].close - bars[i - 1].close;
@@ -865,7 +977,7 @@
               '</div>' +
               '<div class="dy-tv-group">' +
                 '<button type="button" class="dy-tv-chip is-gold is-active" id="dyTvBtnSignals"><span class="dy-tv-chip-dot" style="background:#fbbf24"></span>DY-Alpha 买卖点</button>' +
-                '<button type="button" class="dy-tv-chip is-active" id="dyTvBtnMa30"><span class="dy-tv-chip-dot" style="background:#f59e0b"></span>MA30 生命线</button>' +
+                '<button type="button" class="dy-tv-chip is-active" id="dyTvBtnMa30"><span class="dy-tv-chip-dot" style="background:#fbbf24"></span>MA30 生命线</button>' +
                 '<button type="button" class="dy-tv-chip is-active" id="dyTvBtnMa10"><span class="dy-tv-chip-dot" style="background:#60a5fa"></span>MA10</button>' +
                 '<span class="dy-tv-sep"></span>' +
                 '<div class="dy-tv-seg">' +
@@ -914,7 +1026,7 @@
         terminalState.range = btn.getAttribute('data-krange');
         bg.querySelectorAll('[data-krange]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
         var rec = chartRegistry.get('klineTerminal');
-        if (rec && rec.chart && rec.dates) applyRange(rec.chart, rec.dates, terminalState.range);
+        if (rec && rec.chart && rec.dates) applyRange(rec.chart, rec.dates, terminalState.range, rec.subChart);
       });
     });
 
@@ -951,7 +1063,10 @@
 
     bg.querySelector('#dyTvKReset').addEventListener('click', function () {
       var rec = chartRegistry.get('klineTerminal');
-      if (rec && rec.chart) rec.chart.timeScale().fitContent();
+      if (rec && rec.chart) {
+        rec.chart.timeScale().fitContent();
+        syncSubToMain(rec.chart, rec.subChart);
+      }
     });
 
     renderWatchlistSidebar();
@@ -1010,9 +1125,15 @@
     var subWrap = bg.querySelector('#dyTvSubWrap');
     var subStage = bg.querySelector('#dyTvSubStage');
     var subHud = bg.querySelector('#dyTvSubHud');
+    var ma30Btn = bg.querySelector('#dyTvBtnMa30');
+    var ma10Btn = bg.querySelector('#dyTvBtnMa10');
+
+    var isWeekly = terminalState.timeframe === '1W';
+    if (ma30Btn) ma30Btn.innerHTML = '<span class="dy-tv-chip-dot" style="background:#fbbf24"></span>' + (isWeekly ? 'MA10W 生命线' : 'MA30 生命线');
+    if (ma10Btn) ma10Btn.innerHTML = '<span class="dy-tv-chip-dot" style="background:#60a5fa"></span>' + (isWeekly ? 'MA5W' : 'MA10');
 
     symEl.textContent = meta.name;
-    codeEl.textContent = meta.code + (terminalState.timeframe === '1W' ? ' · 周K' : ' · 日K');
+    codeEl.textContent = meta.code + (isWeekly ? ' · 周K' : ' · 日K');
     pxEl.textContent = '—';
     pxEl.style.color = '#7c8aa5';
     chgEl.textContent = '';
@@ -1037,7 +1158,7 @@
     renderWatchlistSidebar(liveEvents);
     prefetchWatchlistQuotes();
 
-    var displayBars = terminalState.timeframe === '1W' ? aggregateWeeklyBars(dailyBars) : dailyBars;
+    var displayBars = isWeekly ? aggregateWeeklyBars(dailyBars) : dailyBars;
     var tradeData = computeDyAlphaTradeMarkers(dailyBars, displayBars, terminalState.timeframe, liveEvents, code);
     var sig = computeDyAlphaSignal(dailyBars);
 
@@ -1073,14 +1194,20 @@
       candleSeries.setMarkers(tradeData.markers);
     }
 
-    var volSeries = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
+    /* 关闭成交量右轴最新值标签，避免右下角出现 1077711.000 原始长小数 */
+    var volSeries = chart.addHistogramSeries({
+      priceFormat: { type: 'volume' },
+      priceScaleId: 'vol',
+      lastValueVisible: false,
+      priceLineVisible: false
+    });
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     volSeries.setData(displayBars.map(function (b) {
       return { time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(248, 113, 113, 0.26)' : 'rgba(52, 211, 153, 0.26)' };
     }));
 
-    var ma30Period = terminalState.timeframe === '1W' ? 10 : 30;
-    var ma10Period = terminalState.timeframe === '1W' ? 5 : 10;
+    var ma30Period = isWeekly ? 10 : 30;
+    var ma10Period = isWeekly ? 5 : 10;
     var ma30Pts = calcSma(displayBars, ma30Period);
     var ma10Pts = calcSma(displayBars, ma10Period);
     var ma30Map = new Map(ma30Pts.map(function (p) { return [p.time, p.value]; }));
@@ -1111,8 +1238,8 @@
         rsiData = calcRsi(displayBars, 14);
         var rsiSeries = subChart.addLineSeries({ color: '#c084fc', lineWidth: 1.6, priceLineVisible: false, lastValueVisible: true });
         rsiSeries.setData(rsiData.pts);
-        rsiSeries.createPriceLine({ price: 70, color: 'rgba(248,113,113,0.42)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '70' });
-        rsiSeries.createPriceLine({ price: 30, color: 'rgba(52,211,153,0.42)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '30' });
+        rsiSeries.createPriceLine({ price: 70, color: 'rgba(248,113,113,0.42)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: false, title: '' });
+        rsiSeries.createPriceLine({ price: 30, color: 'rgba(52,211,153,0.42)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: false, title: '' });
       }
 
       var syncingRange = false;
@@ -1133,7 +1260,10 @@
         for (var k = 0; k < entries.length; k++) {
           var cw = Math.floor(entries[k].contentRect.width);
           var ch = Math.floor(entries[k].contentRect.height);
-          if (cw > 120 && ch > 60) subChart.applyOptions({ width: cw, height: ch });
+          if (cw > 120 && ch > 60) {
+            subChart.applyOptions({ width: cw, height: ch });
+            syncSubToMain(chart, subChart);
+          }
         }
       }) : null;
       if (subRo) subRo.observe(subStage);
@@ -1147,7 +1277,7 @@
       var d = dateStr || dates[dates.length - 1];
       if (terminalState.subIndicator === 'MACD' && macdData) {
         var m = macdData.byDate.get(d);
-        if (!m && macdData.dif.length) m = macdData.byDate.get(macdData.dif[macdData.dif.length - 1].time);
+        if (!m && dates.length) m = macdData.byDate.get(dates[dates.length - 1]);
         if (m) {
           var hClr = m.hist >= 0 ? '#f87171' : '#34d399';
           subHud.innerHTML =
@@ -1158,7 +1288,7 @@
         }
       } else if (terminalState.subIndicator === 'RSI' && rsiData) {
         var rv = rsiData.byDate.get(d);
-        if (!Number.isFinite(rv) && rsiData.pts.length) rv = rsiData.pts[rsiData.pts.length - 1].value;
+        if (!Number.isFinite(rv) && dates.length) rv = rsiData.byDate.get(dates[dates.length - 1]);
         if (Number.isFinite(rv)) {
           var rClr = rv >= 70 ? '#f87171' : (rv <= 30 ? '#34d399' : '#c084fc');
           subHud.innerHTML = '<span style="color:#e8edf5">RSI(14)</span><strong style="color:' + rClr + '">' + rv.toFixed(2) + '</strong>';
@@ -1173,8 +1303,8 @@
       var m30 = ma30Map.get(b.time), m10 = ma10Map.get(b.time);
       var cColor = b.close >= b.open ? '#f87171' : '#34d399';
       var volWan = b.volume >= 1e4 ? (b.volume / 1e4).toFixed(1) + '万' : String(Math.round(b.volume));
-      var ma30Lbl = terminalState.timeframe === '1W' ? 'MA10W' : 'MA30';
-      var ma10Lbl = terminalState.timeframe === '1W' ? 'MA5W' : 'MA10';
+      var ma30Lbl = isWeekly ? 'MA10W' : 'MA30';
+      var ma10Lbl = isWeekly ? 'MA5W' : 'MA10';
       var sigHit = terminalState.showSignals ? tradeData.signalByDate.get(b.time) : null;
       var sigHtml = '';
       if (sigHit) {
@@ -1209,14 +1339,23 @@
         if (typeof param.time === 'string') renderKHud(param.time);
       });
     }
-    stageEl.addEventListener('dblclick', function () { chart.timeScale().fitContent(); });
-    applyRange(chart, dates, terminalState.range);
+    stageEl.addEventListener('dblclick', function () {
+      chart.timeScale().fitContent();
+      syncSubToMain(chart, subChart);
+    });
+    applyRange(chart, dates, terminalState.range, subChart);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { syncSubToMain(chart, subChart); });
+    }
 
     var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
       for (var k = 0; k < entries.length; k++) {
         var cw = Math.floor(entries[k].contentRect.width);
         var ch = Math.floor(entries[k].contentRect.height);
-        if (cw > 120 && ch > 120) chart.applyOptions({ width: cw, height: ch });
+        if (cw > 120 && ch > 120) {
+          chart.applyOptions({ width: cw, height: ch });
+          syncSubToMain(chart, subChart);
+        }
       }
     }) : null;
     if (ro) ro.observe(stageEl);
@@ -1253,6 +1392,14 @@
     if (document.getElementById('dyTvTopbarLaunchBtn')) return;
     var userBar = document.getElementById('userBar') || document.querySelector('.user-bar');
     if (!userBar || !userBar.parentNode) return;
+    var rightGroup = document.getElementById('dyTvTopbarRightGroup');
+    if (!rightGroup) {
+      rightGroup = document.createElement('div');
+      rightGroup.id = 'dyTvTopbarRightGroup';
+      rightGroup.className = 'dy-tv-topbar-right';
+      userBar.parentNode.insertBefore(rightGroup, userBar);
+      rightGroup.appendChild(userBar);
+    }
     var btn = document.createElement('button');
     btn.id = 'dyTvTopbarLaunchBtn';
     btn.type = 'button';
@@ -1260,7 +1407,7 @@
     btn.title = '打开 14 只 ETF 日/周 K 线与 DY-Alpha 买卖点终端 (快捷键 K)';
     btn.innerHTML = '<i class="fa-solid fa-chart-line" aria-hidden="true"></i> K线行情';
     btn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
-    userBar.parentNode.insertBefore(btn, userBar);
+    rightGroup.insertBefore(btn, userBar);
   }
 
   function installKeyboardShortcuts() {
@@ -1286,6 +1433,7 @@
 
   function installWrappers() {
     mountTopbarLauncher();
+    fixHostLayoutOverlaps();
     if (typeof window.renderBacktestRefChart === 'function' && !window.renderBacktestRefChart.__dyTvWrapped) {
       var origRef = window.renderBacktestRefChart;
       var wrappedRef = function () {
@@ -1317,7 +1465,7 @@
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.4',
+    version: '2026-12-10.5',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -1333,9 +1481,14 @@
 
   installKeyboardShortcuts();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { installWrappers(); setTimeout(installWrappers, 350); });
+    document.addEventListener('DOMContentLoaded', function () {
+      installWrappers();
+      setTimeout(installWrappers, 350);
+      setTimeout(fixHostLayoutOverlaps, 1200);
+    });
   } else {
     installWrappers();
     setTimeout(installWrappers, 350);
+    setTimeout(fixHostLayoutOverlaps, 1200);
   }
 })();
