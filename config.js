@@ -6,7 +6,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.79'
+  release: '2026-12-09.80'
 };
 
 /* DY_ALPHA_STATE_START */
@@ -16,7 +16,7 @@ window.__DY_ALPHA_STATE__ = {
   "shortName": "DY-Alpha",
   "activeVersion": "DY-Alpha 4.0",
   "activeStrategyKey": "v4a",
-  "trainingLevel": "L1-Atomic-7Factor",
+  "trainingLevel": "L2-Atomic+MacroGate",
   "activeGenome": {
     "momShortDays": 15,
     "momLongDays": 25,
@@ -24,11 +24,27 @@ window.__DY_ALPHA_STATE__ = {
     "breadthMinRatio": 0.375,
     "volTargetAnn": 0.22,
     "ddBrakePct": -0.07,
-    "topK": 1
+    "topK": 1,
+    "useMacroGate": true
+  },
+  "macroGate": {
+    "tradeDate": "2026-12-09",
+    "compositeRisk": 41.3,
+    "positionCapPct": 100,
+    "regimeLabel": "正常进攻（满仓许可）",
+    "erpPct": 6.08,
+    "erpPctile": 70.9,
+    "cffexNetShort": 104847,
+    "citicNetShort": 79933,
+    "pcr": 0.7202,
+    "sentAvg": 56.4,
+    "ntFlow": 6.65,
+    "historyDays": 104,
+    "distribution": { "full100": 28, "cap85": 27, "cap65": 35, "cap40": 14 }
   },
   "epochNo": 1,
   "status": "TRAINING_ACTIVE",
-  "scheduleDesc": "每周六 10:00 (UTC+8) 7维原子因子滚动盲测训练",
+  "scheduleDesc": "每周六 10:00 (UTC+8) 7维原子因子 + 宏观门控盲测训练",
   "lastTrainDate": "2026-12-09",
   "corpus": {
     "tradingDays": 1381,
@@ -44,7 +60,7 @@ window.__DY_ALPHA_STATE__ = {
     "oos": { "totalRet": 142.23, "cagr": 67.52, "maxDd": -13.98, "calmar": 4.83, "sharpe": 1.98 }
   },
   "shadowArena": [
-    { "id": "v4a", "name": "DY-Alpha 4.0（现役旗舰 · 7维广度自适应）", "role": "active", "fullRet": 1062.06, "fullMaxDd": -14.8, "fullCalmar": 3.63, "oosRet": 142.23, "oosMaxDd": -13.98, "oosCalmar": 4.83 },
+    { "id": "v4a", "name": "DY-Alpha 4.0（现役旗舰 · 7维广度+宏观门控）", "role": "active", "fullRet": 1062.06, "fullMaxDd": -14.8, "fullCalmar": 3.63, "oosRet": 142.23, "oosMaxDd": -13.98, "oosCalmar": 4.83 },
     { "id": "v4v", "name": "Shadow-V4V（波动率风控影子基因）", "role": "shadow", "fullRet": 767.62, "fullMaxDd": -18.89, "fullCalmar": 2.44, "oosRet": 144.59, "oosMaxDd": -10.49, "oosCalmar": 6.53 },
     { "id": "v4", "name": "Shadow-V4（均衡轮动影子基因）", "role": "shadow", "fullRet": 847.8, "fullMaxDd": -18.4, "fullCalmar": 2.63, "oosRet": 146.41, "oosMaxDd": -11.57, "oosCalmar": 5.98 },
     { "id": "hs300", "name": "沪深300（市场基准）", "role": "benchmark", "fullRet": -20.85, "fullMaxDd": -40.86, "fullCalmar": -0.1, "oosRet": 1.61, "oosMaxDd": -22.95, "oosCalmar": 0.04 }
@@ -54,25 +70,25 @@ window.__DY_ALPHA_STATE__ = {
       "epochNo": 1,
       "runDate": "2026-12-09",
       "modelVersion": "DY-Alpha 4.0",
-      "decisionLabel": "原子基因架构就绪 · 现役领跑",
-      "summary": "已升级至 L1 底层 7 维原子因子引擎（短/长动量 15D/25D、广度门槛 3/8、年化波控 22%、急跌刹车 -7%、单周 Top1 轮动），每轮盲测直接搜索 48 组底层因子基因组合并执行 70/30 Walk-Forward 样本外审核。"
+      "decisionLabel": "L2 宏观雷达风控门控上线",
+      "summary": "已将 104 日宏观雷达（ERP 6.08% / 70.9%分位、中金所净空 10.48 万手、情绪 56.4 / PCR 0.72、宽基资金 +6.65 亿）正式接入 DY-Alpha 攻守仓位门控；当前综合宏观风险分 41.3/100，动态仓位上限 100%（正常进攻）。"
     }
   ]
 };
 /* DY_ALPHA_STATE_END */
 
 (function () {
-  if (typeof document === 'undefined' || window.__dyAlphaCockpitR79) return;
-  window.__dyAlphaCockpitR79 = true;
+  if (typeof document === 'undefined' || window.__dyAlphaCockpitR80) return;
+  window.__dyAlphaCockpitR80 = true;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   function injectStyles() {
-    if (document.getElementById('dyAlphaStylesR79')) return;
+    if (document.getElementById('dyAlphaStylesR80')) return;
     var st = document.createElement('style');
-    st.id = 'dyAlphaStylesR79';
+    st.id = 'dyAlphaStylesR80';
     st.textContent =
       '.dy-alpha-badge-r76{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#f3d77d;background:linear-gradient(135deg,rgba(229,193,88,.18),rgba(229,193,88,.06));border:1px solid rgba(229,193,88,.38);vertical-align:middle;white-space:nowrap}' +
       '.dy-alpha-dot-r76{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.85);flex-shrink:0}' +
@@ -84,11 +100,17 @@ window.__DY_ALPHA_STATE__ = {
       '.dy-alpha-kpi-r76{padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);min-width:0}' +
       '.dy-alpha-kpi-lbl-r76{font-size:11px;color:rgba(148,163,184,.9);margin-bottom:4px}' +
       '.dy-alpha-kpi-val-r76{font-size:18px;font-weight:700;color:#f8fafc;font-variant-numeric:tabular-nums}' +
-      '.dy-alpha-kpi-val-r76.is-gold{color:#e5c158}.dy-alpha-kpi-val-r76.is-up{color:#f87171}' +
+      '.dy-alpha-kpi-val-r76.is-gold{color:#e5c158}.dy-alpha-kpi-val-r76.is-up{color:#f87171}.dy-alpha-kpi-val-r76.is-ok{color:#34d399}' +
       '.dy-alpha-kpi-note-r76{font-size:11px;color:rgba(148,163,184,.78);margin-top:2px}' +
-      '.dy-alpha-genome-r79{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);align-items:center}' +
+      '.dy-alpha-genome-r79{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);align-items:center}' +
       '.dy-alpha-genome-lbl-r79{font-size:11px;font-weight:700;color:#e5c158;margin-right:4px;white-space:nowrap}' +
       '.dy-alpha-gene-r79{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:11px;color:rgba(226,232,240,.92);background:rgba(229,193,88,.08);border:1px solid rgba(229,193,88,.2);white-space:nowrap;font-variant-numeric:tabular-nums}' +
+      '.dy-alpha-macro-r80{margin-bottom:12px;padding:11px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(52,211,153,.06),rgba(229,193,88,.04));border:1px solid rgba(52,211,153,.22)}' +
+      '.dy-alpha-macro-head-r80{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:700;color:#f1f5f9}' +
+      '.dy-alpha-macro-pill-r80{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}' +
+      '.dy-alpha-macro-grid-r80{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}' +
+      '.dy-alpha-macro-cell-r80{padding:7px 9px;border-radius:8px;background:rgba(10,13,19,.55);border:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(203,213,225,.88)}' +
+      '.dy-alpha-macro-cell-r80 strong{display:block;font-size:13px;color:#f8fafc;margin-top:2px;font-variant-numeric:tabular-nums}' +
       '.dy-alpha-arena-wrap-r76{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid rgba(255,255,255,.07);margin-bottom:12px}' +
       '.dy-alpha-arena-tbl-r76{width:100%;min-width:520px;border-collapse:collapse;font-size:12px}' +
       '.dy-alpha-arena-tbl-r76 th,.dy-alpha-arena-tbl-r76 td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}' +
@@ -96,7 +118,7 @@ window.__DY_ALPHA_STATE__ = {
       '.dy-alpha-arena-tbl-r76 tr.is-active td{background:rgba(229,193,88,.06);color:#f8fafc;font-weight:600}' +
       '.dy-alpha-log-r76{padding:10px 12px;border-radius:10px;background:rgba(229,193,88,.05);border:1px solid rgba(229,193,88,.18);font-size:12px;line-height:1.6;color:rgba(226,232,240,.92)}' +
       '.dy-alpha-log-meta-r76{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;font-size:11px;color:#e5c158;font-weight:600}' +
-      '@media(max-width:768px){.dy-alpha-badge-r76.is-topbar-only{display:none!important}.dy-alpha-cockpit-r76{padding:14px 13px;border-radius:14px}.dy-alpha-kpis-r76{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dy-alpha-kpi-val-r76{font-size:15px}}';
+      '@media(max-width:768px){.dy-alpha-badge-r76.is-topbar-only{display:none!important}.dy-alpha-cockpit-r76{padding:14px 13px;border-radius:14px}.dy-alpha-kpis-r76,.dy-alpha-macro-grid-r80{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dy-alpha-kpi-val-r76{font-size:15px}}';
     document.head.appendChild(st);
   }
 
@@ -170,6 +192,8 @@ window.__DY_ALPHA_STATE__ = {
     var oos = (state.activeMetrics && state.activeMetrics.oos) || {};
     var corpus = state.corpus || {};
     var g = state.activeGenome || {};
+    var mg = state.macroGate || {};
+    var dist = mg.distribution || {};
     var latestRun = (state.recentRuns && state.recentRuns[0]) || {};
     var rowsHtml = (state.shadowArena || []).map(function (item) {
       var cls = item.role === 'active' ? ' class="is-active"' : '';
@@ -190,6 +214,20 @@ window.__DY_ALPHA_STATE__ = {
         '<span class="dy-alpha-gene-r79">年化波控 ' + Math.round((g.volTargetAnn || 0.22) * 100) + '%</span>' +
         '<span class="dy-alpha-gene-r79">急跌刹车 ' + Math.round((g.ddBrakePct || -0.07) * 100) + '%</span>' +
         '<span class="dy-alpha-gene-r79">持仓 Top' + esc(g.topK || 1) + '</span>' +
+        '<span class="dy-alpha-gene-r79">宏观门控 ON</span>' +
+      '</div>';
+    var macroHtml =
+      '<div class="dy-alpha-macro-r80">' +
+        '<div class="dy-alpha-macro-head-r80">' +
+          '<span>宏观雷达仓位风控门控（' + esc(mg.tradeDate || '') + ' · 累计 ' + esc(mg.historyDays || 104) + ' 日）</span>' +
+          '<span class="dy-alpha-macro-pill-r80">风险分 ' + esc(mg.compositeRisk) + '/100 · 上限 ' + esc(mg.positionCapPct || 100) + '% · ' + esc(mg.regimeLabel || '') + '</span>' +
+        '</div>' +
+        '<div class="dy-alpha-macro-grid-r80">' +
+          '<div class="dy-alpha-macro-cell-r80">股债性价比 ERP<strong>' + esc(mg.erpPct) + '%（' + esc(mg.erpPctile) + '%分位）</strong></div>' +
+          '<div class="dy-alpha-macro-cell-r80">中金所 / 中信净空<strong>' + (Number(mg.cffexNetShort || 0) / 10000).toFixed(2) + '万 / ' + (Number(mg.citicNetShort || 0) / 10000).toFixed(2) + '万</strong></div>' +
+          '<div class="dy-alpha-macro-cell-r80">情绪均分 / PCR<strong>' + esc(mg.sentAvg) + ' / ' + esc(mg.pcr) + '</strong></div>' +
+          '<div class="dy-alpha-macro-cell-r80">宽基资金 / 104日触发<strong>' + (Number(mg.ntFlow) >= 0 ? '+' : '') + esc(mg.ntFlow) + '亿 · 控仓' + ((dist.cap85 || 0) + (dist.cap65 || 0) + (dist.cap40 || 0)) + '日</strong></div>' +
+        '</div>' +
       '</div>';
 
     box.innerHTML =
@@ -202,7 +240,7 @@ window.__DY_ALPHA_STATE__ = {
       '<div class="dy-alpha-kpi-r76"><div class="dy-alpha-kpi-lbl-r76">全周期卡玛 / 夏普</div><div class="dy-alpha-kpi-val-r76">' + Number(full.calmar || 0).toFixed(2) + ' / ' + Number(full.sharpe || 0).toFixed(2) + '</div><div class="dy-alpha-kpi-note-r76">宏观雷达已累计 ' + esc(corpus.macroRadarDays || 104) + ' 日</div></div>' +
       '<div class="dy-alpha-kpi-r76"><div class="dy-alpha-kpi-lbl-r76">样本外盲测卡玛</div><div class="dy-alpha-kpi-val-r76 is-gold">' + Number(oos.calmar || 0).toFixed(2) + '</div><div class="dy-alpha-kpi-note-r76">' + esc(corpus.oosSplitRatio || '70/30') + ' (' + esc(corpus.oosSplitDate || '') + '起)</div></div>' +
       '</div>' +
-      genomeHtml +
+      genomeHtml + macroHtml +
       '<div class="dy-alpha-arena-wrap-r76"><table class="dy-alpha-arena-tbl-r76"><thead><tr><th>模型 / 影子候选</th><th>角色</th><th>全周期收益</th><th>全周期回撤</th><th>全周期卡玛</th><th>样本外收益</th><th>样本外回撤</th><th>样本外卡玛</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
       '<div class="dy-alpha-log-r76"><div class="dy-alpha-log-meta-r76"><span>最新进化日志 · Epoch #' + esc(latestRun.epochNo || 1) + '</span><span>日期 ' + esc(latestRun.runDate || '') + '</span><span>结论：' + esc(latestRun.decisionLabel || '') + '</span></div><div>' + esc(latestRun.summary || '') + '</div></div>';
   }
