@@ -1703,27 +1703,39 @@ if (subWrap) subWrap.style.display = 'none';
     var volSeriesData = [];
     var pointByTs = new Map();
 
-    for (var i = 0; i < pts.length; i++) {
-      var p = pts[i];
-      var hm = String(p.time || '09:30').split(':');
-      var hh = Number(hm[0]) || 9;
-      var mm = Number(hm[1]) || 30;
-      var ts = Math.floor(Date.UTC(
-        Number(baseDate.slice(0, 4)) || 2026,
-        (Number(baseDate.slice(5, 7)) || 1) - 1,
-        Number(baseDate.slice(8, 10)) || 1,
-        hh, mm, 0
-      ) / 1000);
-      priceSeriesData.push({ time: ts, value: p.price });
-      vwapSeriesData.push({ time: ts, value: p.vwap });
-      var prevPx = i > 0 ? pts[i - 1].price : preClose;
-      volSeriesData.push({
-        time: ts,
-        value: p.volume || 0,
-        color: p.price >= prevPx ? 'rgba(248, 113, 113, 0.48)' : 'rgba(52, 211, 153, 0.48)'
-      });
-      pointByTs.set(ts, p);
-    }
+    var yr18 = parseInt(baseDate.slice(0, 4), 10); if (!Number.isFinite(yr18)) yr18 = 2026;
+      var mo18 = parseInt(baseDate.slice(5, 7), 10); if (!Number.isFinite(mo18)) mo18 = 1;
+      var dy18 = parseInt(baseDate.slice(8, 10), 10); if (!Number.isFinite(dy18)) dy18 = 1;
+      var parsedPts18 = [];
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        var pxVal = Number(p.price);
+        var vwVal = Number(p.vwap);
+        if (!Number.isFinite(pxVal) || pxVal <= 0) continue;
+        if (!Number.isFinite(vwVal) || vwVal <= 0) vwVal = pxVal;
+        var hm = String(p.time || '09:30').trim().split(':');
+        var hh = parseInt(hm[0], 10); if (!Number.isFinite(hh)) hh = 9;
+        var mm = parseInt(hm[1], 10); if (!Number.isFinite(mm)) mm = 0;
+        var ts = Math.floor(Date.UTC(yr18, mo18 - 1, dy18, hh, mm, 0) / 1000);
+        parsedPts18.push({ ts: ts, p: p, price: pxVal, vwap: vwVal, volume: Number(p.volume) || 0 });
+      }
+      parsedPts18.sort(function (a, b) { return a.ts - b.ts; });
+      var lastTs18 = -1;
+      for (var j = 0; j < parsedPts18.length; j++) {
+        var item18 = parsedPts18[j];
+        if (item18.ts <= lastTs18) continue;
+        lastTs18 = item18.ts;
+        priceSeriesData.push({ time: item18.ts, value: item18.price });
+        vwapSeriesData.push({ time: item18.ts, value: item18.vwap });
+        var prevPx = j > 0 ? parsedPts18[j - 1].price : preClose;
+        volSeriesData.push({
+          time: item18.ts,
+          value: item18.volume,
+          color: item18.price >= prevPx ? 'rgba(248, 113, 113, 0.48)' : 'rgba(52, 211, 153, 0.48)'
+        });
+        pointByTs.set(item18.ts, item18.p);
+      }
+      chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.14, bottom: 0.22 } });
 
     var areaSeries = chart.addAreaSeries({
       lineColor: '#e5e7eb',
