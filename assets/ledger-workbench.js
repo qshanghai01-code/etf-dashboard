@@ -40,7 +40,7 @@ function renderLedgerWorkbench(ledger) {
         <strong>全自动交易与资金流水 <span class="pill pill-ok ledger-readonly-pill">只读记录 · 共 ${totalCount} 笔</span></strong>
         <span>系统每个调仓日按比例自动买卖并记账，下方仅展示历史成交，无需也不能手动改单</span>
       </div>
-      <button type="button" id="btnToggleLedgerFilter" class="chip-btn ledger-filter-toggle ${activeFilter ? 'is-filtered' : '<button type="button" data-dy-pwa-guide16 onclick="window.showToast && window.showToast(\'在浏览器地址栏右侧点击安装图标，或在菜单选择「添加到主屏幕」即可全屏秒开\')" style="padding:7px 13px;border-radius:9px;border:1px solid rgba(245,158,11,0.42);background:rgba(245,158,11,0.12);color:#fbbf24;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">安装指引</button>'} ${needFilterUi ? '' : 'is-compact-hidden'}" aria-expanded="${showFilters}" onclick="toggleMobileLedgerFilters()">
+      <button type="button" id="btnToggleLedgerFilter" class="chip-btn ledger-filter-toggle ${activeFilter ? 'is-filtered' : ''} ${needFilterUi ? '' : 'is-compact-hidden'}" aria-expanded="${showFilters}" onclick="toggleMobileLedgerFilters()">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> ${activeFilter ? '筛选中' : '筛选流水'}
       </button>
     </div>
@@ -793,7 +793,7 @@ function initLedgerWorkbenchUi() {}
             <div style="font-size:13px;font-weight:700;color:#e2e8f0;"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true" style="margin-right:6px;color:#f5d996;"></i>添加到手机主屏幕（全屏秒开）</div>
             <div style="font-size:12px;color:#94a3b8;margin-top:2px;">${isIos ? 'Safari 点击底部「分享」图标 → 选择「添加到主屏幕」，即可像独立 App 一样全屏使用鼎盈。' : '点击右侧按钮或在浏览器菜单选择「添加到主屏幕」，即可全屏秒开鼎盈终端。'}</div>
           </div>
-          ${deferredInstallPrompt ? '<button type="button" data-dy-pwa-install style="padding:7px 13px;border-radius:9px;border:1px solid rgba(212,175,55,0.45);background:rgba(212,175,55,0.12);color:#f5d996;font-size:12px;font-weight:600;cursor:pointer;">一键安装</button>' : ''}`;
+          ${deferredInstallPrompt ? '<button type="button" data-dy-pwa-install style="padding:7px 13px;border-radius:9px;border:1px solid rgba(212,175,55,0.45);background:rgba(212,175,55,0.12);color:#f5d996;font-size:12px;font-weight:600;cursor:pointer;">一键安装</button>' : '<button type="button" data-dy-pwa-guide17 onclick="window.showToast && window.showToast(\'在浏览器地址栏右侧点击安装图标，或在菜单选择「添加到主屏幕」即可全屏秒开\')" style="padding:7px 13px;border-radius:9px;border:1px solid rgba(245,158,11,0.42);background:rgba(245,158,11,0.12);color:#fbbf24;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">安装指引</button>'}`;
         pwa.querySelector('[data-dy-pwa-install]')?.addEventListener('click', async () => {
           if (!deferredInstallPrompt) return;
           deferredInstallPrompt.prompt();

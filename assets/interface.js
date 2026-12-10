@@ -1126,7 +1126,7 @@ function updateStrategyNoticeV2() {
             <small class="proof-tile-s">当前领跑「${escapeHtml(bestLabel)}」· 支持一键切换「${escapeHtml(runnerLabel)}」</small>
           </article>
           <article class="proof-tile is-safe">
-            <span class="proof-tile-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ${escapeHtml(bestLabel)}最大回撤</span>
+            <span class="proof-tile-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ${escapeHtml(bestLabel)} 最大回撤</span>
             <strong class="proof-tile-v down">${escapeHtml(isNumber(bestVar?.maxDrawdownPct) ? formatPct(-bestVar.maxDrawdownPct, false) : '—')}</strong>
             <small class="proof-tile-s">${escapeHtml(runnerLabel)} ${escapeHtml(isNumber(runnerVar?.maxDrawdownPct) ? formatPct(-runnerVar.maxDrawdownPct, false) : '—')} · 沪深300 ${escapeHtml(hsDdText)} · 避险三宝护航</small>
           </article>
