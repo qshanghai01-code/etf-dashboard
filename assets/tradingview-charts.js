@@ -169,6 +169,13 @@
       '#accountPanelBody button[data-auth-action="login"]:hover,#accountPanelBody button[data-auth-action="register"]:hover,#authModal button[data-auth-action="login"]:hover,#authModal button[data-auth-action="register"]:hover{filter:brightness(1.06);}',
       '.dy-vip-gate-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;}',
       '@media(max-width:768px){.dy-tv-topbar-right{gap:6px;flex-wrap:nowrap;}.dy-fri-pill{padding:5px 8px;min-height:32px;font-size:11px;}.dy-tv-launch-btn{padding:5px 9px;min-height:32px;font-size:11.5px;}#accountPanelBody .grid-2{gap:14px;}#accountPanelBody .grid-2>.card{height:auto;}}',
+            '.dy-guest-bt-card{margin:0 0 18px;padding:18px 18px 14px;border-radius:16px;background:linear-gradient(160deg,#111318 0%,#0b0d11 100%);border:1px solid rgba(245,158,11,0.28);box-shadow:0 16px 40px rgba(0,0,0,0.45);}',
+      '.dy-guest-bt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;}',
+      '.dy-guest-bt-title{margin:4px 0 2px;font-size:16px;font-weight:800;color:#f9fafb;}',
+      '.dy-guest-bt-sub{font-size:12px;color:#9ca3af;}',
+      '.dy-guest-bt-foot{margin-top:12px;padding:10px 14px;border-radius:11px;background:rgba(245,158,11,0.09);border:1px solid rgba(245,158,11,0.26);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#fde68a;}',
+      '.dy-guest-bt-cta{border:1px solid rgba(251,191,36,0.55);background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 100%);color:#0b0d11;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}',
+      '.dy-guest-bt-cta:hover{filter:brightness(1.06);}',
       '.dy-tv-close-btn{border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#f3f4f6;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s;}',
       '.dy-tv-close-btn:hover{background:rgba(248,113,113,0.16);border-color:rgba(248,113,113,0.42);color:#fff;}',
       '@media(max-width:768px){.dy-tv-stage{height:300px;}.dy-tv-stage.is-live{height:255px;}.dy-tv-bar{padding:6px 8px;gap:5px;}.dy-tv-btn,.dy-tv-chip{padding:4px 7px;font-size:11px;}.dy-tv-hud{top:6px;left:8px;font-size:10.5px;max-width:calc(100% - 68px);}.dy-tv-modal-bg{padding:0;}.dy-tv-terminal{height:100dvh;max-height:100dvh;border-radius:0;border:none;}.dy-tv-term-body{grid-template-columns:1fr;grid-template-rows:auto 1fr;}.dy-tv-wl-head{display:none;}.dy-tv-watchlist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 8px;gap:4px;}.dy-tv-wl-grp{display:none;}.dy-tv-wl-item{width:auto;min-width:112px;flex:0 0 auto;padding:5px 8px;border-left:none;border-bottom:2px solid transparent;border-radius:8px;}.dy-tv-wl-item.is-active{border-bottom-color:#f59e0b;}.dy-tv-sub-wrap{height:114px;}.dy-tv-launch-btn{padding:6px 11px;min-height:34px;border-radius:12px;font-size:12px;}}'
@@ -1369,7 +1376,7 @@
       var meta = ETF_BY_CODE[terminalState.code] || { code: terminalState.code, name: '' };
       ctx.fillStyle = '#fbbf24';
       ctx.font = 'bold 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-      ctx.fillText('鼎盈 · DY-Alpha 4.0  |  ' + meta.name + ' (' + meta.code + ') · ' + (terminalState.timeframe === '1W' ? '周K' : '日K'), 16, 27);
+      ctx.fillText('鼎盈 · DY-Alpha 4.0  |  ' + meta.name + ' (' + meta.code + ') · ' + (terminalState.timeframe === '1M' ? '分时 · VWAP' : (terminalState.timeframe === '1W' ? '周K' : '日K')), 16, 27);
       ctx.fillStyle = '#8b909a';
       ctx.font = '12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
       var stamp = new Date().toISOString().slice(0, 10) + '  dingying.ccwu.cc';
@@ -1422,6 +1429,7 @@
                 '<div class="dy-tv-seg">' +
                   '<button type="button" class="dy-tv-btn is-active" data-ktf="1D">日K</button>' +
                   '<button type="button" class="dy-tv-btn" data-ktf="1W">周K</button>' +
+          '<button type="button" class="dy-tv-btn" data-ktf="1M">分时</button>' +
                 '</div>' +
                 '<div class="dy-tv-seg">' +
                   '<button type="button" class="dy-tv-btn" data-krange="3M">3M</button>' +
@@ -1583,6 +1591,345 @@
     el.querySelectorAll('[data-wl-code]').forEach(function (btn) {
       btn.addEventListener('click', function () { loadEtfIntoTerminal(btn.getAttribute('data-wl-code')); });
     });
+  }
+
+  
+  /* === Release 2026-12-10.14: VIP 盘中分时 + VWAP 均价线 & 游客 6 年交互回测曲线 === */
+  var intradayCache = new Map();
+  var publicCurveCache = { at: 0, data: null, promise: null };
+
+  async function fetchEtfIntraday(code) {
+    var vipAcc = await resolveVipAccess(false);
+    if (!vipAcc || !vipAcc.allowed || !vipAcc.token) return null;
+    var cached = intradayCache.get(code);
+    if (cached && Date.now() - cached.at < 15000) return cached.data;
+    try {
+      var res = await fetch(getApiBaseR109() + '/api/intraday/' + encodeURIComponent(code), {
+        headers: { Authorization: 'Bearer ' + vipAcc.token }
+      });
+      if (res.status === 401 || res.status === 403) {
+        vipAccessCache.allowed = false;
+        return null;
+      }
+      if (!res.ok) return null;
+      var j = await res.json();
+      if (j && j.ok && Array.isArray(j.points) && j.points.length >= 2) {
+        intradayCache.set(code, { at: Date.now(), data: j });
+        return j;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  async function renderIntradayIntoTerminal(code, meta, els) {
+    var symEl = els.symEl, codeEl = els.codeEl, pxEl = els.pxEl, chgEl = els.chgEl, sigEl = els.sigEl;
+    var loadingEl = els.loadingEl, stageEl = els.stageEl, hudEl = els.hudEl, subWrap = els.subWrap, subStage = els.subStage;
+    codeEl.textContent = meta.code + ' · 分时 · VWAP';
+    loadingEl.style.display = 'flex';
+    loadingEl.textContent = '正在加载 ' + meta.code + ' 盘中分时与 VWAP 均价线...';
+    var results = await Promise.all([
+      fetchEtfIntraday(code).catch(function () { return null; }),
+      fetchPublicLedgerEvents().catch(function () { return []; })
+    ]);
+    var data = results[0];
+    var liveEvents = results[1];
+    if (terminalState.code !== code || terminalState.timeframe !== '1M') return;
+    if (!data || !Array.isArray(data.points) || data.points.length < 2 || !window.LightweightCharts) {
+      loadingEl.textContent = '当前暂无 ' + meta.code + ' 盘中分时数据，可先切换回日K/周K查看。';
+      return;
+    }
+    loadingEl.style.display = 'none';
+    var pts = data.points;
+    var preClose = Number(data.preClose) || pts[0].price;
+    var lastPt = pts[pts.length - 1];
+    var chgPct = preClose > 0 ? ((lastPt.price / preClose - 1) * 100) : 0;
+    var vwapDiffPct = lastPt.vwap > 0 ? ((lastPt.price / lastPt.vwap - 1) * 100) : 0;
+    var costBasis = computeLiveCostBasis(liveEvents, code);
+
+    pxEl.textContent = lastPt.price.toFixed(3);
+    pxEl.style.color = chgPct >= 0 ? '#f87171' : '#34d399';
+    chgEl.textContent = fmtPct(chgPct);
+    chgEl.className = 'dy-tv-term-chg ' + (chgPct >= 0 ? 'up' : 'dn');
+
+    var costPill = '';
+    if (costBasis && costBasis.avgCost > 0) {
+      var pnlPct = (lastPt.price / costBasis.avgCost - 1) * 100;
+      costPill = '<span class="dy-tv-sig-pill ' + (pnlPct >= 0 ? 'no' : 'ok') + '">实盘成本 ' + costBasis.avgCost.toFixed(3) + ' (' + fmtPct(pnlPct) + ')</span>';
+    }
+    var iopvPill = (function () {
+      var q = quoteSpotCache.get(code);
+      if (!q || !Number.isFinite(q.premiumPct)) return '';
+      var navRef = q.iopv || q.unitNav;
+      var cls = Math.abs(q.premiumPct) >= 0.5 ? (q.premiumPct > 0 ? 'no' : 'ok') : 'gold';
+      var navTxt = Number.isFinite(navRef) ? ' · IOPV ' + navRef.toFixed(3) : '';
+      return '<span class="dy-tv-sig-pill ' + cls + '">折溢价 ' + fmtPct(q.premiumPct) + navTxt + '</span>';
+    })();
+    sigEl.innerHTML =
+      '<span class="dy-tv-sig-pill gold">VWAP 均价 ' + lastPt.vwap.toFixed(3) + ' (' + fmtPct(vwapDiffPct) + ')</span>' +
+      '<span class="dy-tv-sig-pill ' + (lastPt.price >= lastPt.vwap ? 'ok' : 'warn') + '">' + (lastPt.price >= lastPt.vwap ? '站上均价线' : '低于均价线') + '</span>' +
+      '<span class="dy-tv-sig-pill">昨收 ' + preClose.toFixed(3) + '</span>' +
+      costPill + iopvPill;
+
+    destroyChartFor('klineTerminal');
+    stageEl.innerHTML = '';
+    subStage.innerHTML = '';
+    subWrap.classList.add('is-hidden');
+
+    var LWC = window.LightweightCharts;
+    var chart = createBaseChart(stageEl, { isPrice: true, hideTimeAxis: false });
+    chart.applyOptions({
+      timeScale: { timeVisible: true, secondsVisible: false, borderColor: 'rgba(255,255,255,0.08)' }
+    });
+
+    var baseDate = data.date || new Date().toISOString().slice(0, 10);
+    var priceSeriesData = [];
+    var vwapSeriesData = [];
+    var volSeriesData = [];
+    var pointByTs = new Map();
+
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      var hm = String(p.time || '09:30').split(':');
+      var hh = Number(hm[0]) || 9;
+      var mm = Number(hm[1]) || 30;
+      var ts = Math.floor(Date.UTC(
+        Number(baseDate.slice(0, 4)) || 2026,
+        (Number(baseDate.slice(5, 7)) || 1) - 1,
+        Number(baseDate.slice(8, 10)) || 1,
+        hh, mm, 0
+      ) / 1000);
+      priceSeriesData.push({ time: ts, value: p.price });
+      vwapSeriesData.push({ time: ts, value: p.vwap });
+      var prevPx = i > 0 ? pts[i - 1].price : preClose;
+      volSeriesData.push({
+        time: ts,
+        value: p.volume || 0,
+        color: p.price >= prevPx ? 'rgba(248, 113, 113, 0.48)' : 'rgba(52, 211, 153, 0.48)'
+      });
+      pointByTs.set(ts, p);
+    }
+
+    var areaSeries = chart.addAreaSeries({
+      lineColor: '#e5e7eb',
+      topColor: 'rgba(251, 191, 36, 0.22)',
+      bottomColor: 'rgba(251, 191, 36, 0.00)',
+      lineWidth: 2,
+      priceLineVisible: true,
+      lastValueVisible: true
+    });
+    areaSeries.setData(priceSeriesData);
+    areaSeries.createPriceLine({
+      price: preClose,
+      color: '#6b7280',
+      lineWidth: 1,
+      lineStyle: LWC.LineStyle.Dashed,
+      axisLabelVisible: true,
+      title: '昨收'
+    });
+    if (costBasis && costBasis.avgCost > 0) {
+      areaSeries.createPriceLine({
+        price: costBasis.avgCost,
+        color: '#fbbf24',
+        lineWidth: 1.5,
+        lineStyle: LWC.LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: '实盘成本'
+      });
+    }
+
+    var vwapSeries = chart.addLineSeries({
+      color: '#fbbf24',
+      lineWidth: 2,
+      priceLineVisible: false,
+      lastValueVisible: true,
+      title: 'VWAP'
+    });
+    vwapSeries.setData(vwapSeriesData);
+
+    var volSeries = chart.addHistogramSeries({
+      priceFormat: { type: 'volume' },
+      priceScaleId: 'vol',
+      lastValueVisible: false,
+      priceLineVisible: false
+    });
+    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
+    volSeries.setData(volSeriesData);
+
+    function renderIntradayHud(pt) {
+      if (!pt) return;
+      var pct = preClose > 0 ? ((pt.price / preClose - 1) * 100) : 0;
+      var c = pct >= 0 ? '#f87171' : '#34d399';
+      hudEl.innerHTML =
+        '<div class="dy-tv-hud-date">' + baseDate + ' ' + pt.time + ' · 分时</div>' +
+        '<div class="dy-tv-hud-row">' +
+          '<span class="dy-tv-hud-item">价 <strong style="color:' + c + '">' + pt.price.toFixed(3) + ' (' + fmtPct(pct) + ')</strong></span>' +
+          '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:#fbbf24"></span>VWAP <strong style="color:#fbbf24">' + pt.vwap.toFixed(3) + '</strong></span>' +
+          '<span class="dy-tv-hud-item">量 <strong>' + Math.round(pt.volume || 0) + '</strong></span>' +
+        '</div>';
+    }
+    renderIntradayHud(lastPt);
+    chart.subscribeCrosshairMove(function (param) {
+      if (!param || !param.time) { renderIntradayHud(lastPt); return; }
+      var pt = pointByTs.get(param.time);
+      if (pt) renderIntradayHud(pt);
+    });
+    chart.timeScale().fitContent();
+    var ro = attachResize(chart, stageEl);
+    chartRegistry.set('klineTerminal', { chart: chart, ro: ro });
+  }
+
+  async function fetchPublicBacktestCurveR113() {
+    if (publicCurveCache.data && Date.now() - publicCurveCache.at < 300000) return publicCurveCache.data;
+    if (publicCurveCache.promise) return publicCurveCache.promise;
+    publicCurveCache.promise = fetch(getApiBaseR109() + '/api/public-backtest-curve', { mode: 'cors', credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        publicCurveCache.promise = null;
+        if (j && j.ok && j.ref && Array.isArray(j.ref.dates) && j.ref.dates.length >= 10) {
+          publicCurveCache.at = Date.now();
+          publicCurveCache.data = j;
+          return j;
+        }
+        return null;
+      })
+      .catch(function () { publicCurveCache.promise = null; return null; });
+    return publicCurveCache.promise;
+  }
+
+  async function mountGuestBacktestPreview() {
+    injectTvStyles();
+    var gate = document.getElementById('vipTdxGate');
+    if (!gate || gate.style.display === 'none' || !window.LightweightCharts) return;
+    if (document.getElementById('dyGuestBtPreviewCardR113')) return;
+
+    var card = document.createElement('section');
+    card.id = 'dyGuestBtPreviewCardR113';
+    card.className = 'dy-guest-bt-card';
+    card.innerHTML =
+      '<div class="dy-guest-bt-head">' +
+        '<div>' +
+          '<span class="dy-vip-gate-badge">6 年历史回测 · 游客免费交互体验</span>' +
+          '<h3 class="dy-guest-bt-title">DY-Alpha 4.0 穿越牛熊 6 年逐日净值曲线（2021–2026）</h3>' +
+          '<div class="dy-guest-bt-sub" id="dyGuestBtSub">正在加载公开历史净值序列...</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dy-tv-wrap" id="dyGuestBtHost">' +
+        '<div class="dy-tv-bar">' +
+          '<div class="dy-tv-group">' +
+            '<div class="dy-tv-seg">' +
+              '<button type="button" class="dy-tv-btn" data-grange="1Y">1Y</button>' +
+              '<button type="button" class="dy-tv-btn" data-grange="3Y">3Y</button>' +
+              '<button type="button" class="dy-tv-btn" data-grange="YTD">YTD</button>' +
+              '<button type="button" class="dy-tv-btn is-active" data-grange="ALL">全部6年</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="dy-tv-group">' +
+            '<div class="dy-tv-seg">' +
+              '<button type="button" class="dy-tv-btn is-active" data-gscale="normal">收益%</button>' +
+              '<button type="button" class="dy-tv-btn" data-gscale="log">对数</button>' +
+            '</div>' +
+            '<button type="button" class="dy-tv-chip" id="dyGuestBtReset">重置</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dy-tv-stage" id="dyGuestBtStage"><div class="dy-tv-hud" id="dyGuestBtHud"></div></div>' +
+      '</div>' +
+      '<div class="dy-guest-bt-foot">' +
+        '<span>历史 6 年回测曲线已对游客开放自由缩放验真；<strong>本周最新实盘调仓底牌</strong>与 <strong>VIP K 线终端</strong>仅限 VIP 会员解锁。</span>' +
+        '<button type="button" class="dy-guest-bt-cta" id="dyGuestBtGoVip">免费注册 / 开通 VIP →</button>' +
+      '</div>';
+    gate.insertBefore(card, gate.firstChild);
+
+    card.querySelector('#dyGuestBtGoVip').addEventListener('click', function () {
+      try {
+        window.location.hash = '#account';
+        var navBtns = document.querySelectorAll('button, a');
+        for (var i = 0; i < navBtns.length; i++) {
+          if ((navBtns[i].textContent || '').trim() === '账号与会员') { navBtns[i].click(); break; }
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (_) {}
+    });
+
+    var data = await fetchPublicBacktestCurveR113();
+    if (!data || !data.ref) {
+      var sub = card.querySelector('#dyGuestBtSub');
+      if (sub) sub.textContent = '历史曲线暂时不可用，请稍后刷新重试。';
+      return;
+    }
+    var ref = data.ref;
+    var dates = ref.dates;
+    var n = dates.length;
+    var subEl = card.querySelector('#dyGuestBtSub');
+    if (subEl) subEl.textContent = '区间 ' + data.startDate + ' 至 ' + data.endDate + ' · 共 ' + n + ' 个交易日（可滚轮缩放、拖拽、悬停查看任意日期超额 Alpha）';
+
+    var stageEl = card.querySelector('#dyGuestBtStage');
+    var hudEl = card.querySelector('#dyGuestBtHud');
+    var LWC = window.LightweightCharts;
+    destroyChartFor('guestBacktestChart');
+    var chart = createBaseChart(stageEl, { isLive: false });
+
+    var defs = [
+      { key: 'v4a', name: 'DY-Alpha 4.0', color: '#fbbf24', area: true },
+      { key: 'v4', name: '经典动量版', color: '#38bdf8', area: false },
+      { key: 'v4v', name: '波动均衡版', color: '#a78bfa', area: false },
+      { key: 'hs300', name: '沪深300基准', color: '#8b909a', dashed: true }
+    ].filter(function (d) { return Array.isArray(ref[d.key]) && ref[d.key].length === n; });
+
+    var valByDate = new Map();
+    for (var i = 0; i < n; i++) valByDate.set(dates[i], {});
+    defs.forEach(function (d) {
+      var arr = ref[d.key];
+      var base = Number(arr[0]) || 1;
+      var pts = [];
+      for (var j = 0; j < n; j++) {
+        var pct = (Number(arr[j]) / base - 1) * 100;
+        if (!Number.isFinite(pct)) continue;
+        pts.push({ time: dates[j], value: Number(pct.toFixed(2)) });
+        var row = valByDate.get(dates[j]);
+        if (row) row[d.key] = pct;
+      }
+      var s = d.area
+        ? chart.addAreaSeries({ lineColor: d.color, topColor: 'rgba(251, 191, 36, 0.22)', bottomColor: 'rgba(251, 191, 36, 0.00)', lineWidth: 2, priceLineVisible: true, lastValueVisible: true })
+        : chart.addLineSeries({ color: d.color, lineWidth: d.dashed ? 1.3 : 1.7, lineStyle: d.dashed ? LWC.LineStyle.Dashed : LWC.LineStyle.Solid, priceLineVisible: false, lastValueVisible: true });
+      s.setData(pts);
+    });
+
+    function renderGuestHud(dateStr) {
+      var dt = dateStr || dates[n - 1];
+      var row = valByDate.get(dt) || valByDate.get(dates[n - 1]) || {};
+      var items = defs.map(function (m) {
+        var v = row[m.key];
+        var cls = Number.isFinite(v) ? (v >= 0 ? '#f87171' : '#34d399') : '#8b909a';
+        return '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:' + m.color + '"></span><span>' + m.name + '</span><strong style="color:' + cls + '">' + fmtPct(v) + '</strong></span>';
+      });
+      if (Number.isFinite(row.v4a) && Number.isFinite(row.hs300)) {
+        items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额(Alpha) ' + fmtPct(row.v4a - row.hs300) + '</strong></span>');
+      }
+      hudEl.innerHTML = '<div class="dy-tv-hud-date">' + dt + '</div><div class="dy-tv-hud-row">' + items.join('') + '</div>';
+    }
+    renderGuestHud(dates[n - 1]);
+    chart.subscribeCrosshairMove(function (param) {
+      if (!param || !param.time) { renderGuestHud(dates[n - 1]); return; }
+      if (typeof param.time === 'string') renderGuestHud(param.time);
+    });
+    stageEl.addEventListener('dblclick', function () { chart.timeScale().fitContent(); });
+    card.querySelectorAll('[data-grange]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        card.querySelectorAll('[data-grange]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        applyRange(chart, dates, btn.getAttribute('data-grange'));
+      });
+    });
+    card.querySelectorAll('[data-gscale]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        card.querySelectorAll('[data-gscale]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        var mode = btn.getAttribute('data-gscale') === 'log' ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal;
+        chart.priceScale('right').applyOptions({ mode: mode });
+      });
+    });
+    card.querySelector('#dyGuestBtReset').addEventListener('click', function () { chart.timeScale().fitContent(); });
+    chart.timeScale().fitContent();
+    var ro = attachResize(chart, stageEl);
+    chartRegistry.set('guestBacktestChart', { chart: chart, ro: ro });
   }
 
   async function loadEtfIntoTerminal(code) {
@@ -2213,9 +2560,18 @@
   function installWrappers() {
     mountTopbarLauncher();
     mountFridayDisciplineWidget();
+    mountGuestBacktestPreview();
+    if (!window.__DY_GUEST_BT_CLICK_R113__) {
+      window.__DY_GUEST_BT_CLICK_R113__ = true;
+      document.addEventListener('click', function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('button, a, [role="tab"]')) {
+          setTimeout(mountGuestBacktestPreview, 180);
+        }
+      }, { passive: true });
+    }
     if (!window.__DY_HASH_POLISH_R111__) {
       window.__DY_HASH_POLISH_R111__ = true;
-      window.addEventListener('hashchange', function () { setTimeout(function () { polishHostDesignSystem(); fixHostLayoutOverlaps(); }, 120); });
+      window.addEventListener('hashchange', function () { setTimeout(function () { polishHostDesignSystem(); fixHostLayoutOverlaps(); mountGuestBacktestPreview(); }, 120); });
     }
     bindEtfClickJump();
     fixHostLayoutOverlaps();
@@ -2250,7 +2606,7 @@
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.13',
+    version: '2026-12-10.14',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -2259,6 +2615,8 @@
     exportKlineSnapshot: exportKlineSnapshot,
     openFridayChecklistModal: openFridayChecklistModal,
     computeFridayWindowState: computeFridayWindowState,
+    mountGuestBacktestPreview: mountGuestBacktestPreview,
+    fetchEtfIntraday: fetchEtfIntraday,
     _math: {
       aggregateWeeklyBars: aggregateWeeklyBars,
       calcMacd: calcMacd,
