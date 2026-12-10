@@ -3062,7 +3062,7 @@ function renderMarketNewsIntelData(data) {
   mountOverviewBriefingStrip();
   const isVip = Boolean(data?.isVip);
   const stamp = formatNewsBjHm(data?.updatedAt);
-  const allItems = Array.isArray(data?.items) ? data.items : [];
+  const allItems = Array.isArray(data?.items) ? [...data.items].sort((a, b) => { /* __dySortedItems16 */ const ta = Number(a?.publishedAt || a?.ts || 0) || 0; const tb = Number(b?.publishedAt || b?.ts || 0) || 0; if (ta && tb && ta !== tb) return tb - ta; return String(b?.time || '').localeCompare(String(a?.time || '')); }) : [];
   const assetHeat = Array.isArray(data?.assetHeat) ? data.assetHeat : [];
   const briefing = data?.briefing || null;
 

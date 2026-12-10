@@ -1633,7 +1633,14 @@
   async function renderIntradayIntoTerminal(code, meta, els) {
     var symEl = els.symEl, codeEl = els.codeEl, pxEl = els.pxEl, chgEl = els.chgEl, sigEl = els.sigEl;
     var loadingEl = els.loadingEl, stageEl = els.stageEl, hudEl = els.hudEl, subWrap = els.subWrap, subStage = els.subStage;
-    codeEl.textContent = meta.code + ' · 分时 · VWAP';
+    symEl.textContent = meta.name; // dy16
+codeEl.textContent = meta.code + ' · 分时 · VWAP';
+pxEl.textContent = '—';
+pxEl.style.color = '#8b909a';
+chgEl.textContent = '';
+chgEl.className = 'dy-tv-term-chg';
+sigEl.innerHTML = '';
+if (subWrap) subWrap.style.display = 'none';
     loadingEl.style.display = 'flex';
     loadingEl.textContent = '正在加载 ' + meta.code + ' 盘中分时与 VWAP 均价线...';
     var results = await Promise.all([
@@ -2003,7 +2010,14 @@
     var ma30Btn = bg.querySelector('#dyTvBtnMa30');
     var ma10Btn = bg.querySelector('#dyTvBtnMa10');
 
-    var isWeekly = terminalState.timeframe === '1W';
+    terminalState.__dyLoadSeq16 = (terminalState.__dyLoadSeq16 || 0) + 1;
+var mySeq16 = terminalState.__dyLoadSeq16;
+var isIntraday = terminalState.timeframe === '1M';
+if (bg) bg.classList.toggle('is-intraday-mode', isIntraday);
+if (isIntraday && typeof renderIntradayIntoTerminal === 'function') {
+return renderIntradayIntoTerminal(code, meta, { symEl: symEl, codeEl: codeEl, pxEl: pxEl, chgEl: chgEl, sigEl: sigEl, loadingEl: loadingEl, stageEl: stageEl, hudEl: hudEl, subWrap: subWrap, subStage: subStage });
+}
+var isWeekly = terminalState.timeframe === '1W';
     if (ma30Btn) ma30Btn.innerHTML = '<span class="dy-tv-chip-dot" style="background:#fbbf24"></span>' + (isWeekly ? 'MA10W 生命线' : 'MA30 生命线');
     if (ma10Btn) ma10Btn.innerHTML = '<span class="dy-tv-chip-dot" style="background:#38bdf8"></span>' + (isWeekly ? 'MA5W' : 'MA10');
 
@@ -2023,7 +2037,7 @@
     ]);
     var dailyBars = results[0];
     var liveEvents = results[1];
-    if (terminalState.code !== code) return;
+    if (terminalState.code !== code || terminalState.timeframe === '1M' || (typeof mySeq16 === 'number' && terminalState.__dyLoadSeq16 !== mySeq16)) return;
 
     if (!dailyBars || dailyBars.length < 20 || !window.LightweightCharts) {
       loadingEl.textContent = '暂未获取到 ' + meta.code + ' K 线数据，请稍后重试。';

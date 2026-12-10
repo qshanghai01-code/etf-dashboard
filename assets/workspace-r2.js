@@ -268,7 +268,7 @@ function initWorkspaceR2() {
       const yBand85 = yNs(8.5);
       const highBand = yBand85 > PT ? `<rect x="${PL}" y="${PT}" width="${cw}" height="${Math.max(0, yBand85 - PT).toFixed(1)}" fill="rgba(248,113,113,0.06)"/>
         <line x1="${PL}" y1="${yBand85.toFixed(1)}" x2="${W - PR}" y2="${yBand85.toFixed(1)}" stroke="rgba(248,113,113,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
-        <text x="${PL + 6}" y="${(yBand85 - 4).toFixed(1)}" fill="rgba(248,113,113,0.85)" font-size="9.5">高位对冲警示带 (&gt;8.5万)</text>` : '';
+        <rect class="dy-warn-pill-16" x="${PL + 3}" y="${(yBand85 - 17).toFixed(1)}" width="124" height="14" rx="3" fill="rgba(11,13,17,0.88)" stroke="rgba(248,113,113,0.28)" stroke-width="0.6"/><text x="${PL + 7}" y="${(yBand85 - 6.5).toFixed(1)}" fill="rgba(252,165,165,0.95)" font-size="9.5">高位对冲警示带 (&gt;8.5万)</text>` : '';
 
       // Verified historical peak marker
       let maxIdx = 0;

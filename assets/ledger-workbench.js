@@ -40,7 +40,7 @@ function renderLedgerWorkbench(ledger) {
         <strong>全自动交易与资金流水 <span class="pill pill-ok ledger-readonly-pill">只读记录 · 共 ${totalCount} 笔</span></strong>
         <span>系统每个调仓日按比例自动买卖并记账，下方仅展示历史成交，无需也不能手动改单</span>
       </div>
-      <button type="button" id="btnToggleLedgerFilter" class="chip-btn ledger-filter-toggle ${activeFilter ? 'is-filtered' : ''} ${needFilterUi ? '' : 'is-compact-hidden'}" aria-expanded="${showFilters}" onclick="toggleMobileLedgerFilters()">
+      <button type="button" id="btnToggleLedgerFilter" class="chip-btn ledger-filter-toggle ${activeFilter ? 'is-filtered' : '<button type="button" data-dy-pwa-guide16 onclick="window.showToast && window.showToast(\'在浏览器地址栏右侧点击安装图标，或在菜单选择「添加到主屏幕」即可全屏秒开\')" style="padding:7px 13px;border-radius:9px;border:1px solid rgba(245,158,11,0.42);background:rgba(245,158,11,0.12);color:#fbbf24;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">安装指引</button>'} ${needFilterUi ? '' : 'is-compact-hidden'}" aria-expanded="${showFilters}" onclick="toggleMobileLedgerFilters()">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> ${activeFilter ? '筛选中' : '筛选流水'}
       </button>
     </div>
@@ -330,14 +330,14 @@ function initLedgerWorkbenchUi() {}
         <tr style="border-top:1px solid rgba(148,163,184,0.12);">
           <td style="padding:8px 6px;white-space:nowrap;">
             <span style="font-weight:600;color:#f8fafc;">${esc(it.username)}</span>
-            <span style="font-size:11px;color:#94a3b8;margin-left:4px;">#${it.userId}</span>
+            ${it.userId != null && it.userId !== '' ? '<span style="font-size:11px;color:#94a3b8;margin-left:4px;">#' + it.userId + '</span>' : ''}
             ${it.isVip ? '<span style="margin-left:4px;font-size:10px;padding:1px 5px;border-radius:4px;background:rgba(212,175,55,0.18);color:#f5d996;">VIP</span>' : ''}
           </td>
           <td style="padding:8px 6px;">${riskBadgeHtml(it.riskLevel)}</td>
-          <td style="padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${it.subnets24h > 6 ? '#fca5a5' : (it.subnets24h >= 4 ? '#fcd34d' : '#e2e8f0')};">${it.subnets24h}</td>
-          <td style="padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums;">${it.subnets7d}</td>
-          <td style="padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${it.evictions7d >= 3 ? '#fca5a5' : (it.evictions7d >= 1 ? '#fcd34d' : '#94a3b8')};">${it.evictions7d}</td>
-          <td style="padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums;">${it.activeSessions}</td>
+          <td style="padding:8px 6px;text-align:center;font-variant-numeric:tabular-nums;color:${it.subnets24h > 6 ? '#fca5a5' : (it.subnets24h >= 4 ? '#fcd34d' : '#e2e8f0')};">${it.subnets24h}</td>
+          <td style="padding:8px 6px;text-align:center;font-variant-numeric:tabular-nums;">${it.subnets7d}</td>
+          <td style="padding:8px 6px;text-align:center;font-variant-numeric:tabular-nums;color:${it.evictions7d >= 3 ? '#fca5a5' : (it.evictions7d >= 1 ? '#fcd34d' : '#94a3b8')};">${it.evictions7d}</td>
+          <td style="padding:8px 6px;text-align:center;font-variant-numeric:tabular-nums;">${it.activeSessions}</td>
           <td style="padding:8px 6px;white-space:nowrap;color:#94a3b8;font-size:11px;">${fmtBjShort(it.lastSeenAt)}</td>
           <td style="padding:8px 6px;text-align:right;">
             <button type="button" data-dy-revoke-uid="${it.userId}" data-dy-revoke-name="${esc(it.username)}" style="padding:4px 9px;border-radius:7px;border:1px solid rgba(248,113,113,0.38);background:rgba(248,113,113,0.1);color:#fecaca;font-size:11px;cursor:pointer;">强制下线</button>
@@ -1539,4 +1539,137 @@ function initLedgerWorkbenchUi() {}
     bootR61();
   }
   setTimeout(bootR61, 200);
+})();
+
+;(function __DY_ADMIN_PAGINATION_16__() {
+  if (typeof window === 'undefined') return;
+
+  var ADMIN_TABS = [
+    { id: 'ops', label: '运维巡检' },
+    { id: 'members', label: '会员与风控' },
+    { id: 'codes', label: '卡密管理' },
+    { id: 'all', label: '全部平铺' }
+  ];
+  var activeAdminTab = (function () {
+    try { return sessionStorage.getItem('dy_admin_subtab_16') || 'ops'; } catch (_) { return 'ops'; }
+  })();
+
+  function classifyAdminCard(el) {
+    if (!el || el.id === 'dyAdminSubNav16') return 'nav';
+    var id = el.id || '';
+    var txt = (el.textContent || '').slice(0, 120);
+    if (id.indexOf('Redeem') >= 0 || txt.indexOf('兑换码') >= 0 || txt.indexOf('卡密') >= 0) return 'codes';
+    if (id.indexOf('Sharing') >= 0 || txt.indexOf('防共享') >= 0 || txt.indexOf('会员列表') >= 0 || txt.indexOf('账号管理') >= 0 || txt.indexOf('开通 VIP') >= 0) return 'members';
+    return 'ops';
+  }
+
+  function applyAdminSubTab() {
+    var host = document.getElementById('adminPanelBody');
+    if (!host || !host.children.length) return;
+    var nav = document.getElementById('dyAdminSubNav16');
+    if (!nav) {
+      nav = document.createElement('div');
+      nav.id = 'dyAdminSubNav16';
+      nav.className = 'dy-admin-subnav-16';
+      nav.innerHTML = ADMIN_TABS.map(function (t) {
+        return '<button type="button" class="dy-admin-subbtn-16" data-admin-sub="' + t.id + '">' + t.label + '</button>';
+      }).join('');
+      nav.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-admin-sub]');
+        if (!btn) return;
+        activeAdminTab = btn.getAttribute('data-admin-sub') || 'ops';
+        try { sessionStorage.setItem('dy_admin_subtab_16', activeAdminTab); } catch (_) {}
+        applyAdminSubTab();
+      });
+      host.insertBefore(nav, host.firstChild);
+    }
+    nav.querySelectorAll('[data-admin-sub]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-admin-sub') === activeAdminTab);
+    });
+    Array.prototype.forEach.call(host.children, function (child) {
+      if (child.id === 'dyAdminSubNav16') return;
+      var grp = classifyAdminCard(child);
+      child.style.display = (activeAdminTab === 'all' || grp === activeAdminTab) ? '' : 'none';
+    });
+    paginateAdminTables(host);
+  }
+
+  function paginateAdminTables(host) {
+    var tables = host.querySelectorAll('table');
+    tables.forEach(function (tbl, idx) {
+      var tbody = tbl.querySelector('tbody');
+      if (!tbody) return;
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+      var pagerId = 'dyAdminPager16_' + idx;
+      var existing = tbl.parentElement ? tbl.parentElement.querySelector('#' + pagerId) : null;
+      if (rows.length <= 10) {
+        if (existing) existing.remove();
+        rows.forEach(function (r) { r.style.display = ''; });
+        return;
+      }
+      var pageSize = Number(tbl.dataset.dyPageSize16 || 10);
+      var page = Number(tbl.dataset.dyPage16 || 1);
+      var totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+      if (page > totalPages) page = totalPages;
+      if (page < 1) page = 1;
+      tbl.dataset.dyPage16 = String(page);
+      var start = (page - 1) * pageSize;
+      var end = start + pageSize;
+      rows.forEach(function (r, i) {
+        r.style.display = (i >= start && i < end) ? '' : 'none';
+      });
+      if (!existing) {
+        existing = document.createElement('div');
+        existing.id = pagerId;
+        existing.className = 'dy-admin-pager-16';
+        tbl.parentElement.appendChild(existing);
+      }
+      existing.innerHTML =
+        '<span class="dy-ap-info">共 ' + rows.length + ' 条 · 第 ' + page + ' / ' + totalPages + ' 页</span>' +
+        '<div class="dy-ap-ctrls">' +
+        '<button type="button" class="dy-ap-btn" data-ap="prev"' + (page <= 1 ? ' disabled' : '') + '>上一页</button>' +
+        '<button type="button" class="dy-ap-btn" data-ap="next"' + (page >= totalPages ? ' disabled' : '') + '>下一页</button>' +
+        '</div>';
+      existing.onclick = function (ev) {
+        var b = ev.target.closest('[data-ap]');
+        if (!b || b.disabled) return;
+        tbl.dataset.dyPage16 = String(b.getAttribute('data-ap') === 'prev' ? page - 1 : page + 1);
+        paginateAdminTables(host);
+      };
+    });
+  }
+
+  function syncCalcPresetHighlights() {
+    var calcTab = document.getElementById('tab-calc');
+    if (!calcTab) return;
+    calcTab.querySelectorAll('button').forEach(function (btn) {
+      var oc = btn.getAttribute('onclick') || '';
+      if (!oc) return;
+      var m = oc.match(/setCalc|setLedger|setFee|setPos|amount|capital|position|fee/i);
+      if (!m) return;
+      var numMatch = oc.match(/([0-9]+(?:.[0-9]+)?)/);
+      if (!numMatch) return;
+      var val = Number(numMatch[1]);
+      var card = btn.closest('.field, .calc-input-group, .card');
+      if (!card) return;
+      var inp = card.querySelector('input[type="number"], input[type="text"]');
+      if (!inp) return;
+      var cur = Number(String(inp.value || '').replace(/,/g, ''));
+      if (!Number.isNaN(cur) && Math.abs(cur - val) < 1e-6) {
+        btn.classList.add('is-preset-active-16');
+      } else {
+        btn.classList.remove('is-preset-active-16');
+      }
+    });
+  }
+
+  function tick16() {
+    applyAdminSubTab();
+    syncCalcPresetHighlights();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick16);
+  else tick16();
+  document.addEventListener('input', syncCalcPresetHighlights, true);
+  document.addEventListener('click', function () { setTimeout(tick16, 80); }, true);
+  setInterval(applyAdminSubTab, 1800);
 })();
