@@ -15,11 +15,11 @@ Object.assign(window, {
   DingyingCalendar: Calendar
 });
 
-// RELEASE 2026-12-09.72: Refactored Mobile Native Fintech App UI/UX (PWA standalone manifest, smooth App transitions, brokerage-style mobile cards, swipeable strips, Underwater Drawdown + Regime Markers)
+// RELEASE 2026-12-09.73: Anti-Squeeze Typography & Complete Mobile Native App Framing (<=768px only; desktop untouched) + Underwater Drawdown + Regime Markers
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = '2026-12-09.72';
+  window.__dyReleaseVersion = '2026-12-09.73';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -64,75 +64,90 @@ function initRegimeMarkersR68() {
 .dy-dd-svg-r69{display:block;width:100%;height:84px;overflow:visible;cursor:crosshair}
 
 /* Refactored Mobile Native Fintech App UI (<= 768px ONLY; desktop > 768px untouched) */
-.dy-mapp-seg-r69,.dy-mapp-chips-r69,.dy-mapp-title-r69,.dy-mapp-home-r70{display:none}
+.dy-mapp-seg-r69,.dy-mapp-chips-r69,.dy-mapp-title-r69,.dy-mapp-home-r70,.dy-mapp-sim-fallback-r73{display:none}
 @keyframes dyAppViewInR72{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media (max-width:768px){
-  html,body{background:#080a0f !important;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
-  body{padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important}
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{background:#080a0f !important;overflow-x:clip !important;max-width:100vw !important;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+  body{padding-bottom:calc(90px + env(safe-area-inset-bottom)) !important;font-size:14px !important;line-height:1.5 !important}
 
-  /* Native App Navigation Bar */
-  .topbar{position:sticky !important;top:0 !important;z-index:90 !important;padding:calc(8px + env(safe-area-inset-top)) 14px 9px !important;background:rgba(8,10,15,0.88) !important;backdrop-filter:blur(22px) saturate(160%) !important;-webkit-backdrop-filter:blur(22px) saturate(160%) !important;border-bottom:1px solid rgba(255,255,255,0.07) !important;box-shadow:none !important}
-  .topbar-flex{gap:8px !important;flex-wrap:nowrap !important;align-items:center !important}
-  .brand-lockup{min-height:32px !important;gap:8px !important}
+  /* Native App Navigation Bar — zero squeezing */
+  .topbar{position:sticky !important;top:0 !important;z-index:90 !important;padding:calc(8px + env(safe-area-inset-top)) 14px 9px !important;background:rgba(8,10,15,0.9) !important;backdrop-filter:blur(22px) saturate(160%) !important;-webkit-backdrop-filter:blur(22px) saturate(160%) !important;border-bottom:1px solid rgba(255,255,255,0.07) !important;box-shadow:none !important}
+  .topbar-inner{padding:0 !important;max-width:100% !important}
+  .topbar-flex{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;flex-wrap:nowrap !important;min-width:0 !important}
+  .topbar-flex > div:first-child{min-width:0 !important;flex:1 1 auto !important;overflow:hidden !important}
+  .brand-lockup{display:flex !important;align-items:center !important;min-height:34px !important;gap:8px !important;min-width:0 !important}
   .brand-logo{width:28px !important;height:28px !important;flex:0 0 28px !important}
-  .brand-copy h1{font-size:16px !important;font-weight:800 !important;letter-spacing:0.2px !important}
-  .brand-copy p,.brand-sub,.topbar-subtitle,.brand-tagline,.brand-copy .subtitle{display:none !important}
-  .dy-mapp-title-r69{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fae5a5;background:rgba(229,193,88,0.13);border:1px solid rgba(229,193,88,0.28);white-space:nowrap}
+  .brand-copy{display:flex !important;align-items:center !important;gap:6px !important;min-width:0 !important;flex-wrap:nowrap !important}
+  .brand-copy h1{font-size:16px !important;font-weight:800 !important;line-height:1.2 !important;letter-spacing:0.2px !important;white-space:nowrap !important;margin:0 !important;flex:0 0 auto !important}
+  .brand-row,.brand-copy p,.brand-sub,.topbar-subtitle,.brand-tagline,.brand-copy .subtitle{display:none !important}
+  .dy-mapp-title-r69{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.3;color:#fae5a5;background:rgba(229,193,88,0.13);border:1px solid rgba(229,193,88,0.28);white-space:nowrap;flex:0 0 auto}
+  #userBar,.user-bar{flex:0 0 auto !important;display:flex !important;align-items:center !important;justify-content:flex-end !important;gap:6px !important;flex-wrap:nowrap !important;margin:0 !important}
+  #userBar .btn,#userBar button{white-space:nowrap !important;padding:6px 10px !important;font-size:12px !important;line-height:1.2 !important;min-height:32px !important;border-radius:10px !important}
+  #userBar .user-pill,#userBar .pill,#userBar .badge{max-width:126px !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;font-size:11.5px !important;line-height:1.25 !important}
 
-  /* Strip desktop webpage clutter */
-  .tabs-wrap,.workflow-guide,.page-intro,#tdxSectionNav,.mobile-back-top-btn,#dyEnterpriseFooter,.ent-footer,footer{display:none !important}
-  .wrap,.container,main{padding:10px 12px 16px !important;max-width:100% !important}
-  .tab-panel.active{animation:dyAppViewInR72 .2s ease-out}
+  /* Strip desktop webpage clutter & enforce clean App viewport framing */
+  .tabs-wrap,.workflow-guide,.page-intro,#tdxSectionNav,.mobile-back-top-btn,#dyEnterpriseFooter,.ent-footer,footer,.overview-hero-bento > .overview-next{display:none !important}
+  .wrap,.container,main{padding:10px 12px 18px !important;max-width:100% !important;width:100% !important;overflow-x:clip !important}
+  .tab-panel{width:100% !important;min-width:0 !important}
+  .tab-panel.active{animation:dyAppViewInR72 .18s ease-out}
 
   /* iOS-style Segmented View Bar */
-  .dy-mapp-seg-r69{display:flex;position:sticky;top:calc(51px + env(safe-area-inset-top));z-index:74;gap:3px;padding:3px;margin:0 0 12px;border-radius:12px;background:rgba(15,18,26,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.08)}
-  .dy-mapp-seg-btn{flex:1;border:0;background:transparent;color:#8b9bb4;font-size:12.5px;font-weight:600;padding:8px 4px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:all .16s ease}
+  .dy-mapp-seg-r69{display:flex;position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:74;gap:3px;padding:3px;margin:0 0 12px;border-radius:12px;background:rgba(15,18,26,0.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.08);width:100%}
+  .dy-mapp-seg-btn{flex:1 1 0;min-width:0;border:0;background:transparent;color:#8b9bb4;font-size:12.5px;font-weight:600;line-height:1.25;padding:8px 4px;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .16s ease}
   .dy-mapp-seg-btn.active{background:rgba(229,193,88,0.18);color:#fae5a5;box-shadow:inset 0 0 0 1px rgba(229,193,88,0.36)}
   .dy-mapp-hidden-r69{display:none !important}
 
   /* Calc subview native segmented bar */
   #calcSubViewBar [data-calc-view="all"]{display:none !important}
-  #calcSubViewBar{display:grid !important;grid-template-columns:1fr 1fr !important;gap:3px !important;padding:3px !important;margin:0 0 12px !important;border-radius:12px !important;background:rgba(15,18,26,0.92) !important;border:1px solid rgba(255,255,255,0.08) !important;position:sticky !important;top:calc(51px + env(safe-area-inset-top)) !important;z-index:74 !important}
-  #calcSubViewBar .subview-btn{justify-content:center !important;border-radius:9px !important;padding:8px 6px !important;font-size:12.5px !important}
+  #calcSubViewBar{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:3px !important;padding:3px !important;margin:0 0 12px !important;border-radius:12px !important;background:rgba(15,18,26,0.94) !important;border:1px solid rgba(255,255,255,0.08) !important;position:sticky !important;top:calc(52px + env(safe-area-inset-top)) !important;z-index:74 !important;width:100% !important}
+  #calcSubViewBar .subview-btn{min-width:0 !important;justify-content:center !important;border-radius:9px !important;padding:8px 6px !important;font-size:12.5px !important;line-height:1.25 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
 
   /* Native Fintech App Home Screen (Brokerage-Grade Visual Hierarchy) */
-  .dy-mapp-home-r70{display:flex;flex-direction:column;gap:12px}
-  .dy-mapp-account-hero{position:relative;overflow:hidden;padding:18px 16px 16px;border-radius:20px;background:radial-gradient(circle at 90% 10%,rgba(229,193,88,0.18),transparent 55%),linear-gradient(165deg,#141925 0%,#0b0e15 100%);border:1px solid rgba(229,193,88,0.22);box-shadow:0 12px 30px rgba(0,0,0,0.45)}
-  .dy-mapp-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-  .dy-mapp-status-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.28)}
-  .dy-mapp-hero-dot{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
-  .dy-mapp-next-date{font-size:11.5px;color:#94a3b8;font-variant-numeric:tabular-nums}
-  .dy-mapp-big-label{font-size:12px;color:#94a3b8;margin-bottom:4px}
-  .dy-mapp-big-val{font-size:32px;font-weight:850;letter-spacing:-0.8px;line-height:1.1;font-variant-numeric:tabular-nums;color:#fb7185;margin-bottom:10px}
-  .dy-mapp-submetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0 14px;border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:14px}
-  .dy-mapp-sm-lbl{font-size:10.5px;color:#64748b;margin-bottom:2px}
-  .dy-mapp-sm-val{font-size:14px;font-weight:800;color:#f1f5f9;font-variant-numeric:tabular-nums}
+  .dy-mapp-home-r70{display:flex;flex-direction:column;gap:12px;width:100%;margin-bottom:12px}
+  .dy-mapp-account-hero{position:relative;overflow:hidden;padding:18px 16px 16px;border-radius:20px;background:radial-gradient(circle at 90% 10%,rgba(229,193,88,0.18),transparent 55%),linear-gradient(165deg,#141925 0%,#0b0e15 100%);border:1px solid rgba(229,193,88,0.22);box-shadow:0 12px 30px rgba(0,0,0,0.45);width:100%}
+  .dy-mapp-status-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;margin-bottom:12px}
+  .dy-mapp-status-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.3;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.28);white-space:nowrap}
+  .dy-mapp-hero-dot{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;flex:0 0 auto}
+  .dy-mapp-next-date{font-size:11.5px;line-height:1.3;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dy-mapp-big-label{font-size:12.5px;line-height:1.4;color:#94a3b8;margin-bottom:4px}
+  .dy-mapp-big-val{font-size:clamp(26px,7.5vw,34px);font-weight:850;letter-spacing:-0.6px;line-height:1.15;font-variant-numeric:tabular-nums;color:#fb7185;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dy-mapp-submetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:11px 0 14px;border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:14px}
+  .dy-mapp-submetrics > div{min-width:0}
+  .dy-mapp-sm-lbl{font-size:11px;line-height:1.3;color:#64748b;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dy-mapp-sm-val{font-size:clamp(13px,3.8vw,15px);font-weight:800;line-height:1.25;color:#f1f5f9;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dy-mapp-sm-val.is-gold{color:#e5c158}
   .dy-mapp-sm-val.is-green{color:#34d399}
-  .dy-mapp-cta-row{display:grid;grid-template-columns:1.35fr 1fr;gap:9px}
-  .dy-mapp-btn-gold{border:0;border-radius:13px;padding:12px 12px;font-size:13.5px;font-weight:800;color:#0b0d12;background:linear-gradient(135deg,#f5d98a 0%,#e5c158 100%);cursor:pointer;box-shadow:0 6px 18px rgba(229,193,88,0.26)}
-  .dy-mapp-btn-ghost{border:1px solid rgba(255,255,255,0.14);border-radius:13px;padding:12px 10px;font-size:13px;font-weight:700;color:#e2e8f0;background:rgba(255,255,255,0.05);cursor:pointer}
+  .dy-mapp-cta-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:9px}
+  .dy-mapp-btn-gold{min-width:0;border:0;border-radius:13px;padding:12px 10px;font-size:13.5px;font-weight:800;line-height:1.25;white-space:nowrap;color:#0b0d12;background:linear-gradient(135deg,#f5d98a 0%,#e5c158 100%);cursor:pointer;box-shadow:0 6px 18px rgba(229,193,88,0.26)}
+  .dy-mapp-btn-ghost{min-width:0;border:1px solid rgba(255,255,255,0.14);border-radius:13px;padding:12px 8px;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;color:#e2e8f0;background:rgba(255,255,255,0.05);cursor:pointer}
 
   /* 4-Icon Native App Grid */
-  .dy-mapp-quickgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .dy-mapp-qtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:13px 4px;border-radius:16px;background:#10141e;border:1px solid rgba(255,255,255,0.06);color:#dbe4f2;font-size:11.5px;font-weight:600;cursor:pointer;transition:transform .12s ease}
+  .dy-mapp-quickgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+  .dy-mapp-qtile{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 4px;border-radius:16px;background:#10141e;border:1px solid rgba(255,255,255,0.06);color:#dbe4f2;font-size:11.5px;font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer;transition:transform .12s ease}
   .dy-mapp-qtile:active{transform:scale(0.94);border-color:rgba(229,193,88,0.4)}
-  .dy-mapp-qico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:16px;color:#e5c158;background:rgba(229,193,88,0.11);border:1px solid rgba(229,193,88,0.2)}
+  .dy-mapp-qico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:16px;color:#e5c158;background:rgba(229,193,88,0.11);border:1px solid rgba(229,193,88,0.2);flex:0 0 auto}
 
   /* Native App List Group (iOS Settings / Brokerage List Style) */
-  .dy-mapp-list-card{border-radius:16px;background:#10141e;border:1px solid rgba(255,255,255,0.06);overflow:hidden}
-  .dy-mapp-list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer}
+  .dy-mapp-list-card{border-radius:16px;background:#10141e;border:1px solid rgba(255,255,255,0.06);overflow:hidden;width:100%}
+  .dy-mapp-list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;min-width:0}
   .dy-mapp-list-row:last-child{border-bottom:0}
   .dy-mapp-list-row:active{background:rgba(255,255,255,0.03)}
-  .dy-mapp-lr-left{display:flex;align-items:center;gap:10px;min-width:0}
-  .dy-mapp-lr-badge{flex:0 0 auto;padding:3px 8px;border-radius:7px;font-size:10.5px;font-weight:700;color:#38bdf8;background:rgba(56,189,248,0.12)}
+  .dy-mapp-lr-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+  .dy-mapp-lr-badge{flex:0 0 auto;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:700;line-height:1.25;white-space:nowrap;color:#38bdf8;background:rgba(56,189,248,0.12)}
   .dy-mapp-lr-badge.is-gold{color:#fae5a5;background:rgba(229,193,88,0.14)}
-  .dy-mapp-lr-title{font-size:13px;font-weight:600;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dy-mapp-lr-arrow{color:#64748b;font-size:14px;flex:0 0 auto}
+  .dy-mapp-lr-title{font-size:13px;font-weight:600;line-height:1.35;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .dy-mapp-lr-arrow{color:#64748b;font-size:15px;flex:0 0 auto}
 
-  /* Native Floating Glass Bottom Tab Bar */
-  .mobile-nav,#mobileNav{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important;position:fixed !important;left:10px !important;right:10px !important;bottom:max(8px,env(safe-area-inset-bottom)) !important;z-index:98 !important;transform:none !important;opacity:1 !important;pointer-events:auto !important;border-radius:20px !important;background:rgba(12,15,23,0.92) !important;backdrop-filter:blur(24px) saturate(180%) !important;-webkit-backdrop-filter:blur(24px) saturate(180%) !important;border:1px solid rgba(255,255,255,0.1) !important;padding:5px 6px !important;box-shadow:0 12px 32px rgba(0,0,0,0.65) !important}
-  .mobile-nav .mnav-btn{position:relative;min-height:48px !important;border-radius:14px !important;gap:3px !important;font-size:10.5px !important;color:#8b9bb4 !important;transition:background .16s ease,color .16s ease,transform .1s ease}
+  /* Fallback Simulator Card so 收益测算 tab always has a complete App frame */
+  .dy-mapp-sim-fallback-r73{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:#10141e;border:1px solid rgba(229,193,88,0.2);width:100%}
+  .dy-mapp-sim-fallback-r73 h3{margin:0;font-size:16px;font-weight:800;color:#f8fafc;line-height:1.35}
+  .dy-mapp-sim-fallback-r73 p{margin:0;font-size:13px;color:#94a3b8;line-height:1.55}
+
+  /* Native Floating Glass Bottom Tab Bar (supports 5 or 6 tabs cleanly without wrapping) */
+  .mobile-nav,#mobileNav{display:flex !important;align-items:stretch !important;gap:2px !important;position:fixed !important;left:10px !important;right:10px !important;bottom:max(8px,env(safe-area-inset-bottom)) !important;z-index:98 !important;transform:none !important;opacity:1 !important;pointer-events:auto !important;border-radius:20px !important;background:rgba(12,15,23,0.94) !important;backdrop-filter:blur(24px) saturate(180%) !important;-webkit-backdrop-filter:blur(24px) saturate(180%) !important;border:1px solid rgba(255,255,255,0.1) !important;padding:5px 6px !important;box-shadow:0 12px 32px rgba(0,0,0,0.65) !important}
+  .mobile-nav .mnav-btn{flex:1 1 0 !important;min-width:0 !important;position:relative;min-height:48px !important;padding:6px 2px !important;border-radius:14px !important;gap:3px !important;font-size:11px !important;line-height:1.2 !important;white-space:nowrap !important;color:#8b9bb4 !important;transition:background .16s ease,color .16s ease,transform .1s ease}
+  .mobile-nav .mnav-btn .ico{font-size:16px !important;line-height:1 !important}
   .mobile-nav .mnav-btn:active{transform:scale(0.92)}
   .mobile-nav .mnav-btn.active{color:#e5c158 !important;background:rgba(229,193,88,0.14) !important;font-weight:700 !important}
 
@@ -140,14 +155,35 @@ function initRegimeMarkersR68() {
   .dy-mapp-select-replaced{display:none !important}
   .dy-mapp-chips-r69{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;padding:2px 0 4px;margin-top:4px;width:100%}
   .dy-mapp-chips-r69::-webkit-scrollbar{display:none}
-  .dy-mapp-chip-r69{flex:0 0 auto;border:1px solid rgba(148,163,184,0.22);background:rgba(16,19,26,0.92);color:#cbd5e1;font-size:12px;font-weight:600;padding:7px 13px;border-radius:999px;white-space:nowrap;cursor:pointer}
+  .dy-mapp-chip-r69{flex:0 0 auto;border:1px solid rgba(148,163,184,0.22);background:rgba(16,19,26,0.92);color:#cbd5e1;font-size:12.5px;font-weight:600;line-height:1.25;padding:7px 13px;border-radius:999px;white-space:nowrap;cursor:pointer}
   .dy-mapp-chip-r69.active{background:rgba(229,193,88,0.18);border-color:#e5c158;color:#fae5a5}
 
-  /* Clean mobile card rhythm across all tabs */
-  .card{border-radius:18px !important;padding:14px !important;margin-bottom:10px !important;border-color:rgba(255,255,255,0.07) !important}
-  .dy-tv-bar-r65{padding:5px 7px !important;gap:5px !important}
+  /* Complete Anti-Squeeze Framing Across ALL Cards, Grids, KPIs, Tables, Forms & Modals */
+  .overview-hero-bento{display:block !important;width:100% !important;margin-bottom:12px !important}
+  .calendar-banner{border-radius:14px !important;padding:10px 12px !important;font-size:12.5px !important;line-height:1.45 !important;margin-bottom:12px !important;word-break:break-word !important}
+  .card{width:100% !important;min-width:0 !important;border-radius:18px !important;padding:14px !important;margin-bottom:12px !important;border-color:rgba(255,255,255,0.07) !important;overflow:hidden !important}
+  .card-head{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:10px !important;padding-bottom:10px !important;margin-bottom:12px !important}
+  .card-head > div{min-width:0 !important;width:100% !important}
+  .card-title{font-size:15.5px !important;line-height:1.35 !important;display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:6px !important;word-break:break-word !important}
+  .card-sub{font-size:12.5px !important;line-height:1.5 !important;color:#94a3b8 !important;word-break:break-word !important}
+  .grid-4,.grid-3,.auto-telemetry-grid,#publicLiveKpis,#myLiveKpis{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important;width:100% !important}
+  .grid-2{display:grid !important;grid-template-columns:1fr !important;gap:12px !important;width:100% !important}
+  .kpi,.kpi-card,.telemetry-tile,.stat-card{min-width:0 !important;padding:12px !important;border-radius:14px !important;overflow:hidden !important}
+  .kpi-v,.telemetry-v,.kpi-val{font-size:clamp(16px,4.8vw,21px) !important;line-height:1.25 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;font-variant-numeric:tabular-nums !important}
+  .kpi-k,.telemetry-k,.kpi-label,.kpi-sub,.telemetry-sub{font-size:11.5px !important;line-height:1.35 !important;white-space:normal !important;word-break:break-word !important}
+  .table-wrap,.desktop-table-wrap{width:100% !important;max-width:100% !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch !important}
+  .card table th,.card table td{white-space:nowrap !important;font-size:12px !important;line-height:1.35 !important;padding:8px 10px !important}
+  input,select,textarea{font-size:16px !important;min-height:42px !important;border-radius:12px !important;max-width:100% !important}
+  .btn{min-height:38px;line-height:1.25;white-space:nowrap;font-size:13px}
+  .modal-card{width:calc(100vw - 24px) !important;max-width:420px !important;max-height:88dvh !important;overflow-y:auto !important;border-radius:20px !important;padding:18px 16px !important}
+  .dy-tv-bar-r65{padding:5px 7px !important;gap:5px !important;flex-wrap:wrap !important}
   .dy-tv-hint{display:none !important}
   .dy-dd-svg-r69{height:72px}
+}
+@media (max-width:360px){
+  .dy-mapp-cta-row{grid-template-columns:1fr !important}
+  .dy-mapp-quickgrid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .dy-mapp-seg-btn{font-size:11.5px !important;padding:7px 2px !important}
 }
 `;
     document.head.appendChild(st);
@@ -557,7 +593,7 @@ function initRegimeMarkersR68() {
     });
   }
 
-  // --- PART 2: Refactored Mobile Native Fintech App UI (r72) ---
+  // --- PART 2: Refactored Mobile Native Fintech App UI (r73) ---
   function initMobileAppShellR69() {
     const TAB_TITLES = {
       overview: '首页',
@@ -696,25 +732,54 @@ function initRegimeMarkersR68() {
         const elI = home.querySelector('[data-mh-intel]');
         if (elI && bTxt) elI.textContent = bTxt.slice(0, 36);
       }
+
+      // Ensure 收益测算 tab always has a complete frame if dynamic sim card hasn't mounted yet
+      const hasSimNode = Array.from(ov.children).some((ch) =>
+        ch.id !== 'dyMobileSimFallbackR73' &&
+        (/sim|calculator|duet|cta|bottom/i.test(ch.id || '') || ch.querySelector?.('#overviewSimCard, #overviewSimDuet, #overviewBottomCtaBar'))
+      );
+      let simFb = document.getElementById('dyMobileSimFallbackR73');
+      if (!hasSimNode) {
+        if (!simFb) {
+          simFb = document.createElement('div');
+          simFb.id = 'dyMobileSimFallbackR73';
+          simFb.className = 'dy-mapp-sim-fallback-r73';
+          simFb.innerHTML = `
+            <h3>复利收益与仓位测算</h3>
+            <p>输入您的初始本金后，系统按真实历史周频调仓与手续费口径测算复利轨迹，并在「自动量化舱」中一键生成整百股买卖清单。</p>
+            <div class="dy-mapp-cta-row">
+              <button type="button" class="dy-mapp-btn-gold" data-simfb-go="calc">前往自动量化舱测算 →</button>
+              <button type="button" class="dy-mapp-btn-ghost" data-simfb-go="tdx">查看 6 年牛熊年表</button>
+            </div>`;
+          simFb.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-simfb-go]');
+            if (btn && typeof window.switchTab === 'function') window.switchTab(btn.getAttribute('data-simfb-go'));
+          });
+          ov.appendChild(simFb);
+        }
+      } else if (simFb) {
+        simFb.remove();
+      }
     }
 
     function classifyOverviewChild(el) {
       if (!el || el.classList?.contains('dy-mapp-seg-r69')) return 'keep';
       const id = el.id || '';
       const cls = el.className || '';
-      if (id === 'dyMobileAppHomeR70') return 'core';
-      if (id === 'publicLedgerCard') return 'live';
-      if (id === 'overviewRegimeBar' || id === 'overviewAutoMatrix' || cls.includes('overview-regime-bar')) return 'radar';
-      if (/sim|calculator|duet|cta|bottom/i.test(id) || el.querySelector?.('#overviewSimCard, #overviewSimDuet, #overviewBottomCtaBar')) return 'sim';
+      if (id === 'dyMobileAppHomeR70' || id === 'overviewCalBanner' || id === 'vipTeaserBanner') return 'core';
+      if (id === 'publicLedgerCard' || (cls.includes('grid-2') && !id)) return 'live';
+      if (cls.includes('overview-hero-bento') || id === 'overviewRegimeBar' || id === 'overviewAutoMatrix' || id === 'aiAutopilotOverviewBar' || id === 'overviewBriefingStrip' || cls.includes('overview-regime-bar')) return 'radar';
+      if (id === 'dyMobileSimFallbackR73' || /sim|calculator|duet|cta|bottom/i.test(id) || el.querySelector?.('#overviewSimCard, #overviewSimDuet, #overviewBottomCtaBar')) return 'sim';
       return 'desktopOnly';
     }
 
     function classifyTdxChild(el) {
       if (!el || el.classList?.contains('dy-mapp-seg-r69')) return 'keep';
       const id = el.id || '';
-      if (id === 'tdxSectionNav') return 'desktopOnly';
-      if (el.querySelector?.('#refChartSvg, #refSvgChart') || id.includes('refChart')) return 'chart';
-      if (/flow|pipeline|method|faq|proof|discipline|rule/i.test(id) || el.querySelector?.('.dy-pipe-card, .methodology-drawer, .investor-faq-item')) return 'rules';
+      const cls = el.className || '';
+      if (id === 'tdxSectionNav' || cls.includes('page-intro')) return 'desktopOnly';
+      if (el.querySelector?.('#refChartSvg, #refSvgChart') || id.includes('refChart') || cls.includes('tdx-card')) return 'chart';
+      if (/flow|pipeline|method|faq|proof|discipline|rule/i.test(id) || el.querySelector?.('#vipRulesBody, .dy-pipe-card, .methodology-drawer, .investor-faq-item')) return 'rules';
       return 'perf';
     }
 
@@ -824,9 +889,9 @@ function initRegimeMarkersR68() {
       const tdx = document.getElementById('vipTdxContent');
       if (tdx) {
         mountSegmentedControl(tdx, 'tdx', [
-          { id: 'perf', label: '业绩总览' },
+          { id: 'perf', label: '策略概览' },
           { id: 'chart', label: '牛熊曲线' },
-          { id: 'rules', label: '策略原理' }
+          { id: 'rules', label: '规则说明' }
         ], classifyTdxChild, (val) => {
           if (val === 'chart' && typeof window.renderBacktestRefChart === 'function') {
             setTimeout(() => { try { window.renderBacktestRefChart(); decorateRefSvg(); } catch (_) {} }, 60);
