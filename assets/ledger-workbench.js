@@ -699,9 +699,14 @@ function initLedgerWorkbenchUi() {}
       } else {
         const card = host.closest('.card');
         if (card) {
-          wrap.style.marginTop = '12px';
+          wrap.style.margin = '2px 0 14px';
           wrap.style.textAlign = 'right';
-          card.appendChild(wrap);
+          const loginBtn = card.querySelector('button[data-auth-action="login"]');
+          if (loginBtn && loginBtn.parentNode === card) {
+            card.insertBefore(wrap, loginBtn);
+          } else {
+            card.appendChild(wrap);
+          }
         } else {
           host.insertAdjacentElement('afterend', wrap);
         }

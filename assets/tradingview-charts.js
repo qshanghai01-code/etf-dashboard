@@ -163,8 +163,8 @@
       '.dy-fri-ghost:hover{background:rgba(255,255,255,0.1);color:#fff;}',
       '@media(max-width:768px){.dy-fri-pill{padding:6px 9px;min-height:34px;border-radius:12px;font-size:11px;}.dy-fri-pill .dy-fri-long{display:none;}.dy-tv-watchlist{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;}.dy-tv-watchlist::-webkit-scrollbar{display:none;}.dy-tv-wl-item{scroll-snap-align:start;min-height:42px;}.dy-tv-btn,.dy-tv-chip{min-height:32px;padding:5px 8px;}.dy-tv-terminal{padding-bottom:env(safe-area-inset-bottom,0px);}.dy-tv-bar{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;}.dy-tv-bar::-webkit-scrollbar{display:none;}.dy-tv-group{flex-wrap:nowrap;flex-shrink:0;}}',
             '#accountPanelBody .grid-2{align-items:stretch;}',
-      '#accountPanelBody .grid-2>.card{display:flex;flex-direction:column;height:100%;}',
-      '#accountPanelBody .grid-2>.card>button[data-auth-action]{margin-top:auto;width:100%;}',
+      '#accountPanelBody .grid-2>.card{display:flex!important;flex-direction:column!important;height:100%!important;}',
+      '#accountPanelBody .grid-2>.card>button[data-auth-action]{margin-top:auto!important;width:100%!important;}',
       '#accountPanelBody button[data-auth-action="login"],#accountPanelBody button[data-auth-action="register"],#authModal button[data-auth-action="login"],#authModal button[data-auth-action="register"]{background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 100%)!important;background-color:#f59e0b!important;color:#0b0d11!important;border:1px solid rgba(251,191,36,0.55)!important;font-weight:800!important;box-shadow:0 4px 14px rgba(245,158,11,0.22)!important;}',
       '#accountPanelBody button[data-auth-action="login"]:hover,#accountPanelBody button[data-auth-action="register"]:hover,#authModal button[data-auth-action="login"]:hover,#authModal button[data-auth-action="register"]:hover{filter:brightness(1.06);}',
       '.dy-vip-gate-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;}',
@@ -2250,7 +2250,7 @@
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.12',
+    version: '2026-12-10.13',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
