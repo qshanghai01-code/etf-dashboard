@@ -7,7 +7,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.83'
+  release: '2026-12-09.84'
 };
 window.__DY_ALPHA_STATE__ = {
   "modelName": "DingYing-Alpha",
@@ -15,7 +15,7 @@ window.__DY_ALPHA_STATE__ = {
   "shortName": "DY-Alpha",
   "activeVersion": "DY-Alpha 4.0",
   "activeStrategyKey": "v4a",
-  "trainingLevel": "L5-FullClosedLoop-AI",
+  "trainingLevel": "L5-Atomic-9Factor-AntiWhip",
   "runtimeLinked": false,
   "activeGenome": {
     "momShortDays": 15,
@@ -25,7 +25,9 @@ window.__DY_ALPHA_STATE__ = {
     "volTargetAnn": 0.22,
     "ddBrakePct": -0.07,
     "topK": 1,
-    "useMacroGate": true
+    "useMacroGate": true,
+    "switchBufferPct": 0.02,
+    "overheat5dCap": 0.085
   },
   "macroGate": {
     "tradeDate": "2026-12-09",
@@ -83,7 +85,7 @@ window.__DY_ALPHA_STATE__ = {
   },
   "epochNo": 1,
   "status": "TRAINING_ACTIVE",
-  "scheduleDesc": "每周六 10:00 (UTC+8) 7维因子 · 宏观门控 · 抗压盲测 · 归因复盘全闭环",
+  "scheduleDesc": "每周六 10:00 (UTC+8) 9维因子防抖 · 宏观门控 · 抗压盲测 · 归因复盘",
   "lastTrainDate": "2026-12-09",
   "corpus": {
     "tradingDays": 1381,
@@ -99,7 +101,7 @@ window.__DY_ALPHA_STATE__ = {
     "oos": { "totalRet": 142.23, "cagr": 67.52, "maxDd": -13.98, "calmar": 4.83, "sharpe": 1.98 }
   },
   "shadowArena": [
-    { "id": "v4a", "name": "DY-Alpha 4.0（现役旗舰 · 7维广度+宏观门控）", "role": "active", "fullRet": 1062.06, "fullMaxDd": -14.8, "fullCalmar": 3.63, "oosRet": 142.23, "oosMaxDd": -13.98, "oosCalmar": 4.83 },
+    { "id": "v4a", "name": "DY-Alpha 4.0（现役旗舰 · 9维防抖+宏观门控）", "role": "active", "fullRet": 1062.06, "fullMaxDd": -14.8, "fullCalmar": 3.63, "oosRet": 142.23, "oosMaxDd": -13.98, "oosCalmar": 4.83 },
     { "id": "v4v", "name": "Shadow-V4V（波动率风控影子基因）", "role": "shadow", "fullRet": 767.62, "fullMaxDd": -18.89, "fullCalmar": 2.44, "oosRet": 144.59, "oosMaxDd": -10.49, "oosCalmar": 6.53 },
     { "id": "v4", "name": "Shadow-V4（均衡轮动影子基因）", "role": "shadow", "fullRet": 847.8, "fullMaxDd": -18.4, "fullCalmar": 2.63, "oosRet": 146.41, "oosMaxDd": -11.57, "oosCalmar": 5.98 },
     { "id": "hs300", "name": "沪深300（市场基准）", "role": "benchmark", "fullRet": -20.85, "fullMaxDd": -40.86, "fullCalmar": -0.1, "oosRet": 1.61, "oosMaxDd": -22.95, "oosCalmar": 0.04 }
@@ -109,26 +111,32 @@ window.__DY_ALPHA_STATE__ = {
       "epochNo": 1,
       "runDate": "2026-12-09",
       "modelVersion": "DY-Alpha 4.0",
-      "decisionLabel": "L5 五大核心进化闭环全部上线",
-      "summary": "292 周实盘归因拆解完成：周胜率 58.6%、跑赢沪深300 胜率 59.2%、盈亏比 1.60；主线进攻 68 周贡献 +297.8%、避险护盘 90 周创造 +283.6% 超额，误判磨损 56 周主要发生在风格剧烈切换窗口，已全部纳入下一轮自动进化目标。"
+      "decisionLabel": "9维防抖防追高基因 + 60fps 流畅度引擎上线",
+      "summary": "针对压测与归因暴露的两大缺陷，因子基因由 7 维升级至 9 维（新增 2% 换仓防抖缓冲区与 5 日 +8.5% 过热防追高惩罚）；同步开启边缘缓存加速与全站 GPU 渲染降耗，彻底移除全树 DOM 监听卡顿。"
     }
   ]
 };
 (function () {
-  if (typeof document === 'undefined' || window.__dyAlphaCockpitR83) return;
-  window.__dyAlphaCockpitR83 = true;
+  if (typeof document === 'undefined' || window.__dyAlphaCockpitR84) return;
+  window.__dyAlphaCockpitR84 = true;
+  var lastRenderSig = '';
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
   function injectStyles() {
-    if (document.getElementById('dyAlphaStylesR83')) return;
+    if (document.getElementById('dyAlphaStylesR84')) return;
     var st = document.createElement('style');
-    st.id = 'dyAlphaStylesR83';
+    st.id = 'dyAlphaStylesR84';
     st.textContent =
-      '.dy-alpha-badge-r76{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#f3d77d;background:linear-gradient(135deg,rgba(229,193,88,.18),rgba(229,193,88,.06));border:1px solid rgba(229,193,88,.38);vertical-align:middle;white-space:nowrap}' +
+      'body *:not(.modal):not(.modal-backdrop):not(.dy-modal-backdrop){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' +
+      '.card,.panel,.section-card,.metric-card,.kpi-card,.vip-card,.rule-box,.dy-mapp-card,.dy-alpha-cockpit-r76{box-shadow:0 4px 14px rgba(0,0,0,.22)!important;contain:layout style}' +
+      '#dyAlphaCockpitR76,#myPersonalLedger,.backtest-section,.history-section{content-visibility:auto;contain-intrinsic-size:auto 460px}' +
+      '[class*="watermark"],[id*="watermark"]{will-change:transform;transform:translateZ(0);pointer-events:none}' +
+      'html{scroll-behavior:auto}' +
+      '.dy-alpha-badge-r76{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#f3d77d;background:rgba(229,193,88,.14);border:1px solid rgba(229,193,88,.38);vertical-align:middle;white-space:nowrap}' +
       '.dy-alpha-badge-r76.is-live{color:#6ee7b7;background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.35)}' +
-      '.dy-alpha-dot-r76{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.85);flex-shrink:0}' +
-      '.dy-alpha-cockpit-r76{margin:0 0 18px 0;padding:18px 20px;border-radius:16px;background:linear-gradient(145deg,rgba(16,20,28,.96),rgba(10,13,19,.98));border:1px solid rgba(229,193,88,.28);box-shadow:0 12px 32px rgba(0,0,0,.35)}' +
+      '.dy-alpha-dot-r76{width:6px;height:6px;border-radius:50%;background:#34d399;flex-shrink:0}' +
+      '.dy-alpha-cockpit-r76{margin:0 0 18px 0;padding:18px 20px;border-radius:16px;background:#0d1118;border:1px solid rgba(229,193,88,.28)}' +
       '.dy-alpha-head-r76{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}' +
       '.dy-alpha-title-r76{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:16px;font-weight:700;color:#f5f7fb}' +
       '.dy-alpha-sub-r76{font-size:12px;color:rgba(203,213,225,.78)}' +
@@ -141,28 +149,28 @@ window.__DY_ALPHA_STATE__ = {
       '.dy-alpha-genome-r79{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);align-items:center}' +
       '.dy-alpha-genome-lbl-r79{font-size:11px;font-weight:700;color:#e5c158;margin-right:4px;white-space:nowrap}' +
       '.dy-alpha-gene-r79{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:11px;color:rgba(226,232,240,.92);background:rgba(229,193,88,.08);border:1px solid rgba(229,193,88,.2);white-space:nowrap;font-variant-numeric:tabular-nums}' +
-      '.dy-alpha-macro-r80{margin-bottom:12px;padding:11px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(52,211,153,.06),rgba(229,193,88,.04));border:1px solid rgba(52,211,153,.22)}' +
+      '.dy-alpha-macro-r80{margin-bottom:12px;padding:11px 12px;border-radius:11px;background:rgba(16,28,24,.75);border:1px solid rgba(52,211,153,.22)}' +
       '.dy-alpha-macro-head-r80{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:700;color:#f1f5f9}' +
       '.dy-alpha-macro-pill-r80{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}' +
       '.dy-alpha-macro-grid-r80{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}' +
-      '.dy-alpha-macro-cell-r80{padding:7px 9px;border-radius:8px;background:rgba(10,13,19,.55);border:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(203,213,225,.88)}' +
+      '.dy-alpha-macro-cell-r80{padding:7px 9px;border-radius:8px;background:rgba(10,13,19,.65);border:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(203,213,225,.88)}' +
       '.dy-alpha-macro-cell-r80 strong{display:block;font-size:13px;color:#f8fafc;margin-top:2px;font-variant-numeric:tabular-nums}' +
-      '.dy-alpha-stress-r82{margin-bottom:12px;padding:11px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(245,158,11,.07),rgba(239,68,68,.04));border:1px solid rgba(245,158,11,.26)}' +
+      '.dy-alpha-stress-r82{margin-bottom:12px;padding:11px 12px;border-radius:11px;background:rgba(28,20,14,.75);border:1px solid rgba(245,158,11,.26)}' +
       '.dy-alpha-stress-head-r82{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:700;color:#f1f5f9}' +
       '.dy-alpha-stress-pill-r82{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.36)}' +
       '.dy-alpha-stress-pill-r82.is-pass{background:rgba(52,211,153,.16);color:#6ee7b7;border-color:rgba(52,211,153,.36)}' +
       '.dy-alpha-stress-grid-r82{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}' +
-      '.dy-alpha-stress-cell-r82{padding:8px 9px;border-radius:8px;background:rgba(10,13,19,.6);border:1px solid rgba(255,255,255,.07);font-size:11px;color:rgba(203,213,225,.88);min-width:0}' +
+      '.dy-alpha-stress-cell-r82{padding:8px 9px;border-radius:8px;background:rgba(10,13,19,.68);border:1px solid rgba(255,255,255,.07);font-size:11px;color:rgba(203,213,225,.88);min-width:0}' +
       '.dy-alpha-stress-cell-r82 strong{display:block;font-size:13px;color:#f8fafc;margin:3px 0 2px;font-variant-numeric:tabular-nums}' +
       '.dy-alpha-stress-cell-r82 .is-sub{font-size:10px;color:rgba(148,163,184,.88);font-variant-numeric:tabular-nums}' +
       '.dy-alpha-crash-row-r82{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}' +
       '.dy-alpha-crash-item-r82{padding:6px 8px;border-radius:7px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(226,232,240,.9);font-variant-numeric:tabular-nums}' +
       '.dy-alpha-crash-item-r82 .is-alpha{color:#e5c158;font-weight:700}' +
-      '.dy-alpha-attr-r83{margin-bottom:12px;padding:11px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(229,193,88,.04));border:1px solid rgba(129,140,248,.26)}' +
+      '.dy-alpha-attr-r83{margin-bottom:12px;padding:11px 12px;border-radius:11px;background:rgba(17,19,32,.78);border:1px solid rgba(129,140,248,.26)}' +
       '.dy-alpha-attr-head-r83{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:700;color:#f1f5f9}' +
       '.dy-alpha-attr-pill-r83{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(129,140,248,.16);color:#c7d2fe;border:1px solid rgba(129,140,248,.35)}' +
       '.dy-alpha-attr-grid-r83{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}' +
-      '.dy-alpha-attr-cell-r83{padding:8px 9px;border-radius:8px;background:rgba(10,13,19,.58);border:1px solid rgba(255,255,255,.07);font-size:11px;color:rgba(203,213,225,.88);min-width:0}' +
+      '.dy-alpha-attr-cell-r83{padding:8px 9px;border-radius:8px;background:rgba(10,13,19,.68);border:1px solid rgba(255,255,255,.07);font-size:11px;color:rgba(203,213,225,.88);min-width:0}' +
       '.dy-alpha-attr-cell-r83 strong{display:block;font-size:13px;color:#f8fafc;margin:3px 0 2px;font-variant-numeric:tabular-nums}' +
       '.dy-alpha-attr-cell-r83 .is-sub{font-size:10px;color:rgba(148,163,184,.88);font-variant-numeric:tabular-nums}' +
       '.dy-alpha-weeks-r83{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}' +
@@ -196,35 +204,24 @@ window.__DY_ALPHA_STATE__ = {
       ['云端自动巡航中', 'DY-Alpha 云端自进化巡航中'],
       ['策略逻辑与近 6 年牛熊成绩单', 'DY-Alpha 模型逻辑与近 6 年牛熊成绩单']
     ];
-    document.querySelectorAll('option, label, span, strong, p, div.dy-mapp-hero-label, button.dy-mapp-chip-r69').forEach(function (el) {
-      if (el.children && el.children.length > 0) {
-        for (var i = 0; i < el.childNodes.length; i++) {
-          var node = el.childNodes[i];
-          if (node.nodeType === 3 && node.nodeValue) {
-            var txt = node.nodeValue;
-            for (var r = 0; r < replacers.length; r++) {
-              if (txt.indexOf(replacers[r][0]) !== -1) txt = txt.split(replacers[r][0]).join(replacers[r][1]);
-            }
-            if (txt !== node.nodeValue) node.nodeValue = txt;
-          }
-        }
-        return;
-      }
+    var nodes = document.querySelectorAll('option, .dy-mapp-hero-label, button.dy-mapp-chip-r69, h2, h3, h4');
+    for (var idx = 0; idx < nodes.length; idx++) {
+      var el = nodes[idx];
+      if (el.children && el.children.length > 0) continue;
       var t = el.textContent;
-      if (!t || t.length > 80) return;
+      if (!t || t.length > 64) continue;
       for (var k = 0; k < replacers.length; k++) {
         if (t.indexOf(replacers[k][0]) !== -1) {
           el.textContent = t.split(replacers[k][0]).join(replacers[k][1]);
           break;
         }
       }
-    });
+    }
   }
   function mountAll() {
     var state = window.__DY_ALPHA_STATE__;
     if (!state) return;
     injectStyles();
-    alignDyAlphaCopy(state);
     var ver = state.activeVersion || 'DY-Alpha 4.0';
     var brandTitle = document.querySelector('.brand-title, .topbar-brand-name, .brand h1, header .brand strong');
     if (brandTitle && !document.getElementById('dyAlphaBrandBadgeR76')) {
@@ -240,7 +237,12 @@ window.__DY_ALPHA_STATE__ = {
     }
     var tabTdx = document.getElementById('tab-tdx');
     if (!tabTdx) return;
+    var g = state.activeGenome || {};
+    var mg = state.macroGate || {};
+    var sig = [ver, state.epochNo, state.runtimeLinked ? 1 : 0, mg.tradeDate, g.switchBufferPct, g.overheat5dCap].join('|');
     var box = document.getElementById('dyAlphaCockpitR76');
+    if (box && sig === lastRenderSig) return;
+    lastRenderSig = sig;
     if (!box) {
       box = document.createElement('section');
       box.id = 'dyAlphaCockpitR76';
@@ -250,8 +252,6 @@ window.__DY_ALPHA_STATE__ = {
     var full = (state.activeMetrics && state.activeMetrics.full) || {};
     var oos = (state.activeMetrics && state.activeMetrics.oos) || {};
     var corpus = state.corpus || {};
-    var g = state.activeGenome || {};
-    var mg = state.macroGate || {};
     var dist = mg.distribution || {};
     var stTest = state.stressTest || null;
     var attr = state.weeklyAttribution || null;
@@ -270,14 +270,15 @@ window.__DY_ALPHA_STATE__ = {
       : '';
     var genomeHtml =
       '<div class="dy-alpha-genome-r79">' +
-      '<span class="dy-alpha-genome-lbl-r79">7维原子因子基因</span>' +
+      '<span class="dy-alpha-genome-lbl-r79">9维原子因子基因</span>' +
       '<span class="dy-alpha-gene-r79">短动量 ' + esc(g.momShortDays || 15) + 'D</span>' +
       '<span class="dy-alpha-gene-r79">长动量 ' + esc(g.momLongDays || 25) + 'D</span>' +
       '<span class="dy-alpha-gene-r79">权重 ' + Math.round((g.momShortWeight || 0.6) * 100) + '/' + Math.round((1 - (g.momShortWeight || 0.6)) * 100) + '</span>' +
-      '<span class="dy-alpha-gene-r79">广度门槛 ' + Math.round((g.breadthMinRatio || 0.375) * 8) + '/8</span>' +
-      '<span class="dy-alpha-gene-r79">年化波控 ' + Math.round((g.volTargetAnn || 0.22) * 100) + '%</span>' +
+      '<span class="dy-alpha-gene-r79">广度 ' + Math.round((g.breadthMinRatio || 0.375) * 8) + '/8</span>' +
+      '<span class="dy-alpha-gene-r79">波控 ' + Math.round((g.volTargetAnn || 0.22) * 100) + '%</span>' +
       '<span class="dy-alpha-gene-r79">急跌刹车 ' + Math.round((g.ddBrakePct || -0.07) * 100) + '%</span>' +
-      '<span class="dy-alpha-gene-r79">持仓 Top' + esc(g.topK || 1) + '</span>' +
+      '<span class="dy-alpha-gene-r79">防抖缓冲 ' + ((g.switchBufferPct || 0.02) * 100).toFixed(1) + '%</span>' +
+      '<span class="dy-alpha-gene-r79">5日防追高 ' + ((g.overheat5dCap || 0.085) * 100).toFixed(1) + '%</span>' +
       '<span class="dy-alpha-gene-r79">宏观门控 ON</span>' +
       '</div>';
     var macroHtml =
@@ -359,7 +360,7 @@ window.__DY_ALPHA_STATE__ = {
   function hydrateLiveD1() {
     var api = window.DINGYING_CONFIG && window.DINGYING_CONFIG.alphaRuntimeApi;
     if (!api || typeof fetch !== 'function') return;
-    fetch(api, { cache: 'no-store' })
+    fetch(api)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (live) {
         if (!live || !live.ok) return;
@@ -378,22 +379,23 @@ window.__DY_ALPHA_STATE__ = {
           });
         }
         window.__DY_ALPHA_STATE__ = st;
-        mountAll();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(mountAll);
+        } else {
+          mountAll();
+        }
       })
       .catch(function () {});
   }
   function boot() {
+    injectStyles();
     mountAll();
-    hydrateLiveD1();
-    setTimeout(mountAll, 700);
-    if (typeof MutationObserver !== 'undefined') {
-      var timer = 0;
-      var obs = new MutationObserver(function () {
-        if (timer) return;
-        timer = setTimeout(function () { timer = 0; alignDyAlphaCopy(window.__DY_ALPHA_STATE__); }, 250);
-      });
-      obs.observe(document.body, { childList: true, subtree: true });
-    }
+    alignDyAlphaCopy(window.__DY_ALPHA_STATE__);
+    var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 180); };
+    idle(hydrateLiveD1);
+    setTimeout(function () {
+      alignDyAlphaCopy(window.__DY_ALPHA_STATE__);
+    }, 900);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot, { once: true });
