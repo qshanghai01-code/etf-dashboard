@@ -8,18 +8,29 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.93'
+  release: '2026-12-09.94'
 };
-// 2026-12-09.93: Synchronously evict pre-calibration SWR cache (24h localStorage) before workspace-r2 paints
+// 2026-12-09.94: Synchronously evict BOTH stale public-summary & logged-in session vipPayload SWR caches before workspace-r2 hydrates
 try {
+  var _cutoffTs = 1796878597000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
     var _swrSum = _swrObj && _swrObj.summary;
     var _swrUpd = Number(_swrSum && _swrSum.updatedAt || 0);
     var _swrV4a = Number(_swrSum && _swrSum.variants && _swrSum.variants.v4a && _swrSum.variants.v4a.totalReturnPct || 0);
-    if (!_swrSum || _swrUpd < 1796878597000 || _swrV4a > 1000) {
+    if (!_swrSum || _swrUpd < _cutoffTs || _swrV4a > 1000) {
       localStorage.removeItem('dy_public_bt_summary_swr_v1');
+    }
+  }
+  var _sessRaw = localStorage.getItem('dy_session_swr_v1');
+  if (_sessRaw) {
+    var _sessObj = JSON.parse(_sessRaw);
+    var _vpRef = _sessObj && _sessObj.vipPayload && _sessObj.vipPayload.backtest_ref;
+    var _vpUpd = Number(_vpRef && _vpRef.updatedAt || 0);
+    var _vpV4aEnd = Array.isArray(_vpRef && _vpRef.v4a) && _vpRef.v4a.length ? Number(_vpRef.v4a[_vpRef.v4a.length - 1]) : 0;
+    if (_vpRef && (_vpUpd < _cutoffTs || _vpV4aEnd > 1000000)) {
+      localStorage.removeItem('dy_session_swr_v1');
     }
   }
 } catch (_) {}
