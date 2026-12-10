@@ -176,6 +176,15 @@
       '.dy-guest-bt-foot{margin-top:12px;padding:10px 14px;border-radius:11px;background:rgba(245,158,11,0.09);border:1px solid rgba(245,158,11,0.26);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#fde68a;}',
       '.dy-guest-bt-cta{border:1px solid rgba(251,191,36,0.55);background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 100%);color:#0b0d11;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}',
       '.dy-guest-bt-cta:hover{filter:brightness(1.06);}',
+            '#dyEnterpriseFooter{display:none!important;}',
+      '.btn.btn-primary,.btn.btn-success,button.btn-primary,button.btn-success,a.btn-primary,a.btn-success{background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 100%)!important;background-color:#f59e0b!important;color:#0b0d11!important;border:1px solid rgba(251,191,36,0.55)!important;font-weight:800!important;box-shadow:0 4px 14px rgba(245,158,11,0.22)!important;}',
+      '.btn.btn-primary:hover,.btn.btn-success:hover,button.btn-primary:hover,button.btn-success:hover,a.btn-primary:hover,a.btn-success:hover{filter:brightness(1.06);}',
+      '.dy-tv-hud{max-width:calc(100% - 96px)!important;flex-wrap:wrap;}',
+      '.dy-tv-hud-row{flex-wrap:wrap!important;}',
+      '.dy-guest-bt-card .dy-tv-stage{width:100%!important;min-height:360px;}',
+      '.dy-tv-bar.is-intraday-mode [data-krange],.dy-tv-bar.is-intraday-mode #dyTvBtnSignals,.dy-tv-bar.is-intraday-mode #dyTvBtnMa30,.dy-tv-bar.is-intraday-mode #dyTvBtnMa10,.dy-tv-bar.is-intraday-mode [data-ksub],.dy-tv-bar.is-intraday-mode #dyTvBtnMeasure{display:none!important;}',
+      '.dy-fri-card{max-height:90dvh;overflow-y:auto;}',
+      '@media(max-width:768px){.dy-guest-bt-card{padding:14px 12px 12px;}.dy-guest-bt-card .dy-tv-stage{height:260px!important;min-height:260px;}.dy-guest-bt-foot{flex-direction:column;align-items:stretch;}.dy-guest-bt-cta{width:100%;text-align:center;}}',
       '.dy-tv-close-btn{border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#f3f4f6;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s;}',
       '.dy-tv-close-btn:hover{background:rgba(248,113,113,0.16);border-color:rgba(248,113,113,0.42);color:#fff;}',
       '@media(max-width:768px){.dy-tv-stage{height:300px;}.dy-tv-stage.is-live{height:255px;}.dy-tv-bar{padding:6px 8px;gap:5px;}.dy-tv-btn,.dy-tv-chip{padding:4px 7px;font-size:11px;}.dy-tv-hud{top:6px;left:8px;font-size:10.5px;max-width:calc(100% - 68px);}.dy-tv-modal-bg{padding:0;}.dy-tv-terminal{height:100dvh;max-height:100dvh;border-radius:0;border:none;}.dy-tv-term-body{grid-template-columns:1fr;grid-template-rows:auto 1fr;}.dy-tv-wl-head{display:none;}.dy-tv-watchlist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 8px;gap:4px;}.dy-tv-wl-grp{display:none;}.dy-tv-wl-item{width:auto;min-width:112px;flex:0 0 auto;padding:5px 8px;border-left:none;border-bottom:2px solid transparent;border-radius:8px;}.dy-tv-wl-item.is-active{border-bottom-color:#f59e0b;}.dy-tv-sub-wrap{height:114px;}.dy-tv-launch-btn{padding:6px 11px;min-height:34px;border-radius:12px;font-size:12px;}}'
@@ -1778,6 +1787,36 @@
     chartRegistry.set('klineTerminal', { chart: chart, ro: ro });
   }
 
+  
+  function syncFooterAndNetBannerR114() {
+    try {
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-10.15';
+      var pills = document.querySelectorAll('.dy-inst-ver-pill');
+      for (var i = 0; i < pills.length; i++) {
+        pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
+      }
+      var dup = document.getElementById('dyEnterpriseFooter');
+      if (dup && dup.parentNode) dup.style.display = 'none';
+    } catch (_) {}
+  }
+
+  function dismissStaleOfflineBannerR114() {
+    try {
+      window.__DY_NET_BANNER_DISMISSED__ = true;
+      var b = document.getElementById('dyNetBannerR61');
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+    } catch (_) {}
+  }
+
+  function resizeGuestBacktestChartIfVisibleR114() {
+    var stageEl = document.getElementById('dyGuestBtStage');
+    var rec = chartRegistry.get('guestBacktestChart');
+    if (stageEl && rec && rec.chart && stageEl.clientWidth > 120) {
+      rec.chart.applyOptions({ width: stageEl.clientWidth });
+      rec.chart.timeScale().fitContent();
+    }
+  }
+
   async function fetchPublicBacktestCurveR113() {
     if (publicCurveCache.data && Date.now() - publicCurveCache.at < 300000) return publicCurveCache.data;
     if (publicCurveCache.promise) return publicCurveCache.promise;
@@ -1800,7 +1839,11 @@
     injectTvStyles();
     var gate = document.getElementById('vipTdxGate');
     if (!gate || gate.style.display === 'none' || !window.LightweightCharts) return;
-    if (document.getElementById('dyGuestBtPreviewCardR113')) return;
+    if (gate.offsetParent === null || gate.clientWidth < 120) return;
+    if (document.getElementById('dyGuestBtPreviewCardR113')) {
+      requestAnimationFrame(resizeGuestBacktestChartIfVisibleR114);
+      return;
+    }
 
     var card = document.createElement('section');
     card.id = 'dyGuestBtPreviewCardR113';
@@ -1867,6 +1910,8 @@
     var LWC = window.LightweightCharts;
     destroyChartFor('guestBacktestChart');
     var chart = createBaseChart(stageEl, { isLive: false });
+    dismissStaleOfflineBannerR114();
+    chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.18, bottom: 0.08 } });
 
     var defs = [
       { key: 'v4a', name: 'DY-Alpha 4.0', color: '#fbbf24', area: true },
@@ -1930,6 +1975,8 @@
     chart.timeScale().fitContent();
     var ro = attachResize(chart, stageEl);
     chartRegistry.set('guestBacktestChart', { chart: chart, ro: ro });
+    requestAnimationFrame(resizeGuestBacktestChartIfVisibleR114);
+    setTimeout(resizeGuestBacktestChartIfVisibleR114, 120);
   }
 
   async function loadEtfIntoTerminal(code) {
@@ -2561,6 +2608,9 @@
     mountTopbarLauncher();
     mountFridayDisciplineWidget();
     mountGuestBacktestPreview();
+    syncFooterAndNetBannerR114();
+    setTimeout(syncFooterAndNetBannerR114, 600);
+    setTimeout(syncFooterAndNetBannerR114, 1800);
     if (!window.__DY_GUEST_BT_CLICK_R113__) {
       window.__DY_GUEST_BT_CLICK_R113__ = true;
       document.addEventListener('click', function (ev) {
@@ -2606,7 +2656,7 @@
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.14',
+    version: '2026-12-10.15',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,

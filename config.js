@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-10.14'
+  release: '2026-12-10.15'
 };
 // 2026-12-09.97: Evict any pre-r97 cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -491,6 +491,7 @@ try {
           if (typeof v.cagrPct === 'number') st.cagr = v.cagrPct;
           if (typeof v.maxDrawdownPct === 'number') st.maxDd = -Math.abs(v.maxDrawdownPct);
         st._syncedFromSummary = true;
+        try { window.__DY_NET_BANNER_DISMISSED__ = true; var _nb = document.getElementById('dyNetBannerR61'); if (_nb && _nb.parentNode) _nb.parentNode.removeChild(_nb); } catch (_) {}
           renderBanner(st);
         }
         try {

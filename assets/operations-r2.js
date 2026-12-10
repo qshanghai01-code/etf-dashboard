@@ -4186,7 +4186,7 @@ function renderOverviewVipShowcase() {
         '<div class="vs-card-top"><span class="vs-num">01</span><strong>盘面情报 · AI 持仓体检 &amp; 3 格因果图</strong><span class="pill pill-gold">VIP 热门</span></div>' +
         '<div class="vs-mockup" aria-hidden="true">' +
           '<div class="vsm-baro"><span>今日风向：偏暖催化</span><div class="vsm-baro-track"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div></div>' +
-          '<div class="vsm-metro"><span>央行净投放</span><em>➔</em><span>利率下行</span><em>➔</em><span class="is-hi">国债获支撑</span></div>' +
+          '<div class="vsm-metro"><span>央行净投放</span><em>→</em><span>利率下行</span><em>→</em><span class="is-hi">国债获支撑</span></div>' +
         '</div>' +
         '<p>自动过滤 95% 个股与开盘杂音，AI 每天给你 3 栏持仓体检 + 地铁站式因果图，30 秒看懂为什么涨跌。</p>' +
       '</article>' +
@@ -5149,7 +5149,7 @@ function applyPhase59VisualOverTextWave3() {
     const visuals = [
       '<div class="mst-vis-week" aria-hidden="true"><i>一</i><i>二</i><i>三</i><i>四</i><i class="is-gold">★五</i></div>',
       '<div class="mst-vis-split" aria-hidden="true"><span class="is-atk">↗ 进攻7虎</span><em>⇄</em><span class="is-def">🛡️ 避险3宝</span></div>',
-      '<div class="mst-vis-flow" aria-hidden="true"><span>鼎盈算股</span><em>➔</em><span class="is-safe">🔒 自己券商下单</span></div>'
+      '<div class="mst-vis-flow" aria-hidden="true"><span>鼎盈算股</span><em>→</em><span class="is-safe">🔒 自己券商下单</span></div>'
     ];
     items.forEach((el, idx) => {
       const box = el.querySelector('div');
