@@ -15,11 +15,11 @@ Object.assign(window, {
   DingyingCalendar: Calendar
 });
 
-// RELEASE 2026-12-09.74: Clean Native Mobile App Topbar (replaces 5-button desktop userBar clutter on <=768px) + Clean Home Framing + Underwater Drawdown + Regime Markers
+// RELEASE 2026-12-09.75: Full Mobile Audit & Fixes (fix SVG chart 560px right-clipping, workbench/form/status-strip squeezing, auto-scroll wrapper for bare tables, keep 5-tab bottom bar spacious for admins)
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = '2026-12-09.74';
+  window.__dyReleaseVersion = '2026-12-09.75';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -62,6 +62,7 @@ function initRegimeMarkersR68() {
 .dy-dd-pill-r69.is-ath{background:rgba(16,185,129,0.12);border-color:rgba(52,211,153,0.32);color:#6ee7b7}
 .dy-dd-hover-r69{color:#f8fafc;font-weight:700}
 .dy-dd-svg-r69{display:block;width:100%;height:84px;overflow:visible;cursor:crosshair}
+.dy-mapp-tbl-scroll-r75{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 
 /* Refactored Mobile Native Fintech App UI (<= 768px ONLY; desktop > 768px untouched) */
 .dy-mapp-seg-r69,.dy-mapp-chips-r69,.dy-mapp-title-r69,.dy-mapp-home-r70,.dy-mapp-sim-fallback-r73,.dy-mapp-top-actions-r74{display:none}
@@ -86,7 +87,7 @@ function initRegimeMarkersR68() {
   /* Hide bulky 5-button desktop #userBar on mobile and show compact native App pill actions */
   #userBar,.user-bar{display:none !important}
   .dy-mapp-top-actions-r74{display:flex !important;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 auto}
-  .dy-mapp-top-btn-r74{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:#e2e8f0;min-height:32px;transition:transform .1s ease}
+  .dy-mapp-top-btn-r74{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:#e2e8f0;min-height:32px;width:auto !important;transition:transform .1s ease}
   .dy-mapp-top-btn-r74:active{transform:scale(0.94)}
   .dy-mapp-top-btn-r74.is-gold{border-color:rgba(229,193,88,0.45);background:linear-gradient(135deg,#f5d98a 0%,#e5c158 100%);color:#0b0d12}
 
@@ -98,14 +99,14 @@ function initRegimeMarkersR68() {
 
   /* iOS-style Segmented View Bar */
   .dy-mapp-seg-r69{display:flex;position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:74;gap:3px;padding:3px;margin:0 0 12px;border-radius:12px;background:rgba(15,18,26,0.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.08);width:100%}
-  .dy-mapp-seg-btn{flex:1 1 0;min-width:0;border:0;background:transparent;color:#8b9bb4;font-size:12.5px;font-weight:600;line-height:1.25;padding:8px 4px;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .16s ease}
+  .dy-mapp-seg-btn{flex:1 1 0;min-width:0;border:0;background:transparent;color:#8b9bb4;font-size:12.5px;font-weight:600;line-height:1.25;padding:8px 4px;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:auto !important;transition:all .16s ease}
   .dy-mapp-seg-btn.active{background:rgba(229,193,88,0.18);color:#fae5a5;box-shadow:inset 0 0 0 1px rgba(229,193,88,0.36)}
   .dy-mapp-hidden-r69{display:none !important}
 
   /* Calc subview native segmented bar */
   #calcSubViewBar [data-calc-view="all"]{display:none !important}
   #calcSubViewBar{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:3px !important;padding:3px !important;margin:0 0 12px !important;border-radius:12px !important;background:rgba(15,18,26,0.94) !important;border:1px solid rgba(255,255,255,0.08) !important;position:sticky !important;top:calc(52px + env(safe-area-inset-top)) !important;z-index:74 !important;width:100% !important}
-  #calcSubViewBar .subview-btn{min-width:0 !important;justify-content:center !important;border-radius:9px !important;padding:8px 6px !important;font-size:12.5px !important;line-height:1.25 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+  #calcSubViewBar .subview-btn{min-width:0 !important;width:100% !important;justify-content:center !important;border-radius:9px !important;padding:8px 6px !important;font-size:12.5px !important;line-height:1.25 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
 
   /* Native Fintech App Home Screen (Brokerage-Grade Visual Hierarchy) */
   .dy-mapp-home-r70{display:flex;flex-direction:column;gap:12px;width:100%;margin-bottom:12px}
@@ -123,12 +124,12 @@ function initRegimeMarkersR68() {
   .dy-mapp-sm-val.is-gold{color:#e5c158}
   .dy-mapp-sm-val.is-green{color:#34d399}
   .dy-mapp-cta-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:9px}
-  .dy-mapp-btn-gold{min-width:0;border:0;border-radius:13px;padding:12px 10px;font-size:13.5px;font-weight:800;line-height:1.25;white-space:nowrap;color:#0b0d12;background:linear-gradient(135deg,#f5d98a 0%,#e5c158 100%);cursor:pointer;box-shadow:0 6px 18px rgba(229,193,88,0.26)}
-  .dy-mapp-btn-ghost{min-width:0;border:1px solid rgba(255,255,255,0.14);border-radius:13px;padding:12px 8px;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;color:#e2e8f0;background:rgba(255,255,255,0.05);cursor:pointer}
+  .dy-mapp-btn-gold{min-width:0;width:100% !important;border:0;border-radius:13px;padding:12px 10px;font-size:13.5px;font-weight:800;line-height:1.25;white-space:nowrap;color:#0b0d12;background:linear-gradient(135deg,#f5d98a 0%,#e5c158 100%);cursor:pointer;box-shadow:0 6px 18px rgba(229,193,88,0.26)}
+  .dy-mapp-btn-ghost{min-width:0;width:100% !important;border:1px solid rgba(255,255,255,0.14);border-radius:13px;padding:12px 8px;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;color:#e2e8f0;background:rgba(255,255,255,0.05);cursor:pointer}
 
   /* 4-Icon Native App Grid */
   .dy-mapp-quickgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
-  .dy-mapp-qtile{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 4px;border-radius:16px;background:#10141e;border:1px solid rgba(255,255,255,0.06);color:#dbe4f2;font-size:11.5px;font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer;transition:transform .12s ease}
+  .dy-mapp-qtile{min-width:0;width:100% !important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 4px;border-radius:16px;background:#10141e;border:1px solid rgba(255,255,255,0.06);color:#dbe4f2;font-size:11.5px;font-weight:600;line-height:1.25;white-space:nowrap;cursor:pointer;transition:transform .12s ease}
   .dy-mapp-qtile:active{transform:scale(0.94);border-color:rgba(229,193,88,0.4)}
   .dy-mapp-qico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:16px;color:#e5c158;background:rgba(229,193,88,0.11);border:1px solid rgba(229,193,88,0.2);flex:0 0 auto}
 
@@ -148,9 +149,10 @@ function initRegimeMarkersR68() {
   .dy-mapp-sim-fallback-r73 h3{margin:0;font-size:16px;font-weight:800;color:#f8fafc;line-height:1.35}
   .dy-mapp-sim-fallback-r73 p{margin:0;font-size:13px;color:#94a3b8;line-height:1.55}
 
-  /* Native Floating Glass Bottom Tab Bar (supports 5 or 6 tabs cleanly without wrapping) */
+  /* Native Floating Glass Bottom Tab Bar (always 5 spacious tabs; admin uses topbar 管理 pill) */
+  #adminMobileTab{display:none !important}
   .mobile-nav,#mobileNav{display:flex !important;align-items:stretch !important;gap:2px !important;position:fixed !important;left:10px !important;right:10px !important;bottom:max(8px,env(safe-area-inset-bottom)) !important;z-index:98 !important;transform:none !important;opacity:1 !important;pointer-events:auto !important;border-radius:20px !important;background:rgba(12,15,23,0.94) !important;backdrop-filter:blur(24px) saturate(180%) !important;-webkit-backdrop-filter:blur(24px) saturate(180%) !important;border:1px solid rgba(255,255,255,0.1) !important;padding:5px 6px !important;box-shadow:0 12px 32px rgba(0,0,0,0.65) !important}
-  .mobile-nav .mnav-btn{flex:1 1 0 !important;min-width:0 !important;position:relative;min-height:48px !important;padding:6px 2px !important;border-radius:14px !important;gap:3px !important;font-size:11px !important;line-height:1.2 !important;white-space:nowrap !important;color:#8b9bb4 !important;transition:background .16s ease,color .16s ease,transform .1s ease}
+  .mobile-nav .mnav-btn{flex:1 1 0 !important;min-width:0 !important;width:auto !important;position:relative;min-height:48px !important;padding:6px 2px !important;border-radius:14px !important;gap:3px !important;font-size:11px !important;letter-spacing:0 !important;line-height:1.2 !important;white-space:nowrap !important;color:#8b9bb4 !important;transition:background .16s ease,color .16s ease,transform .1s ease}
   .mobile-nav .mnav-btn .ico{font-size:16px !important;line-height:1 !important}
   .mobile-nav .mnav-btn:active{transform:scale(0.92)}
   .mobile-nav .mnav-btn.active{color:#e5c158 !important;background:rgba(229,193,88,0.14) !important;font-weight:700 !important}
@@ -159,30 +161,46 @@ function initRegimeMarkersR68() {
   .dy-mapp-select-replaced{display:none !important}
   .dy-mapp-chips-r69{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;padding:2px 0 4px;margin-top:4px;width:100%}
   .dy-mapp-chips-r69::-webkit-scrollbar{display:none}
-  .dy-mapp-chip-r69{flex:0 0 auto;border:1px solid rgba(148,163,184,0.22);background:rgba(16,19,26,0.92);color:#cbd5e1;font-size:12.5px;font-weight:600;line-height:1.25;padding:7px 13px;border-radius:999px;white-space:nowrap;cursor:pointer}
+  .dy-mapp-chip-r69{flex:0 0 auto;width:auto !important;border:1px solid rgba(148,163,184,0.22);background:rgba(16,19,26,0.92);color:#cbd5e1;font-size:12.5px;font-weight:600;line-height:1.25;padding:7px 13px;border-radius:999px;white-space:nowrap;cursor:pointer}
   .dy-mapp-chip-r69.active{background:rgba(229,193,88,0.18);border-color:#e5c158;color:#fae5a5}
 
-  /* Complete Anti-Squeeze Framing Across ALL Cards, Grids, KPIs, Tables, Forms & Modals */
+  /* Fix SVG Charts Right-Side Clipping (override legacy min-width:560px) */
+  .chart-wrap{width:100% !important;max-width:100% !important;overflow:visible !important}
+  .chart-wrap svg.chart-svg,.chart-wrap > svg{min-width:0 !important;width:100% !important;max-width:100% !important;height:auto !important;display:block !important}
+  .legend-row{display:flex !important;flex-wrap:wrap !important;gap:6px 10px !important;align-items:center !important}
+  .dy-tv-bar-r65{padding:6px 8px !important;gap:6px !important;flex-wrap:wrap !important}
+  .dy-tv-btns{display:flex !important;flex-wrap:wrap !important;gap:4px !important}
+  .dy-tv-btn-r65{width:auto !important;padding:4px 8px !important;font-size:11px !important;white-space:nowrap !important}
+  .dy-tv-hint{display:none !important}
+  .dy-dd-svg-r69{height:74px}
+
+  /* Complete Anti-Squeeze Framing Across ALL Cards, Grids, Workbench, Status Strips, Tables & Modals */
   .overview-hero-bento{display:block !important;width:100% !important;margin-bottom:12px !important}
   .calendar-banner{border-radius:14px !important;padding:10px 12px !important;font-size:12.5px !important;line-height:1.45 !important;margin-bottom:12px !important;word-break:break-word !important}
-  .card{width:100% !important;min-width:0 !important;border-radius:18px !important;padding:14px !important;margin-bottom:12px !important;border-color:rgba(255,255,255,0.07) !important;overflow:hidden !important}
+  .card{width:100% !important;min-width:0 !important;border-radius:18px !important;padding:14px !important;margin-bottom:12px !important;border-color:rgba(255,255,255,0.07) !important;overflow-x:clip !important}
   .card-head{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:10px !important;padding-bottom:10px !important;margin-bottom:12px !important}
   .card-head > div{min-width:0 !important;width:100% !important}
   .card-title{font-size:15.5px !important;line-height:1.35 !important;display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:6px !important;word-break:break-word !important}
   .card-sub{font-size:12.5px !important;line-height:1.5 !important;color:#94a3b8 !important;word-break:break-word !important}
-  .grid-4,.grid-3,.auto-telemetry-grid,#publicLiveKpis,#myLiveKpis{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important;width:100% !important}
-  .grid-2{display:grid !important;grid-template-columns:1fr !important;gap:12px !important;width:100% !important}
+  .grid-4,.grid-3,.auto-telemetry-grid,#publicLiveKpis,#myLiveKpis,.status-strip{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important;width:100% !important}
+  .grid-2,.terminal-workbench-grid,.controls-step2,.controls-3,.controls-2,.vip-gate-grid{display:grid !important;grid-template-columns:1fr !important;gap:12px !important;width:100% !important}
+  .trade-assist-row{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important}
+  .field{width:100% !important;min-width:0 !important;flex:1 1 100% !important}
   .kpi,.kpi-card,.telemetry-tile,.stat-card{min-width:0 !important;padding:12px !important;border-radius:14px !important;overflow:hidden !important}
   .kpi-v,.telemetry-v,.kpi-val{font-size:clamp(16px,4.8vw,21px) !important;line-height:1.25 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;font-variant-numeric:tabular-nums !important}
   .kpi-k,.telemetry-k,.kpi-label,.kpi-sub,.telemetry-sub{font-size:11.5px !important;line-height:1.35 !important;white-space:normal !important;word-break:break-word !important}
-  .table-wrap,.desktop-table-wrap{width:100% !important;max-width:100% !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch !important}
+  .strip-val{white-space:normal !important;word-break:break-word !important;font-size:13px !important;line-height:1.35 !important}
+  .etf-mcard-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px !important}
+  .etf-mcard-grid > *{min-width:0 !important}
+  .decision-wrap{padding:14px !important;border-radius:16px !important}
+  .decision-headline{font-size:16px !important;line-height:1.4 !important}
+  .vip-gate-card{padding:16px !important;border-radius:18px !important}
+  .table-wrap,.desktop-table-wrap,.dy-mapp-tbl-scroll-r75{width:100% !important;max-width:100% !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch !important}
   .card table th,.card table td{white-space:nowrap !important;font-size:12px !important;line-height:1.35 !important;padding:8px 10px !important}
   input,select,textarea{font-size:16px !important;min-height:42px !important;border-radius:12px !important;max-width:100% !important}
   .btn{min-height:38px;line-height:1.25;white-space:nowrap;font-size:13px}
+  .card-head .btn,.step-actions .btn,.trade-assist-row .btn,.dy-tv-btns .btn{width:auto !important;flex:0 1 auto !important}
   .modal-card{width:calc(100vw - 24px) !important;max-width:420px !important;max-height:88dvh !important;overflow-y:auto !important;border-radius:20px !important;padding:18px 16px !important}
-  .dy-tv-bar-r65{padding:5px 7px !important;gap:5px !important;flex-wrap:wrap !important}
-  .dy-tv-hint{display:none !important}
-  .dy-dd-svg-r69{height:72px}
 }
 @media (max-width:360px){
   .dy-mapp-cta-row{grid-template-columns:1fr !important}
@@ -597,7 +615,7 @@ function initRegimeMarkersR68() {
     });
   }
 
-  // --- PART 2: Refactored Mobile Native Fintech App UI (r74) ---
+  // --- PART 2: Refactored Mobile Native Fintech App UI (r75) ---
   function initMobileAppShellR69() {
     const TAB_TITLES = {
       overview: '首页',
@@ -657,6 +675,17 @@ function initRegimeMarkersR68() {
           window.switchTab('account');
         }
       };
+    }
+
+    function wrapOrphanTablesForMobileScroll() {
+      document.querySelectorAll('.card table').forEach((tbl) => {
+        const p = tbl.parentElement;
+        if (!p || p.classList.contains('table-wrap') || p.classList.contains('desktop-table-wrap') || p.classList.contains('dy-mapp-tbl-scroll-r75')) return;
+        const sc = document.createElement('div');
+        sc.className = 'dy-mapp-tbl-scroll-r75';
+        p.insertBefore(sc, tbl);
+        sc.appendChild(tbl);
+      });
     }
 
     function syncHeaderTitle() {
@@ -951,6 +980,7 @@ function initRegimeMarkersR68() {
       }
       enhanceSelectsToMobileChips();
       syncMobileTopbarActions();
+      wrapOrphanTablesForMobileScroll();
       syncHeaderTitle();
     }
 
