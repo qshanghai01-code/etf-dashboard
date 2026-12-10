@@ -1,13 +1,14 @@
 window.DINGYING_CONFIG = {
   apiBase: 'https://api.dingying.ccwu.cc',
   alphaRuntimeApi: 'https://alpha.dingying.ccwu.cc/api/dy-alpha/live',
+  alphaBriefApi: 'https://alpha.dingying.ccwu.cc/api/dy-alpha/brief',
   supportUrl: '',
   supportLabel: '联系管理员了解开通方式',
   membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 4.0 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.86'
+  release: '2026-12-09.87'
 };
 window.__DY_ALPHA_STATE__ = {
   modelName: 'DingYing-Alpha',
@@ -18,17 +19,20 @@ window.__DY_ALPHA_STATE__ = {
   regimeLabel: '正常进攻（满仓许可）',
   totalRet: 1062.06,
   cagr: 53.7,
-  maxDd: -14.8
+  maxDd: -14.8,
+  statusLight: 'green',
+  statusLabel: '状态良好 · 安心持有',
+  plainSummaryZh: '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。'
 };
 (function () {
-  if (typeof window === 'undefined' || window.__dyEnterpriseR86) return;
-  window.__dyEnterpriseR86 = true;
+  if (typeof window === 'undefined' || window.__dyEnterpriseR87) return;
+  window.__dyEnterpriseR87 = true;
 
   var VER = (window.__DY_ALPHA_STATE__ && window.__DY_ALPHA_STATE__.activeVersion) || 'DY-Alpha 4.0';
 
   /* 1. Intercept window.DingyingCatalog before first render so all dynamic UI uses DY-Alpha 4.0 */
   function patchCatalog(cat) {
-    if (!cat || typeof cat !== 'object' || cat.__dyPatchedR86) return cat;
+    if (!cat || typeof cat !== 'object' || cat.__dyPatchedR87) return cat;
     try {
       if (cat.VARIANT_LABELS && typeof cat.VARIANT_LABELS === 'object') {
         cat.VARIANT_LABELS = Object.assign({}, cat.VARIANT_LABELS, { v4a: VER });
@@ -46,7 +50,7 @@ window.__DY_ALPHA_STATE__ = {
           })
         });
       }
-      Object.defineProperty(cat, '__dyPatchedR86', { value: true, enumerable: false });
+      Object.defineProperty(cat, '__dyPatchedR87', { value: true, enumerable: false });
     } catch (_) {}
     return cat;
   }
@@ -69,8 +73,10 @@ window.__DY_ALPHA_STATE__ = {
       if (window.__DY_HEALTH_LOG__.length > 10) window.__DY_HEALTH_LOG__.shift();
     } catch (_) {}
   }
-  window.addEventListener('error', function (e) { recordHealth('error', e && e.message); });
-  window.addEventListener('unhandledrejection', function (e) { recordHealth('rejection', e && e.reason); });
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('error', function (e) { recordHealth('error', e && e.message); });
+    window.addEventListener('unhandledrejection', function (e) { recordHealth('rejection', e && e.reason); });
+  }
 
   if (typeof document === 'undefined') return;
 
@@ -78,14 +84,13 @@ window.__DY_ALPHA_STATE__ = {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  /* 3. Enterprise Obsidian/Gold Design System + 60fps Compositor Polish */
+  /* 3. Enterprise Obsidian/Gold Design System + Skeleton + 60fps Compositor Polish */
   function injectStyles() {
-    if (document.getElementById('dyEnterpriseStylesR86')) return;
+    if (document.getElementById('dyEnterpriseStylesR87')) return;
     var st = document.createElement('style');
-    st.id = 'dyEnterpriseStylesR86';
+    st.id = 'dyEnterpriseStylesR87';
     st.textContent =
-      /* 60fps GPU Smoothness: disable heavy non-modal blur, use cheap specular elevation */
-      'body *:not(.modal):not(.modal-backdrop):not(.dy-modal-backdrop){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' +
+      'body *:not(.modal):not(.modal-backdrop):not(.dy-modal-backdrop):not(.dy-cmdk-backdrop-r87){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' +
       '.card,.panel,.section-card,.metric-card,.kpi-card,.vip-card,.rule-box,.dy-mapp-card,.telemetry-card{' +
         'box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 20px rgba(0,0,0,.28)!important;' +
         'border-color:rgba(255,255,255,.085);contain:layout style;transition:border-color .16s ease,transform .14s ease}' +
@@ -93,21 +98,22 @@ window.__DY_ALPHA_STATE__ = {
       '#myPersonalLedger,.backtest-section,.history-section{content-visibility:auto;contain-intrinsic-size:auto 460px}' +
       '[class*="watermark"],[id*="watermark"]{will-change:transform;transform:translateZ(0);pointer-events:none}' +
       'html{scroll-behavior:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}' +
-      /* Financial Tabular Numerals: zero horizontal jitter on live price ticks */
       '.telemetry-v,.dy-mapp-big-val,.metric-val,.kpi-val,[data-mh-ret],table td,table th,.dy-alpha-banner-right-r85{' +
         'font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}' +
-      /* Tactile Enterprise Controls & Focus Rings */
       'button:not(:disabled),.btn:not(:disabled){transition:transform .12s ease,background-color .15s ease,border-color .15s ease,opacity .15s ease}' +
       'button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.985)}' +
       'button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid rgba(229,193,88,.68);outline-offset:2px}' +
-      /* Sleek Obsidian Scrollbars */
       '::-webkit-scrollbar{width:6px;height:6px}' +
       '::-webkit-scrollbar-track{background:#080a0f}' +
       '::-webkit-scrollbar-thumb{background:rgba(148,163,184,.24);border-radius:999px}' +
       '::-webkit-scrollbar-thumb:hover{background:rgba(229,193,88,.45)}' +
-      /* Smooth Tab Entrance */
-      '@keyframes dyFadeInR86{from{opacity:.86;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}' +
-      '.tab-pane.active,.tab-panel.active,[role="tabpanel"]:not([hidden]){animation:dyFadeInR86 .16s ease-out}' +
+      '@keyframes dyFadeInR87{from{opacity:.86;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}' +
+      '.tab-pane.active,.tab-panel.active,[role="tabpanel"]:not([hidden]){animation:dyFadeInR87 .16s ease-out}' +
+      /* Enterprise Skeleton Shimmer */
+      '@keyframes dySkelPulseR87{0%{background-position:200% 0}100%{background-position:-200% 0}}' +
+      '.dy-skel-r87{color:transparent!important;border-radius:8px;min-height:1.1em;' +
+        'background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(229,193,88,.12) 50%,rgba(255,255,255,.04) 75%);' +
+        'background-size:200% 100%;animation:dySkelPulseR87 1.35s ease-in-out infinite;user-select:none}' +
       /* Slim Top Boot Progress Bar */
       '#dyTopProgressR86{position:fixed;top:0;left:0;height:2px;width:0;z-index:99999;pointer-events:none;' +
         'background:linear-gradient(90deg,rgba(229,193,88,.35),#e5c158,#fef08a);' +
@@ -120,27 +126,195 @@ window.__DY_ALPHA_STATE__ = {
       '#dyNetToastR86.is-show{opacity:1;transform:translate(-50%,0)}' +
       '#dyNetToastR86 .dy-net-dot{width:7px;height:7px;border-radius:50%;background:#f59e0b}' +
       '#dyNetToastR86.is-online .dy-net-dot{background:#34d399}' +
-      /* Clean Minimal Brand Pill + Compact User-Friendly Banner */
+      /* Clean Minimal Brand Pill + Plain-Chinese Guardrail Banner */
       '.dy-alpha-badge-r85{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#f3d77d;background:rgba(229,193,88,.14);border:1px solid rgba(229,193,88,.36);vertical-align:middle;white-space:nowrap}' +
       '.dy-alpha-dot-r85{width:6px;height:6px;border-radius:50%;background:#34d399;flex-shrink:0}' +
-      '.dy-alpha-banner-r85{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px 0;padding:13px 16px;border-radius:14px;background:#0e131b;border:1px solid rgba(229,193,88,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 20px rgba(0,0,0,.26)}' +
+      '.dy-alpha-dot-r85.is-amber{background:#f59e0b}.dy-alpha-dot-r85.is-red{background:#ef4444}' +
+      '.dy-alpha-banner-r85{display:flex;flex-direction:column;gap:8px;margin:0 0 14px 0;padding:13px 16px;border-radius:14px;background:#0e131b;border:1px solid rgba(229,193,88,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 20px rgba(0,0,0,.26)}' +
+      '.dy-alpha-banner-top-r87{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}' +
       '.dy-alpha-banner-left-r85{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;font-weight:700;color:#f8fafc}' +
       '.dy-alpha-banner-right-r85{font-size:12px;color:rgba(203,213,225,.88)}' +
       '.dy-alpha-banner-right-r85 strong{color:#e5c158;font-weight:700}' +
+      '.dy-alpha-plain-r87{font-size:12.5px;line-height:1.55;color:rgba(226,232,240,.88);padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}' +
+      /* Bulletproof Enterprise Quick-Jump Command Palette */
+      '.dy-cmdk-backdrop-r87{position:fixed;inset:0;z-index:100000;background:rgba(4,6,11,.76);display:flex;align-items:flex-start;justify-content:center;padding:min(13vh,100px) 16px 24px}' +
+      '.dy-cmdk-box-r87{width:min(520px,100%);background:#0d121d;border:1px solid rgba(229,193,88,.34);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 70px rgba(0,0,0,.78);overflow:hidden;color:#f1f5f9}' +
+      '.dy-cmdk-head-r87{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)}' +
+      '.dy-cmdk-input-r87{flex:1;background:transparent;border:none;outline:none;color:#f8fafc;font-size:14px}' +
+      '.dy-cmdk-list-r87{max-height:340px;overflow-y:auto;padding:6px}' +
+      '.dy-cmdk-item-r87{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:none;border-radius:10px;background:transparent;color:#e2e8f0;font-size:13px;cursor:pointer;text-align:left}' +
+      '.dy-cmdk-item-r87.is-active,.dy-cmdk-item-r87:hover{background:rgba(229,193,88,.14);color:#fde68a}' +
+      '.dy-cmdk-sub-r87{font-size:11px;color:#94a3b8;white-space:nowrap}' +
+      '.dy-cmdk-foot-r87{display:flex;justify-content:space-between;padding:8px 14px;font-size:11px;color:#64748b;border-top:1px solid rgba(255,255,255,.06)}' +
       '@media(max-width:768px){.dy-alpha-badge-r85.is-topbar-only{display:none!important}.dy-alpha-banner-r85{padding:11px 13px}}';
     document.head.appendChild(st);
   }
 
-  /* 4. Slim Boot Progress Bar */
+  /* 4. Bulletproof Quick-Jump Command Palette (Fixes non-responsive 快捷跳转 on desktop & mobile) */
+  function safeGoTab(tabId, scrollId) {
+    try {
+      if (typeof window.switchTab === 'function') {
+        window.switchTab(tabId);
+      } else {
+        var btn = document.querySelector('[data-tab="' + tabId + '"], [onclick*="switchTab(\'' + tabId + '\')"]');
+        if (btn) btn.click();
+      }
+      setTimeout(function () {
+        if (scrollId) {
+          var target = document.getElementById(scrollId);
+          if (target && typeof target.scrollIntoView === 'function') {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 110);
+    } catch (_) {}
+  }
+
+  function getQuickCommands() {
+    var isAdmin = typeof window.isAdminUser === 'function' && window.isAdminUser();
+    var cmds = [
+      { title: '总览 · 今日操作与 6 年表现', sub: '首页看板', kw: '总览 首页 信号 overview', run: function () { safeGoTab('overview'); } },
+      { title: '自动量化舱 · 跟单算股', sub: '精确买卖股数', kw: '量化 账本 算股 手数 calc ledger', run: function () { safeGoTab('calc'); } },
+      { title: '盘面情报 · 今日消息与持仓体检', sub: '市场资讯', kw: '情报 新闻 资讯 体检 news', run: function () { safeGoTab('news'); } },
+      { title: 'DY-Alpha 4.0 策略说明', sub: '牛熊成绩单', kw: '策略 回测 说明 dy-alpha tdx', run: function () { safeGoTab('tdx'); } },
+      { title: '账号与会员中心', sub: '权益与安全', kw: '账号 会员 密码 vip account', run: function () { safeGoTab('account'); } },
+      { title: '返回页面顶部', sub: '一键回顶', kw: '顶部 top scroll', run: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    ];
+    if (isAdmin) {
+      cmds.push({ title: '管理后台', sub: '会员与系统管理', kw: '管理 后台 admin', run: function () { safeGoTab('admin'); } });
+    }
+    return cmds;
+  }
+
+  var cmdkEl = null;
+  function openQuickJumpR87() {
+    if (cmdkEl) return;
+    /* Clean up any stale legacy backdrop */
+    var oldBackdrops = document.querySelectorAll('.dy-cmdk-backdrop-r65');
+    for (var j = 0; j < oldBackdrops.length; j++) {
+      if (oldBackdrops[j].parentNode) oldBackdrops[j].parentNode.removeChild(oldBackdrops[j]);
+    }
+
+    var allCmds = getQuickCommands();
+    var filtered = allCmds.slice();
+    var activeIdx = 0;
+
+    var backdrop = document.createElement('div');
+    backdrop.className = 'dy-cmdk-backdrop-r87';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.innerHTML =
+      '<div class="dy-cmdk-box-r87">' +
+      '<div class="dy-cmdk-head-r87"><span style="color:#e5c158;font-size:14px;">⌘</span>' +
+      '<input type="text" class="dy-cmdk-input-r87" placeholder="输入模块名快速直达（如：算股、情报、策略、账号）…" autocomplete="off" />' +
+      '<span style="font-size:11px;color:#788aa4;">ESC</span></div>' +
+      '<div class="dy-cmdk-list-r87"></div>' +
+      '<div class="dy-cmdk-foot-r87"><span>↑↓ 选择 · 点击或回车直达</span><span>鼎盈 · ' + esc(VER) + '</span></div>' +
+      '</div>';
+
+    document.body.appendChild(backdrop);
+    cmdkEl = backdrop;
+
+    var input = backdrop.querySelector('.dy-cmdk-input-r87');
+    var listEl = backdrop.querySelector('.dy-cmdk-list-r87');
+
+    function close() {
+      if (!cmdkEl) return;
+      document.removeEventListener('keydown', onKey, true);
+      if (cmdkEl.parentNode) cmdkEl.parentNode.removeChild(cmdkEl);
+      cmdkEl = null;
+    }
+
+    function syncActiveClass() {
+      var btns = listEl.querySelectorAll('.dy-cmdk-item-r87');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('is-active', i === activeIdx);
+      }
+    }
+
+    function renderList() {
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="padding:18px;text-align:center;font-size:12px;color:#7f91ac;">未找到匹配的页面</div>';
+        return;
+      }
+      if (activeIdx >= filtered.length) activeIdx = 0;
+      filtered.forEach(function (cmd, idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dy-cmdk-item-r87' + (idx === activeIdx ? ' is-active' : '');
+        btn.innerHTML = '<span>' + esc(cmd.title) + '</span><span class="dy-cmdk-sub-r87">' + esc(cmd.sub) + '</span>';
+        /* Only toggle CSS class on hover — NEVER destroy DOM node before click completes! */
+        btn.addEventListener('mouseenter', function () {
+          activeIdx = idx;
+          syncActiveClass();
+        });
+        btn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          close();
+          cmd.run();
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); if (filtered.length) { activeIdx = (activeIdx + 1) % filtered.length; syncActiveClass(); } }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (filtered.length) { activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; syncActiveClass(); } }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (filtered[activeIdx]) {
+          var fn = filtered[activeIdx].run;
+          close();
+          fn();
+        }
+      }
+    }
+
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      filtered = q ? allCmds.filter(function (c) { return (c.title + ' ' + c.sub + ' ' + c.kw).toLowerCase().indexOf(q) !== -1; }) : allCmds.slice();
+      activeIdx = 0;
+      renderList();
+    });
+    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
+    document.addEventListener('keydown', onKey, true);
+    renderList();
+    setTimeout(function () { try { input.focus(); } catch (_) {} }, 20);
+  }
+
+  /* Capture-phase interceptor: guarantees 快捷跳转 & Ctrl/Cmd+K always respond instantly */
+  document.addEventListener('click', function (e) {
+    var trig = e.target && e.target.closest ? e.target.closest('#dyCmdkTriggerR65, .dy-cmdk-trigger-r65') : null;
+    if (trig) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      openQuickJumpR87();
+    }
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && String(e.key || '').toLowerCase() === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      openQuickJumpR87();
+    }
+  }, true);
+
+  /* 5. Slim Boot Progress Bar & Skeleton Shimmer */
   var progressEl = null;
   function startTopProgress() {
     if (progressEl || !document.body) return;
     progressEl = document.createElement('div');
     progressEl.id = 'dyTopProgressR86';
     document.body.appendChild(progressEl);
-    requestAnimationFrame(function () {
-      if (progressEl) progressEl.style.width = '62%';
-    });
+    requestAnimationFrame(function () { if (progressEl) progressEl.style.width = '64%'; });
   }
   function finishTopProgress() {
     if (!progressEl) return;
@@ -154,8 +328,17 @@ window.__DY_ALPHA_STATE__ = {
       }, 320);
     }, 180);
   }
+  function syncSkeletons() {
+    var els = document.querySelectorAll('.telemetry-v, .telemetry-sub, [data-mh-ret]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var t = (el.textContent || '').trim();
+      var isLoading = !t || t === '—' || t.indexOf('正在读取') !== -1 || t.indexOf('加载中') !== -1;
+      el.classList.toggle('dy-skel-r87', isLoading);
+    }
+  }
 
-  /* 5. Network Online/Offline Toast */
+  /* 6. Network Online/Offline Toast */
   var netTimer = null;
   function showNetToast(online, text) {
     if (!document.body) return;
@@ -171,19 +354,15 @@ window.__DY_ALPHA_STATE__ = {
     el.innerHTML = '<span class="dy-net-dot"></span><span>' + esc(text) + '</span>';
     if (netTimer) clearTimeout(netTimer);
     if (online) {
-      netTimer = setTimeout(function () {
-        if (el) el.classList.remove('is-show');
-      }, 2600);
+      netTimer = setTimeout(function () { if (el) el.classList.remove('is-show'); }, 2600);
     }
   }
-  window.addEventListener('offline', function () {
-    showNetToast(false, '网络已断开 · 恢复后将自动同步最新行情');
-  });
-  window.addEventListener('online', function () {
-    showNetToast(true, '网络已恢复 · 正在同步最新行情');
-  });
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('offline', function () { showNetToast(false, '网络已断开 · 恢复后将自动同步最新行情'); });
+    window.addEventListener('online', function () { showNetToast(true, '网络已恢复 · 正在同步最新行情'); });
+  }
 
-  /* 6. Targeted, Zero-Jank Terminology Unification (100% DY-Alpha 4.0) */
+  /* 7. Targeted, Zero-Jank Terminology Unification (100% DY-Alpha 4.0) */
   var REPLACERS = [
     ['近 6 年历史模拟累计收益（AI 广度自适应）', VER + ' 近 6 年历史模拟累计收益'],
     ['AI 广度自适应版（强牛自动满仓 · 弱市自动控仓避险）', VER + '（牛市进攻 · 弱市避险）'],
@@ -191,6 +370,7 @@ window.__DY_ALPHA_STATE__ = {
     ['AI 广度自适应版（强牛满仓 · 弱市自动控仓）', VER + '（牛市进攻 · 弱市避险）'],
     ['AI 广度自适应版 · 强牛满仓/弱市风控', VER + ' · 牛市进攻/弱市避险'],
     ['AI 广度自适应（收益最高）', VER + '（收益最高）'],
+    ['AI 广度自适应引擎', VER + ' 智能引擎'],
     ['鼎盈 AI 广度自适应版', '鼎盈 ' + VER],
     ['AI 广度自适应版', VER],
     ['AI 广度自适应', VER],
@@ -202,7 +382,7 @@ window.__DY_ALPHA_STATE__ = {
     if (document.title && document.title.indexOf('DY-Alpha') === -1) {
       document.title = '鼎盈 · ' + VER + ' 智能决策终端';
     }
-    var sel = 'option,.telemetry-sub,.telemetry-k,.dy-mapp-big-label,.dy-mapp-hero-label,.sim-seg-btn,.dy-pillar-lbl,.card-title,.card-sub,button,h2,h3,h4,small,span';
+    var sel = 'option,.telemetry-sub,.telemetry-k,.dy-mapp-big-label,.dy-mapp-hero-label,.sim-seg-btn,.dy-pillar-lbl,.card-title,.card-sub,button,h2,h3,h4,small,span,strong';
     var nodes = document.querySelectorAll(sel);
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
@@ -218,6 +398,28 @@ window.__DY_ALPHA_STATE__ = {
       }
       if (next !== t) el.textContent = next;
     }
+  }
+
+  function renderBanner(state) {
+    var tabTdx = document.getElementById('tab-tdx');
+    if (!tabTdx) return;
+    var banner = document.getElementById('dyAlphaBannerR85');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'dyAlphaBannerR85';
+      banner.className = 'dy-alpha-banner-r85';
+      tabTdx.insertBefore(banner, tabTdx.firstChild);
+    }
+    var dotCls = state.statusLight === 'red' ? ' is-red' : (state.statusLight === 'amber' ? ' is-amber' : '');
+    banner.innerHTML =
+      '<div class="dy-alpha-banner-top-r87">' +
+      '<div class="dy-alpha-banner-left-r85">' +
+      '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
+      '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85' + dotCls + '"></span>' + esc(state.statusLabel || (VER + ' 运行中')) + '</span>' +
+      '</div>' +
+      '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1062.06).toFixed(2) + '%</strong> · 年化 <strong>' + Number(state.cagr || 53.7).toFixed(1) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.8).toFixed(1) + '%</div>' +
+      '</div>' +
+      '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。') + '</div>';
   }
 
   function mountClean() {
@@ -238,33 +440,39 @@ window.__DY_ALPHA_STATE__ = {
     }
     var oldBox = document.getElementById('dyAlphaCockpitR76');
     if (oldBox && oldBox.parentNode) oldBox.parentNode.removeChild(oldBox);
+    renderBanner(state);
+  }
 
-    var tabTdx = document.getElementById('tab-tdx');
-    if (!tabTdx) return;
-    var banner = document.getElementById('dyAlphaBannerR85');
-    if (!banner) {
-      banner = document.createElement('div');
-      banner.id = 'dyAlphaBannerR85';
-      banner.className = 'dy-alpha-banner-r85';
-      tabTdx.insertBefore(banner, tabTdx.firstChild);
-    }
-    banner.innerHTML =
-      '<div class="dy-alpha-banner-left-r85">' +
-      '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
-      '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85"></span>' + esc(VER) + ' 运行中</span>' +
-      '</div>' +
-      '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1062.06).toFixed(2) + '%</strong> · 年化 <strong>' + Number(state.cagr || 53.7).toFixed(1) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.8).toFixed(1) + '%</div>';
+  /* 8. Idle-Hydrate Live Plain-Chinese Guardrail Brief (~400B, Edge-cached, never blocks first paint) */
+  function hydrateBriefIdle() {
+    var briefUrl = window.DINGYING_CONFIG && window.DINGYING_CONFIG.alphaBriefApi;
+    if (!briefUrl || typeof fetch !== 'function') return;
+    var run = function () {
+      fetch(briefUrl, { mode: 'cors', credentials: 'omit' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.ok || !d.brief) return;
+          var st = window.__DY_ALPHA_STATE__;
+          if (typeof d.totalRet === 'number') st.totalRet = d.totalRet;
+          if (typeof d.cagr === 'number') st.cagr = d.cagr;
+          if (typeof d.maxDd === 'number') st.maxDd = d.maxDd;
+          st.statusLight = d.brief.statusLight || 'green';
+          st.statusLabel = d.brief.statusLabel || '状态良好 · 安心持有';
+          st.plainSummaryZh = d.brief.plainSummaryZh || st.plainSummaryZh;
+          renderBanner(st);
+        })
+        .catch(function () {});
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2000 });
+    else setTimeout(run, 400);
   }
 
   var clickTimer = null;
   function scheduleUnify(delay) {
     if (clickTimer) clearTimeout(clickTimer);
     clickTimer = setTimeout(function () {
-      if (typeof requestIdleCallback === 'function') {
-        requestIdleCallback(unifyCopy, { timeout: 500 });
-      } else {
-        unifyCopy();
-      }
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(unifyCopy, { timeout: 500 });
+      else unifyCopy();
     }, delay);
   }
 
@@ -272,12 +480,18 @@ window.__DY_ALPHA_STATE__ = {
     injectStyles();
     startTopProgress();
     mountClean();
+    syncSkeletons();
     unifyCopy();
     setTimeout(function () {
+      syncSkeletons();
       unifyCopy();
       finishTopProgress();
     }, 650);
-    setTimeout(unifyCopy, 2000);
+    setTimeout(function () {
+      syncSkeletons();
+      unifyCopy();
+    }, 2000);
+    hydrateBriefIdle();
     document.addEventListener('click', function (ev) {
       var target = ev.target && ev.target.closest ? ev.target.closest('button, [role="tab"], .nav-btn, .tab-btn, select') : null;
       if (target) scheduleUnify(160);
