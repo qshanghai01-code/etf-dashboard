@@ -2,11 +2,11 @@ window.DINGYING_CONFIG = {
   apiBase: 'https://api.dingying.ccwu.cc',
   supportUrl: '',
   supportLabel: '联系管理员了解开通方式',
-  membershipTerms: '开通 VIP 后即可解锁个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
+  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 4.0 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.77'
+  release: '2026-12-09.78'
 };
 
 /* DY_ALPHA_STATE_START */
@@ -52,17 +52,17 @@ window.__DY_ALPHA_STATE__ = {
 /* DY_ALPHA_STATE_END */
 
 (function () {
-  if (typeof document === 'undefined' || window.__dyAlphaCockpitR77) return;
-  window.__dyAlphaCockpitR77 = true;
+  if (typeof document === 'undefined' || window.__dyAlphaCockpitR78) return;
+  window.__dyAlphaCockpitR78 = true;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   function injectStyles() {
-    if (document.getElementById('dyAlphaStylesR77')) return;
+    if (document.getElementById('dyAlphaStylesR78')) return;
     var st = document.createElement('style');
-    st.id = 'dyAlphaStylesR77';
+    st.id = 'dyAlphaStylesR78';
     st.textContent =
       '.dy-alpha-badge-r76{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#f3d77d;background:linear-gradient(135deg,rgba(229,193,88,.18),rgba(229,193,88,.06));border:1px solid rgba(229,193,88,.38);vertical-align:middle;white-space:nowrap}' +
       '.dy-alpha-dot-r76{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.85);flex-shrink:0}' +
@@ -87,10 +87,51 @@ window.__DY_ALPHA_STATE__ = {
     document.head.appendChild(st);
   }
 
+  function alignDyAlphaCopy(state) {
+    var ver = (state && state.activeVersion) || 'DY-Alpha 4.0';
+    if (document.title && document.title.indexOf('DY-Alpha') === -1) {
+      document.title = '鼎盈 · ' + ver + ' A股量化大模型终端';
+    }
+    var replacers = [
+      ['近 6 年历史模拟累计收益（AI 广度自适应）', ver + ' 近 6 年历史模拟累计收益'],
+      ['AI 广度自适应版（强牛满仓 / 弱市控仓避险）', ver + '（强牛满仓 / 弱市控仓避险）'],
+      ['AI 广度自适应版 · 强牛满仓/弱市风控', ver + ' · 强牛满仓/弱市风控'],
+      ['AI 广度自适应版', ver + '（广度自适应）'],
+      ['云端自动巡航中', 'DY-Alpha 云端自进化巡航中'],
+      ['策略逻辑与近 6 年牛熊成绩单', 'DY-Alpha 模型逻辑与近 6 年牛熊成绩单']
+    ];
+    document.querySelectorAll('option, label, span, strong, p, div.dy-mapp-hero-label, button.dy-mapp-chip-r69').forEach(function (el) {
+      if (el.children && el.children.length > 0) {
+        for (var i = 0; i < el.childNodes.length; i++) {
+          var node = el.childNodes[i];
+          if (node.nodeType === 3 && node.nodeValue) {
+            var txt = node.nodeValue;
+            for (var r = 0; r < replacers.length; r++) {
+              if (txt.indexOf(replacers[r][0]) !== -1) {
+                txt = txt.split(replacers[r][0]).join(replacers[r][1]);
+              }
+            }
+            if (txt !== node.nodeValue) node.nodeValue = txt;
+          }
+        }
+        return;
+      }
+      var t = el.textContent;
+      if (!t || t.length > 80) return;
+      for (var k = 0; k < replacers.length; k++) {
+        if (t.indexOf(replacers[k][0]) !== -1) {
+          el.textContent = t.split(replacers[k][0]).join(replacers[k][1]);
+          break;
+        }
+      }
+    });
+  }
+
   function mountAll() {
     var state = window.__DY_ALPHA_STATE__;
     if (!state) return;
     injectStyles();
+    alignDyAlphaCopy(state);
     var ver = state.activeVersion || 'DY-Alpha 4.0';
     var brandTitle = document.querySelector('.brand-title, .topbar-brand-name, .brand h1, header .brand strong');
     if (brandTitle && !document.getElementById('dyAlphaBrandBadgeR76')) {
@@ -145,6 +186,14 @@ window.__DY_ALPHA_STATE__ = {
     mountAll();
     setTimeout(mountAll, 600);
     setTimeout(mountAll, 1800);
+    if (typeof MutationObserver !== 'undefined') {
+      var timer = 0;
+      var obs = new MutationObserver(function () {
+        if (timer) return;
+        timer = setTimeout(function () { timer = 0; alignDyAlphaCopy(window.__DY_ALPHA_STATE__); }, 250);
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot, { once: true });
