@@ -136,12 +136,12 @@
           offlineBanner = el;
           var cs = window.getComputedStyle(el);
           if (cs.position === 'fixed' || cs.position === 'sticky') {
-            el.style.position = 'sticky';
-            el.style.top = '0px';
-            el.style.left = '0px';
-            el.style.right = '0px';
-            el.style.width = '100%';
-            el.style.zIndex = '1150';
+            el.style.setProperty('position', 'sticky', 'important');
+            el.style.setProperty('top', '0px', 'important');
+            el.style.setProperty('left', '0px', 'important');
+            el.style.setProperty('right', '0px', 'important');
+            el.style.setProperty('width', '100%', 'important');
+            el.style.setProperty('z-index', '1150', 'important');
             if (el.parentNode === document.body && document.body.firstChild !== el) {
               document.body.insertBefore(el, document.body.firstChild);
             }
@@ -150,7 +150,7 @@
         }
       }
 
-      /* 2. 二级导航栏加固不透明黑曜石底色，并在离线横幅可见时自动避让吸顶高度，防止文字透底重影与压盖 */
+      /* 2. 通过「总览」标签按钮向上追溯真实的吸顶二级导航容器，加固纯不透明黑曜石底色并精准避让离线横幅高度 */
       var bannerH = 0;
       if (offlineBanner) {
         var bRect = offlineBanner.getBoundingClientRect();
@@ -159,20 +159,33 @@
           bannerH = Math.ceil(bRect.height);
         }
       }
-      var navEls = document.querySelectorAll('.tabs, .nav-tabs, .subnav, nav');
-      for (var n = 0; n < navEls.length; n++) {
-        var nav = navEls[n];
-        if (!nav) continue;
-        var nTxt = (nav.textContent || '');
-        if (nTxt.indexOf('总览') !== -1 && (nTxt.indexOf('盘面情报') !== -1 || nTxt.indexOf('自动量化舱') !== -1)) {
-          var nCs = window.getComputedStyle(nav);
-          nav.style.background = 'rgba(11, 13, 17, 0.96)';
-          nav.style.backdropFilter = 'blur(14px)';
-          nav.style.webkitBackdropFilter = 'blur(14px)';
-          nav.style.zIndex = '1050';
-          if (nCs.position === 'sticky' || nCs.position === 'fixed') {
-            nav.style.top = bannerH + 'px';
+      var tabBtns = document.querySelectorAll('button, a, [role="tab"]');
+      var stickyNav = null;
+      for (var t = 0; t < tabBtns.length; t++) {
+        var tb = tabBtns[t];
+        var tTxt = (tb.textContent || '').trim();
+        if (tTxt.indexOf('总览') === 0 && tTxt.length <= 12) {
+          var cur = tb.parentElement;
+          while (cur && cur !== document.body) {
+            var curCs = window.getComputedStyle(cur);
+            if (curCs.position === 'sticky' || curCs.position === 'fixed') {
+              stickyNav = cur;
+              break;
+            }
+            cur = cur.parentElement;
           }
+          if (!stickyNav && tb.parentElement) stickyNav = tb.parentElement;
+          break;
+        }
+      }
+      if (stickyNav) {
+        stickyNav.style.setProperty('background', '#0b0d11', 'important');
+        stickyNav.style.setProperty('background-color', '#0b0d11', 'important');
+        stickyNav.style.setProperty('opacity', '1', 'important');
+        stickyNav.style.setProperty('z-index', '1050', 'important');
+        var snCs = window.getComputedStyle(stickyNav);
+        if (snCs.position === 'sticky' || snCs.position === 'fixed') {
+          stickyNav.style.setProperty('top', bannerH + 'px', 'important');
         }
       }
 
@@ -683,7 +696,7 @@
     return dedup;
   }
 
-  /* 4 路并发预加载 14 只 ETF 自选池行情，显著缩短首屏出价等待 */
+  /* 4 路并发预加载 14 只 ETF 自选池行情 */
   function prefetchWatchlistQuotes() {
     if (prefetchRunning) return;
     var queue = WATCHLIST_ETFS.map(function (x) { return x.code; }).filter(function (c) { return !klineCache.has(c); });
@@ -1507,7 +1520,7 @@
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.6',
+    version: '2026-12-10.7',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -1522,15 +1535,20 @@
   };
 
   installKeyboardShortcuts();
+  window.addEventListener('online', fixHostLayoutOverlaps);
+  window.addEventListener('offline', fixHostLayoutOverlaps);
+  window.addEventListener('resize', fixHostLayoutOverlaps);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       installWrappers();
       setTimeout(installWrappers, 350);
       setTimeout(fixHostLayoutOverlaps, 1200);
+      setTimeout(fixHostLayoutOverlaps, 3000);
     });
   } else {
     installWrappers();
     setTimeout(installWrappers, 350);
     setTimeout(fixHostLayoutOverlaps, 1200);
+    setTimeout(fixHostLayoutOverlaps, 3000);
   }
 })();
