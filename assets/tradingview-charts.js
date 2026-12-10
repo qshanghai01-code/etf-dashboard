@@ -130,36 +130,48 @@
   /* 大厂视觉统一：收敛刺眼纯白/亮绿主按钮至鼎盈黑曜石黑金规范 + 修正账号页表单留白 */
   function polishHostDesignSystem() {
     try {
-      var allBtns = document.querySelectorAll('button, a.btn, input[type="submit"]');
+      var allBtns = document.querySelectorAll('button, a, input[type="submit"], [role="button"]');
       for (var i = 0; i < allBtns.length; i++) {
         var b = allBtns[i];
         if (!b || b.closest('#dyTvTerminalModal') || b.classList.contains('dy-tv-btn') || b.classList.contains('dy-tv-chip')) continue;
-        var txt = (b.textContent || b.value || '').trim();
-        if (!txt) continue;
-        if (/^(查看\s*VIP\s*权益|立即登录|创建账号|开通\s*VIP|去开通)/.test(txt)) {
+        var txt = (b.textContent || b.value || '').replace(/\s+/g, ' ').trim();
+        if (!txt || txt.length > 28) continue;
+        if (/(查看\s*VIP\s*权益|立即登录|创建账号|开通\s*VIP|去开通)/.test(txt)) {
           b.style.setProperty('background', 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)', 'important');
+          b.style.setProperty('background-color', '#f59e0b', 'important');
+          b.style.setProperty('background-image', 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)', 'important');
           b.style.setProperty('color', '#0b0d11', 'important');
           b.style.setProperty('border', '1px solid rgba(251, 191, 36, 0.55)', 'important');
           b.style.setProperty('box-shadow', '0 4px 14px rgba(245, 158, 11, 0.22)', 'important');
           b.style.setProperty('font-weight', '800', 'important');
-        } else if (/^刷新最新净值/.test(txt)) {
+        } else if (/刷新最新净值/.test(txt)) {
           b.style.setProperty('background', 'rgba(255, 255, 255, 0.06)', 'important');
+          b.style.setProperty('background-image', 'none', 'important');
           b.style.setProperty('color', '#e5e7eb', 'important');
           b.style.setProperty('border', '1px solid rgba(255, 255, 255, 0.16)', 'important');
           b.style.setProperty('box-shadow', 'none', 'important');
         }
       }
-      var links = document.querySelectorAll('a, button');
+      var links = document.querySelectorAll('a, button, span, div');
       for (var j = 0; j < links.length; j++) {
         var lk = links[j];
+        if (!lk || lk.children.length > 0 || lk.closest('#dyTvTerminalModal')) continue;
         var ltxt = (lk.textContent || '').trim();
         if (ltxt === '忘记密码？' || ltxt === '忘记密码?') {
           lk.style.setProperty('display', 'inline-block', 'important');
-          lk.style.setProperty('margin', '6px 0 12px', 'important');
+          lk.style.setProperty('margin', '10px 0 14px', 'important');
+          lk.style.setProperty('padding', '2px 0', 'important');
           lk.style.setProperty('text-decoration', 'none', 'important');
+          lk.style.setProperty('text-decoration-line', 'none', 'important');
+          lk.style.setProperty('border-bottom', 'none', 'important');
+          lk.style.setProperty('box-shadow', 'none', 'important');
           lk.style.setProperty('color', '#fbbf24', 'important');
           lk.style.setProperty('font-size', '12.5px', 'important');
+          lk.style.setProperty('line-height', '1.5', 'important');
           lk.style.setProperty('opacity', '0.92', 'important');
+          if (lk.parentElement && lk.parentElement.children.length <= 2) {
+            lk.parentElement.style.setProperty('margin-bottom', '12px', 'important');
+          }
         }
       }
     } catch (_) {}
@@ -1743,7 +1755,7 @@
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.8',
+    version: '2026-12-10.9',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -1763,7 +1775,37 @@
   window.addEventListener('online', fixHostLayoutOverlaps);
   window.addEventListener('offline', fixHostLayoutOverlaps);
   window.addEventListener('resize', fixHostLayoutOverlaps);
-  window.addEventListener('hashchange', function () { setTimeout(fixHostLayoutOverlaps, 120); });
+  window.addEventListener('hashchange', function () {
+    setTimeout(fixHostLayoutOverlaps, 80);
+    setTimeout(fixHostLayoutOverlaps, 320);
+  });
+  document.addEventListener('click', function (ev) {
+    if (ev && ev.target && ev.target.closest && ev.target.closest('#dyTvTerminalModal')) return;
+    setTimeout(fixHostLayoutOverlaps, 80);
+    setTimeout(fixHostLayoutOverlaps, 320);
+  }, true);
+  (function installDesignSystemObserver() {
+    if (window.__DY_POLISH_OBSERVER__ || typeof MutationObserver !== 'function') return;
+    var timer = null;
+    var obs = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var t = muts[i].target;
+        if (t && t.closest && t.closest('#dyTvTerminalModal')) continue;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          polishHostDesignSystem();
+          highlightJumpableEtfCells();
+        }, 120);
+        break;
+      }
+    });
+    function startObs() {
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.body) startObs();
+    else document.addEventListener('DOMContentLoaded', startObs);
+    window.__DY_POLISH_OBSERVER__ = obs;
+  })();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       installWrappers();
