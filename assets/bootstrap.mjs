@@ -15,19 +15,35 @@ Object.assign(window, {
   DingyingCalendar: Calendar
 });
 
-// RELEASE 2026-12-09.71: True Full-Screen Locked-Viewport Mobile App (100dvh, zero page scroll on Home) + Underwater Drawdown + Regime Markers
+// RELEASE 2026-12-09.72: Refactored Mobile Native Fintech App UI/UX (PWA standalone manifest, smooth App transitions, brokerage-style mobile cards, swipeable strips, Underwater Drawdown + Regime Markers)
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = '2026-12-09.71';
+  window.__dyReleaseVersion = '2026-12-09.72';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
+  // Inject PWA standalone manifest & theme-color for true fullscreen mobile App launch
   if (!document.querySelector('meta[name="theme-color"]')) {
     const mt = document.createElement('meta');
     mt.name = 'theme-color';
     mt.content = '#080a0f';
     document.head.appendChild(mt);
+  }
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const manifestObj = {
+      name: '鼎盈 · A股交易决策终端',
+      short_name: '鼎盈量化',
+      start_url: '/',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#080a0f',
+      theme_color: '#080a0f'
+    };
+    const ml = document.createElement('link');
+    ml.rel = 'manifest';
+    ml.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+    document.head.appendChild(ml);
   }
 
   if (!document.getElementById('dy-r68-style')) {
@@ -47,81 +63,88 @@ function initRegimeMarkersR68() {
 .dy-dd-hover-r69{color:#f8fafc;font-weight:700}
 .dy-dd-svg-r69{display:block;width:100%;height:84px;overflow:visible;cursor:crosshair}
 
-/* Mobile Full-Screen Native App Viewport (<= 768px ONLY; desktop > 768px 100% untouched) */
+/* Refactored Mobile Native Fintech App UI (<= 768px ONLY; desktop > 768px untouched) */
 .dy-mapp-seg-r69,.dy-mapp-chips-r69,.dy-mapp-title-r69,.dy-mapp-home-r70{display:none}
+@keyframes dyAppViewInR72{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media (max-width:768px){
-  html,body{height:100dvh !important;max-height:100dvh !important;overflow:hidden !important;overscroll-behavior:none !important;-webkit-tap-highlight-color:transparent;background:#080a0f !important;margin:0 !important;padding:0 !important}
-  body{display:flex !important;flex-direction:column !important}
+  html,body{background:#080a0f !important;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important}
 
-  /* Fixed Native App Top Navigation Bar */
-  .topbar{flex:0 0 auto !important;position:relative !important;z-index:90 !important;padding:calc(7px + env(safe-area-inset-top)) 12px 7px !important;background:#090b10 !important;border-bottom:1px solid rgba(229,193,88,0.14) !important;box-shadow:none !important}
+  /* Native App Navigation Bar */
+  .topbar{position:sticky !important;top:0 !important;z-index:90 !important;padding:calc(8px + env(safe-area-inset-top)) 14px 9px !important;background:rgba(8,10,15,0.88) !important;backdrop-filter:blur(22px) saturate(160%) !important;-webkit-backdrop-filter:blur(22px) saturate(160%) !important;border-bottom:1px solid rgba(255,255,255,0.07) !important;box-shadow:none !important}
   .topbar-flex{gap:8px !important;flex-wrap:nowrap !important;align-items:center !important}
   .brand-lockup{min-height:32px !important;gap:8px !important}
   .brand-logo{width:28px !important;height:28px !important;flex:0 0 28px !important}
-  .brand-copy h1{font-size:15.5px !important;letter-spacing:0.4px !important}
+  .brand-copy h1{font-size:16px !important;font-weight:800 !important;letter-spacing:0.2px !important}
   .brand-copy p,.brand-sub,.topbar-subtitle,.brand-tagline,.brand-copy .subtitle{display:none !important}
-  .dy-mapp-title-r69{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;color:#fae5a5;background:rgba(229,193,88,0.14);border:1px solid rgba(229,193,88,0.34);white-space:nowrap}
+  .dy-mapp-title-r69{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fae5a5;background:rgba(229,193,88,0.13);border:1px solid rgba(229,193,88,0.28);white-space:nowrap}
 
-  /* Hide ALL desktop website chrome & footers */
+  /* Strip desktop webpage clutter */
   .tabs-wrap,.workflow-guide,.page-intro,#tdxSectionNav,.mobile-back-top-btn,#dyEnterpriseFooter,.ent-footer,footer{display:none !important}
+  .wrap,.container,main{padding:10px 12px 16px !important;max-width:100% !important}
+  .tab-panel.active{animation:dyAppViewInR72 .2s ease-out}
 
-  /* Locked Full-Screen Middle App Stage */
-  .wrap,.container,main{flex:1 1 auto !important;min-height:0 !important;height:auto !important;max-height:100% !important;overflow-y:auto !important;overflow-x:hidden !important;-webkit-overflow-scrolling:touch;padding:8px 10px calc(74px + env(safe-area-inset-bottom)) !important;margin:0 !important;width:100% !important;box-sizing:border-box !important}
-  body.dy-mapp-home-locked .wrap,body.dy-mapp-home-locked .container,body.dy-mapp-home-locked main{overflow:hidden !important;display:flex !important;flex-direction:column !important;padding-bottom:calc(68px + env(safe-area-inset-bottom)) !important}
-  body.dy-mapp-home-locked #tab-overview.active{flex:1 1 auto;min-height:0;display:flex !important;flex-direction:column !important;justify-content:space-between;overflow:hidden !important}
-
-  /* Segmented Sub-Page Bar */
-  .dy-mapp-seg-r69{display:flex;flex:0 0 auto;gap:4px;padding:3px;margin:0 0 8px;border-radius:11px;background:#10131a;border:1px solid rgba(255,255,255,0.08)}
-  .dy-mapp-seg-btn{flex:1;border:0;background:transparent;color:#8b9bb4;font-size:12px;font-weight:600;padding:7px 4px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .15s ease}
-  .dy-mapp-seg-btn.active{background:linear-gradient(180deg,rgba(229,193,88,0.24),rgba(229,193,88,0.12));color:#fae5a5;box-shadow:inset 0 0 0 1px rgba(229,193,88,0.42)}
+  /* iOS-style Segmented View Bar */
+  .dy-mapp-seg-r69{display:flex;position:sticky;top:calc(51px + env(safe-area-inset-top));z-index:74;gap:3px;padding:3px;margin:0 0 12px;border-radius:12px;background:rgba(15,18,26,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.08)}
+  .dy-mapp-seg-btn{flex:1;border:0;background:transparent;color:#8b9bb4;font-size:12.5px;font-weight:600;padding:8px 4px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:all .16s ease}
+  .dy-mapp-seg-btn.active{background:rgba(229,193,88,0.18);color:#fae5a5;box-shadow:inset 0 0 0 1px rgba(229,193,88,0.36)}
   .dy-mapp-hidden-r69{display:none !important}
 
-  /* Calc subview bar */
+  /* Calc subview native segmented bar */
   #calcSubViewBar [data-calc-view="all"]{display:none !important}
-  #calcSubViewBar{display:grid !important;grid-template-columns:1fr 1fr !important;gap:4px !important;padding:3px !important;margin:0 0 8px !important;border-radius:11px !important;background:#10131a !important;border:1px solid rgba(255,255,255,0.08) !important}
-  #calcSubViewBar .subview-btn{justify-content:center !important;border-radius:8px !important;padding:7px 6px !important;font-size:12px !important}
+  #calcSubViewBar{display:grid !important;grid-template-columns:1fr 1fr !important;gap:3px !important;padding:3px !important;margin:0 0 12px !important;border-radius:12px !important;background:rgba(15,18,26,0.92) !important;border:1px solid rgba(255,255,255,0.08) !important;position:sticky !important;top:calc(51px + env(safe-area-inset-top)) !important;z-index:74 !important}
+  #calcSubViewBar .subview-btn{justify-content:center !important;border-radius:9px !important;padding:8px 6px !important;font-size:12.5px !important}
 
-  /* Full-Screen 1-Screen Home App Layout (zero vertical scroll!) */
-  .dy-mapp-home-r70{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;justify-content:space-between;gap:8px}
-  .dy-mapp-pulse-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:11px;background:#10131a;border:1px solid rgba(52,211,153,0.24);font-size:11.5px;color:#cbd5e1}
-  .dy-mapp-pulse-left{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dy-mapp-hero-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
-  .dy-mapp-hero-card{padding:14px 14px;border-radius:16px;background:radial-gradient(circle at 92% 8%,rgba(229,193,88,0.16),transparent 54%),linear-gradient(180deg,#131722 0%,#0b0d12 100%);border:1px solid rgba(229,193,88,0.26);box-shadow:0 10px 24px rgba(0,0,0,0.45)}
-  .dy-mapp-hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-  .dy-mapp-hero-tag{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fae5a5;background:rgba(229,193,88,0.13);border:1px solid rgba(229,193,88,0.3)}
-  .dy-mapp-hero-next{font-size:11px;color:#94a3b8;font-variant-numeric:tabular-nums}
-  .dy-mapp-hero-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:9px 0 10px;border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:10px}
-  .dy-mapp-kpi-lbl{font-size:11px;color:#8b9bb4;margin-bottom:2px}
-  .dy-mapp-kpi-val{font-size:22px;font-weight:800;letter-spacing:-0.4px;font-variant-numeric:tabular-nums;color:#f8fafc}
-  .dy-mapp-kpi-val.is-up{color:#fb7185}
-  .dy-mapp-kpi-val.is-gold{color:#e5c158}
-  .dy-mapp-kpi-sub{font-size:10.5px;color:#64748b;margin-top:2px}
-  .dy-mapp-hero-btns{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
-  .dy-mapp-btn-gold{border:0;border-radius:11px;padding:10px 10px;font-size:13px;font-weight:800;color:#0b0d12;background:linear-gradient(135deg,#f5d98a 0%,#e5c158 100%);cursor:pointer;box-shadow:0 5px 14px rgba(229,193,88,0.28)}
-  .dy-mapp-btn-ghost{border:1px solid rgba(255,255,255,0.14);border-radius:11px;padding:10px 8px;font-size:12.5px;font-weight:700;color:#e2e8f0;background:rgba(255,255,255,0.04);cursor:pointer}
+  /* Native Fintech App Home Screen (Brokerage-Grade Visual Hierarchy) */
+  .dy-mapp-home-r70{display:flex;flex-direction:column;gap:12px}
+  .dy-mapp-account-hero{position:relative;overflow:hidden;padding:18px 16px 16px;border-radius:20px;background:radial-gradient(circle at 90% 10%,rgba(229,193,88,0.18),transparent 55%),linear-gradient(165deg,#141925 0%,#0b0e15 100%);border:1px solid rgba(229,193,88,0.22);box-shadow:0 12px 30px rgba(0,0,0,0.45)}
+  .dy-mapp-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .dy-mapp-status-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.28)}
+  .dy-mapp-hero-dot{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+  .dy-mapp-next-date{font-size:11.5px;color:#94a3b8;font-variant-numeric:tabular-nums}
+  .dy-mapp-big-label{font-size:12px;color:#94a3b8;margin-bottom:4px}
+  .dy-mapp-big-val{font-size:32px;font-weight:850;letter-spacing:-0.8px;line-height:1.1;font-variant-numeric:tabular-nums;color:#fb7185;margin-bottom:10px}
+  .dy-mapp-submetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0 14px;border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:14px}
+  .dy-mapp-sm-lbl{font-size:10.5px;color:#64748b;margin-bottom:2px}
+  .dy-mapp-sm-val{font-size:14px;font-weight:800;color:#f1f5f9;font-variant-numeric:tabular-nums}
+  .dy-mapp-sm-val.is-gold{color:#e5c158}
+  .dy-mapp-sm-val.is-green{color:#34d399}
+  .dy-mapp-cta-row{display:grid;grid-template-columns:1.35fr 1fr;gap:9px}
+  .dy-mapp-btn-gold{border:0;border-radius:13px;padding:12px 12px;font-size:13.5px;font-weight:800;color:#0b0d12;background:linear-gradient(135deg,#f5d98a 0%,#e5c158 100%);cursor:pointer;box-shadow:0 6px 18px rgba(229,193,88,0.26)}
+  .dy-mapp-btn-ghost{border:1px solid rgba(255,255,255,0.14);border-radius:13px;padding:12px 10px;font-size:13px;font-weight:700;color:#e2e8f0;background:rgba(255,255,255,0.05);cursor:pointer}
+
+  /* 4-Icon Native App Grid */
   .dy-mapp-quickgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .dy-mapp-qtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:11px 4px;border-radius:13px;background:linear-gradient(180deg,#121620 0%,#0c0f16 100%);border:1px solid rgba(255,255,255,0.07);color:#dbe4f2;font-size:11px;font-weight:600;cursor:pointer}
-  .dy-mapp-qtile:active{transform:scale(0.95);border-color:rgba(229,193,88,0.4)}
-  .dy-mapp-qico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:14px;color:#e5c158;background:rgba(229,193,88,0.12);border:1px solid rgba(229,193,88,0.22)}
-  .dy-mapp-intel-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:#10131a;border:1px solid rgba(255,255,255,0.07);color:#cbd5e1;font-size:12px;cursor:pointer}
-  .dy-mapp-intel-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dy-mapp-intel-tag{flex:0 0 auto;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;color:#38bdf8;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.25)}
+  .dy-mapp-qtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:13px 4px;border-radius:16px;background:#10141e;border:1px solid rgba(255,255,255,0.06);color:#dbe4f2;font-size:11.5px;font-weight:600;cursor:pointer;transition:transform .12s ease}
+  .dy-mapp-qtile:active{transform:scale(0.94);border-color:rgba(229,193,88,0.4)}
+  .dy-mapp-qico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:16px;color:#e5c158;background:rgba(229,193,88,0.11);border:1px solid rgba(229,193,88,0.2)}
 
-  /* Permanently docked native bottom App Dock */
-  .mobile-nav,#mobileNav{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important;position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:98 !important;transform:none !important;opacity:1 !important;pointer-events:auto !important;background:rgba(8,10,15,0.97) !important;backdrop-filter:blur(22px) !important;-webkit-backdrop-filter:blur(22px) !important;border-top:1px solid rgba(229,193,88,0.16) !important;padding:5px 6px calc(7px + env(safe-area-inset-bottom)) !important;box-shadow:0 -8px 24px rgba(0,0,0,0.6) !important}
-  .mobile-nav .mnav-btn{position:relative;min-height:46px !important;border-radius:11px !important;gap:2px !important;font-size:10.5px !important;color:#8b9bb4 !important;transition:background .16s ease,color .16s ease,transform .1s ease}
-  .mobile-nav .mnav-btn:active{transform:scale(0.93)}
-  .mobile-nav .mnav-btn.active{color:#e5c158 !important;background:rgba(229,193,88,0.13) !important;font-weight:700 !important}
-  .mobile-nav .mnav-btn.active::before{content:"";position:absolute;top:0;left:28%;right:28%;height:2.5px;border-radius:999px;background:#e5c158}
+  /* Native App List Group (iOS Settings / Brokerage List Style) */
+  .dy-mapp-list-card{border-radius:16px;background:#10141e;border:1px solid rgba(255,255,255,0.06);overflow:hidden}
+  .dy-mapp-list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer}
+  .dy-mapp-list-row:last-child{border-bottom:0}
+  .dy-mapp-list-row:active{background:rgba(255,255,255,0.03)}
+  .dy-mapp-lr-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .dy-mapp-lr-badge{flex:0 0 auto;padding:3px 8px;border-radius:7px;font-size:10.5px;font-weight:700;color:#38bdf8;background:rgba(56,189,248,0.12)}
+  .dy-mapp-lr-badge.is-gold{color:#fae5a5;background:rgba(229,193,88,0.14)}
+  .dy-mapp-lr-title{font-size:13px;font-weight:600;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dy-mapp-lr-arrow{color:#64748b;font-size:14px;flex:0 0 auto}
+
+  /* Native Floating Glass Bottom Tab Bar */
+  .mobile-nav,#mobileNav{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important;position:fixed !important;left:10px !important;right:10px !important;bottom:max(8px,env(safe-area-inset-bottom)) !important;z-index:98 !important;transform:none !important;opacity:1 !important;pointer-events:auto !important;border-radius:20px !important;background:rgba(12,15,23,0.92) !important;backdrop-filter:blur(24px) saturate(180%) !important;-webkit-backdrop-filter:blur(24px) saturate(180%) !important;border:1px solid rgba(255,255,255,0.1) !important;padding:5px 6px !important;box-shadow:0 12px 32px rgba(0,0,0,0.65) !important}
+  .mobile-nav .mnav-btn{position:relative;min-height:48px !important;border-radius:14px !important;gap:3px !important;font-size:10.5px !important;color:#8b9bb4 !important;transition:background .16s ease,color .16s ease,transform .1s ease}
+  .mobile-nav .mnav-btn:active{transform:scale(0.92)}
+  .mobile-nav .mnav-btn.active{color:#e5c158 !important;background:rgba(229,193,88,0.14) !important;font-weight:700 !important}
 
   /* Replace tedious native <select> dropdowns with one-tap horizontal App chips */
   .dy-mapp-select-replaced{display:none !important}
   .dy-mapp-chips-r69{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;padding:2px 0 4px;margin-top:4px;width:100%}
   .dy-mapp-chips-r69::-webkit-scrollbar{display:none}
-  .dy-mapp-chip-r69{flex:0 0 auto;border:1px solid rgba(148,163,184,0.22);background:rgba(16,19,26,0.92);color:#cbd5e1;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
+  .dy-mapp-chip-r69{flex:0 0 auto;border:1px solid rgba(148,163,184,0.22);background:rgba(16,19,26,0.92);color:#cbd5e1;font-size:12px;font-weight:600;padding:7px 13px;border-radius:999px;white-space:nowrap;cursor:pointer}
   .dy-mapp-chip-r69.active{background:rgba(229,193,88,0.18);border-color:#e5c158;color:#fae5a5}
 
-  .card{border-radius:14px !important;padding:12px !important;margin-bottom:8px !important}
+  /* Clean mobile card rhythm across all tabs */
+  .card{border-radius:18px !important;padding:14px !important;margin-bottom:10px !important;border-color:rgba(255,255,255,0.07) !important}
   .dy-tv-bar-r65{padding:5px 7px !important;gap:5px !important}
   .dy-tv-hint{display:none !important}
   .dy-dd-svg-r69{height:72px}
@@ -534,14 +557,14 @@ function initRegimeMarkersR68() {
     });
   }
 
-  // --- PART 2: Full-Screen Locked-Viewport Mobile App Shell (r71) ---
+  // --- PART 2: Refactored Mobile Native Fintech App UI (r72) ---
   function initMobileAppShellR69() {
     const TAB_TITLES = {
-      overview: '总览',
+      overview: '首页',
       calc: '自动量化舱',
       news: '盘面情报',
-      tdx: '策略说明',
-      account: '我的账号',
+      tdx: '策略研究',
+      account: '我的',
       admin: '管理后台'
     };
 
@@ -551,17 +574,14 @@ function initRegimeMarkersR68() {
       titlePill = document.createElement('span');
       titlePill.id = 'dyMobileAppTitleR69';
       titlePill.className = 'dy-mapp-title-r69';
-      titlePill.textContent = '总览';
+      titlePill.textContent = '首页';
       brandCopy.appendChild(titlePill);
     }
 
     function syncHeaderTitle() {
       const active = document.querySelector('.tab-panel.active, .tab-content.active');
       const id = active?.id?.replace(/^tab-/, '') || 'overview';
-      if (titlePill) titlePill.textContent = TAB_TITLES[id] || '总览';
-      const ov = document.getElementById('tab-overview');
-      const isHomeLocked = window.innerWidth <= 768 && id === 'overview' && (!ov?.dataset.mappSeg || ov.dataset.mappSeg === 'core');
-      document.body.classList.toggle('dy-mapp-home-locked', isHomeLocked);
+      if (titlePill) titlePill.textContent = TAB_TITLES[id] || '首页';
     }
 
     function selectOverviewSeg(val) {
@@ -578,42 +598,62 @@ function initRegimeMarkersR68() {
         home.id = 'dyMobileAppHomeR70';
         home.className = 'dy-mapp-home-r70';
         home.innerHTML = `
-          <div class="dy-mapp-pulse-bar">
-            <span class="dy-mapp-pulse-left"><span class="dy-mapp-hero-dot"></span><span data-mh-pulse>全自动巡航中 · 实时守护净值</span></span>
-            <span style="color:#e5c158;font-weight:700;flex:0 0 auto" data-mh-cd>周五调仓</span>
-          </div>
-          <div class="dy-mapp-hero-card">
-            <div class="dy-mapp-hero-top">
-              <span class="dy-mapp-hero-tag"><span data-mh-status>云端托管运行中</span></span>
-              <span class="dy-mapp-hero-next" data-mh-next>每周五收盘自动调仓</span>
+          <div class="dy-mapp-account-hero">
+            <div class="dy-mapp-status-row">
+              <span class="dy-mapp-status-pill"><span class="dy-mapp-hero-dot"></span><span data-mh-status>云端托管运行中</span></span>
+              <span class="dy-mapp-next-date" data-mh-next>周五 15:15 自动换仓</span>
             </div>
-            <div class="dy-mapp-hero-kpis">
+            <div class="dy-mapp-big-label">近 6 年历史模拟累计收益（AI 广度自适应）</div>
+            <div class="dy-mapp-big-val" data-mh-ret>—</div>
+            <div class="dy-mapp-submetrics">
               <div>
-                <div class="dy-mapp-kpi-lbl">近 6 年历史模拟收益</div>
-                <div class="dy-mapp-kpi-val is-up" data-mh-ret>—</div>
-                <div class="dy-mapp-kpi-sub">AI 广度自适应 · 历史回测</div>
+                <div class="dy-mapp-sm-lbl">最大回撤底线</div>
+                <div class="dy-mapp-sm-val is-gold" data-mh-dd>—</div>
               </div>
               <div>
-                <div class="dy-mapp-kpi-lbl">历史最大回撤底线</div>
-                <div class="dy-mapp-kpi-val is-gold" data-mh-dd>—</div>
-                <div class="dy-mapp-kpi-sub">弱市黄金/国债自动护航</div>
+                <div class="dy-mapp-sm-lbl">调仓频率</div>
+                <div class="dy-mapp-sm-val">每周 1 次</div>
+              </div>
+              <div>
+                <div class="dy-mapp-sm-lbl">弱市防线</div>
+                <div class="dy-mapp-sm-val is-green">避险三宝</div>
               </div>
             </div>
-            <div class="dy-mapp-hero-btns">
+            <div class="dy-mapp-cta-row">
               <button type="button" class="dy-mapp-btn-gold" data-mh-go="calc">进入我的自动账本 →</button>
               <button type="button" class="dy-mapp-btn-ghost" data-mh-seg="live">查看公开实盘</button>
             </div>
           </div>
+
           <div class="dy-mapp-quickgrid">
             <button type="button" class="dy-mapp-qtile" data-mh-seg="live"><span class="dy-mapp-qico"><i class="fa-solid fa-chart-line"></i></span><span>公开实盘</span></button>
             <button type="button" class="dy-mapp-qtile" data-mh-seg="radar"><span class="dy-mapp-qico"><i class="fa-solid fa-compass"></i></span><span>AI 雷达</span></button>
             <button type="button" class="dy-mapp-qtile" data-mh-seg="sim"><span class="dy-mapp-qico"><i class="fa-solid fa-calculator"></i></span><span>收益测算</span></button>
             <button type="button" class="dy-mapp-qtile" data-mh-go="tdx"><span class="dy-mapp-qico"><i class="fa-solid fa-shield-halved"></i></span><span>牛熊成绩</span></button>
           </div>
-          <div class="dy-mapp-intel-row" data-mh-go="news">
-            <span class="dy-mapp-intel-tag">盘面情报</span>
-            <span class="dy-mapp-intel-txt" data-mh-intel>点击查看今日宏观与 ETF 实时情报 →</span>
-            <span style="color:#64748b;flex:0 0 auto">›</span>
+
+          <div class="dy-mapp-list-card">
+            <div class="dy-mapp-list-row" data-mh-seg="radar">
+              <div class="dy-mapp-lr-left">
+                <span class="dy-mapp-lr-badge is-gold">AI 巡航</span>
+                <span class="dy-mapp-lr-title" data-mh-pulse>每小时自动巡航净值与 24h 宏观情报</span>
+              </div>
+              <span class="dy-mapp-lr-arrow">›</span>
+            </div>
+            <div class="dy-mapp-list-row" data-mh-go="news">
+              <div class="dy-mapp-lr-left">
+                <span class="dy-mapp-lr-badge">盘面情报</span>
+                <span class="dy-mapp-lr-title" data-mh-intel>查看今日宏观与 ETF 实时情报</span>
+              </div>
+              <span class="dy-mapp-lr-arrow">›</span>
+            </div>
+            <div class="dy-mapp-list-row" data-mh-go="calc">
+              <div class="dy-mapp-lr-left">
+                <span class="dy-mapp-lr-badge is-gold">券商跟单</span>
+                <span class="dy-mapp-lr-title">一键计算整百股数 · 资金留在自己券商</span>
+              </div>
+              <span class="dy-mapp-lr-arrow">›</span>
+            </div>
           </div>`;
         home.addEventListener('click', (e) => {
           const go = e.target.closest('[data-mh-go]');
@@ -648,13 +688,13 @@ function initRegimeMarkersR68() {
       if (apBar) {
         const pTxt = apBar.textContent.replace(/\s+/g, ' ').trim();
         const elP = home.querySelector('[data-mh-pulse]');
-        if (elP && pTxt) elP.textContent = pTxt.slice(0, 32);
+        if (elP && pTxt) elP.textContent = pTxt.slice(0, 34);
       }
       const brief = document.getElementById('overviewBriefingStrip');
       if (brief) {
         const bTxt = brief.textContent.replace(/\s+/g, ' ').trim();
         const elI = home.querySelector('[data-mh-intel]');
-        if (elI && bTxt) elI.textContent = bTxt.slice(0, 38);
+        if (elI && bTxt) elI.textContent = bTxt.slice(0, 36);
       }
     }
 
@@ -699,8 +739,7 @@ function initRegimeMarkersR68() {
           applyVisibility();
           syncHeaderTitle();
           if (typeof onSwitch === 'function') onSwitch(val);
-          const scroller = document.querySelector('.wrap, .container, main');
-          if (scroller) scroller.scrollTop = 0;
+          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
         });
       }
       function applyVisibility() {
@@ -785,9 +824,9 @@ function initRegimeMarkersR68() {
       const tdx = document.getElementById('vipTdxContent');
       if (tdx) {
         mountSegmentedControl(tdx, 'tdx', [
-          { id: 'perf', label: '核心业绩' },
+          { id: 'perf', label: '业绩总览' },
           { id: 'chart', label: '牛熊曲线' },
-          { id: 'rules', label: '纪律原理' }
+          { id: 'rules', label: '策略原理' }
         ], classifyTdxChild, (val) => {
           if (val === 'chart' && typeof window.renderBacktestRefChart === 'function') {
             setTimeout(() => { try { window.renderBacktestRefChart(); decorateRefSvg(); } catch (_) {} }, 60);
@@ -811,8 +850,7 @@ function initRegimeMarkersR68() {
         const res = prevSwitch.apply(this, arguments);
         setTimeout(() => {
           syncMobileAppShell();
-          const scroller = document.querySelector('.wrap, .container, main');
-          if (scroller) scroller.scrollTop = 0;
+          try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (_) {}
         }, 40);
         return res;
       };
