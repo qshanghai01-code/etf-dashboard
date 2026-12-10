@@ -3,10 +3,12 @@
   if (window.__DY_TV_CHARTS_INIT__) return;
   window.__DY_TV_CHARTS_INIT__ = true;
 
-  var TV_BG = '#131722';
-  var TV_GRID = 'rgba(42, 46, 57, 0.55)';
-  var TV_BORDER = '#2a2e39';
-  var TV_TEXT = '#94a3b8';
+  /* 100% 沿用鼎盈原版深海蓝视觉体系 (:root --bg:#0a0e17 / --card:#121a2e / --primary:#3b82f6 / --up:#f87171 / --down:#34d399 / --warn:#fbbf24) */
+  var DY_CARD = '#121a2e';
+  var DY_CANVAS_SUB = '#0e1526';
+  var DY_GRID = 'rgba(255, 255, 255, 0.045)';
+  var DY_BORDER = 'rgba(255, 255, 255, 0.08)';
+  var DY_TEXT = '#7c8aa5';
 
   var WATCHLIST_ETFS = [
     { code: '510300', name: '沪深300ETF', group: 'G8A', qq: 'sh510300', em: '1.510300' },
@@ -32,72 +34,88 @@
     var st = document.createElement('style');
     st.id = 'dyTvChartStyles';
     st.textContent = [
-      '.dy-tv-wrap{position:relative;width:100%;background:#131722;border:1px solid #2a2e39;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.32);}',
-      '.dy-tv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:#181d2a;border-bottom:1px solid #2a2e39;font-size:12px;}',
-      '.dy-tv-group{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}',
-      '.dy-tv-sep{width:1px;height:16px;background:#2a2e39;margin:0 3px;display:inline-block;}',
-      '.dy-tv-btn{border:1px solid transparent;background:transparent;color:#94a3b8;padding:4px 8px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .14s;line-height:1.2;}',
-      '.dy-tv-btn:hover{color:#e2e8f0;background:rgba(255,255,255,0.06);}',
-      '.dy-tv-btn.is-active{color:#fff;background:#2962ff;border-color:rgba(96,165,250,0.45);}',
-      '.dy-tv-btn.is-gold.is-active{color:#111827;background:linear-gradient(135deg,#fbbf24,#f59e0b);border-color:#fde68a;}',
+      '.dy-tv-wrap{position:relative;width:100%;background:var(--card,#121a2e);border:1px solid var(--line,rgba(255,255,255,0.09));border-radius:14px;overflow:hidden;}',
+      '.dy-tv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(255,255,255,0.025);border-bottom:1px solid var(--line-soft,rgba(255,255,255,0.05));font-size:12px;}',
+      '.dy-tv-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}',
+      '.dy-tv-seg{display:inline-flex;align-items:center;background:rgba(255,255,255,0.05);border:1px solid var(--line-soft,rgba(255,255,255,0.05));border-radius:10px;padding:3px;gap:2px;}',
+      '.dy-tv-sep{width:1px;height:14px;background:var(--line,rgba(255,255,255,0.09));margin:0 2px;display:inline-block;}',
+      '.dy-tv-btn{border:none;background:transparent;color:var(--ink-2,#aab4c8);padding:4px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;line-height:1.25;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}',
+      '.dy-tv-btn:hover{color:var(--ink,#e8edf5);}',
+      '.dy-tv-btn.is-active{color:var(--primary,#3b82f6);background:var(--card,#121a2e);box-shadow:0 2px 6px rgba(0,0,0,0.28);}',
+      '.dy-tv-chip{border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:var(--ink-2,#aab4c8);padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;line-height:1.25;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}',
+      '.dy-tv-chip:hover{color:var(--ink,#e8edf5);background:rgba(255,255,255,0.08);}',
+      '.dy-tv-chip.is-active{color:var(--ink,#e8edf5);background:var(--primary-soft,rgba(59,130,246,0.14));border-color:rgba(59,130,246,0.38);}',
+      '.dy-tv-chip.is-gold.is-active{color:#fde68a;background:var(--warn-soft,rgba(251,191,36,0.14));border-color:rgba(251,191,36,0.42);}',
+      '.dy-tv-chip-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;}',
       '.dy-tv-stage{position:relative;width:100%;height:360px;touch-action:none;}',
       '.dy-tv-stage.is-live{height:300px;}',
-      '.dy-tv-hud{position:absolute;top:8px;left:10px;z-index:5;pointer-events:none;background:rgba(19,23,34,0.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.09);border-radius:8px;padding:6px 10px;max-width:calc(100% - 92px);font-size:11.5px;line-height:1.45;color:#e2e8f0;font-variant-numeric:tabular-nums;}',
-      '.dy-tv-hud-date{font-weight:800;color:#cbd5e1;margin-bottom:2px;font-size:11.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}',
-      '.dy-tv-hud-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px;}',
+      '.dy-tv-hud{position:absolute;top:10px;left:12px;z-index:5;pointer-events:none;background:transparent;padding:0;max-width:calc(100% - 88px);font-size:11.5px;line-height:1.5;color:var(--ink-2,#aab4c8);font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(10,14,23,0.92);}',
+      '.dy-tv-hud-date{font-weight:800;color:var(--ink,#e8edf5);font-size:11.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+      '.dy-tv-hud-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:2px;}',
       '.dy-tv-hud-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}',
-      '.dy-tv-hud-signal{margin-top:4px;padding:3px 7px;border-radius:6px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:6px;}',
-      '.dy-tv-hud-signal.buy{background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.42);}',
-      '.dy-tv-hud-signal.sell{background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(16,185,129,0.42);}',
-      '.dy-tv-hud-signal.live{background:rgba(245,158,11,0.22);color:#fde68a;border:1px solid rgba(245,158,11,0.52);}',
-      '.dy-tv-dot{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0;}',
-      '.dy-tv-badge{font-size:10.5px;font-weight:700;color:#64748b;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,0.04);}',
+      '.dy-tv-hud-item strong{font-weight:800;}',
+      '.dy-tv-hud-signal{margin-top:5px;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}',
+      '.dy-tv-hud-signal.buy{background:var(--up-soft,rgba(248,113,113,0.14));color:#fca5a5;border:1px solid rgba(248,113,113,0.35);}',
+      '.dy-tv-hud-signal.sell{background:var(--down-soft,rgba(52,211,153,0.14));color:#6ee7b7;border:1px solid rgba(52,211,153,0.35);}',
+      '.dy-tv-hud-signal.live{background:var(--warn-soft,rgba(251,191,36,0.14));color:#fde68a;border:1px solid rgba(251,191,36,0.42);}',
+      '.dy-tv-dot{width:7px;height:7px;border-radius:2px;display:inline-block;flex-shrink:0;}',
+      '.dy-tv-klink-btn{border:1px solid rgba(59,130,246,0.36);background:var(--primary-soft,rgba(59,130,246,0.14));color:#93c5fd;padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}',
+      '.dy-tv-klink-btn:hover{background:rgba(59,130,246,0.24);border-color:rgba(96,165,250,0.6);color:#fff;}',
       '.chart-wrap.dy-tv-active{overflow-x:hidden !important;}',
       '.chart-wrap.dy-tv-active > svg.chart-svg{display:none !important;}',
       '.chart-wrap.dy-tv-active + .chart-scroll-hint{display:none !important;}',
-      '.dy-tv-launch-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(56,189,248,0.38);background:linear-gradient(135deg,rgba(41,98,255,0.22),rgba(14,165,233,0.16));color:#bae6fd;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;min-height:32px;transition:all .15s;}',
-      '.dy-tv-launch-btn:hover{background:linear-gradient(135deg,rgba(41,98,255,0.38),rgba(14,165,233,0.28));color:#fff;border-color:rgba(96,165,250,0.65);}',
-      '.dy-tv-modal-bg{position:fixed;inset:0;z-index:1200;background:rgba(2,6,18,0.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:12px;}',
+      '.dy-tv-launch-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#e8edf5;border-radius:14px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:38px;backdrop-filter:blur(10px);transition:all .15s;white-space:nowrap;flex-shrink:0;}',
+      '.dy-tv-launch-btn i{color:var(--warn,#fbbf24);}',
+      '.dy-tv-launch-btn:hover{background:rgba(59,130,246,0.18);border-color:rgba(96,165,250,0.45);color:#fff;}',
+      '.dy-tv-modal-bg{position:fixed;inset:0;z-index:1200;background:rgba(2,6,23,0.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;}',
       '.dy-tv-modal-bg.is-open{display:flex;}',
-      '.dy-tv-terminal{width:100%;max-width:1220px;height:min(89vh,760px);background:#131722;border:1px solid #2a2e39;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,0.68);}',
-      '.dy-tv-term-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;background:#181d2a;border-bottom:1px solid #2a2e39;flex-shrink:0;}',
-      '.dy-tv-term-title{display:flex;flex-wrap:wrap;align-items:center;gap:9px;min-width:0;}',
-      '.dy-tv-term-symbol{font-size:15.5px;font-weight:850;color:#f8fafc;letter-spacing:0.2px;}',
-      '.dy-tv-term-px{font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums;}',
-      '.dy-tv-term-sig{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;font-weight:700;}',
-      '.dy-tv-sig-pill{padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid transparent;white-space:nowrap;}',
-      '.dy-tv-sig-pill.ok{background:rgba(16,185,129,0.16);color:#6ee7b7;border-color:rgba(16,185,129,0.35);}',
-      '.dy-tv-sig-pill.warn{background:rgba(245,158,11,0.16);color:#fcd34d;border-color:rgba(245,158,11,0.35);}',
-      '.dy-tv-sig-pill.no{background:rgba(239,68,68,0.15);color:#fca5a5;border-color:rgba(239,68,68,0.32);}',
-      '.dy-tv-sig-pill.gold{background:rgba(245,158,11,0.22);color:#fde68a;border-color:rgba(251,191,36,0.48);}',
-      '.dy-tv-term-body{display:grid;grid-template-columns:236px 1fr;flex:1;min-height:0;}',
-      '.dy-tv-watchlist{background:#0f131d;border-right:1px solid #2a2e39;overflow-y:auto;padding:8px 6px;display:flex;flex-direction:column;gap:3px;}',
-      '.dy-tv-wl-grp{font-size:10.5px;font-weight:800;color:#64748b;padding:6px 8px 3px;letter-spacing:0.4px;}',
-      '.dy-tv-wl-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:8px;border:1px solid transparent;background:transparent;color:#cbd5e1;cursor:pointer;text-align:left;width:100%;transition:all .12s;font-variant-numeric:tabular-nums;}',
-      '.dy-tv-wl-item:hover{background:rgba(255,255,255,0.05);}',
-      '.dy-tv-wl-item.is-active{background:rgba(41,98,255,0.18);border-color:rgba(59,130,246,0.45);color:#fff;}',
-      '.dy-tv-wl-left{min-width:0;display:flex;flex-direction:column;}',
+      '.dy-tv-terminal{width:100%;max-width:1220px;height:min(89vh,770px);background:var(--card,#121a2e);border:1px solid rgba(59,130,246,0.24);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 22px 56px rgba(0,0,0,0.58);}',
+      '.dy-tv-term-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:linear-gradient(115deg,#101827 0%,#14203a 62%,#121a2b 100%);border-bottom:1px solid var(--line,rgba(255,255,255,0.09));flex-shrink:0;}',
+      '.dy-tv-term-title{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-width:0;}',
+      '.dy-tv-term-sym-wrap{display:flex;align-items:baseline;gap:8px;}',
+      '.dy-tv-term-symbol{font-size:16.5px;font-weight:800;color:var(--ink,#e8edf5);letter-spacing:0.2px;}',
+      '.dy-tv-term-code{font-size:12px;font-weight:700;color:var(--muted,#7c8aa5);}',
+      '.dy-tv-term-px-wrap{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;}',
+      '.dy-tv-term-px{font-size:17px;font-weight:800;letter-spacing:-0.2px;}',
+      '.dy-tv-term-chg{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;}',
+      '.dy-tv-term-chg.up{color:var(--up,#f87171);background:var(--up-soft,rgba(248,113,113,0.14));}',
+      '.dy-tv-term-chg.dn{color:var(--down,#34d399);background:var(--down-soft,rgba(52,211,153,0.14));}',
+      '.dy-tv-term-sig{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}',
+      '.dy-tv-sig-pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;white-space:nowrap;}',
+      '.dy-tv-sig-pill.ok{background:var(--down-soft,rgba(52,211,153,0.14));color:#6ee7b7;border-color:rgba(52,211,153,0.3);}',
+      '.dy-tv-sig-pill.warn{background:var(--warn-soft,rgba(251,191,36,0.14));color:#fcd34d;border-color:rgba(251,191,36,0.3);}',
+      '.dy-tv-sig-pill.no{background:var(--up-soft,rgba(248,113,113,0.14));color:#fca5a5;border-color:rgba(248,113,113,0.3);}',
+      '.dy-tv-sig-pill.gold{background:linear-gradient(90deg,rgba(251,191,36,0.16),rgba(251,191,36,0.24));color:#fde68a;border-color:rgba(245,158,11,0.42);}',
+      '.dy-tv-term-body{display:grid;grid-template-columns:226px 1fr;flex:1;min-height:0;}',
+      '.dy-tv-watchlist-wrap{background:#0e1526;border-right:1px solid var(--line,rgba(255,255,255,0.09));display:flex;flex-direction:column;min-height:0;}',
+      '.dy-tv-wl-head{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--line-soft,rgba(255,255,255,0.05));font-size:11px;font-weight:700;color:var(--muted,#7c8aa5);}',
+      '.dy-tv-watchlist{flex:1;overflow-y:auto;padding:4px 0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.14) transparent;}',
+      '.dy-tv-wl-grp{font-size:10.5px;font-weight:700;color:var(--muted,#7c8aa5);padding:8px 12px 4px;opacity:0.85;}',
+      '.dy-tv-wl-item{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 12px;border:none;border-left:2.5px solid transparent;background:transparent;color:var(--ink-2,#aab4c8);cursor:pointer;text-align:left;width:100%;transition:background .12s;font-variant-numeric:tabular-nums;}',
+      '.dy-tv-wl-item:hover{background:rgba(255,255,255,0.04);color:var(--ink,#e8edf5);}',
+      '.dy-tv-wl-item.is-active{background:var(--primary-soft,rgba(59,130,246,0.14));border-left-color:var(--primary,#3b82f6);color:#ffffff;}',
+      '.dy-tv-wl-left{min-width:0;display:flex;flex-direction:column;gap:1px;}',
       '.dy-tv-wl-code-row{display:flex;align-items:center;gap:5px;}',
-      '.dy-tv-wl-code{font-size:12.5px;font-weight:800;line-height:1.2;}',
-      '.dy-tv-wl-tag{font-size:9.5px;font-weight:800;padding:1px 4px;border-radius:4px;background:rgba(245,158,11,0.22);color:#fde68a;border:1px solid rgba(251,191,36,0.4);}',
-      '.dy-tv-wl-name{font-size:11px;color:#78849e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.dy-tv-wl-code{font-size:12.5px;font-weight:700;line-height:1.2;color:var(--ink,#e8edf5);}',
+      '.dy-tv-wl-tag{font-size:9.5px;font-weight:800;padding:0 5px;border-radius:999px;background:var(--warn-soft,rgba(251,191,36,0.16));color:#fde68a;}',
+      '.dy-tv-wl-name{font-size:11px;color:var(--muted,#7c8aa5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
       '.dy-tv-wl-right{text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px;}',
-      '.dy-tv-wl-px{font-size:12px;font-weight:700;color:#e2e8f0;}',
-      '.dy-tv-wl-chg{font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:4px;}',
-      '.dy-tv-wl-chg.up{color:#fca5a5;background:rgba(239,68,68,0.16);}',
-      '.dy-tv-wl-chg.dn{color:#6ee7b7;background:rgba(16,185,129,0.16);}',
-      '.dy-tv-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:#131722;}',
+      '.dy-tv-wl-px{font-size:12px;font-weight:700;color:var(--ink,#e8edf5);}',
+      '.dy-tv-wl-chg{font-size:10.5px;font-weight:700;}',
+      '.dy-tv-wl-chg.up{color:var(--up,#f87171);}',
+      '.dy-tv-wl-chg.dn{color:var(--down,#34d399);}',
+      '.dy-tv-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--card,#121a2e);}',
       '.dy-tv-panes{display:flex;flex-direction:column;flex:1;min-height:0;position:relative;}',
-      '.dy-tv-kstage-wrap{position:relative;flex:1;min-height:220px;}',
+      '.dy-tv-kstage-wrap{position:relative;flex:1;min-height:240px;}',
       '.dy-tv-kstage{position:absolute;inset:0;touch-action:none;}',
-      '.dy-tv-sub-wrap{position:relative;height:132px;flex-shrink:0;border-top:1px solid #2a2e39;background:#111520;}',
+      '.dy-tv-sub-wrap{position:relative;height:134px;flex-shrink:0;border-top:1px solid var(--line,rgba(255,255,255,0.09));background:#0e1526;}',
       '.dy-tv-sub-wrap.is-hidden{display:none;}',
       '.dy-tv-sub-stage{position:absolute;inset:0;touch-action:none;}',
-      '.dy-tv-sub-hud{position:absolute;top:5px;left:10px;z-index:5;pointer-events:none;font-size:11px;font-weight:700;color:#94a3b8;display:flex;align-items:center;gap:10px;background:rgba(17,21,32,0.78);padding:2px 7px;border-radius:5px;font-variant-numeric:tabular-nums;}',
-      '.dy-tv-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;font-weight:700;background:rgba(19,23,34,0.78);z-index:8;}',
-      '.dy-tv-close-btn{border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#e2e8f0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;}',
-      '.dy-tv-close-btn:hover{background:rgba(239,68,68,0.22);border-color:rgba(239,68,68,0.45);color:#fff;}',
-      '@media(max-width:768px){.dy-tv-stage{height:300px;}.dy-tv-stage.is-live{height:255px;}.dy-tv-bar{padding:6px 8px;gap:5px;}.dy-tv-btn{padding:4px 6px;font-size:11px;}.dy-tv-hud{top:6px;left:8px;padding:5px 8px;font-size:10.5px;max-width:calc(100% - 70px);}.dy-tv-modal-bg{padding:0;}.dy-tv-terminal{height:100dvh;max-height:100dvh;border-radius:0;border:none;}.dy-tv-term-body{grid-template-columns:1fr;grid-template-rows:auto 1fr;}.dy-tv-watchlist{flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid #2a2e39;padding:6px 8px;gap:6px;}.dy-tv-wl-grp{display:none;}.dy-tv-wl-item{width:auto;min-width:118px;flex:0 0 auto;padding:5px 8px;}.dy-tv-sub-wrap{height:112px;}}'
+      '.dy-tv-sub-hud{position:absolute;top:6px;left:12px;z-index:5;pointer-events:none;font-size:11px;font-weight:700;color:var(--muted,#7c8aa5);display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(10,14,23,0.9);}',
+      '.dy-tv-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-2,#aab4c8);font-size:13px;font-weight:700;background:rgba(18,26,46,0.82);z-index:8;}',
+      '.dy-tv-close-btn{border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:var(--ink,#e8edf5);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s;}',
+      '.dy-tv-close-btn:hover{background:rgba(248,113,113,0.18);border-color:rgba(248,113,113,0.42);color:#fff;}',
+      '@media(max-width:768px){.dy-tv-stage{height:300px;}.dy-tv-stage.is-live{height:255px;}.dy-tv-bar{padding:6px 8px;gap:5px;}.dy-tv-btn,.dy-tv-chip{padding:4px 7px;font-size:11px;}.dy-tv-hud{top:6px;left:8px;font-size:10.5px;max-width:calc(100% - 68px);}.dy-tv-modal-bg{padding:0;}.dy-tv-terminal{height:100dvh;max-height:100dvh;border-radius:0;border:none;}.dy-tv-term-body{grid-template-columns:1fr;grid-template-rows:auto 1fr;}.dy-tv-wl-head{display:none;}.dy-tv-watchlist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid var(--line,rgba(255,255,255,0.09));padding:5px 8px;gap:4px;}.dy-tv-wl-grp{display:none;}.dy-tv-wl-item{width:auto;min-width:112px;flex:0 0 auto;padding:5px 8px;border-left:none;border-bottom:2px solid transparent;border-radius:8px;}.dy-tv-wl-item.is-active{border-bottom-color:var(--primary,#3b82f6);}.dy-tv-sub-wrap{height:112px;}.dy-tv-launch-btn{padding:6px 11px;min-height:34px;border-radius:12px;font-size:12px;}}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -143,26 +161,26 @@
       width: w,
       height: h,
       layout: {
-        background: { type: LWC.ColorType.Solid, color: isSub ? '#111520' : TV_BG },
-        textColor: TV_TEXT,
-        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif',
+        background: { type: LWC.ColorType.Solid, color: isSub ? DY_CANVAS_SUB : DY_CARD },
+        textColor: DY_TEXT,
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif',
         fontSize: 11,
         attributionLogo: false
       },
-      grid: { vertLines: { color: TV_GRID }, horzLines: { color: TV_GRID } },
+      grid: { vertLines: { color: DY_GRID }, horzLines: { color: DY_GRID } },
       crosshair: {
         mode: LWC.CrosshairMode.Magnet,
-        vertLine: { color: 'rgba(148,163,184,0.45)', width: 1, style: LWC.LineStyle.Dashed, labelBackgroundColor: '#2962ff' },
-        horzLine: { color: 'rgba(148,163,184,0.45)', width: 1, style: LWC.LineStyle.Dashed, labelBackgroundColor: '#2962ff' }
+        vertLine: { color: 'rgba(170,180,200,0.38)', width: 1, style: LWC.LineStyle.Dashed, labelBackgroundColor: '#1d4ed8' },
+        horzLine: { color: 'rgba(170,180,200,0.38)', width: 1, style: LWC.LineStyle.Dashed, labelBackgroundColor: '#1d4ed8' }
       },
       rightPriceScale: {
-        borderColor: TV_BORDER,
-        scaleMargins: isSub ? { top: 0.16, bottom: 0.12 } : (isPrice ? { top: 0.12, bottom: 0.22 } : { top: 0.14, bottom: 0.08 })
+        borderColor: DY_BORDER,
+        scaleMargins: isSub ? { top: 0.18, bottom: 0.12 } : (isPrice ? { top: 0.14, bottom: 0.22 } : { top: 0.14, bottom: 0.08 })
       },
       timeScale: {
-        borderColor: TV_BORDER,
+        borderColor: DY_BORDER,
         timeVisible: false,
-        rightOffset: 5,
+        rightOffset: 6,
         minBarSpacing: 0.5,
         visible: isSub ? true : (opts && opts.hideTimeAxis ? false : true)
       },
@@ -207,16 +225,16 @@
     var dates = refData.dates;
     var n = dates.length;
     var rawMeta = [
-      { key: 'v4a', name: 'DY-Alpha 4.0', color: '#f59e0b' },
-      { key: 'v4', name: '标准版', color: '#ef4444' },
-      { key: 'v4v', name: '风控版', color: '#10b981' },
-      { key: 'v4m', name: '医药增强版', color: '#3b82f6' }
+      { key: 'v4a', name: 'DY-Alpha 4.0', color: '#fbbf24' },
+      { key: 'v4', name: '标准版', color: '#f87171' },
+      { key: 'v4v', name: '风控版', color: '#34d399' },
+      { key: 'v4m', name: '医药增强版', color: '#60a5fa' }
     ].filter(function (s) { return Array.isArray(refData[s.key]) && refData[s.key].length === n; });
     rawMeta.sort(function (a, b) {
       return (refData[b.key][n - 1] / (refData[b.key][0] || 1)) - (refData[a.key][n - 1] / (refData[a.key][0] || 1));
     });
     var visibleMeta = rawMeta.slice(0, 3);
-    visibleMeta.push({ key: 'hs300', name: '沪深300基准', color: '#94a3b8', dashed: true });
+    visibleMeta.push({ key: 'hs300', name: '沪深300基准', color: '#7c8aa5', dashed: true });
     var activeFlags = window.refSeries || {};
     var shownSeries = visibleMeta.filter(function (s) {
       return activeFlags[s.key] !== false && Array.isArray(refData[s.key]) && refData[s.key].length === n;
@@ -233,19 +251,23 @@
     }
     host.innerHTML =
       '<div class="dy-tv-bar">' +
-        '<div class="dy-tv-group" data-tv-ranges>' +
-          '<button type="button" class="dy-tv-btn" data-range="3M">3M</button>' +
-          '<button type="button" class="dy-tv-btn" data-range="6M">6M</button>' +
-          '<button type="button" class="dy-tv-btn" data-range="1Y">1Y</button>' +
-          '<button type="button" class="dy-tv-btn" data-range="3Y">3Y</button>' +
-          '<button type="button" class="dy-tv-btn" data-range="YTD">YTD</button>' +
-          '<button type="button" class="dy-tv-btn is-active" data-range="ALL">全部</button>' +
+        '<div class="dy-tv-group">' +
+          '<div class="dy-tv-seg" data-tv-ranges>' +
+            '<button type="button" class="dy-tv-btn" data-range="3M">3M</button>' +
+            '<button type="button" class="dy-tv-btn" data-range="6M">6M</button>' +
+            '<button type="button" class="dy-tv-btn" data-range="1Y">1Y</button>' +
+            '<button type="button" class="dy-tv-btn" data-range="3Y">3Y</button>' +
+            '<button type="button" class="dy-tv-btn" data-range="YTD">YTD</button>' +
+            '<button type="button" class="dy-tv-btn is-active" data-range="ALL">全部</button>' +
+          '</div>' +
         '</div>' +
-        '<div class="dy-tv-group" data-tv-scales>' +
-          '<button type="button" class="dy-tv-btn is-active" data-scale="normal">收益%</button>' +
-          '<button type="button" class="dy-tv-btn" data-scale="log">对数</button>' +
-          '<button type="button" class="dy-tv-btn" data-reset="1">重置</button>' +
-          '<span class="dy-tv-badge">滚轮/双指缩放</span>' +
+        '<div class="dy-tv-group">' +
+          '<div class="dy-tv-seg" data-tv-scales>' +
+            '<button type="button" class="dy-tv-btn is-active" data-scale="normal">收益%</button>' +
+            '<button type="button" class="dy-tv-btn" data-scale="log">对数</button>' +
+          '</div>' +
+          '<button type="button" class="dy-tv-chip" data-reset="1">重置</button>' +
+          '<button type="button" class="dy-tv-klink-btn" data-open-kline="1"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> ETF 日/周K线 · 买卖点</button>' +
         '</div>' +
       '</div>' +
       '<div class="dy-tv-stage"><div class="dy-tv-hud"></div></div>';
@@ -269,8 +291,8 @@
         if (row) row[meta.key] = pct;
       }
       var s = (idx === 0 && !meta.dashed)
-        ? chart.addAreaSeries({ lineColor: meta.color, topColor: 'rgba(245, 158, 11, 0.28)', bottomColor: 'rgba(245, 158, 11, 0.01)', lineWidth: 2.5, priceLineVisible: true, lastValueVisible: true })
-        : chart.addLineSeries({ color: meta.color, lineWidth: meta.dashed ? 1.5 : 2, lineStyle: meta.dashed ? LWC.LineStyle.Dashed : LWC.LineStyle.Solid, priceLineVisible: false, lastValueVisible: true });
+        ? chart.addAreaSeries({ lineColor: meta.color, topColor: 'rgba(251, 191, 36, 0.22)', bottomColor: 'rgba(251, 191, 36, 0.00)', lineWidth: 2, priceLineVisible: true, lastValueVisible: true })
+        : chart.addLineSeries({ color: meta.color, lineWidth: meta.dashed ? 1.3 : 1.8, lineStyle: meta.dashed ? LWC.LineStyle.Dashed : LWC.LineStyle.Solid, priceLineVisible: false, lastValueVisible: true });
       s.setData(pts);
     });
     function renderHud(dateStr) {
@@ -278,12 +300,12 @@
       var row = valueByDate.get(d) || valueByDate.get(dates[n - 1]) || {};
       var items = shownSeries.map(function (m) {
         var v = row[m.key];
-        var cls = Number.isFinite(v) ? (v >= 0 ? '#f87171' : '#34d399') : '#94a3b8';
+        var cls = Number.isFinite(v) ? (v >= 0 ? '#f87171' : '#34d399') : '#7c8aa5';
         return '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:' + m.color + '"></span><span>' + m.name + '</span><strong style="color:' + cls + '">' + fmtPct(v) + '</strong></span>';
       });
       var topKey = shownSeries[0] && shownSeries[0].key;
       if (topKey && topKey !== 'hs300' && Number.isFinite(row[topKey]) && Number.isFinite(row.hs300)) {
-        items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额 ' + fmtPct(row[topKey] - row.hs300) + '</strong></span>');
+        items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额(Alpha) ' + fmtPct(row[topKey] - row.hs300) + '</strong></span>');
       }
       hudEl.innerHTML = '<div class="dy-tv-hud-date">' + d + '</div><div class="dy-tv-hud-row">' + items.join('') + '</div>';
     }
@@ -311,6 +333,8 @@
       chart.timeScale().fitContent();
       host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-range') === 'ALL'); });
     });
+    var kBtn = host.querySelector('[data-open-kline]');
+    if (kBtn) kBtn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
     chart.timeScale().fitContent();
     var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
       for (var k = 0; k < entries.length; k++) {
@@ -353,15 +377,17 @@
     }
     host.innerHTML =
       '<div class="dy-tv-bar">' +
-        '<div class="dy-tv-group" data-tv-ranges>' +
-          '<button type="button" class="dy-tv-btn" data-range="1M">1M</button>' +
-          '<button type="button" class="dy-tv-btn" data-range="3M">3M</button>' +
-          '<button type="button" class="dy-tv-btn" data-range="6M">6M</button>' +
-          '<button type="button" class="dy-tv-btn is-active" data-range="ALL">全部</button>' +
+        '<div class="dy-tv-group">' +
+          '<div class="dy-tv-seg" data-tv-ranges>' +
+            '<button type="button" class="dy-tv-btn" data-range="1M">1M</button>' +
+            '<button type="button" class="dy-tv-btn" data-range="3M">3M</button>' +
+            '<button type="button" class="dy-tv-btn" data-range="6M">6M</button>' +
+            '<button type="button" class="dy-tv-btn is-active" data-range="ALL">全部</button>' +
+          '</div>' +
         '</div>' +
         '<div class="dy-tv-group">' +
-          '<button type="button" class="dy-tv-btn" data-reset="1">重置视图</button>' +
-          '<span class="dy-tv-badge">TradingView 引擎</span>' +
+          '<button type="button" class="dy-tv-chip" data-reset="1">重置</button>' +
+          '<button type="button" class="dy-tv-klink-btn" data-open-kline="1"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> ETF 日/周K线 · 买卖点</button>' +
         '</div>' +
       '</div>' +
       '<div class="dy-tv-stage is-live"><div class="dy-tv-hud"></div></div>';
@@ -372,15 +398,15 @@
     var chart = createBaseChart(stageEl, { isLive: true });
     var LWC = window.LightweightCharts;
     var mainSeries = chart.addAreaSeries({
-      lineColor: '#38bdf8', topColor: 'rgba(56, 189, 248, 0.28)', bottomColor: 'rgba(56, 189, 248, 0.01)',
-      lineWidth: 2.5, priceLineVisible: true, lastValueVisible: true
+      lineColor: '#3b82f6', topColor: 'rgba(59, 130, 246, 0.24)', bottomColor: 'rgba(59, 130, 246, 0.00)',
+      lineWidth: 2, priceLineVisible: true, lastValueVisible: true
     });
     mainSeries.setData(pts.map(function (p) { return { time: p.date, value: Number(Number(p.retPct).toFixed(2)) }; }));
     var benchPts = pts.filter(function (p) { return Number.isFinite(Number(p.hs300Pct)); })
       .map(function (p) { return { time: p.date, value: Number(Number(p.hs300Pct).toFixed(2)) }; });
     if (benchPts.length >= 2) {
       var benchSeries = chart.addLineSeries({
-        color: '#94a3b8', lineWidth: 1.5, lineStyle: LWC.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: true
+        color: '#7c8aa5', lineWidth: 1.3, lineStyle: LWC.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: true
       });
       benchSeries.setData(benchPts);
     }
@@ -392,11 +418,11 @@
       var hsRet = Number.isFinite(Number(p.hs300Pct)) ? Number(p.hs300Pct) : NaN;
       var mainColor = mainRet >= 0 ? '#f87171' : '#34d399';
       var html = '<div class="dy-tv-hud-date">' + p.date + '</div><div class="dy-tv-hud-row">' +
-        '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:#38bdf8"></span><span>' + mainLabel + '</span><strong style="color:' + mainColor + '">' + fmtPct(mainRet) + '</strong></span>';
+        '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:#3b82f6"></span><span>' + mainLabel + '</span><strong style="color:' + mainColor + '">' + fmtPct(mainRet) + '</strong></span>';
       if (Number.isFinite(hsRet)) {
         var hsColor = hsRet >= 0 ? '#f87171' : '#34d399';
-        html += '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:#94a3b8"></span><span>' + benchLabel + '</span><strong style="color:' + hsColor + '">' + fmtPct(hsRet) + '</strong></span>';
-        html += '<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额 ' + fmtPct(mainRet - hsRet) + '</strong></span>';
+        html += '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:#7c8aa5"></span><span>' + benchLabel + '</span><strong style="color:' + hsColor + '">' + fmtPct(hsRet) + '</strong></span>';
+        html += '<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额(Alpha) ' + fmtPct(mainRet - hsRet) + '</strong></span>';
       }
       html += '</div>';
       hudEl.innerHTML = html;
@@ -418,6 +444,8 @@
       chart.timeScale().fitContent();
       host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-range') === 'ALL'); });
     });
+    var kBtn = host.querySelector('[data-open-kline]');
+    if (kBtn) kBtn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
     chart.timeScale().fitContent();
     var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
       for (var k = 0; k < entries.length; k++) {
@@ -432,6 +460,7 @@
 
   var klineCache = new Map();
   var publicLedgerEventsCache = { ts: 0, events: [], promise: null };
+  var prefetchStarted = false;
 
   var terminalState = {
     open: false,
@@ -528,6 +557,23 @@
     return dedup;
   }
 
+  function prefetchWatchlistQuotes() {
+    if (prefetchStarted) return;
+    prefetchStarted = true;
+    var queue = WATCHLIST_ETFS.map(function (x) { return x.code; });
+    var idx = 0;
+    function next() {
+      if (idx >= queue.length || !terminalState.open) return;
+      var code = queue[idx++];
+      if (klineCache.has(code)) { next(); return; }
+      fetchEtfOhlcv(code).then(function () {
+        if (terminalState.open) renderWatchlistSidebar();
+        setTimeout(next, 120);
+      }).catch(function () { setTimeout(next, 180); });
+    }
+    setTimeout(next, 450);
+  }
+
   function isoWeekKey(dateStr) {
     var dt = new Date(dateStr + 'T00:00:00Z');
     var day = dt.getUTCDay() || 7;
@@ -597,7 +643,7 @@
       var t = bars[i].time;
       dif.push({ time: t, value: dVal });
       dea.push({ time: t, value: eVal });
-      hist.push({ time: t, value: hVal, color: hVal >= 0 ? 'rgba(239, 68, 68, 0.72)' : 'rgba(16, 185, 129, 0.72)' });
+      hist.push({ time: t, value: hVal, color: hVal >= 0 ? 'rgba(248, 113, 113, 0.72)' : 'rgba(52, 211, 153, 0.72)' });
       byDate.set(t, { dif: dVal, dea: eVal, hist: hVal });
     }
     return { dif: dif, dea: dea, hist: hist, byDate: byDate };
@@ -673,7 +719,7 @@
               type: 'BUY',
               source: 'model',
               price: cur.close,
-              reason: '周五站上MA30且20日动量' + fmtPct(ret20Pct)
+              reason: '周五站上MA30 · 20日动量' + fmtPct(ret20Pct)
             });
           }
         } else {
@@ -687,7 +733,7 @@
               source: 'model',
               price: cur.close,
               tradeRetPct: tradeRet,
-              reason: (cur.close < ma30 ? '周五跌破MA30生命线' : '20日动量转弱(' + fmtPct(ret20Pct) + ')') + ' · 波段' + fmtPct(tradeRet)
+              reason: (cur.close < ma30 ? '周五跌破MA30' : '20日动量转弱(' + fmtPct(ret20Pct) + ')') + ' · 波段' + fmtPct(tradeRet)
             });
           }
         }
@@ -720,7 +766,7 @@
       markers.push({
         time: t,
         position: isBuy ? 'belowBar' : 'aboveBar',
-        color: isBuy ? '#ef4444' : '#10b981',
+        color: isBuy ? '#f87171' : '#34d399',
         shape: isBuy ? 'arrowUp' : 'arrowDown',
         text: isBuy ? 'DY买' : 'DY卖'
       });
@@ -740,7 +786,7 @@
         markers.push({
           time: t,
           position: isBuy ? 'belowBar' : 'aboveBar',
-          color: isBuy ? '#fbbf24' : '#38bdf8',
+          color: isBuy ? '#fbbf24' : '#60a5fa',
           shape: isBuy ? 'arrowUp' : 'arrowDown',
           text: (isBuy ? '★实盘买' : '★实盘卖') + (Number.isFinite(px) ? ' ' + px.toFixed(3) : '')
         });
@@ -783,37 +829,51 @@
     bg.id = 'dyTvTerminalModal';
     bg.className = 'dy-tv-modal-bg';
     bg.innerHTML =
-      '<div class="dy-tv-terminal" role="dialog" aria-modal="true" aria-label="鼎盈 TradingView 行情终端">' +
+      '<div class="dy-tv-terminal" role="dialog" aria-modal="true" aria-label="鼎盈 ETF 行情与 DY-Alpha 买卖点终端">' +
         '<div class="dy-tv-term-head">' +
           '<div class="dy-tv-term-title">' +
-            '<span class="dy-tv-term-symbol" id="dyTvTermSymbol">513100 纳指ETF</span>' +
-            '<span class="dy-tv-term-px" id="dyTvTermPx">—</span>' +
+            '<div class="dy-tv-term-sym-wrap">' +
+              '<span class="dy-tv-term-symbol" id="dyTvTermSymbol">纳指ETF</span>' +
+              '<span class="dy-tv-term-code" id="dyTvTermCode">513100 · 日K</span>' +
+            '</div>' +
+            '<div class="dy-tv-term-px-wrap">' +
+              '<span class="dy-tv-term-px" id="dyTvTermPx">—</span>' +
+              '<span class="dy-tv-term-chg" id="dyTvTermChg"></span>' +
+            '</div>' +
             '<div class="dy-tv-term-sig" id="dyTvTermSig"></div>' +
           '</div>' +
           '<button type="button" class="dy-tv-close-btn" id="dyTvTermClose">关闭 (ESC)</button>' +
         '</div>' +
         '<div class="dy-tv-term-body">' +
-          '<div class="dy-tv-watchlist" id="dyTvWatchlist"></div>' +
+          '<div class="dy-tv-watchlist-wrap">' +
+            '<div class="dy-tv-wl-head"><span>核心轮动池 · 14 ETF</span><span>涨跌</span></div>' +
+            '<div class="dy-tv-watchlist" id="dyTvWatchlist"></div>' +
+          '</div>' +
           '<div class="dy-tv-main">' +
             '<div class="dy-tv-bar">' +
               '<div class="dy-tv-group">' +
-                '<button type="button" class="dy-tv-btn is-active" data-ktf="1D">日K</button>' +
-                '<button type="button" class="dy-tv-btn" data-ktf="1W">周K</button>' +
-                '<span class="dy-tv-sep"></span>' +
-                '<button type="button" class="dy-tv-btn" data-krange="3M">3M</button>' +
-                '<button type="button" class="dy-tv-btn is-active" data-krange="6M">6M</button>' +
-                '<button type="button" class="dy-tv-btn" data-krange="1Y">1Y</button>' +
-                '<button type="button" class="dy-tv-btn" data-krange="2Y">2Y</button>' +
+                '<div class="dy-tv-seg">' +
+                  '<button type="button" class="dy-tv-btn is-active" data-ktf="1D">日K</button>' +
+                  '<button type="button" class="dy-tv-btn" data-ktf="1W">周K</button>' +
+                '</div>' +
+                '<div class="dy-tv-seg">' +
+                  '<button type="button" class="dy-tv-btn" data-krange="3M">3M</button>' +
+                  '<button type="button" class="dy-tv-btn is-active" data-krange="6M">6M</button>' +
+                  '<button type="button" class="dy-tv-btn" data-krange="1Y">1Y</button>' +
+                  '<button type="button" class="dy-tv-btn" data-krange="2Y">2Y</button>' +
+                '</div>' +
               '</div>' +
               '<div class="dy-tv-group">' +
-                '<button type="button" class="dy-tv-btn is-gold is-active" id="dyTvBtnSignals">DY-Alpha 买卖点</button>' +
-                '<button type="button" class="dy-tv-btn is-active" id="dyTvBtnMa30" style="color:#fbbf24">MA30 生命线</button>' +
-                '<button type="button" class="dy-tv-btn is-active" id="dyTvBtnMa10" style="color:#38bdf8">MA10</button>' +
+                '<button type="button" class="dy-tv-chip is-gold is-active" id="dyTvBtnSignals"><span class="dy-tv-chip-dot" style="background:#fbbf24"></span>DY-Alpha 买卖点</button>' +
+                '<button type="button" class="dy-tv-chip is-active" id="dyTvBtnMa30"><span class="dy-tv-chip-dot" style="background:#f59e0b"></span>MA30 生命线</button>' +
+                '<button type="button" class="dy-tv-chip is-active" id="dyTvBtnMa10"><span class="dy-tv-chip-dot" style="background:#60a5fa"></span>MA10</button>' +
                 '<span class="dy-tv-sep"></span>' +
-                '<button type="button" class="dy-tv-btn is-active" data-ksub="MACD">MACD</button>' +
-                '<button type="button" class="dy-tv-btn" data-ksub="RSI">RSI</button>' +
-                '<button type="button" class="dy-tv-btn" data-ksub="NONE">无副图</button>' +
-                '<button type="button" class="dy-tv-btn" id="dyTvKReset">重置</button>' +
+                '<div class="dy-tv-seg">' +
+                  '<button type="button" class="dy-tv-btn is-active" data-ksub="MACD">MACD</button>' +
+                  '<button type="button" class="dy-tv-btn" data-ksub="RSI">RSI</button>' +
+                  '<button type="button" class="dy-tv-btn" data-ksub="NONE">隐藏</button>' +
+                '</div>' +
+                '<button type="button" class="dy-tv-chip" id="dyTvKReset">重置</button>' +
               '</div>' +
             '</div>' +
             '<div class="dy-tv-panes">' +
@@ -825,7 +885,7 @@
                 '<div class="dy-tv-sub-stage" id="dyTvSubStage"></div>' +
                 '<div class="dy-tv-sub-hud" id="dyTvSubHud"></div>' +
               '</div>' +
-              '<div class="dy-tv-loading" id="dyTvKLoading" style="display:none">正在加载前复权 K 线与 DY-Alpha 买卖点...</div>' +
+              '<div class="dy-tv-loading" id="dyTvKLoading" style="display:none">正在加载前复权 K 线...</div>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -917,7 +977,7 @@
         var pxText = sig ? sig.price.toFixed(3) : '—';
         var chgHtml = sig
           ? '<span class="dy-tv-wl-chg ' + (sig.dayChgPct >= 0 ? 'up' : 'dn') + '">' + fmtPct(sig.dayChgPct) + '</span>'
-          : '<span class="dy-tv-wl-chg" style="color:#64748b">点击看K线</span>';
+          : '<span class="dy-tv-wl-chg" style="color:var(--muted,#7c8aa5)">—</span>';
         var liveBadge = liveCodes.has(item.code) ? '<span class="dy-tv-wl-tag">实盘</span>' : '';
         html +=
           '<button type="button" class="dy-tv-wl-item' + activeCls + '" data-wl-code="' + item.code + '">' +
@@ -940,7 +1000,9 @@
     renderWatchlistSidebar();
 
     var symEl = bg.querySelector('#dyTvTermSymbol');
+    var codeEl = bg.querySelector('#dyTvTermCode');
     var pxEl = bg.querySelector('#dyTvTermPx');
+    var chgEl = bg.querySelector('#dyTvTermChg');
     var sigEl = bg.querySelector('#dyTvTermSig');
     var loadingEl = bg.querySelector('#dyTvKLoading');
     var stageEl = bg.querySelector('#dyTvKStage');
@@ -949,12 +1011,15 @@
     var subStage = bg.querySelector('#dyTvSubStage');
     var subHud = bg.querySelector('#dyTvSubHud');
 
-    symEl.textContent = meta.code + ' ' + meta.name + (terminalState.timeframe === '1W' ? ' · 周K' : ' · 日K');
-    pxEl.textContent = '加载中...';
-    pxEl.style.color = '#94a3b8';
+    symEl.textContent = meta.name;
+    codeEl.textContent = meta.code + (terminalState.timeframe === '1W' ? ' · 周K' : ' · 日K');
+    pxEl.textContent = '—';
+    pxEl.style.color = '#7c8aa5';
+    chgEl.textContent = '';
+    chgEl.className = 'dy-tv-term-chg';
     sigEl.innerHTML = '';
     loadingEl.style.display = 'flex';
-    loadingEl.textContent = '正在加载 ' + meta.code + ' 前复权 K 线与 DY-Alpha 买卖点...';
+    loadingEl.textContent = '正在加载 ' + meta.code + ' 前复权 K 线...';
 
     var results = await Promise.all([
       fetchEtfOhlcv(code).catch(function () { return []; }),
@@ -970,20 +1035,23 @@
     }
     loadingEl.style.display = 'none';
     renderWatchlistSidebar(liveEvents);
+    prefetchWatchlistQuotes();
 
     var displayBars = terminalState.timeframe === '1W' ? aggregateWeeklyBars(dailyBars) : dailyBars;
     var tradeData = computeDyAlphaTradeMarkers(dailyBars, displayBars, terminalState.timeframe, liveEvents, code);
     var sig = computeDyAlphaSignal(dailyBars);
 
     if (sig) {
-      pxEl.textContent = sig.price.toFixed(3) + ' (' + fmtPct(sig.dayChgPct) + ')';
+      pxEl.textContent = sig.price.toFixed(3);
       pxEl.style.color = sig.dayChgPct >= 0 ? '#f87171' : '#34d399';
+      chgEl.textContent = fmtPct(sig.dayChgPct);
+      chgEl.className = 'dy-tv-term-chg ' + (sig.dayChgPct >= 0 ? 'up' : 'dn');
       var st = tradeData.stats;
       var dyPill = '<span class="dy-tv-sig-pill gold">DY-Alpha 买' + st.buyCount + '/卖' + st.sellCount +
         (st.winRatePct !== null ? ' · 胜率' + st.winRatePct.toFixed(0) + '%' : '') +
         (st.liveCount > 0 ? ' · 实盘' + st.liveCount + '笔' : '') + '</span>';
       sigEl.innerHTML =
-        '<span class="dy-tv-sig-pill ' + (sig.aboveMa30 ? 'ok' : 'no') + '">' + (sig.aboveMa30 ? '站上 MA30' : '跌破 MA30') + ' (' + fmtPct(sig.ma30DistPct) + ')</span>' +
+        '<span class="dy-tv-sig-pill ' + (sig.aboveMa30 ? 'ok' : 'no') + '">' + (sig.aboveMa30 ? 'MA30上方' : 'MA30下方') + ' ' + fmtPct(sig.ma30DistPct) + '</span>' +
         '<span class="dy-tv-sig-pill ' + (sig.passRet20 ? 'ok' : 'warn') + '">20日动量 ' + fmtPct(sig.ret20Pct) + '</span>' +
         dyPill;
     }
@@ -996,9 +1064,9 @@
 
     var chart = createBaseChart(stageEl, { isPrice: true, hideTimeAxis: hasSub });
     var candleSeries = chart.addCandlestickSeries({
-      upColor: '#ef4444', downColor: '#10b981',
-      borderUpColor: '#ef4444', borderDownColor: '#10b981',
-      wickUpColor: '#ef4444', wickDownColor: '#10b981'
+      upColor: '#f87171', downColor: '#34d399',
+      borderUpColor: '#f87171', borderDownColor: '#34d399',
+      wickUpColor: '#f87171', wickDownColor: '#34d399'
     });
     candleSeries.setData(displayBars.map(function (b) { return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close }; }));
     if (terminalState.showSignals && tradeData.markers.length > 0) {
@@ -1006,9 +1074,9 @@
     }
 
     var volSeries = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
-    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
+    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     volSeries.setData(displayBars.map(function (b) {
-      return { time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(239, 68, 68, 0.34)' : 'rgba(16, 185, 129, 0.34)' };
+      return { time: b.time, value: b.volume, color: b.close >= b.open ? 'rgba(248, 113, 113, 0.26)' : 'rgba(52, 211, 153, 0.26)' };
     }));
 
     var ma30Period = terminalState.timeframe === '1W' ? 10 : 30;
@@ -1018,9 +1086,9 @@
     var ma30Map = new Map(ma30Pts.map(function (p) { return [p.time, p.value]; }));
     var ma10Map = new Map(ma10Pts.map(function (p) { return [p.time, p.value]; }));
 
-    var ma30Series = chart.addLineSeries({ color: '#f59e0b', lineWidth: 2, priceLineVisible: false, lastValueVisible: true, visible: terminalState.showMa30 });
+    var ma30Series = chart.addLineSeries({ color: '#fbbf24', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true, visible: terminalState.showMa30 });
     ma30Series.setData(ma30Pts);
-    var ma10Series = chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, visible: terminalState.showMa10 });
+    var ma10Series = chart.addLineSeries({ color: '#60a5fa', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, visible: terminalState.showMa10 });
     ma10Series.setData(ma10Pts);
 
     var subChart = null;
@@ -1030,21 +1098,21 @@
     var LWC = window.LightweightCharts;
 
     if (hasSub) {
-      subChart = createBaseChart(subStage, { isSub: true, defaultHeight: 130 });
+      subChart = createBaseChart(subStage, { isSub: true, defaultHeight: 132 });
       if (terminalState.subIndicator === 'MACD') {
         macdData = calcMacd(displayBars, 12, 26, 9);
         var histSeries = subChart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
         histSeries.setData(macdData.hist);
-        var difSeries = subChart.addLineSeries({ color: '#f59e0b', lineWidth: 1.6, priceLineVisible: false, lastValueVisible: true });
+        var difSeries = subChart.addLineSeries({ color: '#fbbf24', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true });
         difSeries.setData(macdData.dif);
-        var deaSeries = subChart.addLineSeries({ color: '#38bdf8', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false });
+        var deaSeries = subChart.addLineSeries({ color: '#60a5fa', lineWidth: 1.3, priceLineVisible: false, lastValueVisible: false });
         deaSeries.setData(macdData.dea);
       } else if (terminalState.subIndicator === 'RSI') {
         rsiData = calcRsi(displayBars, 14);
-        var rsiSeries = subChart.addLineSeries({ color: '#c084fc', lineWidth: 1.8, priceLineVisible: false, lastValueVisible: true });
+        var rsiSeries = subChart.addLineSeries({ color: '#c084fc', lineWidth: 1.6, priceLineVisible: false, lastValueVisible: true });
         rsiSeries.setData(rsiData.pts);
-        rsiSeries.createPriceLine({ price: 70, color: 'rgba(239,68,68,0.45)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '超买70' });
-        rsiSeries.createPriceLine({ price: 30, color: 'rgba(16,185,129,0.45)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '超卖30' });
+        rsiSeries.createPriceLine({ price: 70, color: 'rgba(248,113,113,0.42)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '70' });
+        rsiSeries.createPriceLine({ price: 30, color: 'rgba(52,211,153,0.42)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '30' });
       }
 
       var syncingRange = false;
@@ -1083,17 +1151,17 @@
         if (m) {
           var hClr = m.hist >= 0 ? '#f87171' : '#34d399';
           subHud.innerHTML =
-            '<span style="color:#cbd5e1">MACD(12,26,9)</span>' +
+            '<span style="color:#e8edf5">MACD(12,26,9)</span>' +
             '<span style="color:#fbbf24">DIF ' + m.dif.toFixed(3) + '</span>' +
-            '<span style="color:#38bdf8">DEA ' + m.dea.toFixed(3) + '</span>' +
-            '<span style="color:' + hClr + '">MACD ' + m.hist.toFixed(3) + '</span>';
+            '<span style="color:#60a5fa">DEA ' + m.dea.toFixed(3) + '</span>' +
+            '<span style="color:' + hClr + '">HIST ' + m.hist.toFixed(3) + '</span>';
         }
       } else if (terminalState.subIndicator === 'RSI' && rsiData) {
         var rv = rsiData.byDate.get(d);
         if (!Number.isFinite(rv) && rsiData.pts.length) rv = rsiData.pts[rsiData.pts.length - 1].value;
         if (Number.isFinite(rv)) {
           var rClr = rv >= 70 ? '#f87171' : (rv <= 30 ? '#34d399' : '#c084fc');
-          subHud.innerHTML = '<span style="color:#cbd5e1">RSI(14)</span><strong style="color:' + rClr + '">' + rv.toFixed(2) + '</strong>';
+          subHud.innerHTML = '<span style="color:#e8edf5">RSI(14)</span><strong style="color:' + rClr + '">' + rv.toFixed(2) + '</strong>';
         }
       }
     }
@@ -1112,20 +1180,20 @@
       if (sigHit) {
         var sCls = sigHit.source === 'live' ? 'live' : (sigHit.type === 'BUY' ? 'buy' : 'sell');
         var sTag = sigHit.source === 'live'
-          ? (sigHit.type === 'BUY' ? '★ 鼎盈实盘买入' : '★ 鼎盈实盘卖出')
+          ? (sigHit.type === 'BUY' ? '★ 实盘买入' : '★ 实盘卖出')
           : (sigHit.type === 'BUY' ? '▲ DY-Alpha 周五买点' : '▼ DY-Alpha 周五卖点');
-        sigHtml = '<div class="dy-tv-hud-signal ' + sCls + '"><span>' + sTag + '</span><span style="font-weight:600;opacity:0.92">' + sigHit.reason + '</span></div>';
+        sigHtml = '<div class="dy-tv-hud-signal ' + sCls + '"><span>' + sTag + '</span><span style="font-weight:500;opacity:0.92">' + sigHit.reason + '</span></div>';
       }
       hudEl.innerHTML =
-        '<div class="dy-tv-hud-date"><span>' + b.time + ' · ' + meta.code + ' ' + meta.name + '</span></div>' +
         '<div class="dy-tv-hud-row">' +
-          '<span class="dy-tv-hud-item">开 <strong>' + b.open.toFixed(3) + '</strong></span>' +
-          '<span class="dy-tv-hud-item">高 <strong>' + b.high.toFixed(3) + '</strong></span>' +
-          '<span class="dy-tv-hud-item">低 <strong>' + b.low.toFixed(3) + '</strong></span>' +
+          '<span class="dy-tv-hud-item" style="color:#e8edf5"><strong>' + b.time + '</strong></span>' +
+          '<span class="dy-tv-hud-item">开 <strong style="color:' + cColor + '">' + b.open.toFixed(3) + '</strong></span>' +
+          '<span class="dy-tv-hud-item">高 <strong style="color:' + cColor + '">' + b.high.toFixed(3) + '</strong></span>' +
+          '<span class="dy-tv-hud-item">低 <strong style="color:' + cColor + '">' + b.low.toFixed(3) + '</strong></span>' +
           '<span class="dy-tv-hud-item">收 <strong style="color:' + cColor + '">' + b.close.toFixed(3) + '</strong></span>' +
-          '<span class="dy-tv-hud-item">量 <strong>' + volWan + '</strong></span>' +
+          '<span class="dy-tv-hud-item">量 <strong style="color:#e8edf5">' + volWan + '</strong></span>' +
           (Number.isFinite(m30) ? '<span class="dy-tv-hud-item" style="color:#fbbf24">' + ma30Lbl + ' <strong>' + m30.toFixed(3) + '</strong></span>' : '') +
-          (Number.isFinite(m10) ? '<span class="dy-tv-hud-item" style="color:#38bdf8">' + ma10Lbl + ' <strong>' + m10.toFixed(3) + '</strong></span>' : '') +
+          (Number.isFinite(m10) ? '<span class="dy-tv-hud-item" style="color:#60a5fa">' + ma10Lbl + ' <strong>' + m10.toFixed(3) + '</strong></span>' : '') +
         '</div>' + sigHtml;
       renderSubHud(b.time);
     }
@@ -1183,16 +1251,16 @@
   function mountTopbarLauncher() {
     injectTvStyles();
     if (document.getElementById('dyTvTopbarLaunchBtn')) return;
-    var bar = document.querySelector('.user-bar');
-    if (!bar) return;
+    var userBar = document.getElementById('userBar') || document.querySelector('.user-bar');
+    if (!userBar || !userBar.parentNode) return;
     var btn = document.createElement('button');
     btn.id = 'dyTvTopbarLaunchBtn';
     btn.type = 'button';
     btn.className = 'dy-tv-launch-btn';
-    btn.title = '打开 14 只 ETF TradingView 行情 K 线与 DY-Alpha 买卖点终端 (快捷键 K)';
+    btn.title = '打开 14 只 ETF 日/周 K 线与 DY-Alpha 买卖点终端 (快捷键 K)';
     btn.innerHTML = '<i class="fa-solid fa-chart-line" aria-hidden="true"></i> K线行情';
     btn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
-    bar.insertBefore(btn, bar.firstChild);
+    userBar.parentNode.insertBefore(btn, userBar);
   }
 
   function installKeyboardShortcuts() {
@@ -1249,7 +1317,7 @@
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.3',
+    version: '2026-12-10.4',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
