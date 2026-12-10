@@ -137,6 +137,31 @@
       '.dy-tv-wl-iopv{font-size:9.5px;font-weight:700;padding:0 4px;border-radius:4px;margin-left:3px;}',
       '.dy-tv-wl-iopv.prem{background:rgba(248,113,113,0.16);color:#fca5a5;}',
       '.dy-tv-wl-iopv.disc{background:rgba(52,211,153,0.16);color:#6ee7b7;}',
+      '.dy-fri-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;min-height:38px;border-radius:14px;border:1px solid rgba(255,255,255,0.13);background:rgba(255,255,255,0.04);color:#d1d5db;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s;font-variant-numeric:tabular-nums;}',
+      '.dy-fri-pill:hover{border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.12);color:#fde68a;}',
+      '.dy-fri-pill.is-window{border-color:rgba(251,191,36,0.68);background:linear-gradient(135deg,rgba(245,158,11,0.26) 0%,rgba(251,191,36,0.18) 100%);color:#fde68a;box-shadow:0 0 18px rgba(245,158,11,0.28);}',
+      '.dy-fri-dot{width:7px;height:7px;border-radius:50%;background:#fbbf24;flex-shrink:0;}',
+      '.dy-fri-pill.is-window .dy-fri-dot{background:#f87171;box-shadow:0 0 8px #f87171;}',
+      '.dy-fri-modal-bg{position:fixed;inset:0;z-index:1310;background:rgba(0,0,0,0.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;}',
+      '.dy-fri-modal-bg.is-open{display:flex;}',
+      '.dy-fri-card{width:100%;max-width:480px;background:linear-gradient(160deg,#111318 0%,#0b0d11 100%);border:1px solid rgba(245,158,11,0.34);border-radius:18px;padding:22px 20px 18px;box-shadow:0 24px 64px rgba(0,0,0,0.78);color:#f3f4f6;}',
+      '.dy-fri-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;}',
+      '.dy-fri-title{margin:6px 0 2px;font-size:17px;font-weight:800;color:#f9fafb;}',
+      '.dy-fri-sub{font-size:12px;color:#9ca3af;font-variant-numeric:tabular-nums;}',
+      '.dy-fri-rule-banner{padding:9px 12px;border-radius:11px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.32);color:#fde68a;font-size:12px;font-weight:700;line-height:1.5;margin-bottom:14px;}',
+      '.dy-fri-prog-wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:12px;color:#9ca3af;}',
+      '.dy-fri-prog-bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;}',
+      '.dy-fri-prog-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;transition:width .2s;}',
+      '.dy-fri-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}',
+      '.dy-fri-item{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);cursor:pointer;font-size:12.5px;line-height:1.45;color:#e5e7eb;transition:border-color .15s,background .15s;}',
+      '.dy-fri-item:hover{border-color:rgba(245,158,11,0.34);background:rgba(245,158,11,0.06);}',
+      '.dy-fri-item.is-done{border-color:rgba(52,211,153,0.32);background:rgba(52,211,153,0.07);color:#9ca3af;text-decoration:line-through;}',
+      '.dy-fri-item input{margin-top:2px;accent-color:#f59e0b;width:15px;height:15px;flex-shrink:0;cursor:pointer;}',
+      '.dy-fri-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+      '.dy-fri-cta{flex:1;min-width:140px;border:1px solid rgba(251,191,36,0.55);background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 100%);color:#0b0d11;border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:800;cursor:pointer;}',
+      '.dy-fri-ghost{border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#d1d5db;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700;cursor:pointer;}',
+      '.dy-fri-ghost:hover{background:rgba(255,255,255,0.1);color:#fff;}',
+      '@media(max-width:768px){.dy-fri-pill{padding:6px 9px;min-height:34px;border-radius:12px;font-size:11px;}.dy-fri-pill .dy-fri-long{display:none;}.dy-tv-watchlist{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;}.dy-tv-watchlist::-webkit-scrollbar{display:none;}.dy-tv-wl-item{scroll-snap-align:start;min-height:42px;}.dy-tv-btn,.dy-tv-chip{min-height:32px;padding:5px 8px;}.dy-tv-terminal{padding-bottom:env(safe-area-inset-bottom,0px);}.dy-tv-bar{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;}.dy-tv-bar::-webkit-scrollbar{display:none;}.dy-tv-group{flex-wrap:nowrap;flex-shrink:0;}}',
       '.dy-tv-close-btn{border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#f3f4f6;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s;}',
       '.dy-tv-close-btn:hover{background:rgba(248,113,113,0.16);border-color:rgba(248,113,113,0.42);color:#fff;}',
       '@media(max-width:768px){.dy-tv-stage{height:300px;}.dy-tv-stage.is-live{height:255px;}.dy-tv-bar{padding:6px 8px;gap:5px;}.dy-tv-btn,.dy-tv-chip{padding:4px 7px;font-size:11px;}.dy-tv-hud{top:6px;left:8px;font-size:10.5px;max-width:calc(100% - 68px);}.dy-tv-modal-bg{padding:0;}.dy-tv-terminal{height:100dvh;max-height:100dvh;border-radius:0;border:none;}.dy-tv-term-body{grid-template-columns:1fr;grid-template-rows:auto 1fr;}.dy-tv-wl-head{display:none;}.dy-tv-watchlist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 8px;gap:4px;}.dy-tv-wl-grp{display:none;}.dy-tv-wl-item{width:auto;min-width:112px;flex:0 0 auto;padding:5px 8px;border-left:none;border-bottom:2px solid transparent;border-radius:8px;}.dy-tv-wl-item.is-active{border-bottom-color:#f59e0b;}.dy-tv-sub-wrap{height:114px;}.dy-tv-launch-btn{padding:6px 11px;min-height:34px;border-radius:12px;font-size:12px;}}'
@@ -1913,6 +1938,219 @@
     terminalState.measureB = null;
   }
 
+
+  /* === Release 2026-12-10.11: 周五收盘窗口(14:45–14:56)智能倒计时与执行清单（严格遵循周五交易，周一不补） === */
+  var FRIDAY_CHECKLIST_ITEMS = [
+    { id: 'c1', text: '14:45 前核对 DY-Alpha 4.0 本周目标持仓与风控信号' },
+    { id: 'c2', text: '打开 VIP K 线终端核对目标 ETF 实时 IOPV 折溢价率（回避 >0.5% 高溢价）' },
+    { id: 'c3', text: '14:45–14:56 黄金窗口内执行「先卖后买」完成调仓成交' },
+    { id: 'c4', text: '严格遵循周五交易、周一不补：若错过周五 14:56，坚决不于周一早盘补仓' },
+    { id: 'c5', text: '收盘后同步登记个人实盘账本，保持实盘成本线与持仓一致' }
+  ];
+
+  function getBjTimePartsR110(nowMs) {
+    var bj = new Date((nowMs || Date.now()) + 8 * 3600 * 1000);
+    return {
+      bj: bj,
+      year: bj.getUTCFullYear(),
+      month: bj.getUTCMonth() + 1,
+      day: bj.getUTCDate(),
+      dow: bj.getUTCDay(),
+      hh: bj.getUTCHours(),
+      mm: bj.getUTCMinutes(),
+      ss: bj.getUTCSeconds()
+    };
+  }
+
+  function pad2R110(n) { return n < 10 ? '0' + n : String(n); }
+
+  function computeFridayWindowState(nowMs) {
+    var ms = nowMs || Date.now();
+    var p = getBjTimePartsR110(ms);
+    var mins = p.hh * 60 + p.mm;
+    var secsInDay = p.hh * 3600 + p.mm * 60 + p.ss;
+    var winStart = 14 * 3600 + 45 * 60;
+    var winEnd = 14 * 3600 + 56 * 60;
+    var clockStr = p.year + '-' + pad2R110(p.month) + '-' + pad2R110(p.day) + ' ' + pad2R110(p.hh) + ':' + pad2R110(p.mm) + ':' + pad2R110(p.ss) + ' (北京时间)';
+
+    if (p.dow === 5 && secsInDay >= winStart && secsInDay <= winEnd) {
+      var rem = Math.max(0, winEnd - secsInDay);
+      var rm = Math.floor(rem / 60);
+      var rs = rem % 60;
+      return {
+        phase: 'WINDOW_OPEN',
+        isWindow: true,
+        shortLabel: '调仓中 ' + pad2R110(rm) + ':' + pad2R110(rs),
+        pillPrefix: '周五黄金窗口 · 剩 ',
+        pillTime: pad2R110(rm) + ':' + pad2R110(rs),
+        banner: '当前正处于周五 14:45–14:56 黄金调仓窗口！请按清单完成核对与交易，14:56 后不再补仓。',
+        clockStr: clockStr,
+        weekKey: isoWeekKey(p.year + '-' + pad2R110(p.month) + '-' + pad2R110(p.day))
+      };
+    }
+
+    var daysAhead = (5 - p.dow + 7) % 7;
+    if (p.dow === 5 && secsInDay > winEnd) daysAhead = 7;
+    var targetSecOffset = daysAhead * 86400 + (winStart - secsInDay);
+    if (targetSecOffset < 0) targetSecOffset += 7 * 86400;
+    var d = Math.floor(targetSecOffset / 86400);
+    var h = Math.floor((targetSecOffset % 86400) / 3600);
+    var m = Math.floor((targetSecOffset % 3600) / 60);
+    var s = targetSecOffset % 60;
+
+    var timeStr = d > 0
+      ? (d + '天' + pad2R110(h) + '时')
+      : (pad2R110(h) + ':' + pad2R110(m) + ':' + pad2R110(s));
+
+    var isMon = p.dow === 1;
+    var isFriAfter = p.dow === 5 && mins >= 14 * 60 + 56;
+    var banner = isMon
+      ? '交易铁律提醒：今日周一严格不补仓！若上周五错过调仓，请保持现状等待本周五 14:45–14:56。'
+      : (isFriAfter
+        ? '本周五 14:45–14:56 调仓窗口已关闭。严格遵循周五交易、周一不补，请等待下周五窗口。'
+        : '严格遵循周五 14:45–14:56 收盘窗口交易，平时保持耐心持仓，切勿盘中追涨杀跌或周一补仓。');
+
+    return {
+      phase: isMon ? 'MONDAY_NO_CATCHUP' : (isFriAfter ? 'WINDOW_CLOSED' : 'COUNTDOWN'),
+      isWindow: false,
+      shortLabel: isMon ? '周一不补 · ' + timeStr : '周五 ' + timeStr,
+      pillPrefix: isMon ? '周一不补 · 距周五 ' : '距周五调仓 ',
+      pillTime: timeStr,
+      banner: banner,
+      clockStr: clockStr,
+      weekKey: isoWeekKey(p.year + '-' + pad2R110(p.month) + '-' + pad2R110(p.day))
+    };
+  }
+
+  function loadFridayChecklistState(weekKey) {
+    try {
+      var raw = window.localStorage.getItem('dy_friday_checklist_' + weekKey);
+      if (raw) return JSON.parse(raw) || {};
+    } catch (_) {}
+    return {};
+  }
+
+  function saveFridayChecklistState(weekKey, state) {
+    try {
+      window.localStorage.setItem('dy_friday_checklist_' + weekKey, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function openFridayChecklistModal() {
+    injectTvStyles();
+    var bg = document.getElementById('dyFridayChecklistModal');
+    if (!bg) {
+      bg = document.createElement('div');
+      bg.id = 'dyFridayChecklistModal';
+      bg.className = 'dy-fri-modal-bg';
+      bg.innerHTML =
+        '<div class="dy-fri-card" role="dialog" aria-modal="true" aria-labelledby="dyFriTitle">' +
+          '<div class="dy-fri-head">' +
+            '<div>' +
+              '<span class="dy-vip-gate-badge">周五收盘纪律 · 14:45–14:56</span>' +
+              '<h3 class="dy-fri-title" id="dyFriTitle">周五调仓执行清单</h3>' +
+              '<div class="dy-fri-sub" id="dyFriClock"></div>' +
+            '</div>' +
+            '<button type="button" class="dy-tv-close-btn" id="dyFriClose">关闭</button>' +
+          '</div>' +
+          '<div class="dy-fri-rule-banner" id="dyFriBanner"></div>' +
+          '<div class="dy-fri-prog-wrap">' +
+            '<span id="dyFriProgTxt">本周执行进度 0 / 5</span>' +
+            '<div class="dy-fri-prog-bar"><div class="dy-fri-prog-fill" id="dyFriProgFill" style="width:0%"></div></div>' +
+          '</div>' +
+          '<div class="dy-fri-list" id="dyFriList"></div>' +
+          '<div class="dy-fri-foot">' +
+            '<button type="button" class="dy-fri-cta" id="dyFriGoKline">打开 VIP K 线核对 IOPV</button>' +
+            '<button type="button" class="dy-fri-ghost" id="dyFriReset">重置清单</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(bg);
+      bg.addEventListener('click', function (ev) {
+        if (ev.target === bg) bg.classList.remove('is-open');
+      });
+      bg.querySelector('#dyFriClose').addEventListener('click', function () {
+        bg.classList.remove('is-open');
+      });
+      bg.querySelector('#dyFriGoKline').addEventListener('click', function () {
+        bg.classList.remove('is-open');
+        openEtfKlineTerminal(terminalState.code || '513100');
+      });
+      bg.querySelector('#dyFriReset').addEventListener('click', function () {
+        var st = computeFridayWindowState();
+        saveFridayChecklistState(st.weekKey, {});
+        renderFridayChecklistBody();
+      });
+    }
+    renderFridayChecklistBody();
+    bg.classList.add('is-open');
+  }
+
+  function renderFridayChecklistBody() {
+    var bg = document.getElementById('dyFridayChecklistModal');
+    if (!bg) return;
+    var st = computeFridayWindowState();
+    var saved = loadFridayChecklistState(st.weekKey);
+    bg.querySelector('#dyFriClock').textContent = st.clockStr + ' · ' + st.weekKey;
+    bg.querySelector('#dyFriBanner').textContent = st.banner;
+    var doneCount = 0;
+    var listEl = bg.querySelector('#dyFriList');
+    listEl.innerHTML = '';
+    FRIDAY_CHECKLIST_ITEMS.forEach(function (item) {
+      var checked = Boolean(saved[item.id]);
+      if (checked) doneCount++;
+      var lbl = document.createElement('label');
+      lbl.className = 'dy-fri-item' + (checked ? ' is-done' : '');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = checked;
+      cb.addEventListener('change', function () {
+        saved[item.id] = cb.checked;
+        saveFridayChecklistState(st.weekKey, saved);
+        renderFridayChecklistBody();
+      });
+      var sp = document.createElement('span');
+      sp.textContent = item.text;
+      lbl.appendChild(cb);
+      lbl.appendChild(sp);
+      listEl.appendChild(lbl);
+    });
+    bg.querySelector('#dyFriProgTxt').textContent = '本周执行进度 ' + doneCount + ' / ' + FRIDAY_CHECKLIST_ITEMS.length;
+    bg.querySelector('#dyFriProgFill').style.width = Math.round((doneCount / FRIDAY_CHECKLIST_ITEMS.length) * 100) + '%';
+  }
+
+  function mountFridayDisciplineWidget() {
+    injectTvStyles();
+    var group = document.getElementById('dyTvTopbarRightGroup');
+    if (!group) return;
+    var pill = document.getElementById('dyFridayWindowPill');
+    if (!pill) {
+      pill = document.createElement('button');
+      pill.id = 'dyFridayWindowPill';
+      pill.type = 'button';
+      pill.className = 'dy-fri-pill';
+      pill.title = '查看周五 14:45–14:56 收盘调仓执行清单（严格遵循周五交易，周一不补）';
+      pill.addEventListener('click', openFridayChecklistModal);
+      group.insertBefore(pill, group.firstChild);
+    }
+    function refreshPill() {
+      var st = computeFridayWindowState();
+      pill.classList.toggle('is-window', st.isWindow);
+      pill.innerHTML =
+        '<span class="dy-fri-dot"></span>' +
+        '<span class="dy-fri-long">' + st.pillPrefix + '</span>' +
+        '<span>' + st.pillTime + '</span>';
+      var modal = document.getElementById('dyFridayChecklistModal');
+      if (modal && modal.classList.contains('is-open')) {
+        var clk = modal.querySelector('#dyFriClock');
+        if (clk) clk.textContent = st.clockStr + ' · ' + st.weekKey;
+      }
+    }
+    refreshPill();
+    if (!window.__DY_FRI_TIMER__) {
+      window.__DY_FRI_TIMER__ = setInterval(refreshPill, 1000);
+    }
+  }
+
   function mountTopbarLauncher() {
     injectTvStyles();
     if (document.getElementById('dyTvTopbarLaunchBtn')) return;
@@ -1959,6 +2197,7 @@
 
   function installWrappers() {
     mountTopbarLauncher();
+    mountFridayDisciplineWidget();
     bindEtfClickJump();
     fixHostLayoutOverlaps();
     if (typeof window.renderBacktestRefChart === 'function' && !window.renderBacktestRefChart.__dyTvWrapped) {
@@ -1992,13 +2231,15 @@
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.10',
+    version: '2026-12-10.11',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
     openEtfKlineTerminal: openEtfKlineTerminal,
     closeEtfKlineTerminal: closeEtfKlineTerminal,
     exportKlineSnapshot: exportKlineSnapshot,
+    openFridayChecklistModal: openFridayChecklistModal,
+    computeFridayWindowState: computeFridayWindowState,
     _math: {
       aggregateWeeklyBars: aggregateWeeklyBars,
       calcMacd: calcMacd,
