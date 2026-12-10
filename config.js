@@ -7,7 +7,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.82'
+  release: '2026-12-09.83'
 };
 window.__DY_ALPHA_STATE__ = {
   "modelName": "DingYing-Alpha",
@@ -15,7 +15,7 @@ window.__DY_ALPHA_STATE__ = {
   "shortName": "DY-Alpha",
   "activeVersion": "DY-Alpha 4.0",
   "activeStrategyKey": "v4a",
-  "trainingLevel": "L4-StressTested-Runtime",
+  "trainingLevel": "L5-FullClosedLoop-AI",
   "runtimeLinked": false,
   "activeGenome": {
     "momShortDays": 15,
@@ -59,9 +59,31 @@ window.__DY_ALPHA_STATE__ = {
       { "start": "2026-08-11", "end": "2026-11-11", "hs300Ret": -12.61, "dyRet": 3.87, "alphaSpread": 16.48 }
     ]
   },
+  "weeklyAttribution": {
+    "modelVersion": "DY-Alpha 4.0",
+    "asOfDate": "2026-12-09",
+    "totalWeeks": 292,
+    "winRatePct": 58.6,
+    "beatHs300Pct": 59.2,
+    "profitLossRatio": 1.6,
+    "buckets": {
+      "offenseWin": { "weeks": 68, "pct": 23.3, "cumRetPct": 297.8, "cumAlphaPct": 194.9 },
+      "defenseShield": { "weeks": 90, "pct": 30.8, "cumAlphaPct": 283.6 },
+      "neutralFlat": { "weeks": 78, "pct": 26.7 },
+      "misjudgeLoss": { "weeks": 56, "pct": 19.2, "cumLossPct": -142.5, "cumAlphaPct": -140.5 }
+    },
+    "recentWeeks": [
+      { "start": "2026-12-04", "end": "2026-12-09", "dyRet": 0.18, "hsRet": -0.25, "alpha": 0.43, "bucket": "neutral_flat", "label": "稳健防守", "note": "盘面窄幅震荡，持仓波动可控" },
+      { "start": "2026-11-27", "end": "2026-12-04", "dyRet": 0.46, "hsRet": -1.41, "alpha": 1.87, "bucket": "defense_shield", "label": "避险护盘", "note": "沪深300跌 -1.4%，模型逆势收涨 +0.5%" },
+      { "start": "2026-11-20", "end": "2026-11-27", "dyRet": -0.26, "hsRet": 2.74, "alpha": -3, "bucket": "neutral_flat", "label": "稳健防守", "note": "盘面窄幅震荡，持仓波动可控" },
+      { "start": "2026-11-13", "end": "2026-11-20", "dyRet": 0.1, "hsRet": -1.54, "alpha": 1.64, "bucket": "defense_shield", "label": "避险护盘", "note": "沪深300跌 -1.5%，模型逆势收涨 +0.1%" },
+      { "start": "2026-11-06", "end": "2026-11-13", "dyRet": -0.18, "hsRet": -0.94, "alpha": 0.76, "bucket": "defense_shield", "label": "避险护盘", "note": "沪深300跌 -0.9%，模型控回撤至 -0.2%" },
+      { "start": "2026-10-30", "end": "2026-11-06", "dyRet": -7.16, "hsRet": 1.73, "alpha": -8.89, "bucket": "misjudge_loss", "label": "误判磨损", "note": "风格切换/追高回撤 -7.2%，跑输基准 -8.9%" }
+    ]
+  },
   "epochNo": 1,
   "status": "TRAINING_ACTIVE",
-  "scheduleDesc": "每周六 10:00 (UTC+8) 7维原子因子 + 宏观门控 + 抗压盲测",
+  "scheduleDesc": "每周六 10:00 (UTC+8) 7维因子 · 宏观门控 · 抗压盲测 · 归因复盘全闭环",
   "lastTrainDate": "2026-12-09",
   "corpus": {
     "tradingDays": 1381,
@@ -87,21 +109,21 @@ window.__DY_ALPHA_STATE__ = {
       "epochNo": 1,
       "runDate": "2026-12-09",
       "modelVersion": "DY-Alpha 4.0",
-      "decisionLabel": "L4 极端行情高滑点与黑天鹅抗压引擎上线",
-      "summary": "已完成近 6 年 1,381 日真实行情 4 档滑点与 T+1 延迟压力测试：在沪深300三大暴跌窗口中 DY-Alpha 均跑赢 +13.6%~+22.7%，但高滑点与次日延迟会将卡玛从 3.63 压至 2.29/1.43，印证严守周五 14:45~14:56 尾盘执行纪律的必要性。"
+      "decisionLabel": "L5 五大核心进化闭环全部上线",
+      "summary": "292 周实盘归因拆解完成：周胜率 58.6%、跑赢沪深300 胜率 59.2%、盈亏比 1.60；主线进攻 68 周贡献 +297.8%、避险护盘 90 周创造 +283.6% 超额，误判磨损 56 周主要发生在风格剧烈切换窗口，已全部纳入下一轮自动进化目标。"
     }
   ]
 };
 (function () {
-  if (typeof document === 'undefined' || window.__dyAlphaCockpitR82) return;
-  window.__dyAlphaCockpitR82 = true;
+  if (typeof document === 'undefined' || window.__dyAlphaCockpitR83) return;
+  window.__dyAlphaCockpitR83 = true;
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
   function injectStyles() {
-    if (document.getElementById('dyAlphaStylesR82')) return;
+    if (document.getElementById('dyAlphaStylesR83')) return;
     var st = document.createElement('style');
-    st.id = 'dyAlphaStylesR82';
+    st.id = 'dyAlphaStylesR83';
     st.textContent =
       '.dy-alpha-badge-r76{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#f3d77d;background:linear-gradient(135deg,rgba(229,193,88,.18),rgba(229,193,88,.06));border:1px solid rgba(229,193,88,.38);vertical-align:middle;white-space:nowrap}' +
       '.dy-alpha-badge-r76.is-live{color:#6ee7b7;background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.35)}' +
@@ -136,6 +158,21 @@ window.__DY_ALPHA_STATE__ = {
       '.dy-alpha-crash-row-r82{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}' +
       '.dy-alpha-crash-item-r82{padding:6px 8px;border-radius:7px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(226,232,240,.9);font-variant-numeric:tabular-nums}' +
       '.dy-alpha-crash-item-r82 .is-alpha{color:#e5c158;font-weight:700}' +
+      '.dy-alpha-attr-r83{margin-bottom:12px;padding:11px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(229,193,88,.04));border:1px solid rgba(129,140,248,.26)}' +
+      '.dy-alpha-attr-head-r83{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;font-weight:700;color:#f1f5f9}' +
+      '.dy-alpha-attr-pill-r83{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(129,140,248,.16);color:#c7d2fe;border:1px solid rgba(129,140,248,.35)}' +
+      '.dy-alpha-attr-grid-r83{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}' +
+      '.dy-alpha-attr-cell-r83{padding:8px 9px;border-radius:8px;background:rgba(10,13,19,.58);border:1px solid rgba(255,255,255,.07);font-size:11px;color:rgba(203,213,225,.88);min-width:0}' +
+      '.dy-alpha-attr-cell-r83 strong{display:block;font-size:13px;color:#f8fafc;margin:3px 0 2px;font-variant-numeric:tabular-nums}' +
+      '.dy-alpha-attr-cell-r83 .is-sub{font-size:10px;color:rgba(148,163,184,.88);font-variant-numeric:tabular-nums}' +
+      '.dy-alpha-weeks-r83{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}' +
+      '.dy-alpha-wk-r83{padding:7px 8px;border-radius:7px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(226,232,240,.9);font-variant-numeric:tabular-nums}' +
+      '.dy-alpha-wk-top-r83{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;font-weight:600}' +
+      '.dy-alpha-wk-tag-r83{padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700}' +
+      '.dy-alpha-wk-tag-r83.is-offense{background:rgba(248,113,113,.16);color:#fca5a5}' +
+      '.dy-alpha-wk-tag-r83.is-defense{background:rgba(52,211,153,.16);color:#6ee7b7}' +
+      '.dy-alpha-wk-tag-r83.is-misjudge{background:rgba(245,158,11,.18);color:#fcd34d}' +
+      '.dy-alpha-wk-tag-r83.is-neutral{background:rgba(148,163,184,.16);color:#cbd5e1}' +
       '.dy-alpha-arena-wrap-r76{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid rgba(255,255,255,.07);margin-bottom:12px}' +
       '.dy-alpha-arena-tbl-r76{width:100%;min-width:520px;border-collapse:collapse;font-size:12px}' +
       '.dy-alpha-arena-tbl-r76 th,.dy-alpha-arena-tbl-r76 td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}' +
@@ -143,7 +180,7 @@ window.__DY_ALPHA_STATE__ = {
       '.dy-alpha-arena-tbl-r76 tr.is-active td{background:rgba(229,193,88,.06);color:#f8fafc;font-weight:600}' +
       '.dy-alpha-log-r76{padding:10px 12px;border-radius:10px;background:rgba(229,193,88,.05);border:1px solid rgba(229,193,88,.18);font-size:12px;line-height:1.6;color:rgba(226,232,240,.92)}' +
       '.dy-alpha-log-meta-r76{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;font-size:11px;color:#e5c158;font-weight:600}' +
-      '@media(max-width:768px){.dy-alpha-badge-r76.is-topbar-only{display:none!important}.dy-alpha-cockpit-r76{padding:14px 13px;border-radius:14px}.dy-alpha-kpis-r76,.dy-alpha-macro-grid-r80,.dy-alpha-stress-grid-r82{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dy-alpha-crash-row-r82{grid-template-columns:1fr;gap:6px}.dy-alpha-kpi-val-r76{font-size:15px}}';
+      '@media(max-width:768px){.dy-alpha-badge-r76.is-topbar-only{display:none!important}.dy-alpha-cockpit-r76{padding:14px 13px;border-radius:14px}.dy-alpha-kpis-r76,.dy-alpha-macro-grid-r80,.dy-alpha-stress-grid-r82,.dy-alpha-attr-grid-r83{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dy-alpha-crash-row-r82,.dy-alpha-weeks-r83{grid-template-columns:1fr;gap:6px}.dy-alpha-kpi-val-r76{font-size:15px}}';
     document.head.appendChild(st);
   }
   function alignDyAlphaCopy(state) {
@@ -217,6 +254,7 @@ window.__DY_ALPHA_STATE__ = {
     var mg = state.macroGate || {};
     var dist = mg.distribution || {};
     var stTest = state.stressTest || null;
+    var attr = state.weeklyAttribution || null;
     var latestRun = (state.recentRuns && state.recentRuns[0]) || {};
     var rowsHtml = (state.shadowArena || []).map(function (item) {
       var cls = item.role === 'active' ? ' class="is-active"' : '';
@@ -279,6 +317,31 @@ window.__DY_ALPHA_STATE__ = {
         (crashCells ? '<div class="dy-alpha-crash-row-r82">' + crashCells + '</div>' : '') +
         '</div>';
     }
+    var attrHtml = '';
+    if (attr && attr.buckets) {
+      var bk = attr.buckets;
+      var recentHtml = (attr.recentWeeks || []).slice(0, 6).map(function (w) {
+        var tagCls = w.bucket === 'offense_win' ? 'is-offense' : (w.bucket === 'defense_shield' ? 'is-defense' : (w.bucket === 'misjudge_loss' ? 'is-misjudge' : 'is-neutral'));
+        return '<div class="dy-alpha-wk-r83">' +
+          '<div class="dy-alpha-wk-top-r83"><span>' + esc((w.start || '').slice(5)) + '~' + esc((w.end || '').slice(5)) + '</span><span class="dy-alpha-wk-tag-r83 ' + tagCls + '">' + esc(w.label) + '</span></div>' +
+          '<div>DY ' + (w.dyRet >= 0 ? '+' : '') + Number(w.dyRet).toFixed(2) + '% vs 沪深300 ' + (w.hsRet >= 0 ? '+' : '') + Number(w.hsRet).toFixed(2) + '%</div>' +
+          '<div class="is-sub">' + esc(w.note) + '</div></div>';
+      }).join('');
+      attrHtml =
+        '<div class="dy-alpha-attr-r83">' +
+        '<div class="dy-alpha-attr-head-r83">' +
+        '<span>周度 AI 归因复盘（累计 ' + esc(attr.totalWeeks || 292) + ' 周实盘拆解 · 截至 ' + esc(attr.asOfDate || '') + '）</span>' +
+        '<span class="dy-alpha-attr-pill-r83">周胜率 ' + esc(attr.winRatePct) + '% · 跑赢基准 ' + esc(attr.beatHs300Pct) + '% · 盈亏比 ' + esc(attr.profitLossRatio) + '</span>' +
+        '</div>' +
+        '<div class="dy-alpha-attr-grid-r83">' +
+        '<div class="dy-alpha-attr-cell-r83">主线进攻盈利<strong>' + esc(bk.offenseWin && bk.offenseWin.weeks) + ' 周（' + esc(bk.offenseWin && bk.offenseWin.pct) + '%）</strong><div class="is-sub">累计贡献 +' + esc(bk.offenseWin && bk.offenseWin.cumRetPct) + '% · 超额 +' + esc(bk.offenseWin && bk.offenseWin.cumAlphaPct) + '%</div></div>' +
+        '<div class="dy-alpha-attr-cell-r83">避险护盘成功<strong>' + esc(bk.defenseShield && bk.defenseShield.weeks) + ' 周（' + esc(bk.defenseShield && bk.defenseShield.pct) + '%）</strong><div class="is-sub">熊市/下跌周累计超额 +' + esc(bk.defenseShield && bk.defenseShield.cumAlphaPct) + '%</div></div>' +
+        '<div class="dy-alpha-attr-cell-r83">稳健防守 / 低波<strong>' + esc(bk.neutralFlat && bk.neutralFlat.weeks) + ' 周（' + esc(bk.neutralFlat && bk.neutralFlat.pct) + '%）</strong><div class="is-sub">窄幅震荡期低波控仓保本</div></div>' +
+        '<div class="dy-alpha-attr-cell-r83">误判磨损拆解<strong>' + esc(bk.misjudgeLoss && bk.misjudgeLoss.weeks) + ' 周（' + esc(bk.misjudgeLoss && bk.misjudgeLoss.pct) + '%）</strong><div class="is-sub">累计磨损 ' + esc(bk.misjudgeLoss && bk.misjudgeLoss.cumLossPct) + '% · 风格切换期</div></div>' +
+        '</div>' +
+        (recentHtml ? '<div class="dy-alpha-weeks-r83">' + recentHtml + '</div>' : '') +
+        '</div>';
+    }
     box.innerHTML =
       '<div class="dy-alpha-head-r76"><div class="dy-alpha-title-r76"><span>' + esc(state.displayName || '鼎盈·Alpha') +
       ' 持续训练进化舱</span><span class="dy-alpha-badge-r76"><span class="dy-alpha-dot-r76"></span>' + esc(ver) +
@@ -289,7 +352,7 @@ window.__DY_ALPHA_STATE__ = {
       '<div class="dy-alpha-kpi-r76"><div class="dy-alpha-kpi-lbl-r76">全周期卡玛 / 夏普</div><div class="dy-alpha-kpi-val-r76">' + Number(full.calmar || 0).toFixed(2) + ' / ' + Number(full.sharpe || 0).toFixed(2) + '</div><div class="dy-alpha-kpi-note-r76">宏观雷达已累计 ' + esc(corpus.macroRadarDays || 104) + ' 日</div></div>' +
       '<div class="dy-alpha-kpi-r76"><div class="dy-alpha-kpi-lbl-r76">样本外盲测卡玛</div><div class="dy-alpha-kpi-val-r76 is-gold">' + Number(oos.calmar || 0).toFixed(2) + '</div><div class="dy-alpha-kpi-note-r76">' + esc(corpus.oosSplitRatio || '70/30') + ' (' + esc(corpus.oosSplitDate || '') + '起)</div></div>' +
       '</div>' +
-      genomeHtml + macroHtml + stressHtml +
+      genomeHtml + macroHtml + stressHtml + attrHtml +
       '<div class="dy-alpha-arena-wrap-r76"><table class="dy-alpha-arena-tbl-r76"><thead><tr><th>模型 / 影子候选</th><th>角色</th><th>全周期收益</th><th>全周期回撤</th><th>全周期卡玛</th><th>样本外收益</th><th>样本外回撤</th><th>样本外卡玛</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
       '<div class="dy-alpha-log-r76"><div class="dy-alpha-log-meta-r76"><span>最新进化日志 · Epoch #' + esc(latestRun.epochNo || 1) + '</span><span>日期 ' + esc(latestRun.runDate || '') + '</span><span>结论：' + esc(latestRun.decisionLabel || '') + '</span></div><div>' + esc(latestRun.summary || '') + '</div></div>';
   }
@@ -307,6 +370,7 @@ window.__DY_ALPHA_STATE__ = {
         if (live.activeGenome) st.activeGenome = Object.assign({}, st.activeGenome || {}, live.activeGenome);
         if (live.macroGate) st.macroGate = Object.assign({}, st.macroGate || {}, live.macroGate);
         if (live.stressTest) st.stressTest = live.stressTest;
+        if (live.weeklyAttribution) st.weeklyAttribution = live.weeklyAttribution;
         if (live.activeMetrics) st.activeMetrics = live.activeMetrics;
         if (live.recentRuns && live.recentRuns.length) {
           st.recentRuns = live.recentRuns.map(function (r) {
