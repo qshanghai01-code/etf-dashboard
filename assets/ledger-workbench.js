@@ -1673,3 +1673,25 @@ function initLedgerWorkbenchUi() {}
   document.addEventListener('click', function () { setTimeout(tick16, 80); }, true);
   setInterval(applyAdminSubTab, 1800);
 })();
+
+;(function __DY_IDLE_PREFETCH_19__() {
+  if (typeof window === 'undefined') return;
+  function warm19() {
+    try {
+      var apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+      if (!localStorage.getItem('dy_macro_radar_cache_v1')) {
+        fetch(apiBase + '/api/macro-radar', { mode: 'cors', credentials: 'omit' }).catch(function () {});
+      }
+      if (!localStorage.getItem('dy_pub_bt_curve_swr_v19')) {
+        fetch(apiBase + '/api/public-backtest-curve', { mode: 'cors', credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          if (j && j.ok && j.ref && Array.isArray(j.ref.dates) && j.ref.dates.length >= 10) {
+            try { localStorage.setItem('dy_pub_bt_curve_swr_v19', JSON.stringify({ at: Date.now(), data: j })); } catch (_) {}
+          }
+        }).catch(function () {});
+      }
+    } catch (_) {}
+  }
+  var schedule = window.requestIdleCallback || function (cb) { return setTimeout(cb, 1400); };
+  if (document.readyState === 'complete') schedule(warm19);
+  else window.addEventListener('load', function () { schedule(warm19); }, { once: true });
+})();

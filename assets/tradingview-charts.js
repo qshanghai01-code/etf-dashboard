@@ -1837,6 +1837,17 @@ if (subWrap) subWrap.style.display = 'none';
   }
 
   async function fetchPublicBacktestCurveR113() {
+if (publicCurveCache.data && Date.now() - publicCurveCache.at < 300000) return publicCurveCache.data;
+try {
+  var rawSwr19 = localStorage.getItem('dy_pub_bt_curve_swr_v19');
+  if (rawSwr19) {
+    var swr19 = JSON.parse(rawSwr19);
+    if (swr19 && swr19.data && Date.now() - Number(swr19.at || 0) < 30 * 60 * 1000) {
+      publicCurveCache = { at: swr19.at, data: swr19.data, promise: null };
+      return swr19.data;
+    }
+  }
+} catch (_) {}
     if (publicCurveCache.data && Date.now() - publicCurveCache.at < 300000) return publicCurveCache.data;
     if (publicCurveCache.promise) return publicCurveCache.promise;
     publicCurveCache.promise = fetch(getApiBaseR109() + '/api/public-backtest-curve', { mode: 'cors', credentials: 'omit' })

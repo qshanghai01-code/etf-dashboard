@@ -3306,6 +3306,20 @@ function renderMarketNewsIntelData(data) {
 }
 
 async function loadMarketNewsIntel(manual = false) {
+const __swrKey19 = 'dy_market_news_swr_v19';
+if (!manual && !marketNewsCache) {
+  try {
+    const rawSwr = localStorage.getItem(__swrKey19);
+    if (rawSwr) {
+      const parsedSwr = JSON.parse(rawSwr);
+      const vipCur = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
+      if (parsedSwr && parsedSwr.data && parsedSwr.vip === vipCur && Date.now() - Number(parsedSwr.at || 0) < 30 * 60 * 1000) {
+        marketNewsCache = { data: parsedSwr.data, at: 0, vip: vipCur };
+        renderMarketNewsIntelData(parsedSwr.data);
+      }
+    }
+  } catch (_) {}
+}
   mountOverviewBriefingStrip();
   if (marketNewsInFlight && !manual) return;
   const vipNow = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
@@ -3321,6 +3335,7 @@ async function loadMarketNewsIntel(manual = false) {
     const res = await apiRequest('/api/market-news' + qs, { method: 'GET' });
     if (res && res.ok) {
       marketNewsCache = { data: res, at: Date.now(), vip: Boolean(res.isVip) };
+try { localStorage.setItem('dy_market_news_swr_v19', JSON.stringify({ at: Date.now(), vip: Boolean(res.isVip), data: res })); } catch (_) {}
       renderMarketNewsIntelData(res);
       if (manual) showToast(res.cooldownReused ? '刚更新过，3 分钟内复用最新投研简报。' : (res.isVip ? '已刷新盘面定调与高纯度宏观情报。' : '已刷新今日盘面情报。'));
     }
