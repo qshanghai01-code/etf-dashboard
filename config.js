@@ -8,9 +8,9 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-09.95'
+  release: '2026-12-09.96'
 };
-// 2026-12-09.95: Evict any pre-r7/partial-10ETF cached SWR snapshots before workspace-r2 hydrates
+// 2026-12-09.96: Evict any pre-r7/partial-10ETF cached SWR snapshots before workspace-r2 hydrates
 try {
   var _cutoffTs = 1796879800000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
@@ -56,25 +56,34 @@ window.__DY_ALPHA_STATE__ = {
   function patchCatalog(cat) {
     if (!cat || typeof cat !== 'object' || cat.__dyPatchedR89) return cat;
     try {
+      if (cat.VARIANT_LABELS && typeof cat.VARIANT_LABELS === 'object' && !Object.isFrozen(cat.VARIANT_LABELS)) {
+        cat.VARIANT_LABELS.v4a = VER;
+      }
+      var cloned = Object.assign({}, cat);
       if (cat.VARIANT_LABELS && typeof cat.VARIANT_LABELS === 'object') {
-        cat.VARIANT_LABELS = Object.assign({}, cat.VARIANT_LABELS, { v4a: VER });
+        cloned.VARIANT_LABELS = Object.assign({}, cat.VARIANT_LABELS, { v4a: VER });
       }
       if (cat.MODE_LABELS && typeof cat.MODE_LABELS === 'object') {
-        cat.MODE_LABELS = Object.assign({}, cat.MODE_LABELS, {
+        cloned.MODE_LABELS = Object.assign({}, cat.MODE_LABELS, {
           v4_adaptive: VER + '（牛市进攻 · 弱市避险）'
         });
       }
-      if (cat.PRESETS && cat.PRESETS.v4a && typeof cat.PRESETS.v4a === 'object') {
-        cat.PRESETS = Object.assign({}, cat.PRESETS, {
-          v4a: Object.assign({}, cat.PRESETS.v4a, {
+      var rawPresets = cat.STRATEGY_PRESETS || cat.PRESETS;
+      if (rawPresets && rawPresets.v4a && typeof rawPresets.v4a === 'object') {
+        var nextPresets = Object.assign({}, rawPresets, {
+          v4a: Object.assign({}, rawPresets.v4a, {
             label: VER,
             detail: '牛市自动满仓进攻，弱市自动控仓避险 · 鼎盈旗舰模型'
           })
         });
+        if (cat.STRATEGY_PRESETS) cloned.STRATEGY_PRESETS = nextPresets;
+        if (cat.PRESETS) cloned.PRESETS = nextPresets;
       }
-      Object.defineProperty(cat, '__dyPatchedR89', { value: true, enumerable: false });
-    } catch (_) {}
-    return cat;
+      Object.defineProperty(cloned, '__dyPatchedR89', { value: true, enumerable: false });
+      return cloned;
+    } catch (_) {
+      return cat;
+    }
   }
 
   try {
@@ -375,7 +384,7 @@ window.__DY_ALPHA_STATE__ = {
       document.title = '鼎盈 · ' + VER + ' 智能决策终端';
     }
     unifyTdxLegend();
-    var sel = 'option,.telemetry-sub,.telemetry-k,.dy-mapp-big-label,.dy-mapp-hero-label,.sim-seg-btn,.dy-pillar-lbl,.card-title,.card-sub,button,h2,h3,h4,small,span,strong';
+    var sel = 'option,.telemetry-s,.telemetry-sub,.telemetry-k,.dy-mapp-big-label,.dy-mapp-hero-label,.sim-seg-btn,.dy-pillar-lbl,.card-title,.card-sub,button,h2,h3,h4,small,span,strong';
     var nodes = document.querySelectorAll(sel);
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
@@ -477,6 +486,7 @@ window.__DY_ALPHA_STATE__ = {
         try {
           if (typeof window.renderOverviewAutoMatrix === 'function') window.renderOverviewAutoMatrix();
           if (typeof window.renderOverviewWealthSimulator === 'function') window.renderOverviewWealthSimulator();
+          unifyCopy();
         } catch (_) {}
       })
       .catch(function () {});
