@@ -120,6 +120,23 @@
       '.dy-tv-sub-stage{position:absolute;inset:0;touch-action:none;}',
       '.dy-tv-sub-hud{position:absolute;top:6px;left:12px;z-index:5;pointer-events:none;font-size:11px;font-weight:700;color:#8b909a;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,0.95);}',
       '.dy-tv-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#d1d5db;font-size:13px;font-weight:700;background:rgba(11,13,17,0.86);z-index:8;}',
+      '.dy-vip-gate-bg{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,0.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;}',
+      '.dy-vip-gate-bg.is-open{display:flex;}',
+      '.dy-vip-gate-card{width:100%;max-width:440px;background:linear-gradient(155deg,#111318 0%,#0b0d11 100%);border:1px solid rgba(245,158,11,0.38);border-radius:18px;padding:24px 22px 20px;box-shadow:0 24px 64px rgba(0,0,0,0.78);color:#f3f4f6;text-align:left;}',
+      '.dy-vip-gate-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.44);color:#fde68a;font-size:11px;font-weight:800;letter-spacing:0.3px;}',
+      '.dy-vip-gate-title{margin:12px 0 8px;font-size:18px;font-weight:800;color:#f9fafb;line-height:1.35;}',
+      '.dy-vip-gate-desc{margin:0 0 14px;font-size:13px;line-height:1.6;color:#9ca3af;}',
+      '.dy-vip-gate-list{margin:0 0 18px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);list-style:none;display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#d1d5db;}',
+      '.dy-vip-gate-list li{display:flex;align-items:center;gap:8px;}',
+      '.dy-vip-gate-list li::before{content:"";width:6px;height:6px;border-radius:50%;background:#fbbf24;flex-shrink:0;}',
+      '.dy-vip-gate-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}',
+      '.dy-vip-gate-cta{flex:1;min-width:168px;border:1px solid rgba(251,191,36,0.55);background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 100%);color:#0b0d11;border-radius:11px;padding:10px 16px;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(245,158,11,0.28);transition:filter .15s;}',
+      '.dy-vip-gate-cta:hover{filter:brightness(1.06);}',
+      '.dy-vip-gate-cancel{border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#d1d5db;border-radius:11px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;}',
+      '.dy-vip-gate-cancel:hover{background:rgba(255,255,255,0.1);color:#fff;}',
+      '.dy-tv-wl-iopv{font-size:9.5px;font-weight:700;padding:0 4px;border-radius:4px;margin-left:3px;}',
+      '.dy-tv-wl-iopv.prem{background:rgba(248,113,113,0.16);color:#fca5a5;}',
+      '.dy-tv-wl-iopv.disc{background:rgba(52,211,153,0.16);color:#6ee7b7;}',
       '.dy-tv-close-btn{border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#f3f4f6;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s;}',
       '.dy-tv-close-btn:hover{background:rgba(248,113,113,0.16);border-color:rgba(248,113,113,0.42);color:#fff;}',
       '@media(max-width:768px){.dy-tv-stage{height:300px;}.dy-tv-stage.is-live{height:255px;}.dy-tv-bar{padding:6px 8px;gap:5px;}.dy-tv-btn,.dy-tv-chip{padding:4px 7px;font-size:11px;}.dy-tv-hud{top:6px;left:8px;font-size:10.5px;max-width:calc(100% - 68px);}.dy-tv-modal-bg{padding:0;}.dy-tv-terminal{height:100dvh;max-height:100dvh;border-radius:0;border:none;}.dy-tv-term-body{grid-template-columns:1fr;grid-template-rows:auto 1fr;}.dy-tv-wl-head{display:none;}.dy-tv-watchlist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 8px;gap:4px;}.dy-tv-wl-grp{display:none;}.dy-tv-wl-item{width:auto;min-width:112px;flex:0 0 auto;padding:5px 8px;border-left:none;border-bottom:2px solid transparent;border-radius:8px;}.dy-tv-wl-item.is-active{border-bottom-color:#f59e0b;}.dy-tv-sub-wrap{height:114px;}.dy-tv-launch-btn{padding:6px 11px;min-height:34px;border-radius:12px;font-size:12px;}}'
@@ -765,9 +782,200 @@
     return { avgCost: costTotal / shares, shares: shares, lastBuyPrice: lastBuyPrice };
   }
 
+
+  /* === Release 2026-12-10.10: VIP 专属 K 线门禁 + 边缘行情网关 + 实时 IOPV 折溢价 === */
+  var quoteSpotCache = new Map();
+  var vipAccessCache = { token: null, allowed: false, reason: 'AUTH_REQUIRED', at: 0, promise: null };
+
+  function getApiBaseR109() {
+    var cfg = window.DINGYING_CONFIG || {};
+    var base = cfg.apiBase || cfg.apiUrl || 'https://api.dingying.ccwu.cc';
+    return String(base).replace(/\/+$/, '');
+  }
+
+  function getSessionTokenR109() {
+    var hexRe = /^[a-f0-9]{64}$/i;
+    var stores = [];
+    try { stores.push(window.localStorage); } catch (_) {}
+    try { stores.push(window.sessionStorage); } catch (_) {}
+    var preferredKeys = ['etf_auth_token', 'dingying_token', 'dy_auth_token', 'auth_token', 'token', 'session_token'];
+    for (var s = 0; s < stores.length; s++) {
+      var st = stores[s];
+      if (!st) continue;
+      for (var k = 0; k < preferredKeys.length; k++) {
+        try {
+          var v = st.getItem(preferredKeys[k]);
+          if (v && hexRe.test(v.trim())) return v.trim();
+        } catch (_) {}
+      }
+      try {
+        for (var i = 0; i < st.length; i++) {
+          var key = st.key(i);
+          var raw = st.getItem(key);
+          if (!raw) continue;
+          var trimmed = raw.trim();
+          if (hexRe.test(trimmed)) return trimmed;
+          if (trimmed.charAt(0) === '{' && trimmed.length < 4096 && trimmed.indexOf('token') !== -1) {
+            try {
+              var obj = JSON.parse(trimmed);
+              if (obj && typeof obj.token === 'string' && hexRe.test(obj.token.trim())) return obj.token.trim();
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  async function resolveVipAccess(forceRefresh) {
+    var token = getSessionTokenR109();
+    if (!token) {
+      vipAccessCache = { token: null, allowed: false, reason: 'AUTH_REQUIRED', at: Date.now(), promise: null };
+      return vipAccessCache;
+    }
+    var now = Date.now();
+    if (!forceRefresh && vipAccessCache.token === token && now - vipAccessCache.at < 60000) {
+      return vipAccessCache;
+    }
+    if (vipAccessCache.promise && vipAccessCache.token === token) {
+      return vipAccessCache.promise;
+    }
+    var p = (async function () {
+      try {
+        var res = await fetch(getApiBaseR109() + '/api/me', {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (res.status === 401) {
+          vipAccessCache = { token: token, allowed: false, reason: 'AUTH_REQUIRED', at: Date.now(), promise: null };
+          return vipAccessCache;
+        }
+        if (res.ok) {
+          var j = await res.json();
+          var isVip = Boolean(j && j.ok && j.user && j.user.isVip);
+          vipAccessCache = {
+            token: token,
+            allowed: isVip,
+            reason: isVip ? 'OK' : 'VIP_REQUIRED',
+            user: j && j.user,
+            at: Date.now(),
+            promise: null
+          };
+          return vipAccessCache;
+        }
+      } catch (_) {}
+      vipAccessCache = { token: token, allowed: false, reason: 'VIP_REQUIRED', at: Date.now(), promise: null };
+      return vipAccessCache;
+    })();
+    vipAccessCache.token = token;
+    vipAccessCache.promise = p;
+    return p;
+  }
+
+  function showVipKlineGateModal(reason, code) {
+    injectTvStyles();
+    var bg = document.getElementById('dyVipKlineGateModal');
+    if (!bg) {
+      bg = document.createElement('div');
+      bg.id = 'dyVipKlineGateModal';
+      bg.className = 'dy-vip-gate-bg';
+      bg.innerHTML =
+        '<div class="dy-vip-gate-card" role="dialog" aria-modal="true" aria-labelledby="dyVipGateTitle">' +
+          '<span class="dy-vip-gate-badge">VIP 专属行情权限</span>' +
+          '<h3 class="dy-vip-gate-title" id="dyVipGateTitle">仅限 VIP 会员查看 K 线行情</h3>' +
+          '<p class="dy-vip-gate-desc" id="dyVipGateDesc"></p>' +
+          '<ul class="dy-vip-gate-list">' +
+            '<li>14 只核心 ETF 日/周 K 线与 MA30/MA10 生命线</li>' +
+            '<li>DY-Alpha 历史买卖点标注与实盘持仓成本线</li>' +
+            '<li>边缘聚合实时行情与 ETF 实时 IOPV 折溢价率</li>' +
+            '<li>专业区间测距工具与黑金高清快照导出</li>' +
+          '</ul>' +
+          '<div class="dy-vip-gate-actions">' +
+            '<button type="button" class="dy-vip-gate-cta" id="dyVipGateGoAccount">立即登录 / 开通 VIP →</button>' +
+            '<button type="button" class="dy-vip-gate-cancel" id="dyVipGateClose">暂不查看</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(bg);
+      bg.addEventListener('click', function (ev) {
+        if (ev.target === bg) bg.classList.remove('is-open');
+      });
+      bg.querySelector('#dyVipGateClose').addEventListener('click', function () {
+        bg.classList.remove('is-open');
+      });
+      bg.querySelector('#dyVipGateGoAccount').addEventListener('click', function () {
+        bg.classList.remove('is-open');
+        try {
+          window.location.hash = '#account';
+          var navBtns = document.querySelectorAll('button, a');
+          for (var i = 0; i < navBtns.length; i++) {
+            if ((navBtns[i].textContent || '').trim() === '账号与会员') {
+              navBtns[i].click();
+              break;
+            }
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (_) {}
+      });
+    }
+    var meta = code && ETF_BY_CODE[code] ? ETF_BY_CODE[code] : null;
+    var targetLabel = meta ? (meta.name + ' (' + meta.code + ') ') : '';
+    var descEl = bg.querySelector('#dyVipGateDesc');
+    var ctaEl = bg.querySelector('#dyVipGateGoAccount');
+    if (reason === 'AUTH_REQUIRED') {
+      descEl.textContent = '您当前尚未登录。登录已开通 VIP 的鼎盈账号后，即可解锁 ' + targetLabel + '专业 K 线终端与实时 IOPV 折溢价。';
+      ctaEl.textContent = '立即登录 VIP 账号 →';
+    } else {
+      descEl.textContent = '当前账号尚未开通或 VIP 已过期。开通 VIP 会员后即可解锁 ' + targetLabel + '专业 K 线终端与实时 IOPV 折溢价。';
+      ctaEl.textContent = '前往开通 VIP 会员 →';
+    }
+    bg.classList.add('is-open');
+  }
+
+  async function fetchBatchQuotesFromGateway() {
+    var acc = await resolveVipAccess(false);
+    if (!acc || !acc.allowed || !acc.token) return null;
+    try {
+      var codes = WATCHLIST_ETFS.map(function (x) { return x.code; }).join(',');
+      var res = await fetch(getApiBaseR109() + '/api/quotes/batch?codes=' + encodeURIComponent(codes), {
+        headers: { Authorization: 'Bearer ' + acc.token }
+      });
+      if (res.status === 401 || res.status === 403) {
+        vipAccessCache.allowed = false;
+        return null;
+      }
+      if (!res.ok) return null;
+      var j = await res.json();
+      if (j && j.ok && j.quotes) {
+        Object.keys(j.quotes).forEach(function (c) {
+          quoteSpotCache.set(c, j.quotes[c]);
+        });
+        return j.quotes;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   async function fetchEtfOhlcv(code) {
     var meta = ETF_BY_CODE[code];
     if (!meta) return [];
+    var vipAcc = await resolveVipAccess(false);
+    if (!vipAcc || !vipAcc.allowed || !vipAcc.token) return [];
+    if (klineCache.has(code)) return klineCache.get(code);
+    try {
+      var gwRes = await fetch(getApiBaseR109() + '/api/kline/' + encodeURIComponent(code) + '?limit=480', {
+        headers: { Authorization: 'Bearer ' + vipAcc.token }
+      });
+      if (gwRes.status === 401 || gwRes.status === 403) {
+        vipAccessCache.allowed = false;
+        return [];
+      }
+      if (gwRes.ok) {
+        var gwJson = await gwRes.json();
+        if (gwJson && gwJson.ok && Array.isArray(gwJson.bars) && gwJson.bars.length >= 2) {
+          klineCache.set(code, gwJson.bars);
+          return gwJson.bars;
+        }
+      }
+    } catch (_) {}
     var cached = klineCache.get(code);
     if (cached && Date.now() - cached.ts < 120000) return cached.bars;
     var bars = [];
@@ -818,6 +1026,7 @@
 
   /* 4 路并发预加载 14 只 ETF 自选池行情 */
   function prefetchWatchlistQuotes() {
+    if (!vipAccessCache.allowed) return;
     if (prefetchRunning) return;
     var queue = WATCHLIST_ETFS.map(function (x) { return x.code; }).filter(function (c) { return !klineCache.has(c); });
     if (!queue.length) return;
@@ -1316,9 +1525,17 @@
         var cached = klineCache.get(item.code);
         var sig = cached ? computeDyAlphaSignal(cached.bars) : null;
         var activeCls = terminalState.code === item.code ? ' is-active' : '';
-        var pxText = sig ? sig.price.toFixed(3) : '—';
-        var chgHtml = sig
-          ? '<span class="dy-tv-wl-chg ' + (sig.dayChgPct >= 0 ? 'up' : 'dn') + '">' + fmtPct(sig.dayChgPct) + '</span>'
+        var qSpot = quoteSpotCache.get(item.code);
+        var pxVal = qSpot && Number.isFinite(qSpot.price) ? qSpot.price : (sig ? sig.price : NaN);
+        var chgVal = qSpot && Number.isFinite(qSpot.changePct) ? qSpot.changePct : (sig ? sig.dayChgPct : NaN);
+        var pxText = Number.isFinite(pxVal) ? pxVal.toFixed(3) : '—';
+        var iopvTag = '';
+        if (qSpot && Number.isFinite(qSpot.premiumPct) && Math.abs(qSpot.premiumPct) >= 0.3) {
+          var isPrem = qSpot.premiumPct > 0;
+          iopvTag = '<span class="dy-tv-wl-iopv ' + (isPrem ? 'prem' : 'disc') + '">' + (isPrem ? '溢+' : '折') + qSpot.premiumPct.toFixed(1) + '%</span>';
+        }
+        var chgHtml = Number.isFinite(chgVal)
+          ? '<span class="dy-tv-wl-chg ' + (chgVal >= 0 ? 'up' : 'dn') + '">' + fmtPct(chgVal) + iopvTag + '</span>'
           : '<span class="dy-tv-wl-chg" style="color:#717782">—</span>';
         var liveBadge = liveCodes.has(item.code) ? '<span class="dy-tv-wl-tag">实盘</span>' : '';
         html +=
@@ -1409,7 +1626,14 @@
       sigEl.innerHTML =
         '<span class="dy-tv-sig-pill ' + (sig.aboveMa30 ? 'ok' : 'no') + '">' + (sig.aboveMa30 ? 'MA30上方' : 'MA30下方') + ' ' + fmtPct(sig.ma30DistPct) + '</span>' +
         '<span class="dy-tv-sig-pill ' + (sig.passRet20 ? 'ok' : 'warn') + '">20日动量 ' + fmtPct(sig.ret20Pct) + '</span>' +
-        dyPill + costPill;
+        dyPill + costPill + (function () {
+          var q = quoteSpotCache.get(code);
+          if (!q || !Number.isFinite(q.premiumPct)) return '';
+          var navRef = q.iopv || q.unitNav;
+          var cls = Math.abs(q.premiumPct) >= 0.5 ? (q.premiumPct > 0 ? 'no' : 'ok') : 'gold';
+          var navTxt = Number.isFinite(navRef) ? ' · IOPV ' + navRef.toFixed(3) : '';
+          return '<span class="dy-tv-sig-pill ' + cls + '">折溢价 ' + fmtPct(q.premiumPct) + navTxt + '</span>';
+        })();
     }
 
     destroyChartFor('klineTerminal');
@@ -1661,6 +1885,19 @@
   }
 
   function openEtfKlineTerminal(code) {
+    resolveVipAccess(false).then(function (acc) {
+      if (!acc || !acc.allowed) {
+        showVipKlineGateModal(acc && acc.reason, code);
+        return;
+      }
+      _openEtfKlineTerminalVip(code);
+      fetchBatchQuotesFromGateway().then(function () {
+        if (terminalState.open) renderWatchlistSidebar();
+      });
+    });
+  }
+
+  function _openEtfKlineTerminalVip(code) {
     if (!window.LightweightCharts) return;
     var bg = ensureTerminalModal();
     terminalState.open = true;
@@ -1755,7 +1992,7 @@
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.9',
+    version: '2026-12-10.10',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
