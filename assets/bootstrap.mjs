@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.40';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.41';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -32,7 +32,7 @@ function initRegimeMarkersR68() {
   }
   if (!document.querySelector('link[rel="manifest"]')) {
     const manifestObj = {
-      name: '鼎盈决策系统 · DY-Alpha 4.1',
+      name: '鼎盈决策系统 · DY-Alpha 5.0',
       short_name: '鼎盈决策',
       start_url: '/',
       display: 'standalone',
@@ -713,7 +713,7 @@ function initRegimeMarkersR68() {
               <span class="dy-mapp-status-pill"><span class="dy-mapp-hero-dot"></span><span data-mh-status>云端托管运行中</span></span>
               <span class="dy-mapp-next-date" data-mh-next>周五 15:15 自动换仓</span>
             </div>
-            <div class="dy-mapp-big-label">DY-Alpha 4.1 近 6 年历史模拟累计收益</div>
+            <div class="dy-mapp-big-label">DY-Alpha 5.0 近 6 年历史模拟累计收益</div>
             <div class="dy-mapp-big-val" data-mh-ret>—</div>
             <div class="dy-mapp-submetrics">
               <div>
