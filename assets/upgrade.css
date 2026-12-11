@@ -14104,3 +14104,52 @@ table tbody tr.is-total td {
     margin-top: 2px !important;
   }
 }
+
+
+/* === 2026-12-11.29 KLINE DESKTOP HEADER ALIGNMENT === */
+@media (min-width: 769px) {
+  .dy-tv-term-head {
+    align-items: flex-start !important;
+    padding: 11px 16px 10px !important;
+    gap: 12px !important;
+  }
+  .dy-tv-term-title {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px 12px !important;
+  }
+  .dy-tv-term-sym-wrap,
+  .dy-tv-term-px-wrap {
+    min-height: 32px !important;
+    align-items: center !important;
+  }
+  .dy-tv-term-sig {
+    flex: 0 0 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-height: 24px !important;
+  }
+  .dy-tv-term-head-actions {
+    height: 32px !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+  }
+  .dy-tv-mobile-etf-select,
+  .dy-tv-close-btn {
+    height: 32px !important;
+    min-height: 32px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    line-height: 1 !important;
+  }
+  .dy-tv-close-btn {
+    padding: 0 12px !important;
+  }
+}
