@@ -4,7 +4,7 @@
  * Design: Single responsive layout powered by assets/tokens.css (zero mobile-shell double wrapping)
  */
 
-export const ADMIN_OBS_MODULE_VERSION = '2026-12-11.14';
+export const ADMIN_OBS_MODULE_VERSION = '2026-12-11.16';
 
 const CHANNEL_TYPE_LABELS = {
   wecom: '企业微信',
@@ -228,9 +228,10 @@ export async function mountAdminObservability(hostEl) {
     return root;
   }
 
-  const [telRes, chRes] = await Promise.all([
+  const [telRes, chRes, healthRes] = await Promise.all([
     apiJson('/api/admin/telemetry?hours=24').catch(() => ({ ok: false })),
-    apiJson('/api/admin/alerts/channels').catch(() => ({ ok: false }))
+    apiJson('/api/admin/alerts/channels').catch(() => ({ ok: false })),
+    fetch(getApiBase() + '/api/health/deep').then((r) => r.json()).catch(() => ({ ok: false }))
   ]);
 
   if (!telRes.ok && !chRes.ok) {
@@ -254,6 +255,12 @@ export async function mountAdminObservability(hostEl) {
           <div class="dy-obs-sub">实时采样 JS 异常、未捕获 Promise 拒绝与 ≥1500ms 慢接口 · 纯 ES Module 双端自适应</div>
         </div>
         <button type="button" class="dy-obs-btn" data-obs-refresh>刷新数据</button>
+      </div>
+      <div class="dy-obs-sub" style="margin-bottom:12px;">
+        深度探活：<span class="dy-obs-pill">${healthRes && healthRes.status === 'healthy' ? '健康' : '需关注'}</span>
+        · D1 延迟 <strong>${healthRes && healthRes.db && healthRes.db.latencyMs != null ? esc(healthRes.db.latencyMs + 'ms') : '—'}</strong>
+        · 最新交易日 <strong>${esc((healthRes && healthRes.dataFreshness && healthRes.dataFreshness.latestTradeDate) || '—')}</strong>
+        · Worker 版本 <strong>${esc((healthRes && healthRes.appRelease) || '—')}</strong>
       </div>
       <div class="dy-obs-kpis">
         <div class="dy-obs-kpi"><div class="dy-obs-kpi-k">JS 报错</div><div class="dy-obs-kpi-v ${counts.js_error ? 'is-up' : 'is-down'}">${counts.js_error}</div></div>
