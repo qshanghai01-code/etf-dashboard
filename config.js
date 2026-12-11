@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-11.12'
+  release: '2026-12-11.13'
 };
 // 2026-12-09.97: Evict any pre-r97 cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -561,4 +561,93 @@ try {
   } else {
     boot();
   }
+})();
+
+;(function __DY_CLIENT_TELEMETRY_2026121113__() {
+  if (typeof window === 'undefined' || window.__DY_TELEMETRY_INSTALLED__) return;
+  window.__DY_TELEMETRY_INSTALLED__ = true;
+  var SENT_COUNT = 0;
+  var MAX_PER_SESSION = 8;
+  var SLOW_THRESHOLD_MS = 1500;
+  var RECENT_KEYS = {};
+
+  function getEndpoint() {
+    var base = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+    return String(base).replace(/\/+$/, '') + '/api/telemetry/client';
+  }
+
+  function sendTelemetry(kind, payload) {
+    try {
+      if (SENT_COUNT >= MAX_PER_SESSION) return;
+      var msg = String((payload && payload.message) || '').slice(0, 220);
+      var ep = String((payload && payload.endpoint) || '').slice(0, 100);
+      var dedupeKey = kind + '|' + ep + '|' + msg.slice(0, 60);
+      var now = Date.now();
+      if (RECENT_KEYS[dedupeKey] && now - RECENT_KEYS[dedupeKey] < 60000) return;
+      RECENT_KEYS[dedupeKey] = now;
+      SENT_COUNT += 1;
+      var body = JSON.stringify({
+        kind: kind,
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.13',
+        page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
+        message: msg,
+        endpoint: ep,
+        statusCode: payload && payload.statusCode != null ? payload.statusCode : null,
+        durationMs: payload && payload.durationMs != null ? Math.round(payload.durationMs) : null,
+        viewport: String(window.innerWidth || 0) + 'x' + String(window.innerHeight || 0)
+      });
+      var url = getEndpoint();
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        var blob = new Blob([body], { type: 'application/json' });
+        if (navigator.sendBeacon(url, blob)) return;
+      }
+      if (typeof window.__dyOrigFetch === 'function') {
+        window.__dyOrigFetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: body,
+          keepalive: true,
+          mode: 'cors',
+          credentials: 'omit'
+        }).catch(function () {});
+      }
+    } catch (_) {}
+  }
+
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('error', function (ev) {
+      sendTelemetry('js_error', { message: (ev && ev.message) || 'Script error' });
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      var reason = ev && ev.reason;
+      sendTelemetry('unhandled_rejection', { message: (reason && reason.message) || String(reason || 'Unhandled rejection') });
+    });
+  }
+
+  if (typeof window.fetch === 'function') {
+    var origFetch = window.fetch.bind(window);
+    window.__dyOrigFetch = origFetch;
+    window.fetch = function (input, init) {
+      var rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
+      var apiBase = String((window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc').replace(/\/+$/, '');
+      var isApiCall = rawUrl.indexOf(apiBase) === 0 && rawUrl.indexOf('/api/telemetry/client') === -1;
+      if (!isApiCall) return origFetch(input, init);
+      var t0 = Date.now();
+      var cleanPath = rawUrl.slice(apiBase.length).split('?')[0];
+      return origFetch(input, init).then(function (res) {
+        var dt = Date.now() - t0;
+        if (res && res.status >= 500) {
+          sendTelemetry('api_error', { endpoint: cleanPath, statusCode: res.status, durationMs: dt, message: 'HTTP ' + res.status });
+        } else if (dt >= SLOW_THRESHOLD_MS) {
+          sendTelemetry('api_slow', { endpoint: cleanPath, statusCode: res ? res.status : 0, durationMs: dt, message: 'Slow API ' + dt + 'ms' });
+        }
+        return res;
+      }, function (err) {
+        var dt = Date.now() - t0;
+        sendTelemetry('api_error', { endpoint: cleanPath, statusCode: 0, durationMs: dt, message: (err && err.message) || 'Network error' });
+        throw err;
+      });
+    };
+  }
+  window.__DY_TELEMETRY_SEND__ = sendTelemetry;
 })();
