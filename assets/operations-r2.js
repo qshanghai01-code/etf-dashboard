@@ -922,7 +922,7 @@ async function loadAdminAutoSyncStatus() {
       <div class="admin-sync-tile is-ok">
         <span>云端 Cron 定时巡航</span>
         <strong>${escapeHtml(st.cron || '15 7 * * 1-5')}</strong>
-        <small>交易日 15:15 北京时间自动触发 · 版本 ${escapeHtml(st.release || 'live')}</small>
+        <small>交易日 15:15 自动触发（15:35 自动兜底复核）· 版本 ${escapeHtml(st.release || 'live')}</small>
       </div>`;
   } catch (e) {
     grid.innerHTML = `<div class="alert alert-warn" style="grid-column:1/-1;">巡航状态读取失败：${escapeHtml(e.message)}</div>`;
@@ -2720,7 +2720,7 @@ function renderAdminEvolutionRadarData(r) {
       '<article class="radar-tile">' +
         '<span class="radar-k">会员自动跟单</span>' +
         '<strong class="radar-v">' + (fl.syncedUsers ?? 0) + ' / ' + (fl.activeAutoUsers ?? 0) + ' 已跟上</strong>' +
-        '<small class="radar-s">行情已到 ' + escapeHtml(r.latestClosedDay || '—') + ' · 每个交易日 15:15 自动跑</small>' +
+        '<small class="radar-s">行情已到 ' + escapeHtml(r.latestClosedDay || '—') + ' · 每个交易日 15:15 自动跑（15:35 兜底复核）</small>' +
       '</article>' +
     '</div>' +
     issuesHtml;

@@ -1,9 +1,9 @@
 /**
  * 鼎盈决策系统 · PWA Service Worker
- * Release: 2026-12-11.39
+ * Release: 2026-12-11.40
  */
 const CACHE_PREFIX = 'dingying-shell-';
-const CACHE_NAME = CACHE_PREFIX + '2026-12-11.39';
+const CACHE_NAME = CACHE_PREFIX + '2026-12-11.40';
 const PRECACHE_URLS = [
   '/',
   '/config.js',
