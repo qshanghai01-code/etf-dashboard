@@ -1,0 +1,41 @@
+{
+  "name": "鼎盈 · A股交易决策终端",
+  "short_name": "鼎盈",
+  "description": "AI 广度自适应多市场 ETF 周度轮动引擎、全自动实盘账本与风控决策工作台。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0d11",
+  "theme_color": "#0b0d11",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "本周决策",
+      "short_name": "决策",
+      "url": "/#overview"
+    },
+    {
+      "name": "实盘账本",
+      "short_name": "账本",
+      "url": "/#ledger"
+    },
+    {
+      "name": "策略说明",
+      "short_name": "策略",
+      "url": "/#strategy"
+    }
+  ]
+}

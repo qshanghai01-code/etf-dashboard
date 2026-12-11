@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="鼎盈决策系统">
+  <defs>
+    <linearGradient id="dyBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171d2b"/>
+      <stop offset="100%" stop-color="#090c12"/>
+    </linearGradient>
+    <linearGradient id="dyGold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a87e22"/>
+      <stop offset="52%" stop-color="#e5c158"/>
+      <stop offset="100%" stop-color="#faecc4"/>
+    </linearGradient>
+    <linearGradient id="dyArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5c158" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e5c158" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#dyBg)" stroke="url(#dyGold)" stroke-width="2.2"/>
+  <path d="M14 45 L24 37 L32 41 L48 21 L48 48 L14 48 Z" fill="url(#dyArea)"/>
+  <path d="M14 44 L24 36 L32 40 L48 20" fill="none" stroke="url(#dyGold)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40.5 20 H48.5 V28" fill="none" stroke="#faecc4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="14" cy="44" r="2.2" fill="#e5c158"/>
+</svg>

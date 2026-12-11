@@ -1082,3 +1082,12 @@ try {
 }
 
 try { initAdminObservability(); } catch (_) {}
+
+// Release 2026-12-11.18: Register PWA Service Worker for offline shell caching
+if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator && window.location && window.location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    try {
+      navigator.serviceWorker.register('./sw.js', { scope: '/' }).catch(() => {});
+    } catch (_) {}
+  });
+}
