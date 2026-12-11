@@ -368,7 +368,7 @@ function renderOverviewAutoMatrix() {
     ? formatPct(-ddTarget.maxDrawdownPct, false)
     : '核对中';
   const ddSub = bestVar && isNumber(bestVar.cagrPct)
-    ? `${bestLabel}年化 ${formatPct(bestVar.cagrPct)} · 弱市避险三宝护航`
+    ? `${bestLabel} 年化 ${formatPct(bestVar.cagrPct)} · 弱市避险三宝护航`
     : '大跌自动刹车 · 黄金/豆粕/国债避险三宝';
 
   const _nextMatrixHtml = `<article class="telemetry-tile is-live">
