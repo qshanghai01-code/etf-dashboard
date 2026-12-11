@@ -4,15 +4,15 @@ window.DINGYING_CONFIG = {
   alphaBriefApi: 'https://alpha.dingying.ccwu.cc/api/dy-alpha/brief',
   supportUrl: '',
   supportLabel: '联系管理员了解开通方式',
-  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 4.0 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
+  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 4.1 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-11.36'
+  release: '2026-12-11.37'
 };
 // 2026-12-09.97: Evict any pre-r97 cached SWR snapshots before workspace-r2 hydrates
 try {
-  var _cutoffTs = 1796881850000;
+  var _cutoffTs = 1796970600000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
@@ -37,12 +37,12 @@ window.__DY_ALPHA_STATE__ = {
   modelName: 'DingYing-Alpha',
   displayName: '鼎盈·Alpha',
   shortName: 'DY-Alpha',
-  activeVersion: 'DY-Alpha 4.0',
+  activeVersion: 'DY-Alpha 4.1',
   activeStrategyKey: 'v4a',
   regimeLabel: '正常进攻（满仓许可）',
-  totalRet: 1076.92,
-  cagr: 54.18,
-  maxDd: -14.24,
+  totalRet: 1015.11,
+  cagr: 52.73,
+  maxDd: -14.22,
   effectiveCapPct: 100,
   statusLight: 'green',
   statusLabel: '状态良好 · 安心持有',
@@ -60,7 +60,7 @@ try {
   if (typeof window === 'undefined' || window.__dyEnterpriseR89) return;
   window.__dyEnterpriseR89 = true;
 
-  var VER = (window.__DY_ALPHA_STATE__ && window.__DY_ALPHA_STATE__.activeVersion) || 'DY-Alpha 4.0';
+  var VER = (window.__DY_ALPHA_STATE__ && window.__DY_ALPHA_STATE__.activeVersion) || 'DY-Alpha 4.1';
 
   function patchCatalog(cat) {
     if (!cat || typeof cat !== 'object' || cat.__dyPatchedR89) return cat;
@@ -215,7 +215,7 @@ try {
       { title: '总览 · 今日操作与 6 年表现', sub: '首页看板', kw: '总览 首页 信号 overview', run: function () { safeGoTab('overview'); } },
       { title: '自动量化舱 · 跟单算股', sub: '精确买卖股数', kw: '量化 账本 算股 手数 calc ledger', run: function () { safeGoTab('calc'); } },
       { title: '盘面情报 · 今日消息与持仓体检', sub: '市场资讯', kw: '情报 新闻 资讯 体检 news', run: function () { safeGoTab('news'); } },
-      { title: 'DY-Alpha 4.0 策略说明', sub: '牛熊成绩单', kw: '策略 回测 说明 dy-alpha tdx', run: function () { safeGoTab('tdx'); } },
+      { title: 'DY-Alpha 4.1 策略说明', sub: '牛熊成绩单', kw: '策略 回测 说明 dy-alpha tdx', run: function () { safeGoTab('tdx'); } },
       { title: '账号与会员中心', sub: '权益与安全', kw: '账号 会员 密码 vip account', run: function () { safeGoTab('account'); } },
       { title: '返回页面顶部', sub: '一键回顶', kw: '顶部 top scroll', run: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); } }
     ];
@@ -359,6 +359,8 @@ try {
   }
 
   var REPLACERS = [
+    ['DY-Alpha 4.0', VER],
+    ['鼎盈 V4+ · r7', '鼎盈 ' + VER + ' · r7'],
     ['近 6 年历史模拟累计收益（AI 广度自适应）', VER + ' 近 6 年历史模拟累计收益'],
     ['AI 广度自适应版（强牛自动满仓 · 弱市自动控仓避险）', VER + '（牛市进攻 · 弱市避险）'],
     ['AI 广度自适应版（强牛满仓 / 弱市控仓避险）', VER + '（牛市进攻 · 弱市避险）'],
@@ -400,7 +402,7 @@ try {
       if (el.children && el.children.length > 0) continue;
       var t = el.textContent;
       if (!t || t.length > 96) continue;
-      if (t.indexOf('广度自适应') === -1 && t.indexOf('云端自动巡航中') === -1 && t.indexOf('策略逻辑与近 6 年') === -1) continue;
+      if (t.indexOf('广度自适应') === -1 && t.indexOf('云端自动巡航中') === -1 && t.indexOf('策略逻辑与近 6 年') === -1 && t.indexOf('DY-Alpha 4.0') === -1 && t.indexOf('鼎盈 V4+ · r7') === -1) continue;
       var next = t;
       for (var k = 0; k < REPLACERS.length; k++) {
         if (next.indexOf(REPLACERS[k][0]) !== -1) next = next.split(REPLACERS[k][0]).join(REPLACERS[k][1]);
@@ -446,7 +448,7 @@ try {
         '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
         '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85' + dotCls + '"></span>' + esc(state.statusLabel || (VER + ' 运行中')) + '</span>' +
         '</div>' +
-        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1076.92).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 54.18).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.24).toFixed(2) + '%</div>' +
+        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1015.11).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 52.73).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.22).toFixed(2) + '%</div>' +
         '</div>' +
         '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。') + '</div>';
     }
@@ -513,7 +515,7 @@ try {
         .then(function (d) {
           if (!d || !d.ok || !d.brief) return;
           var st = window.__DY_ALPHA_STATE__;
-          if (!st._syncedFromSummary) {
+          if (!st._syncedFromSummary && d.activeVersion === st.activeVersion) {
             if (typeof d.totalRet === 'number') st.totalRet = d.totalRet;
             if (typeof d.cagr === 'number') st.cagr = d.cagr;
             if (typeof d.maxDd === 'number') st.maxDd = d.maxDd;
@@ -588,7 +590,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.13',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.37',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,
