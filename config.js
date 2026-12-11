@@ -4,15 +4,15 @@ window.DINGYING_CONFIG = {
   alphaBriefApi: 'https://alpha.dingying.ccwu.cc/api/dy-alpha/brief',
   supportUrl: '',
   supportLabel: '联系管理员了解开通方式',
-  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 5.0 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
+  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 4.1 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-11.42'
+  release: '2026-12-11.40'
 };
 // 2026-12-09.97: Evict any pre-r97 cached SWR snapshots before workspace-r2 hydrates
 try {
-  var _cutoffTs = 1796990400000;
+  var _cutoffTs = 1796980200000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
@@ -37,7 +37,7 @@ window.__DY_ALPHA_STATE__ = {
   modelName: 'DingYing-Alpha',
   displayName: '鼎盈·Alpha',
   shortName: 'DY-Alpha',
-  activeVersion: 'DY-Alpha 5.0',
+  activeVersion: 'DY-Alpha 4.1',
   activeStrategyKey: 'v4a',
   regimeLabel: '正常进攻（满仓许可）',
   totalRet: 1015.11,
@@ -60,7 +60,7 @@ try {
   if (typeof window === 'undefined' || window.__dyEnterpriseR89) return;
   window.__dyEnterpriseR89 = true;
 
-  var VER = (window.__DY_ALPHA_STATE__ && window.__DY_ALPHA_STATE__.activeVersion) || 'DY-Alpha 5.0';
+  var VER = (window.__DY_ALPHA_STATE__ && window.__DY_ALPHA_STATE__.activeVersion) || 'DY-Alpha 4.1';
 
   function patchCatalog(cat) {
     if (!cat || typeof cat !== 'object' || cat.__dyPatchedR89) return cat;
@@ -215,7 +215,7 @@ try {
       { title: '总览 · 今日操作与 6 年表现', sub: '首页看板', kw: '总览 首页 信号 overview', run: function () { safeGoTab('overview'); } },
       { title: '自动量化舱 · 跟单算股', sub: '精确买卖股数', kw: '量化 账本 算股 手数 calc ledger', run: function () { safeGoTab('calc'); } },
       { title: '盘面情报 · 今日消息与持仓体检', sub: '市场资讯', kw: '情报 新闻 资讯 体检 news', run: function () { safeGoTab('news'); } },
-      { title: 'DY-Alpha 5.0 策略说明', sub: '牛熊成绩单', kw: '策略 回测 说明 dy-alpha tdx', run: function () { safeGoTab('tdx'); } },
+      { title: 'DY-Alpha 4.1 策略说明', sub: '牛熊成绩单', kw: '策略 回测 说明 dy-alpha tdx', run: function () { safeGoTab('tdx'); } },
       { title: '账号与会员中心', sub: '权益与安全', kw: '账号 会员 密码 vip account', run: function () { safeGoTab('account'); } },
       { title: '返回页面顶部', sub: '一键回顶', kw: '顶部 top scroll', run: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); } }
     ];
@@ -590,7 +590,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.42',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.40',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,

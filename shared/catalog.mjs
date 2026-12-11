@@ -5,7 +5,7 @@ export const STRATEGY_PRESETS = Object.freeze({
   v4v: { id: 'v4v', label: '风控版', mode: 'v4_volctrl', pool: 'G6', detail: '动态控仓 + 黄金/豆粕/十年国债避险三宝 · 精选 7 大核心宽基/港股/跨境 ETF' },
   v4: { id: 'v4', label: '标准版', mode: 'v4_flagship', pool: 'G6', detail: '顺势集中持仓 + 弱市黄金/豆粕/十年国债避险三宝 · 精选 7 大核心 ETF' },
   v4m: { id: 'v4m', label: '医药增强版', mode: 'v4_flagship', pool: 'G7M', detail: '在 7 大核心 ETF 基础上纳入医药行业轮动' },
-  v4a: { id: 'v4a', label: 'AI 广度自适应版', mode: 'v4_adaptive', pool: 'G8A', detail: '实时扫描市场广度自动换挡（≥4 只走强满仓进攻 / <4 只自动控仓避险）· 8 大跨市场+能源化工增强池 · DY-Alpha 5.0 五阶段全自动择时引擎 · VolCap 35% 波动封顶' }
+  v4a: { id: 'v4a', label: 'AI 广度自适应版', mode: 'v4_adaptive', pool: 'G8A', detail: '实时扫描市场广度自动换挡（≥4 只走强满仓进攻 / <4 只自动控仓避险）· 8 大跨市场+能源化工增强池 · DY-Alpha 4.1 动态避险三宝 60/40' }
 });
 export const MODE_LABELS = {
   v4_auto: '智能自动（按体量适配）',
