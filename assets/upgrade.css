@@ -13087,3 +13087,103 @@ textarea:focus {
     padding: 9px 10px !important;
   }
 }
+
+/* === 2026-12-11.20: Institutional Obsidian + Amber Gold Unification === */
+/* Brand & Topbar Hairline: replace legacy cyan glow with warm institutional gold */
+.brand-logo {
+  filter: drop-shadow(0 0 8px var(--dy-gold-glow)) !important;
+}
+.brand-lockup:hover .brand-logo {
+  filter: drop-shadow(0 2px 12px var(--dy-gold-hairline)) !important;
+}
+.topbar::after {
+  background: linear-gradient(90deg, transparent 0%, var(--dy-gold-hairline) 50%, transparent 100%) !important;
+  opacity: 0.72 !important;
+}
+
+/* Primary Navigation Tabs (Desktop & Mobile): unified Obsidian + Amber Gold active state */
+.tabs .tab-btn.active,
+.tab-btn.active {
+  background: transparent !important;
+  border-bottom: 2px solid var(--dy-accent-gold) !important;
+  color: var(--dy-accent-gold-bright) !important;
+  box-shadow: none !important;
+}
+.mobile-nav .mnav-btn.active {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.14) 0%, rgba(245, 158, 11, 0.03) 100%) !important;
+  color: var(--dy-accent-gold-bright) !important;
+  box-shadow: inset 0 2px 0 var(--dy-accent-gold) !important;
+}
+.mobile-nav .mnav-btn.active::before,
+.mobile-nav .mnav-btn.active::after {
+  background: var(--dy-accent-gold) !important;
+  box-shadow: none !important;
+}
+.mobile-nav .mnav-btn.active .ico {
+  filter: drop-shadow(0 0 6px var(--dy-gold-glow)) !important;
+}
+
+/* KPI Primary Card: align #myLiveKpis hero card with Obsidian + Gold surface (remove navy gradient) */
+#myLiveKpis .kpi:first-child {
+  background: linear-gradient(180deg, var(--dy-bg-elevated) 0%, var(--dy-bg-surface) 100%) !important;
+  border: 1px solid var(--dy-border-gold) !important;
+  box-shadow: var(--dy-shadow-card), inset 0 1px 0 rgba(251, 191, 36, 0.16) !important;
+}
+
+/* Segmented Controls, Filter Pills & Selected Chips: unify to Amber Gold soft fill */
+.subview-btn.active,
+.sim-seg-btn.active,
+.ref-slice-btn.is-active,
+.news-filter-btn.is-active,
+.regime-gear.is-active,
+#overviewWealthSimCard .sim-seg-btn.active,
+#overviewWealthSimCard .chip-btn.is-selected,
+.wealth-sim-chips .chip-btn.is-selected,
+.matcher-chips .chip-btn.is-selected,
+.intel-mobile-brief-nav .imbn-pill.is-active {
+  background: var(--dy-accent-gold-soft) !important;
+  border-color: var(--dy-border-gold) !important;
+  color: var(--dy-accent-gold-bright) !important;
+  box-shadow: none !important;
+}
+
+/* Decision & Position Surfaces: remove legacy navy/cyan border clash */
+.decision-wrap {
+  background: var(--dy-bg-surface) !important;
+  border: 1px solid var(--dy-border-default) !important;
+  box-shadow: var(--dy-shadow-card) !important;
+}
+.position-row {
+  background: var(--dy-bg-surface) !important;
+  border: 1px solid var(--dy-border-subtle) !important;
+  border-left: 2px solid var(--dy-accent-gold) !important;
+  box-shadow: none !important;
+}
+.preset-selector {
+  background: var(--dy-bg-elevated) !important;
+  border-color: var(--dy-border-default) !important;
+}
+.overview-next-kicker,
+.overview-next-steps b {
+  color: var(--dy-accent-gold-bright) !important;
+}
+
+/* Fine-Border Surface Denoising: crisp 1px institutional hairlines & restrained shadows */
+.card,
+.kpi,
+.panel {
+  border-color: var(--dy-border-subtle) !important;
+  box-shadow: var(--dy-shadow-card) !important;
+}
+
+/* Accessible Keyboard Focus Ring: uniform Amber Gold */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--dy-accent-gold) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 3px var(--dy-focus-ring) !important;
+}
