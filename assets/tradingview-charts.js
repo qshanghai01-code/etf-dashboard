@@ -947,7 +947,7 @@ function createBaseChart(stageEl, opts) {
           '<h3 class="dy-vip-gate-title" id="dyVipGateTitle">仅限 VIP 会员查看 K 线行情</h3>' +
           '<p class="dy-vip-gate-desc" id="dyVipGateDesc"></p>' +
           '<ul class="dy-vip-gate-list">' +
-            '<li>14 只核心 ETF 日/周 K 线与 MA30/MA10 生命线</li>' +
+            '<li>14 只监控池 ETF（10 核心 + 4 扩展）日/周 K 线与 MA30/MA10 生命线</li>' +
             '<li>DY-Alpha 历史买卖点标注与实盘持仓成本线</li>' +
             '<li>边缘聚合实时行情与 ETF 实时 IOPV 折溢价率</li>' +
             '<li>专业区间测距工具与黑金高清快照导出</li>' +
@@ -1444,7 +1444,7 @@ function createBaseChart(stageEl, opts) {
         '</div>' +
         '<div class="dy-tv-term-body">' +
           '<div class="dy-tv-watchlist-wrap">' +
-            '<div class="dy-tv-wl-head"><span>核心轮动池 · 14 ETF</span><span>涨跌</span></div>' +
+            '<div class="dy-tv-wl-head"><span>监控池 · 14 ETF</span><span>涨跌</span></div>' +
             '<div class="dy-tv-watchlist" id="dyTvWatchlist"></div>' +
           '</div>' +
           '<div class="dy-tv-main">' +
@@ -1831,7 +1831,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-10.15';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.9';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2715,7 +2715,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-11.8',
+    version: '2026-12-11.9',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,

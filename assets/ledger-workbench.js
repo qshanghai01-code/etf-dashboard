@@ -1698,23 +1698,6 @@ function initLedgerWorkbenchUi() {}
 
 ;(function __DY_MOBILE_POLISH_20__() {
 if (typeof window === 'undefined') return;
-function cleanTitleEl20(el) {
-if (!el) return;
-var t = (el.textContent || '').trim();
-var next = t;
-if (next.indexOf('盘面情报') === 0) next = next.replace(/^盘面情报\s*/, '');
-else if (next.indexOf('今日为调仓日今日') === 0) next = next.replace(/^今日为调仓日\s*/, '');
-if (next !== t) el.textContent = next;
-}
-function bindTitleObservers20() {
-document.querySelectorAll('.dy-mapp-lr-title').forEach(function (el) {
-cleanTitleEl20(el);
-if (el.dataset.dyTitleObs20 === '1' || typeof MutationObserver !== 'function') return;
-el.dataset.dyTitleObs20 = '1';
-var obs = new MutationObserver(function () { cleanTitleEl20(el); });
-obs.observe(el, { childList: true, characterData: true, subtree: true });
-});
-}
 function syncLotPills20() {
 var capInp = document.getElementById('dyLotCapR61');
 var posInp = document.getElementById('dyLotRatioR61') || document.getElementById('dyLotPosR61');
@@ -1731,7 +1714,6 @@ active = Math.abs(Number(feeInp.value) - Number(btn.getAttribute('data-fee'))) <
 }
 btn.classList.toggle('is-preset-active-16', active);
 });
-bindTitleObservers20();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncLotPills20);
 else syncLotPills20();

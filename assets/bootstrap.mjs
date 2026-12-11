@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = '2026-12-09.75';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.9';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -32,8 +32,8 @@ function initRegimeMarkersR68() {
   }
   if (!document.querySelector('link[rel="manifest"]')) {
     const manifestObj = {
-      name: '鼎盈 · A股交易决策终端',
-      short_name: '鼎盈量化',
+      name: '鼎盈决策系统 · DY-Alpha 4.0',
+      short_name: '鼎盈决策',
       start_url: '/',
       display: 'standalone',
       orientation: 'portrait',
@@ -621,7 +621,7 @@ function initRegimeMarkersR68() {
       overview: '首页',
       calc: '自动量化舱',
       news: '盘面情报',
-      tdx: '策略研究',
+      tdx: '策略说明',
       account: '我的',
       admin: '管理后台'
     };
@@ -713,7 +713,7 @@ function initRegimeMarkersR68() {
               <span class="dy-mapp-status-pill"><span class="dy-mapp-hero-dot"></span><span data-mh-status>云端托管运行中</span></span>
               <span class="dy-mapp-next-date" data-mh-next>周五 15:15 自动换仓</span>
             </div>
-            <div class="dy-mapp-big-label">近 6 年历史模拟累计收益（AI 广度自适应）</div>
+            <div class="dy-mapp-big-label">DY-Alpha 4.0 近 6 年历史模拟累计收益</div>
             <div class="dy-mapp-big-val" data-mh-ret>—</div>
             <div class="dy-mapp-submetrics">
               <div>
@@ -796,13 +796,14 @@ function initRegimeMarkersR68() {
       }
       const apBar = document.getElementById('aiAutopilotOverviewBar');
       if (apBar) {
-        const pTxt = apBar.textContent.replace(/\s+/g, ' ').trim();
+        const pNode = apBar.querySelector('.ai-ap-verdict') || apBar;
+const pTxt = pNode.textContent.replace(/\s+/g, ' ').trim().replace(/^今日为调仓日\s*(?=今日)/, '');
         const elP = home.querySelector('[data-mh-pulse]');
         if (elP && pTxt) elP.textContent = pTxt.slice(0, 34);
       }
       const brief = document.getElementById('overviewBriefingStrip');
       if (brief) {
-        const bTxt = brief.textContent.replace(/\s+/g, ' ').trim();
+        const bTxt = brief.textContent.replace(/\s+/g, ' ').trim().replace(/^盘面情报\s*/, '');
         const elI = home.querySelector('[data-mh-intel]');
         if (elI && bTxt) elI.textContent = bTxt.slice(0, 36);
       }
