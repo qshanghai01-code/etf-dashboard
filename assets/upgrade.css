@@ -14153,3 +14153,348 @@ table tbody tr.is-total td {
     padding: 0 12px !important;
   }
 }
+
+
+/* === 2026-12-11.30 KLINE ENTERPRISE TERMINAL REDESIGN === */
+/* 1.1 Modal Backdrop & Institutional Frame */
+#dyTvTerminalModal.dy-tv-modal-bg {
+  background: rgba(4, 6, 10, 0.86) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#dyTvTerminalModal .dy-tv-terminal {
+  max-width: 1360px !important;
+  height: min(90vh, 820px) !important;
+  background: #0c0e13 !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
+}
+
+/* 1.2 Header: Matte Surface + De-Plasticized Inline Institutional Metrics */
+#dyTvTerminalModal .dy-tv-term-head {
+  background: #0f1218 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+#dyTvTerminalModal .dy-tv-term-symbol {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  letter-spacing: -0.01em !important;
+}
+#dyTvTerminalModal .dy-tv-term-code {
+  font-size: 12px !important;
+  color: #7c879c !important;
+  font-weight: 500 !important;
+}
+#dyTvTerminalModal .dy-tv-term-px {
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+}
+#dyTvTerminalModal .dy-tv-term-chg {
+  padding: 2px 7px !important;
+  border-radius: 4px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+#dyTvTerminalModal .dy-tv-term-chg.up {
+  background: rgba(248, 113, 113, 0.13) !important;
+  color: #f87171 !important;
+}
+#dyTvTerminalModal .dy-tv-term-chg.dn {
+  background: rgba(52, 211, 153, 0.13) !important;
+  color: #34d399 !important;
+}
+
+/* Replace rainbow plastic pills with Bloomberg/TradingView hairline inline metrics */
+#dyTvTerminalModal .dy-tv-term-sig {
+  gap: 0 !important;
+}
+#dyTvTerminalModal .dy-tv-sig-pill {
+  background: transparent !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 0 !important;
+  padding: 0 11px 0 0 !important;
+  margin-right: 11px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: #94a3b8 !important;
+  box-shadow: none !important;
+  line-height: 1.4 !important;
+  white-space: nowrap !important;
+}
+#dyTvTerminalModal .dy-tv-sig-pill:last-child {
+  border-right: none !important;
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+}
+#dyTvTerminalModal .dy-tv-sig-pill.ok {
+  color: #34d399 !important;
+}
+#dyTvTerminalModal .dy-tv-sig-pill.no {
+  color: #f87171 !important;
+}
+#dyTvTerminalModal .dy-tv-sig-pill.warn {
+  color: #fbbf24 !important;
+}
+#dyTvTerminalModal .dy-tv-sig-pill.gold {
+  color: #f5c451 !important;
+}
+
+/* Refined Header Controls (Ticker Switcher & Close Button) */
+#dyTvTerminalModal .dy-tv-mobile-etf-select {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e2e8f0 !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+#dyTvTerminalModal .dy-tv-mobile-etf-select:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(251, 191, 36, 0.42) !important;
+}
+#dyTvTerminalModal .dy-tv-close-btn {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #94a3b8 !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+}
+#dyTvTerminalModal .dy-tv-close-btn:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #f8fafc !important;
+}
+
+/* 1.3 TradingView Flat Hairline Chart Toolbar — Zero Nested Pill Boxes */
+#dyTvTerminalModal .dy-tv-bar {
+  background: #0c0e13 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  padding: 0 14px !important;
+  min-height: 38px !important;
+  gap: 0 !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+}
+#dyTvTerminalModal .dy-tv-group {
+  gap: 4px !important;
+  padding-right: 12px !important;
+  margin-right: 12px !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  align-items: center !important;
+}
+#dyTvTerminalModal .dy-tv-group:last-child {
+  margin-left: auto !important;
+  border-right: none !important;
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+}
+#dyTvTerminalModal .dy-tv-seg {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  gap: 2px !important;
+}
+#dyTvTerminalModal .dy-tv-btn {
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 9px 8px !important;
+  min-height: 36px !important;
+  color: #848e9c !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+#dyTvTerminalModal .dy-tv-btn:hover {
+  color: #e2e8f0 !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+#dyTvTerminalModal .dy-tv-btn.is-active {
+  color: #fbbf24 !important;
+  border-bottom-color: #f59e0b !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#dyTvTerminalModal .dy-tv-chip {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 5px !important;
+  padding: 4px 8px !important;
+  min-height: 26px !important;
+  color: #848e9c !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+#dyTvTerminalModal .dy-tv-chip:hover {
+  color: #f1f5f9 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+#dyTvTerminalModal .dy-tv-chip.is-active,
+#dyTvTerminalModal .dy-tv-chip.is-gold.is-active {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  color: #f8fafc !important;
+  box-shadow: none !important;
+}
+
+/* 1.4 Futu / Webull Institutional Left Watchlist (Desktop) */
+@media (min-width: 769px) {
+  #dyTvTerminalModal .dy-tv-term-body {
+    grid-template-columns: 248px minmax(0, 1fr) !important;
+  }
+}
+#dyTvTerminalModal .dy-tv-watchlist-wrap {
+  background: #090b0f !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+#dyTvTerminalModal .dy-tv-wl-head {
+  background: #0c0e13 !important;
+  padding: 10px 14px !important;
+  font-size: 11px !important;
+  color: #6b7280 !important;
+  letter-spacing: 0.04em !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+#dyTvTerminalModal .dy-tv-wl-grp {
+  background: rgba(255, 255, 255, 0.018) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+  padding: 6px 14px !important;
+  font-size: 10.5px !important;
+  color: #64748b !important;
+  letter-spacing: 0.03em !important;
+}
+#dyTvTerminalModal .dy-tv-wl-item {
+  padding: 8px 14px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.028) !important;
+  border-left: 2px solid transparent !important;
+}
+#dyTvTerminalModal .dy-tv-wl-item:hover {
+  background: rgba(255, 255, 255, 0.032) !important;
+}
+#dyTvTerminalModal .dy-tv-wl-item.is-active {
+  background: rgba(251, 191, 36, 0.075) !important;
+  border-left-color: #f59e0b !important;
+}
+#dyTvTerminalModal .dy-tv-wl-tag {
+  background: rgba(251, 191, 36, 0.14) !important;
+  color: #fbbf24 !important;
+  border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  font-weight: 700 !important;
+}
+#dyTvTerminalModal .dy-tv-wl-chg.up {
+  background: rgba(248, 113, 113, 0.10);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+#dyTvTerminalModal .dy-tv-wl-chg.dn {
+  background: rgba(52, 211, 153, 0.10);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+/* 1.5 Clean HUD & Sub-pane */
+#dyTvTerminalModal .dy-tv-main {
+  background: #0b0d12 !important;
+}
+#dyTvTerminalModal .dy-tv-hud {
+  background: rgba(11, 13, 18, 0.78) !important;
+  padding: 4px 9px !important;
+  border-radius: 5px !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  text-shadow: none !important;
+}
+#dyTvTerminalModal .dy-tv-sub-wrap {
+  background: #090b0f !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 1.6 Mobile K-Line Terminal Pro Layout — Reclaim Vertical Chart Height */
+@media (max-width: 768px) {
+  #dyTvTerminalModal .dy-tv-terminal {
+    border-radius: 0 !important;
+    border: none !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+  #dyTvTerminalModal .dy-tv-term-head {
+    gap: 6px !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 8px !important;
+  }
+  #dyTvTerminalModal .dy-tv-term-sig {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    padding-top: 2px !important;
+  }
+  #dyTvTerminalModal .dy-tv-sig-pill {
+    font-size: 11px !important;
+    padding-right: 9px !important;
+    margin-right: 9px !important;
+  }
+  /* Compact 34px single-row quick-switch chips on mobile (reclaims ~80px for candles) */
+  #dyTvTerminalModal .dy-tv-watchlist {
+    padding: 5px 18px 5px 10px !important;
+    gap: 6px !important;
+    background: #090b0f !important;
+  }
+  #dyTvTerminalModal .dy-tv-wl-item {
+    min-width: auto !important;
+    min-height: 32px !important;
+    padding: 4px 10px !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 6px !important;
+    background: rgba(255, 255, 255, 0.025) !important;
+    gap: 6px !important;
+  }
+  #dyTvTerminalModal .dy-tv-wl-item.is-active {
+    background: rgba(251, 191, 36, 0.12) !important;
+    border-color: rgba(251, 191, 36, 0.48) !important;
+  }
+  #dyTvTerminalModal .dy-tv-wl-left {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  #dyTvTerminalModal .dy-tv-wl-code {
+    font-size: 11.5px !important;
+  }
+  #dyTvTerminalModal .dy-tv-wl-name,
+  #dyTvTerminalModal .dy-tv-wl-px,
+  #dyTvTerminalModal .dy-tv-wl-iopv,
+  #dyTvTerminalModal .dy-tv-wl-tag {
+    display: none !important;
+  }
+  #dyTvTerminalModal .dy-tv-wl-chg {
+    font-size: 11px !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  #dyTvTerminalModal .dy-tv-bar {
+    padding: 0 8px !important;
+    min-height: 36px !important;
+  }
+  #dyTvTerminalModal .dy-tv-group {
+    padding-right: 8px !important;
+    margin-right: 8px !important;
+  }
+  #dyTvTerminalModal .dy-tv-group:last-child {
+    margin-left: 0 !important;
+  }
+  #dyTvTerminalModal .dy-tv-btn {
+    padding: 8px 6px !important;
+    min-height: 34px !important;
+    font-size: 11.5px !important;
+  }
+  #dyTvTerminalModal .dy-tv-chip {
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+  }
+}
