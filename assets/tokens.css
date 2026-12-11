@@ -1,0 +1,89 @@
+/* ==========================================================================
+   鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
+   Release: 2026-12-11.12
+   ========================================================================== */
+
+:root {
+  /* Core Obsidian Surfaces */
+  --dy-bg-base: #0b0d11;
+  --dy-bg-surface: #111318;
+  --dy-bg-elevated: #171a21;
+  --dy-bg-overlay: rgba(17, 19, 24, 0.92);
+
+  /* Borders & Hairlines */
+  --dy-border-subtle: rgba(255, 255, 255, 0.07);
+  --dy-border-default: rgba(255, 255, 255, 0.12);
+  --dy-border-gold: rgba(245, 158, 11, 0.38);
+
+  /* Institutional Amber Gold Accent */
+  --dy-accent-gold: #f59e0b;
+  --dy-accent-gold-bright: #fbbf24;
+  --dy-accent-gold-soft: rgba(245, 158, 11, 0.14);
+  --dy-accent-gold-text: #0b0d11;
+
+  /* Text Hierarchy */
+  --dy-text-primary: #f3f4f6;
+  --dy-text-secondary: #9ca3af;
+  --dy-text-muted: #6b7280;
+
+  /* A-Share Semantic Colors (Red Up / Green Down) */
+  --dy-up: #f87171;
+  --dy-up-bg: rgba(248, 113, 113, 0.14);
+  --dy-down: #34d399;
+  --dy-down-bg: rgba(52, 211, 153, 0.14);
+  --dy-warn: #fbbf24;
+
+  /* Typography & Radii */
+  --dy-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  --dy-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --dy-radius-sm: 8px;
+  --dy-radius-md: 12px;
+  --dy-radius-lg: 16px;
+  --dy-shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --dy-z-banner: 950;
+}
+
+/* Global Layout Invariant 1: Protect TradingView Lightweight Charts time axis from global table padding */
+.tv-lightweight-charts table,
+.tv-lightweight-charts tr,
+.tv-lightweight-charts th,
+.tv-lightweight-charts td {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Global Layout Invariant 2: Stationary ticker edge fade mask */
+.obs-ticker-viewport {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+}
+
+/* Global Layout Invariant 3: Floating network banner prevents topbar CLS jump */
+#dyNetBannerR61 {
+  position: fixed !important;
+  bottom: 18px !important;
+  top: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: var(--dy-z-banner) !important;
+  max-width: min(92vw, 480px);
+  border-radius: var(--dy-radius-md);
+  box-shadow: var(--dy-shadow-elevated);
+}
+
+/* Global Layout Invariant 4: Mobile #calc hint single-line & active ratio button highlight */
+#dyLotCodeHintR61 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dy-ratio-btn[data-ratio].active,
+.dy-ratio-btn[data-ratio].is-active {
+  background: var(--dy-accent-gold-soft);
+  border-color: var(--dy-accent-gold);
+  color: var(--dy-accent-gold-bright);
+}
