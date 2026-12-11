@@ -13585,3 +13585,74 @@ textarea {
     transition: none !important;
   }
 }
+
+/* === 2026-12-11.24: Mobile K-Line ETF Switcher & Grid Scroll Fix === */
+.dy-tv-term-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.dy-tv-mobile-etf-select {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Root-cause fix: prevent 14-ETF horizontal strip from blowing out 1fr grid track */
+  .dy-tv-term-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+  }
+  .dy-tv-watchlist-wrap {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--dy-border-subtle) !important;
+  }
+  .dy-tv-main {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  .dy-tv-watchlist {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x !important;
+    overscroll-behavior-x: contain !important;
+    padding: 6px 24px 6px 8px !important;
+    gap: 6px !important;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 22px), transparent 100%) !important;
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 22px), transparent 100%) !important;
+  }
+  .dy-tv-wl-item {
+    flex: 0 0 auto !important;
+    min-width: 114px !important;
+    min-height: 44px !important;
+    touch-action: manipulation !important;
+  }
+  .dy-tv-term-head-actions {
+    gap: 6px !important;
+  }
+  .dy-tv-mobile-etf-select {
+    display: inline-block !important;
+    max-width: 142px !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-radius: var(--dy-radius-sm) !important;
+    background: var(--dy-bg-elevated) !important;
+    border: 1px solid var(--dy-border-gold) !important;
+    color: var(--dy-accent-gold-bright) !important;
+    cursor: pointer !important;
+  }
+}

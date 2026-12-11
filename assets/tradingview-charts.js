@@ -1440,7 +1440,10 @@ function createBaseChart(stageEl, opts) {
             '</div>' +
             '<div class="dy-tv-term-sig" id="dyTvTermSig"></div>' +
           '</div>' +
+          '<div class="dy-tv-term-head-actions">' +
+          '<select id="dyTvMobileEtfSelect" class="dy-tv-mobile-etf-select" aria-label="切换 ETF 查看 K 线"></select>' +
           '<button type="button" class="dy-tv-close-btn" id="dyTvTermClose">关闭 (ESC)</button>' +
+        '</div>' +
         '</div>' +
         '<div class="dy-tv-term-body">' +
           '<div class="dy-tv-watchlist-wrap">' +
@@ -1571,6 +1574,29 @@ function createBaseChart(stageEl, opts) {
       }
     });
 
+    
+    var mobSel = bg.querySelector('#dyTvMobileEtfSelect');
+    if (mobSel && !mobSel.dataset.dyTvMobileEtfSelectBound) {
+      mobSel.dataset.dyTvMobileEtfSelectBound = '1';
+      var grpMeta = [
+        { key: 'G8A', label: '核心进攻池 · G8A' },
+        { key: '避险', label: '避险三宝 · 防守' },
+        { key: '扩展', label: '扩展观察池' }
+      ];
+      var optHtml = '';
+      grpMeta.forEach(function (gm) {
+        optHtml += '<optgroup label="' + gm.label + '">';
+        WATCHLIST_ETFS.filter(function (x) { return x.group === gm.key; }).forEach(function (item) {
+          optHtml += '<option value="' + item.code + '">' + item.name + ' (' + item.code + ')</option>';
+        });
+        optHtml += '</optgroup>';
+      });
+      mobSel.innerHTML = optHtml;
+      mobSel.value = terminalState.code || '513100';
+      mobSel.addEventListener('change', function () {
+        if (this.value) loadEtfIntoTerminal(this.value);
+      });
+    }
     renderWatchlistSidebar();
     return bg;
   }
@@ -1615,6 +1641,14 @@ function createBaseChart(stageEl, opts) {
     el.querySelectorAll('[data-wl-code]').forEach(function (btn) {
       btn.addEventListener('click', function () { loadEtfIntoTerminal(btn.getAttribute('data-wl-code')); });
     });
+    try {
+      if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+        var dyTvActiveCenter2026121124 = el.querySelector('.dy-tv-wl-item.is-active');
+        if (dyTvActiveCenter2026121124 && typeof dyTvActiveCenter2026121124.scrollIntoView === 'function') {
+          dyTvActiveCenter2026121124.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      }
+    } catch (_) {}
   }
 
   
@@ -1831,7 +1865,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.23';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.24';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2041,6 +2075,8 @@ try {
     renderWatchlistSidebar();
     prefetchWatchlistQuotes();
 
+    var mobSelSync2026121124 = bg.querySelector('#dyTvMobileEtfSelect');
+    if (mobSelSync2026121124 && mobSelSync2026121124.value !== code) { mobSelSync2026121124.value = code; }
     var symEl = bg.querySelector('#dyTvTermSymbol');
     var codeEl = bg.querySelector('#dyTvTermCode');
     var pxEl = bg.querySelector('#dyTvTermPx');
@@ -2715,7 +2751,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-11.23',
+    version: '2026-12-11.24',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
