@@ -13187,3 +13187,131 @@ textarea:focus-visible,
   outline-offset: 2px !important;
   box-shadow: 0 0 0 3px var(--dy-focus-ring) !important;
 }
+
+/* === 2026-12-11.21: Compact Topbar & Desktop Primary/Secondary Hierarchy === */
+@media (min-width: 769px) {
+  /* Unified wide institutional container */
+  .topbar-inner,
+  .tabs-wrap,
+  .container {
+    max-width: var(--dy-container-max) !important;
+  }
+
+  /* Compact Institutional Topbar (~52px) + Slim Navigation Strip (~38px) */
+  .topbar {
+    padding: 7px 0 !important;
+    background: var(--dy-bg-base) !important;
+    border-bottom: 1px solid var(--dy-border-subtle) !important;
+  }
+  .topbar .brand-lockup {
+    min-height: 36px !important;
+    gap: 10px !important;
+  }
+  .topbar .brand-logo {
+    width: 36px !important;
+    height: 36px !important;
+    flex-basis: 36px !important;
+  }
+  .topbar .brand-copy h1 {
+    font-size: 18px !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.02em !important;
+  }
+  .topbar .brand-copy .subtitle {
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+  }
+  .topbar .user-bar {
+    padding: 4px 8px !important;
+    gap: 6px !important;
+    border-radius: var(--dy-radius-sm) !important;
+  }
+
+  .tabs-wrap {
+    background: rgba(11, 13, 17, 0.94) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid var(--dy-border-subtle) !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .tabs .tab-btn {
+    min-height: 38px !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+  }
+  .container {
+    padding-top: 12px !important;
+  }
+
+  /* Tertiary Utility & Telemetry Strips: compact height & quieter surface weight */
+  #tab-overview > #aiAutopilotOverviewBar.ai-autopilot-strip,
+  #overviewRegimeBar.overview-regime-bar,
+  #overviewTrustRail.overview-trust-rail,
+  #overviewBriefingStrip.overview-briefing-strip,
+  #overviewCalBanner.calendar-banner {
+    margin-top: 0 !important;
+    margin-bottom: var(--dy-space-strip) !important;
+  }
+  #tab-overview > #aiAutopilotOverviewBar.ai-autopilot-strip,
+  #overviewRegimeBar.overview-regime-bar,
+  #overviewBriefingStrip.overview-briefing-strip {
+    background: var(--dy-surface-strip) !important;
+    border: 1px solid var(--dy-border-subtle) !important;
+    padding: 7px 13px !important;
+    min-height: 36px !important;
+    border-radius: var(--dy-radius-sm) !important;
+    box-shadow: none !important;
+  }
+  #overviewTrustRail .trust-pill {
+    background: var(--dy-surface-strip) !important;
+    border: 1px solid var(--dy-border-subtle) !important;
+    padding: 6px 11px !important;
+    border-radius: var(--dy-radius-sm) !important;
+    box-shadow: none !important;
+  }
+  #overviewCalBanner.calendar-banner {
+    padding: 8px 13px !important;
+    border-radius: var(--dy-radius-sm) !important;
+  }
+}
+
+@media (min-width: 1040px) {
+  /* Primary Hero Bento: clear 1.38 : 1 focal hierarchy with gold institutional hairline */
+  #tab-overview .overview-hero-bento {
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr) !important;
+    gap: var(--dy-space-section) !important;
+    margin-bottom: 12px !important;
+    align-items: stretch !important;
+  }
+  #tab-overview .overview-hero-bento > .overview-next {
+    padding: 20px 24px !important;
+    border-top: 2px solid var(--dy-gold-hairline) !important;
+    gap: 12px !important;
+  }
+  #tab-overview .overview-hero-bento .overview-next h2 {
+    font-size: 25px !important;
+    line-height: 1.28 !important;
+    letter-spacing: -0.025em !important;
+  }
+  #tab-overview .overview-hero-bento > .auto-telemetry-grid {
+    gap: 10px !important;
+  }
+  #tab-overview .overview-hero-bento .telemetry-tile {
+    padding: 12px 15px !important;
+    border-radius: var(--dy-radius-md) !important;
+  }
+
+  /* Asymmetric Primary/Secondary Split for Public Ledger & Rules */
+  #tab-overview > .grid.grid-2 {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) !important;
+    gap: var(--dy-space-section) !important;
+    align-items: start !important;
+  }
+
+  /* Consistent vertical cadence between primary cards */
+  .tab-panel.active > .card + .card,
+  .tab-panel.active > section.card + section.card {
+    margin-top: var(--dy-space-section) !important;
+  }
+}

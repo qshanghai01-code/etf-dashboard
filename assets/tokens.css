@@ -44,6 +44,10 @@
   --dy-gold-hairline: rgba(245, 158, 11, 0.42);
   --dy-gold-glow: rgba(245, 158, 11, 0.18);
   --dy-focus-ring: rgba(245, 158, 11, 0.55);
+  --dy-container-max: 1320px;
+  --dy-space-section: 16px;
+  --dy-space-strip: 8px;
+  --dy-surface-strip: rgba(17, 19, 24, 0.62);
   --dy-z-banner: 950;
 }
 
