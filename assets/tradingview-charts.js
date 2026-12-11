@@ -466,7 +466,7 @@
       rightPriceScale: {
         borderColor: DY_BORDER,
         minimumWidth: (isPrice || isSub) ? 68 : 58,
-        scaleMargins: isSub ? { top: 0.22, bottom: 0.20 } : (isPrice ? { top: 0.16, bottom: 0.22 } : { top: 0.15, bottom: 0.08 })
+        scaleMargins: isSub ? { top: 0.22, bottom: 0.20 } : (isPrice ? { top: 0.16, bottom: 0.22 } : { top: 0.15, bottom: 0.15 })
       },
       timeScale: {
         borderColor: DY_BORDER,
@@ -2011,7 +2011,8 @@ try {
     card.querySelector('#dyGuestBtReset').addEventListener('click', function () { chart.timeScale().fitContent(); });
     chart.timeScale().fitContent();
     var ro = attachResize(chart, stageEl);
-    chartRegistry.set('guestBacktestChart', { chart: chart, ro: ro });
+    try{var __dyLeftPad117=chart.timeScale().getVisibleLogicalRange();if(__dyLeftPad117&&Number.isFinite(__dyLeftPad117.from)&&Number.isFinite(__dyLeftPad117.to)){var __dySpan117=Math.max(10,__dyLeftPad117.to-__dyLeftPad117.from);chart.timeScale().setVisibleLogicalRange({from:__dyLeftPad117.from-Math.max(4,__dySpan117*0.03),to:__dyLeftPad117.to});}}catch(_){}
+chartRegistry.set('guestBacktestChart', { chart: chart, ro: ro });
     requestAnimationFrame(resizeGuestBacktestChartIfVisibleR114);
     setTimeout(resizeGuestBacktestChartIfVisibleR114, 120);
   }
@@ -2700,7 +2701,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-11.6',
+    version: '2026-12-11.7',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
