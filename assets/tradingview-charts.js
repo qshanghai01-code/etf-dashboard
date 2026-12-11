@@ -182,7 +182,10 @@
       '.dy-tv-hud{max-width:calc(100% - 96px)!important;flex-wrap:wrap;}',
       '.dy-tv-hud-row{flex-wrap:wrap!important;}',
       '.dy-guest-bt-card .dy-tv-stage{width:100%!important;min-height:360px;}',
-      '.dy-tv-bar.is-intraday-mode [data-krange],.dy-tv-bar.is-intraday-mode #dyTvBtnSignals,.dy-tv-bar.is-intraday-mode #dyTvBtnMa30,.dy-tv-bar.is-intraday-mode #dyTvBtnMa10,.dy-tv-bar.is-intraday-mode [data-ksub],.dy-tv-bar.is-intraday-mode #dyTvBtnMeasure{display:none!important;}',
+      '.tv-lightweight-charts table,.tv-lightweight-charts tr,.tv-lightweight-charts td,.tv-lightweight-charts th{padding:0!important;margin:0!important;border:none!important;border-bottom:none!important;background:transparent!important;}',
+'.is-intraday-mode .dy-tv-bar .dy-tv-sep,.is-intraday-mode .dy-tv-bar .dy-tv-seg:has([data-ksub]),.dy-tv-bar.is-intraday-mode .dy-tv-sep,.dy-tv-bar.is-intraday-mode .dy-tv-seg:has([data-ksub]){display:none!important;}',
+'@media(max-width:768px){.dy-tv-term-head{padding:8px 10px!important;gap:6px!important;align-items:flex-start!important;}.dy-tv-term-title{gap:4px 8px!important;flex:1!important;min-width:0!important;}.dy-tv-term-sig{flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;}.dy-tv-term-sig::-webkit-scrollbar{display:none!important;}.dy-tv-close-btn{padding:5px 9px!important;font-size:11.5px!important;}}',
+'.dy-tv-bar.is-intraday-mode [data-krange],.dy-tv-bar.is-intraday-mode #dyTvBtnSignals,.dy-tv-bar.is-intraday-mode #dyTvBtnMa30,.dy-tv-bar.is-intraday-mode #dyTvBtnMa10,.dy-tv-bar.is-intraday-mode [data-ksub],.dy-tv-bar.is-intraday-mode #dyTvBtnMeasure{display:none!important;}',
       '.dy-fri-card{max-height:90dvh;overflow-y:auto;}',
       '@media(max-width:768px){.dy-guest-bt-card{padding:14px 12px 12px;}.dy-guest-bt-card .dy-tv-stage{height:260px!important;min-height:260px;}.dy-guest-bt-foot{flex-direction:column;align-items:stretch;}.dy-guest-bt-cta{width:100%;text-align:center;}}',
       '.dy-tv-close-btn{border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#f3f4f6;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s;}',
@@ -419,7 +422,7 @@
   function applyRange(chart, allDates, rangeKey, subChart) {
     if (!chart || !allDates || allDates.length < 2) return;
     if (rangeKey === 'ALL' || rangeKey === '2Y') {
-      chart.timeScale().fitContent();
+      fitContentWithLeftMargin(chart);
       syncSubToMain(chart, subChart);
       return;
     }
@@ -437,11 +440,23 @@
     }
     if (fromIdx >= allDates.length - 2) fromIdx = Math.max(0, allDates.length - 5);
     try { chart.timeScale().setVisibleRange({ from: allDates[fromIdx], to: last }); }
-    catch (_) { chart.timeScale().fitContent(); }
+    catch (_) { fitContentWithLeftMargin(chart); }
     syncSubToMain(chart, subChart);
   }
 
-  function createBaseChart(stageEl, opts) {
+  function fitContentWithLeftMargin(chart) {
+if (!chart) return;
+try {
+var ts = chart.timeScale();
+ts.fitContent();
+var lr = ts.getVisibleLogicalRange();
+if (lr && Number.isFinite(lr.from) && Number.isFinite(lr.to)) {
+var span = Math.max(10, lr.to - lr.from);
+ts.setVisibleLogicalRange({ from: lr.from - Math.max(4, span * 0.035), to: lr.to });
+}
+} catch (_) {}
+}
+function createBaseChart(stageEl, opts) {
     var LWC = window.LightweightCharts;
     var w = Math.max(stageEl.clientWidth || 640, 240);
     var h = Math.max(stageEl.clientHeight || (opts && opts.defaultHeight) || (opts && opts.isLive ? 300 : 360), 90);
@@ -605,7 +620,7 @@
       if (!param || !param.time) { renderHud(dates[n - 1]); return; }
       if (typeof param.time === 'string') renderHud(param.time);
     });
-    stageEl.addEventListener('dblclick', function () { chart.timeScale().fitContent(); });
+    stageEl.addEventListener('dblclick', function () { fitContentWithLeftMargin(chart); });
     host.querySelectorAll('[data-range]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
@@ -621,12 +636,12 @@
     });
     var resetBtn = host.querySelector('[data-reset]');
     if (resetBtn) resetBtn.addEventListener('click', function () {
-      chart.timeScale().fitContent();
+      fitContentWithLeftMargin(chart);
       host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-range') === 'ALL'); });
     });
     var kBtn = host.querySelector('[data-open-kline]');
     if (kBtn) kBtn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
-    chart.timeScale().fitContent();
+    fitContentWithLeftMargin(chart);
     var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
       for (var k = 0; k < entries.length; k++) {
         var cw = Math.floor(entries[k].contentRect.width);
@@ -723,7 +738,7 @@
       if (!param || !param.time) { renderHud(dates[n - 1]); return; }
       if (typeof param.time === 'string') renderHud(param.time);
     });
-    stageEl.addEventListener('dblclick', function () { chart.timeScale().fitContent(); });
+    stageEl.addEventListener('dblclick', function () { fitContentWithLeftMargin(chart); });
     host.querySelectorAll('[data-range]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
@@ -732,12 +747,12 @@
     });
     var resetBtn = host.querySelector('[data-reset]');
     if (resetBtn) resetBtn.addEventListener('click', function () {
-      chart.timeScale().fitContent();
+      fitContentWithLeftMargin(chart);
       host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-range') === 'ALL'); });
     });
     var kBtn = host.querySelector('[data-open-kline]');
     if (kBtn) kBtn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
-    chart.timeScale().fitContent();
+    fitContentWithLeftMargin(chart);
     var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
       for (var k = 0; k < entries.length; k++) {
         var cw = Math.floor(entries[k].contentRect.width);
@@ -1551,7 +1566,7 @@
     bg.querySelector('#dyTvKReset').addEventListener('click', function () {
       var rec = chartRegistry.get('klineTerminal');
       if (rec && rec.chart) {
-        rec.chart.timeScale().fitContent();
+        rec.fitContentWithLeftMargin(chart);
         syncSubToMain(rec.chart, rec.subChart);
       }
     });
@@ -1801,13 +1816,13 @@ if (subWrap) subWrap.style.display = 'none';
       var pt = pointByTs.get(param.time);
       if (pt) renderIntradayHud(pt);
     });
-    chart.timeScale().fitContent();
+    fitContentWithLeftMargin(chart);
       var ro = attachResize(chart, stageEl);
       requestAnimationFrame(function __dyMobileFit20() {
         try {
           var w20 = Math.max(240, Math.floor(stageEl.clientWidth || window.innerWidth || 360));
           chart.applyOptions({ width: w20 });
-          chart.timeScale().fitContent();
+          fitContentWithLeftMargin(chart);
         } catch (_) {}
       });
     chartRegistry.set('klineTerminal', { chart: chart, ro: ro });
@@ -1839,7 +1854,7 @@ if (subWrap) subWrap.style.display = 'none';
     var rec = chartRegistry.get('guestBacktestChart');
     if (stageEl && rec && rec.chart && stageEl.clientWidth > 120) {
       rec.chart.applyOptions({ width: stageEl.clientWidth });
-      rec.chart.timeScale().fitContent();
+      rec.fitContentWithLeftMargin(chart);
     }
   }
 
@@ -1994,7 +2009,7 @@ try {
       if (!param || !param.time) { renderGuestHud(dates[n - 1]); return; }
       if (typeof param.time === 'string') renderGuestHud(param.time);
     });
-    stageEl.addEventListener('dblclick', function () { chart.timeScale().fitContent(); });
+    stageEl.addEventListener('dblclick', function () { fitContentWithLeftMargin(chart); });
     card.querySelectorAll('[data-grange]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         card.querySelectorAll('[data-grange]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
@@ -2008,11 +2023,10 @@ try {
         chart.priceScale('right').applyOptions({ mode: mode });
       });
     });
-    card.querySelector('#dyGuestBtReset').addEventListener('click', function () { chart.timeScale().fitContent(); });
-    chart.timeScale().fitContent();
+    card.querySelector('#dyGuestBtReset').addEventListener('click', function () { fitContentWithLeftMargin(chart); });
+    fitContentWithLeftMargin(chart);
     var ro = attachResize(chart, stageEl);
-    try{var __dyLeftPad117=chart.timeScale().getVisibleLogicalRange();if(__dyLeftPad117&&Number.isFinite(__dyLeftPad117.from)&&Number.isFinite(__dyLeftPad117.to)){var __dySpan117=Math.max(10,__dyLeftPad117.to-__dyLeftPad117.from);chart.timeScale().setVisibleLogicalRange({from:__dyLeftPad117.from-Math.max(4,__dySpan117*0.03),to:__dyLeftPad117.to});}}catch(_){}
-chartRegistry.set('guestBacktestChart', { chart: chart, ro: ro });
+    chartRegistry.set('guestBacktestChart', { chart: chart, ro: ro });
     requestAnimationFrame(resizeGuestBacktestChartIfVisibleR114);
     setTimeout(resizeGuestBacktestChartIfVisibleR114, 120);
   }
@@ -2323,7 +2337,7 @@ var isWeekly = terminalState.timeframe === '1W';
       });
     }
     stageEl.addEventListener('dblclick', function () {
-      chart.timeScale().fitContent();
+      fitContentWithLeftMargin(chart);
       syncSubToMain(chart, subChart);
     });
     applyRange(chart, dates, terminalState.range, subChart);
@@ -2701,7 +2715,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-11.7',
+    version: '2026-12-11.8',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
