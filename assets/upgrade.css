@@ -14027,3 +14027,80 @@ table tbody tr.is-total td {
     animation: none !important;
   }
 }
+
+
+/* === 2026-12-11.28 KLINE DESKTOP SWITCHER & MOBILE HEADER ANTI-SQUISH === */
+/* 2.1 Show grouped ETF quick-switcher on desktop too for instant dual-way switching */
+.dy-tv-mobile-etf-select {
+  display: inline-block !important;
+  max-width: 184px;
+  min-width: 136px;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: var(--dy-radius-sm);
+  background: var(--dy-bg-elevated, #161922);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  color: #fde68a;
+  cursor: pointer;
+}
+.dy-tv-mobile-etf-select:hover {
+  border-color: rgba(251, 191, 36, 0.62);
+}
+
+/* 2.2 Mobile K-line header anti-squish: clean 2-row stacked layout with safe-area padding */
+@media (max-width: 768px) {
+  .dy-tv-term-head {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px !important;
+  }
+  .dy-tv-term-head-actions {
+    order: -1 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .dy-tv-mobile-etf-select {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    font-size: 16px !important;
+    padding: 0 10px !important;
+  }
+  .dy-tv-close-btn {
+    flex-shrink: 0 !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+  }
+  .dy-tv-term-title {
+    width: 100% !important;
+    flex: none !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    gap: 4px 10px !important;
+  }
+  .dy-tv-term-sym-wrap {
+    gap: 6px !important;
+  }
+  .dy-tv-term-symbol {
+    font-size: 15.5px !important;
+  }
+  .dy-tv-term-px {
+    font-size: 16px !important;
+  }
+  .dy-tv-term-sig {
+    width: 100% !important;
+    margin-top: 2px !important;
+  }
+}

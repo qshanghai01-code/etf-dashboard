@@ -1024,7 +1024,9 @@ function createBaseChart(stageEl, opts) {
     if (!meta) return [];
     var vipAcc = await resolveVipAccess(false);
     if (!vipAcc || !vipAcc.allowed || !vipAcc.token) return [];
-    if (klineCache.has(code)) return klineCache.get(code);
+    var cachedEntry28 = klineCache.get(code);
+  var cachedBars28 = Array.isArray(cachedEntry28) ? cachedEntry28 : (cachedEntry28 && Array.isArray(cachedEntry28.bars) && (!cachedEntry28.ts || Date.now() - cachedEntry28.ts < 120000) ? cachedEntry28.bars : null);
+  if (cachedBars28 && cachedBars28.length >= 20) return cachedBars28;
     try {
       var gwRes = await fetch(getApiBaseR109() + '/api/kline/' + encodeURIComponent(code) + '?limit=480', {
         headers: { Authorization: 'Bearer ' + vipAcc.token }
@@ -1036,7 +1038,7 @@ function createBaseChart(stageEl, opts) {
       if (gwRes.ok) {
         var gwJson = await gwRes.json();
         if (gwJson && gwJson.ok && Array.isArray(gwJson.bars) && gwJson.bars.length >= 2) {
-          klineCache.set(code, gwJson.bars);
+          klineCache.set(code, { ts: Date.now(), bars: gwJson.bars });
           return gwJson.bars;
         }
       }
@@ -1615,7 +1617,7 @@ function createBaseChart(stageEl, opts) {
       html += '<div class="dy-tv-wl-grp">' + groupLabels[g] + '</div>';
       WATCHLIST_ETFS.filter(function (x) { return x.group === g; }).forEach(function (item) {
         var cached = klineCache.get(item.code);
-        var sig = cached ? computeDyAlphaSignal(cached.bars) : null;
+        var cachedBarsWl28 = Array.isArray(cached) ? cached : (cached && Array.isArray(cached.bars) ? cached.bars : null); var sig = cachedBarsWl28 ? computeDyAlphaSignal(cachedBarsWl28) : null;
         var activeCls = terminalState.code === item.code ? ' is-active' : '';
         var qSpot = quoteSpotCache.get(item.code);
         var pxVal = qSpot && Number.isFinite(qSpot.price) ? qSpot.price : (sig ? sig.price : NaN);
@@ -1637,10 +1639,62 @@ function createBaseChart(stageEl, opts) {
           '</button>';
       });
     });
-    el.innerHTML = html;
-    el.querySelectorAll('[data-wl-code]').forEach(function (btn) {
-      btn.addEventListener('click', function () { loadEtfIntoTerminal(btn.getAttribute('data-wl-code')); });
+    if (!el.dataset.dyWlClickBound) {
+    el.dataset.dyWlClickBound = '1';
+    el.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-wl-code]') : null;
+      if (!btn || !el.contains(btn)) return;
+      var targetCode = btn.getAttribute('data-wl-code');
+      if (targetCode) loadEtfIntoTerminal(targetCode);
     });
+  }
+  var existingBtns28 = el.querySelectorAll('[data-wl-code]');
+  if (existingBtns28.length === WATCHLIST_ETFS.length) {
+    existingBtns28.forEach(function (btn) {
+      var c = btn.getAttribute('data-wl-code');
+      btn.classList.toggle('is-active', terminalState.code === c);
+      var cachedE = klineCache.get(c);
+      var cBars = Array.isArray(cachedE) ? cachedE : (cachedE && Array.isArray(cachedE.bars) ? cachedE.bars : null);
+      var s = cBars ? computeDyAlphaSignal(cBars) : null;
+      var qS = quoteSpotCache.get(c);
+      var pVal = qS && Number.isFinite(qS.price) ? qS.price : (s ? s.price : NaN);
+      var cVal = qS && Number.isFinite(qS.changePct) ? qS.changePct : (s ? s.dayChgPct : NaN);
+      var pxNode = btn.querySelector('.dy-tv-wl-px');
+      if (pxNode) pxNode.textContent = Number.isFinite(pVal) ? pVal.toFixed(3) : '—';
+      var chgNode = btn.querySelector('.dy-tv-wl-chg');
+      if (chgNode) {
+        if (Number.isFinite(cVal)) {
+          var iTag = '';
+          if (qS && Number.isFinite(qS.premiumPct) && Math.abs(qS.premiumPct) >= 0.3) {
+            var isP = qS.premiumPct > 0;
+            iTag = '<span class="dy-tv-wl-iopv ' + (isP ? 'prem' : 'disc') + '">' + (isP ? '溢+' : '折') + qS.premiumPct.toFixed(1) + '%</span>';
+          }
+          chgNode.className = 'dy-tv-wl-chg ' + (cVal >= 0 ? 'up' : 'dn');
+          chgNode.style.color = '';
+          chgNode.innerHTML = fmtPct(cVal) + iTag;
+        } else {
+          chgNode.className = 'dy-tv-wl-chg';
+          chgNode.style.color = '#717782';
+          chgNode.textContent = '—';
+        }
+      }
+      var codeRow = btn.querySelector('.dy-tv-wl-code-row');
+      if (codeRow) {
+        var tagEl = codeRow.querySelector('.dy-tv-wl-tag');
+        var hasLive = liveCodes.has(c);
+        if (hasLive && !tagEl) {
+          var sp = document.createElement('span');
+          sp.className = 'dy-tv-wl-tag';
+          sp.textContent = '实盘';
+          codeRow.appendChild(sp);
+        } else if (!hasLive && tagEl) {
+          tagEl.remove();
+        }
+      }
+    });
+  } else {
+    el.innerHTML = html;
+  }
     try {
       if (typeof window !== 'undefined' && window.innerWidth <= 768) {
         var dyTvActiveCenter2026121124 = el.querySelector('.dy-tv-wl-item.is-active');
@@ -1865,7 +1919,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.27';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.28';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2120,7 +2174,7 @@ var isWeekly = terminalState.timeframe === '1W';
     var liveEvents = results[1];
     if (terminalState.code !== code || terminalState.timeframe === '1M' || (typeof mySeq16 === 'number' && terminalState.__dyLoadSeq16 !== mySeq16)) return;
 
-    if (!dailyBars || dailyBars.length < 20 || !window.LightweightCharts) {
+    if (!Array.isArray(dailyBars) || dailyBars.length < 20 || !window.LightweightCharts) {
       loadingEl.textContent = '暂未获取到 ' + meta.code + ' K 线数据，请稍后重试。';
       return;
     }
@@ -2751,7 +2805,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-11.27',
+    version: '2026-12-11.28',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
