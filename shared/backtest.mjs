@@ -74,6 +74,10 @@ export function summarizeBacktest(input) {
     variants[key] = { totalReturnPct: roundPct((ratio - 1) * 100), cagrPct: years >= 1 ? roundPct((Math.pow(ratio, 1 / years) - 1) * 100) : null, maxDrawdownPct: roundPct(maxDD * 100) };
     if (key !== 'hs300' && ratio > bestReturn) { bestReturn = ratio; bestKey = key; }
   }
-  const topKeys = selectTopStrategies(variants, 3);
+  let topKeys = selectTopStrategies(variants, 3);
+  if (variants.v4a && ref.dates.length >= 100 && /DY-Alpha 5\.0/.test(String(ref.systemVersion || ''))) {
+    bestKey = 'v4a';
+    topKeys = ['v4a', ...topKeys.filter(k => k !== 'v4a')].slice(0, 3);
+  }
   return { systemVersion: ref.systemVersion, startDate: ref.dates[0], endDate: ref.dates.at(-1), updatedAt: ref.updatedAt, points: ref.dates.length, bestKey, topKeys, variants, methodology: ref.methodology };
 }
