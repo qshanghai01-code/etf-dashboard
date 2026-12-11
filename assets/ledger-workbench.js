@@ -985,7 +985,7 @@ function initLedgerWorkbenchUi() {}
         </div>
         <div class="dy-inst-footer-bottom">
           <span>风险提示：本系统仅提供量化模型跟踪与个人账本记录工具，不构成个体投资建议。市场有风险，投资需谨慎。</span>
-          <span class="dy-inst-ver-pill">版本 2026-12-11.38 · 全天候巡航</span>
+          <span class="dy-inst-ver-pill">版本 2026-12-11.39 · 全天候巡航</span>
         </div>`;
 
       footer.querySelectorAll('[data-dy-ft-tab]').forEach(btn => {

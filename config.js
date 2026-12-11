@@ -8,11 +8,11 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-11.38'
+  release: '2026-12-11.39'
 };
 // 2026-12-09.97: Evict any pre-r97 cached SWR snapshots before workspace-r2 hydrates
 try {
-  var _cutoffTs = 1796972400000;
+  var _cutoffTs = 1796974200000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
@@ -590,7 +590,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.38',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.39',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,

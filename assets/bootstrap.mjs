@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.38';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.39';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
