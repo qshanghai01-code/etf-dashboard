@@ -1695,3 +1695,33 @@ function initLedgerWorkbenchUi() {}
   if (document.readyState === 'complete') schedule(warm19);
   else window.addEventListener('load', function () { schedule(warm19); }, { once: true });
 })();
+
+;(function __DY_MOBILE_POLISH_20__() {
+  if (typeof window === 'undefined') return;
+  function syncLotPills20() {
+    var capInp = document.getElementById('dyLotCapR61');
+    var posInp = document.getElementById('dyLotPosR61');
+    var feeInp = document.getElementById('dyLotFeeR61');
+    document.querySelectorAll('.dy-lot-pill-r61').forEach(function (btn) {
+      var active = false;
+      if (btn.hasAttribute('data-cap') && capInp) {
+        active = Math.abs(Number(capInp.value) - Number(btn.getAttribute('data-cap'))) < 1e-6;
+      } else if (btn.hasAttribute('data-pos') && posInp) {
+        active = Math.abs(Number(posInp.value) - Number(btn.getAttribute('data-pos'))) < 1e-6;
+      } else if (btn.hasAttribute('data-fee') && feeInp) {
+        active = Math.abs(Number(feeInp.value) - Number(btn.getAttribute('data-fee'))) < 1e-6;
+      }
+      btn.classList.toggle('is-preset-active-16', active);
+    });
+    document.querySelectorAll('.dy-mapp-lr-title').forEach(function (el) {
+      var t = (el.textContent || '').trim();
+      if (t.indexOf('盘面情报') === 0) el.textContent = t.replace(/^盘面情报\s*/, '');
+      else if (t.indexOf('今日为调仓日今日') === 0) el.textContent = t.replace(/^今日为调仓日\s*/, '');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncLotPills20);
+  else syncLotPills20();
+  document.addEventListener('input', syncLotPills20, true);
+  document.addEventListener('click', function () { setTimeout(syncLotPills20, 60); }, true);
+  setInterval(syncLotPills20, 2000);
+})();

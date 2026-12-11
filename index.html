@@ -668,6 +668,69 @@
 #tab-tdx .chart-wrap:has(.dy-tv-bar) .dy-tv-bar-r65,
 #tab-tdx .chart-wrap:has(.dy-tv-bar) > .dy-tv-bar-r65 { display: none !important; }
 </style>
+<style>
+/* __DY_MOBILE_POLISH_2026_12_11_5__ */
+.is-intraday-mode .dy-tv-bar .dy-tv-seg:has([data-krange]),
+.is-intraday-mode .dy-tv-bar [data-krange],
+.is-intraday-mode .dy-tv-bar #dyTvBtnSignals,
+.is-intraday-mode .dy-tv-bar #dyTvBtnMa30,
+.is-intraday-mode .dy-tv-bar #dyTvBtnMa10,
+.is-intraday-mode .dy-tv-bar [data-ksub],
+.is-intraday-mode .dy-tv-bar #dyTvBtnMeasure { display: none !important; }
+
+@media (max-width: 768px) {
+  #dyMobileAppTitleR69 { display: none !important; }
+
+  .dy-tv-modal, .dy-tv-modal-card, .dy-tv-body, .dy-tv-main, .dy-tv-stage {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .dy-tv-main { padding-left: 8px !important; padding-right: 8px !important; }
+  .dy-tv-stage { overflow: hidden !important; }
+
+  .intel-frosted-overlay,
+  .intel-frosted-overlay .ifo-copy,
+  .intel-frosted-overlay strong,
+  .intel-frosted-overlay small {
+    max-width: 100% !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    box-sizing: border-box !important;
+  }
+  .intel-frosted-overlay { padding: 14px 12px !important; }
+
+  .intel-heat-zone {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  .intel-heat-zone .ihz-label {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: none !important;
+  }
+  .intel-heat-strip { width: 100% !important; }
+
+  .dy-lot-pills-r61 {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  .dy-lot-pill-r61 {
+    padding: 5px 2px !important;
+    font-size: 11px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+  .dy-lot-field-r61:has([data-pos]) .dy-lot-pills-r61,
+  .dy-lot-field-r61:has([data-fee]) .dy-lot-pills-r61 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+</style>
 </head>
 <body>
 

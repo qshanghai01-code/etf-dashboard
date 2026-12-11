@@ -1802,7 +1802,14 @@ if (subWrap) subWrap.style.display = 'none';
       if (pt) renderIntradayHud(pt);
     });
     chart.timeScale().fitContent();
-    var ro = attachResize(chart, stageEl);
+      var ro = attachResize(chart, stageEl);
+      requestAnimationFrame(function __dyMobileFit20() {
+        try {
+          var w20 = Math.max(240, Math.floor(stageEl.clientWidth || window.innerWidth || 360));
+          chart.applyOptions({ width: w20 });
+          chart.timeScale().fitContent();
+        } catch (_) {}
+      });
     chartRegistry.set('klineTerminal', { chart: chart, ro: ro });
   }
 
@@ -2693,7 +2700,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-10.15',
+    version: '2026-12-11.5',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
