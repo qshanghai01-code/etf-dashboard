@@ -1,4 +1,3 @@
-import { initAdminObservability } from './admin-observability.mjs';
 import * as Ledger from '../shared/ledger.mjs';
 import * as Catalog from '../shared/catalog.mjs';
 import * as Backtest from '../shared/backtest.mjs';
@@ -1081,7 +1080,42 @@ try {
   console.error('Dingying initialization failed', error);
 }
 
-try { initAdminObservability(); } catch (_) {}
+// Release 2026-12-11.19: Lazy-load admin-observability & account-sessions module on demand
+let __dyAdminObsPromise2026121119 = null;
+function loadAdminObservabilityLazy2026121119() {
+  if (__dyAdminObsPromise2026121119) return __dyAdminObsPromise2026121119;
+  __dyAdminObsPromise2026121119 = import('./admin-observability.mjs')
+    .then((mod) => {
+      if (mod && typeof mod.initAdminObservability === 'function') {
+        mod.initAdminObservability();
+      }
+      return mod;
+    })
+    .catch(() => {
+      __dyAdminObsPromise2026121119 = null;
+    });
+  return __dyAdminObsPromise2026121119;
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const shouldLoadAdminObs = () => {
+    const h = String(window.location.hash || '');
+    if (h === '#admin' || h === '#account') return true;
+    const adm = document.getElementById('tab-admin');
+    const acc = document.getElementById('tab-account');
+    return Boolean((adm && adm.classList.contains('active')) || (acc && acc.classList.contains('active')));
+  };
+  if (shouldLoadAdminObs()) {
+    loadAdminObservabilityLazy2026121119();
+  }
+  window.addEventListener('hashchange', () => {
+    if (shouldLoadAdminObs()) loadAdminObservabilityLazy2026121119();
+  });
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest && e.target.closest('[data-tab="admin"],[data-tab="account"],.admin-tab');
+    if (btn) setTimeout(loadAdminObservabilityLazy2026121119, 30);
+  });
+}
 
 // Release 2026-12-11.18: Register PWA Service Worker for offline shell caching
 if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator && window.location && window.location.protocol === 'https:') {
