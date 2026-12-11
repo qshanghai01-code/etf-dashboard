@@ -1671,7 +1671,7 @@ function initLedgerWorkbenchUi() {}
   else tick16();
   document.addEventListener('input', syncCalcPresetHighlights, true);
   document.addEventListener('click', function () { setTimeout(tick16, 80); }, true);
-  setInterval(applyAdminSubTab, 1800);
+  setInterval(function () { if (document.hidden) return; var adm = document.getElementById('tab-admin'); if (adm && adm.classList.contains('active')) applyAdminSubTab(); }, 6000);
 })();
 
 ;(function __DY_IDLE_PREFETCH_19__() {
@@ -1719,5 +1719,5 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else syncLotPills20();
 document.addEventListener('input', syncLotPills20, true);
 document.addEventListener('click', function () { setTimeout(syncLotPills20, 60); }, true);
-setInterval(syncLotPills20, 2000);
+setInterval(function () { if (document.hidden) return; var calc = document.getElementById('tab-calc'); if (calc && calc.classList.contains('active')) syncLotPills20(); }, 6000);
 })();
