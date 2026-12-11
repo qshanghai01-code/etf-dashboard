@@ -13315,3 +13315,149 @@ textarea:focus-visible,
     margin-top: var(--dy-space-section) !important;
   }
 }
+
+/* === 2026-12-11.22: Typography Scale, Tabular-Nums & 8/12/16px Radius Polish === */
+/* Global Financial Tabular Numbers: zero horizontal jitter on live ticks */
+.kpi-val,
+.kpi-v,
+.telemetry-v,
+.proof-tile-v,
+.sim-result-val,
+.wealth-pulse-num,
+.month-ret,
+.month-pnl,
+.attr-tile strong,
+.radar-v,
+.irg-etf-chg,
+.pos-ret-pill,
+.ai-ap-countdown,
+.intel-row-time,
+.obs-ticker-time,
+.apf-v,
+.apf-stamp,
+table th,
+table td {
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" 1 !important;
+}
+
+/* Desktop Minimum 12px Readability Floor (eliminates 10.5px-11.5px micro-text clutter) */
+@media (min-width: 769px) {
+  .kpi-label,
+  .kpi-sub,
+  .telemetry-k,
+  .telemetry-s,
+  .card-sub,
+  .field-hint,
+  .muted-copy,
+  .scope-note,
+  .position-row small,
+  .closed-record small,
+  .intel-row-time,
+  .news-item-time,
+  .ent-footer,
+  .ent-footer-meta,
+  .apf-k,
+  .apf-stamp,
+  table thead th {
+    font-size: var(--dy-text-xs) !important;
+    line-height: 1.5 !important;
+  }
+  .card-title {
+    font-size: var(--dy-text-lg) !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.015em !important;
+  }
+}
+
+/* Unified 3-Tier Border Radius System: 8px (controls) / 12px (cards) / 16px (hero & modals) */
+.btn,
+.top-btn,
+.chip-btn,
+.subview-btn,
+.sim-seg-btn,
+.ref-slice-btn,
+.news-filter-btn,
+.tdx-nav-pill,
+.intel-sent-pill,
+.obs-enter-btn,
+.ai-ap-jump-btn,
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="date"],
+select,
+textarea {
+  border-radius: var(--dy-radius-sm) !important;
+}
+
+.card,
+.kpi,
+.panel,
+.telemetry-tile,
+.proof-tile,
+.decision-wrap,
+.position-row,
+.closed-record,
+.preset-selector,
+.chart-wrap,
+.intel-brief-col,
+.intel-row,
+.wealth-pulse-card,
+.auto-preflight-card {
+  border-radius: var(--dy-radius-md) !important;
+}
+
+.overview-hero-bento > .overview-next,
+.vip-gate-card,
+.modal-card,
+.report-modal-box,
+.shortcut-modal-card {
+  border-radius: var(--dy-radius-lg) !important;
+}
+
+/* Tactile Institutional Hover & Active Feedback */
+.btn,
+.top-btn,
+.tab-btn,
+.chip-btn,
+.subview-btn,
+.sim-seg-btn,
+.intel-sent-pill,
+.tdx-nav-pill {
+  transition:
+    background-color var(--dy-dur-fast) var(--dy-ease-out),
+    border-color var(--dy-dur-fast) var(--dy-ease-out),
+    color var(--dy-dur-fast) var(--dy-ease-out),
+    box-shadow var(--dy-dur-fast) var(--dy-ease-out),
+    transform var(--dy-dur-fast) var(--dy-ease-out) !important;
+}
+
+@media (min-width: 769px) {
+  .card,
+  .kpi,
+  .telemetry-tile {
+    transition: border-color var(--dy-dur-base) var(--dy-ease-out) !important;
+  }
+  .card:hover,
+  .kpi:hover,
+  .telemetry-tile:hover {
+    border-color: var(--dy-border-default) !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .top-btn,
+  .tab-btn,
+  .chip-btn,
+  .subview-btn,
+  .sim-seg-btn,
+  .card,
+  .kpi,
+  .telemetry-tile {
+    transition: none !important;
+  }
+}
