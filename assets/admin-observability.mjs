@@ -4,7 +4,7 @@
  * Design: Single responsive layout powered by assets/tokens.css (zero mobile-shell double wrapping)
  */
 
-export const ADMIN_OBS_MODULE_VERSION = '2026-12-11.16';
+export const ADMIN_OBS_MODULE_VERSION = '2026-12-11.17';
 
 const CHANNEL_TYPE_LABELS = {
   wecom: '企业微信',
@@ -228,10 +228,11 @@ export async function mountAdminObservability(hostEl) {
     return root;
   }
 
-  const [telRes, chRes, healthRes] = await Promise.all([
+  const [telRes, chRes, healthRes, auditRes] = await Promise.all([
     apiJson('/api/admin/telemetry?hours=24').catch(() => ({ ok: false })),
     apiJson('/api/admin/alerts/channels').catch(() => ({ ok: false })),
-    fetch(getApiBase() + '/api/health/deep').then((r) => r.json()).catch(() => ({ ok: false }))
+    fetch(getApiBase() + '/api/health/deep').then((r) => r.json()).catch(() => ({ ok: false })),
+    apiJson('/api/admin/audit-logs?limit=25').catch(() => ({ ok: false }))
   ]);
 
   if (!telRes.ok && !chRes.ok) {
@@ -245,6 +246,7 @@ export async function mountAdminObservability(hostEl) {
   }
   const recentRows = (telRes.recent || []).slice(0, 15);
   const channels = chRes.channels || [];
+  const auditLogs = (auditRes && auditRes.logs) || [];
   const win = chRes.fridayWindow || { bjDate: '—', bjTime: '—', inWindow: false, rule: '严格遵循周五 14:45–14:56 收盘窗口交易，周一不补' };
 
   root.innerHTML = `
@@ -331,6 +333,34 @@ export async function mountAdminObservability(hostEl) {
       </form>
       <div class="dy-obs-msg" data-obs-msg></div>
     </div>
+
+    <div class="dy-obs-card">
+      <div class="dy-obs-head">
+        <div>
+          <h3 class="dy-obs-title">安全审计日志（不可变留痕）</h3>
+          <div class="dy-obs-sub">记录会话强制下线、通知通道变更与窗口推送操作（IP 自动脱敏）</div>
+        </div>
+      </div>
+      ${auditLogs.length ? `
+        <div class="dy-obs-table-wrap">
+          <table class="dy-obs-table">
+            <thead><tr><th>北京时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th><th>来源 IP</th></tr></thead>
+            <tbody>
+              ${auditLogs.map((a) => `
+                <tr>
+                  <td>${esc(fmtTime(a.created_at))}</td>
+                  <td>${esc(a.actor_name || '—')} (${esc(a.actor_role || '—')})</td>
+                  <td><span class="dy-obs-pill">${esc(a.action)}</span></td>
+                  <td>${esc(a.target || '—')}</td>
+                  <td>${esc((a.detail || '—').slice(0, 48))}</td>
+                  <td>${esc(a.ip_masked || '—')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : '<div class="dy-obs-sub">暂无安全审计记录。</div>'}
+    </div>
   `;
 
   const msgEl = root.querySelector('[data-obs-msg]');
@@ -402,6 +432,96 @@ export async function mountAdminObservability(hostEl) {
   return root;
 }
 
+
+export async function mountAccountSessionsCard(hostEl) {
+  if (typeof document === 'undefined') return null;
+  const host = hostEl || document.getElementById('tab-account');
+  if (!host) return null;
+
+  injectModuleStyles();
+  let card = document.getElementById('dyAccountSessionsCard');
+  if (!card) {
+    card = document.createElement('section');
+    card.id = 'dyAccountSessionsCard';
+    card.className = 'dy-obs-card';
+    card.style.marginTop = '16px';
+    host.appendChild(card);
+  }
+
+  const token = getAuthToken();
+  if (!token) {
+    card.style.display = 'none';
+    card.innerHTML = '';
+    return card;
+  }
+
+  const res = await apiJson('/api/account/sessions').catch(() => ({ ok: false }));
+  if (!res || !res.ok) {
+    card.style.display = 'none';
+    return card;
+  }
+
+  const sessions = res.sessions || [];
+  const otherCount = sessions.filter((s) => !s.isCurrent).length;
+  card.style.display = 'block';
+  card.innerHTML = `
+    <div class="dy-obs-head">
+      <div>
+        <h3 class="dy-obs-title">账号活跃设备与会话安全</h3>
+        <div class="dy-obs-sub">当前活跃会话 <strong>${sessions.length}</strong> 个 · 支持随时撤销其它设备登录态</div>
+      </div>
+      <button type="button" class="dy-obs-btn dy-obs-btn-danger" data-sess-revoke-others ${otherCount === 0 ? 'disabled' : ''}>一键退出其它设备 (${otherCount})</button>
+    </div>
+    <div class="dy-obs-table-wrap">
+      <table class="dy-obs-table">
+        <thead><tr><th>会话标识</th><th>状态</th><th>登录时间（北京时间）</th><th>有效期至</th><th>操作</th></tr></thead>
+        <tbody>
+          ${sessions.map((s) => `
+            <tr>
+              <td><code>${esc(s.sessionPrefix)}</code></td>
+              <td>${s.isCurrent ? '<span class="dy-obs-pill">当前设备</span>' : '其它设备'}</td>
+              <td>${esc(fmtTime(s.createdAt))}</td>
+              <td>${esc(fmtTime(s.expiresAt))}</td>
+              <td>${s.isCurrent ? '—' : `<button type="button" class="dy-obs-btn dy-obs-btn-danger" data-sess-revoke-one="${esc(s.sessionPrefix)}">下线</button>`}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="dy-obs-msg" data-sess-msg></div>
+  `;
+
+  const msgEl = card.querySelector('[data-sess-msg]');
+  const setMsg = (t) => { if (msgEl) msgEl.textContent = t; };
+
+  const revokeAllBtn = card.querySelector('[data-sess-revoke-others]');
+  if (revokeAllBtn) {
+    revokeAllBtn.addEventListener('click', async () => {
+      setMsg('正在退出其它所有设备...');
+      const r = await apiJson('/api/account/sessions/revoke', {
+        method: 'POST',
+        body: JSON.stringify({ mode: 'others' })
+      });
+      if (r.ok) { setMsg('已下线 ' + (r.revoked || 0) + ' 个其它设备。'); mountAccountSessionsCard(host); }
+      else setMsg(r.error || '操作失败');
+    });
+  }
+
+  card.querySelectorAll('[data-sess-revoke-one]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const prefix = btn.getAttribute('data-sess-revoke-one');
+      const r = await apiJson('/api/account/sessions/revoke', {
+        method: 'POST',
+        body: JSON.stringify({ mode: 'single', sessionPrefix: prefix })
+      });
+      if (r.ok) mountAccountSessionsCard(host);
+      else setMsg(r.error || '操作失败');
+    });
+  });
+
+  return card;
+}
+
 export function initAdminObservability() {
   if (typeof window === 'undefined' || window.__DY_ADMIN_OBS_INIT__) return;
   window.__DY_ADMIN_OBS_INIT__ = true;
@@ -409,6 +529,10 @@ export function initAdminObservability() {
     const tab = document.getElementById('tab-admin');
     if (tab && (tab.classList.contains('active') || window.location.hash === '#admin')) {
       mountAdminObservability(tab);
+    }
+    const accTab = document.getElementById('tab-account');
+    if (accTab && (accTab.classList.contains('active') || window.location.hash === '#account')) {
+      mountAccountSessionsCard(accTab);
     }
   };
   window.addEventListener('hashchange', () => setTimeout(maybeMount, 120));
