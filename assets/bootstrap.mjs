@@ -1,3 +1,4 @@
+import { initAdminObservability } from './admin-observability.mjs';
 import * as Ledger from '../shared/ledger.mjs';
 import * as Catalog from '../shared/catalog.mjs';
 import * as Backtest from '../shared/backtest.mjs';
@@ -1079,3 +1080,5 @@ try {
   box.className = 'alert alert-warn';
   console.error('Dingying initialization failed', error);
 }
+
+try { initAdminObservability(); } catch (_) {}

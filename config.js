@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-11.13'
+  release: '2026-12-11.14'
 };
 // 2026-12-09.97: Evict any pre-r97 cached SWR snapshots before workspace-r2 hydrates
 try {
