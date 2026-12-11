@@ -717,11 +717,11 @@
           <h4>1. 行情好时：只骑最强的领涨龙头，不买弱势杂毛</h4>
           <p>从沪深300、创业板、科创50、红利、黄金、纳指等核心宽基中优中选优，哪条主线走强就抱紧谁，绝不在下跌趋势里死扛补仓。</p>
         </div>
-        <div class="rule-box" style="border-left-color:#059669;">
+        <div class="rule-box rule-box--defense">
           <h4>2. 行情差时：果断切入黄金与国债，大跌时安心睡觉</h4>
           <p>一旦监测到高位跳水、剧烈震荡或跨境溢价过高（&gt;5%），系统自动刹车避险，把资金转入黄金与国债稳健生息，守住牛市攒下的果实。</p>
         </div>
-        <div class="rule-box" style="border-left-color:#d97706;">
+        <div class="rule-box rule-box--compound">
           <h4>3. 长期持有：每周仅动一次，利润自动滚雪球</h4>
           <p>平时完全不用看盘，避开盘中追涨杀跌与手续费磨损；每次赚到的利润自动并入下期本金，让雪球越滚越大（策略辅助与券商账户独立运行，实盘下单以券商为准）。</p>
         </div>
@@ -1063,8 +1063,8 @@
           <div class="legend-row">
             <label class="legend-item" data-ref-legend="v4"><input type="checkbox" checked onchange="toggleRefSeries('v4', this.checked)"><span class="dot" style="background:#dc2626"></span>标准版</label>
             <label class="legend-item" data-ref-legend="v4a" style="display:none;"><input type="checkbox" checked onchange="toggleRefSeries('v4a', this.checked)"><span class="dot" style="background:#f59e0b"></span>AI 广度自适应版</label>
-            <label class="legend-item" data-ref-legend="v4m"><input type="checkbox" checked onchange="toggleRefSeries('v4m', this.checked)"><span class="dot" style="background:#2563eb"></span>医药增强版</label>
-            <label class="legend-item" data-ref-legend="v4v"><input type="checkbox" checked onchange="toggleRefSeries('v4v', this.checked)"><span class="dot" style="background:#059669"></span>风控版</label>
+            <label class="legend-item" data-ref-legend="v4m"><input type="checkbox" checked onchange="toggleRefSeries('v4m', this.checked)"><span class="dot dot-ref-v4m"></span>医药增强版</label>
+            <label class="legend-item" data-ref-legend="v4v"><input type="checkbox" checked onchange="toggleRefSeries('v4v', this.checked)"><span class="dot dot-ref-v4v"></span>风控版</label>
             <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('hs300', this.checked)"><span class="dot" style="background:#94a3b8"></span>沪深300基准</label>
             <button class="chip-btn" onclick="toggleRefLogScale()" id="refScaleBtn">对数坐标（当前线性）</button>
             <button class="chip-btn" onclick="syncLatestBacktestFromServer(true)" id="btnSyncBacktest">同步最新数据</button>

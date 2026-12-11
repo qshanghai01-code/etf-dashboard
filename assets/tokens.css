@@ -57,6 +57,11 @@
   --dy-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dy-dur-fast: 140ms;
   --dy-dur-base: 200ms;
+  --dy-cta-bg: linear-gradient(180deg, #f7c552 0%, #e5a017 100%);
+  --dy-cta-bg-hover: linear-gradient(180deg, #fcd36a 0%, #f0ad24 100%);
+  --dy-cta-ink: #0b0d11;
+  --dy-cta-border: rgba(251, 191, 36, 0.65);
+  --dy-cta-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset, 0 4px 14px -4px rgba(245, 158, 11, 0.36);
   --dy-z-banner: 950;
 }
 

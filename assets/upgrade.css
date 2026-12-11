@@ -13747,3 +13747,143 @@ svg.chart-svg path[stroke="#fbbf24"] {
     background: rgba(11, 13, 17, 0.97) !important;
   }
 }
+
+
+/* === 2026-12-11.26 CTA HIERARCHY & DE-CARDIFY === */
+/* 2.1 Unified Institutional Primary CTA (Amber Gold) — eliminates white vs. gold clash */
+.btn,
+.top-btn {
+  letter-spacing: 0.01em;
+}
+.btn {
+  min-height: 36px;
+}
+.btn.btn-sm {
+  min-height: 30px;
+}
+.btn-primary,
+.btn-gold,
+.top-btn-gold,
+#tab-overview .overview-next .btn-primary {
+  background: var(--dy-cta-bg) !important;
+  border: 1px solid var(--dy-cta-border) !important;
+  color: var(--dy-cta-ink) !important;
+  font-weight: 700 !important;
+  box-shadow: var(--dy-cta-shadow) !important;
+  transition: background var(--dy-dur-fast) var(--dy-ease-out),
+              border-color var(--dy-dur-fast) var(--dy-ease-out),
+              box-shadow var(--dy-dur-fast) var(--dy-ease-out),
+              transform var(--dy-dur-fast) var(--dy-ease-out) !important;
+}
+.btn-primary:hover,
+.btn-gold:hover,
+.top-btn-gold:hover,
+#tab-overview .overview-next .btn-primary:hover {
+  background: var(--dy-cta-bg-hover) !important;
+  border-color: rgba(254, 243, 199, 0.82) !important;
+  color: #05070a !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.36) inset, 0 6px 18px -4px rgba(245, 158, 11, 0.48) !important;
+  transform: translateY(-1px);
+}
+.btn-primary span,
+.btn-primary strong,
+.btn-primary i,
+.btn-gold span,
+.btn-gold strong,
+.btn-gold i,
+.top-btn-gold i {
+  color: var(--dy-cta-ink) !important;
+}
+.btn-primary:disabled,
+.btn-gold:disabled {
+  opacity: 0.42 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
+
+/* 2.2 Restrained Confirm/Secondary Accent (.btn-success) — no neon-green clash */
+.btn-success {
+  background: rgba(52, 211, 153, 0.11) !important;
+  border: 1px solid rgba(52, 211, 153, 0.36) !important;
+  color: #6ee7b7 !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transition: background var(--dy-dur-fast) var(--dy-ease-out),
+              border-color var(--dy-dur-fast) var(--dy-ease-out),
+              color var(--dy-dur-fast) var(--dy-ease-out) !important;
+}
+.btn-success:hover {
+  background: rgba(52, 211, 153, 0.19) !important;
+  border-color: rgba(110, 231, 183, 0.56) !important;
+  color: #a7f3d0 !important;
+  transform: translateY(-1px);
+}
+.btn-success i,
+.btn-success span {
+  color: inherit !important;
+}
+
+/* 2.3 Unified Quiet Secondary / Ghost Buttons */
+.btn-ghost,
+.top-btn-ghost,
+.user-bar .top-btn-white,
+.obs-enter-btn,
+.ai-ap-jump-btn {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #d5dce8 !important;
+  box-shadow: none !important;
+  transition: background var(--dy-dur-fast) var(--dy-ease-out),
+              border-color var(--dy-dur-fast) var(--dy-ease-out),
+              color var(--dy-dur-fast) var(--dy-ease-out) !important;
+}
+.btn-ghost:hover,
+.top-btn-ghost:hover,
+.user-bar .top-btn-white:hover,
+.obs-enter-btn:hover,
+.ai-ap-jump-btn:hover {
+  background: rgba(255, 255, 255, 0.075) !important;
+  border-color: rgba(251, 191, 36, 0.30) !important;
+  color: #f8fafc !important;
+}
+
+/* 2.4 De-cardify Secondary Explainer & Utility Strips for Institutional Breathing Room */
+.rule-box {
+  background: transparent !important;
+  border: none !important;
+  border-left: 2px solid rgba(248, 113, 113, 0.55) !important;
+  border-radius: 0 !important;
+  padding: 10px 4px 10px 14px !important;
+  margin-bottom: 10px !important;
+  box-shadow: none !important;
+}
+.rule-box + .rule-box {
+  border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+  padding-top: 12px !important;
+}
+.rule-box.rule-box--defense {
+  border-left-color: rgba(52, 211, 153, 0.62) !important;
+}
+.rule-box.rule-box--compound {
+  border-left-color: rgba(251, 191, 36, 0.68) !important;
+}
+#tab-overview .overview-next,
+.workbench-step1-bar,
+.intel-filter-toolbar {
+  background: rgba(255, 255, 255, 0.018) !important;
+  border: 1px solid rgba(255, 255, 255, 0.065) !important;
+  box-shadow: none !important;
+}
+.card-foot-actions {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* 2.5 Semantic Chart Legend Dots (replaces hardcoded legacy inline hex) */
+.legend-item .dot.dot-ref-v4m {
+  background: #60a5fa !important;
+}
+.legend-item .dot.dot-ref-v4v {
+  background: #34d399 !important;
+}
