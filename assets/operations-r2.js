@@ -652,7 +652,7 @@ function computeExactRebalanceWindowCountdown(nowDate = new Date()) {
   }
   const mins = cal.getBeijingMinutes(nowDate);
   let target = cal.weekLastTradingDay(today);
-  if (!target || target < today || (target === today && mins >= 15 * 60 + 15)) {
+  if (!target || target < today || (target === today && mins >= 15 * 60 + 5)) {
     const nextTd = cal.nextTradingDayAfter(target && target >= today ? target : today);
     target = cal.weekLastTradingDay(nextTd) || nextTd;
   }

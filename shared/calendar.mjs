@@ -126,7 +126,7 @@ export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
         cls: 'fri',
         badge: '尾盘执行窗口',
         title: `${dayLabel} · 14:45–14:56 黄金换仓时段（北京时间 ${stamp}）`,
-        desc: `现在是每周最佳换仓时段！如需在券商手动跟单，请在 14:56 前“先卖旧持仓、再买新标的”，请在 14:55–14:56 下单打入 14:57 收盘集合竞价，15:05 同步官方收盘。`,
+        desc: `现在是每周最佳换仓时段！如需在券商手动跟单，请在 14:55–14:56“先卖旧持仓、再买新标的”下单打入 14:57 收盘集合竞价，15:05 同步官方收盘。`,
         isTradingSession: inSession,
         isRebalanceDay: true,
         calendarVerified: verified
@@ -137,7 +137,7 @@ export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
         cls: 'fri',
         badge: '收盘集合竞价',
         title: `${dayLabel} · 14:57–15:00 收盘竞价中（${stamp}）`,
-        desc: `即将收盘，深市尾盘竞价期间委托不可撤单。如今天尚未在券商换仓，建议留待下个交易日再从容操作，全自动账本将于 15:15 自动处理。`,
+        desc: `即将收盘，深市尾盘竞价期间委托不可撤单。严格遵循周五交易、周一不补，若错过 14:57 竞价请保持现状等待下周五，全自动账本将于 15:05 同步官方收盘。`,
         isTradingSession: true,
         isRebalanceDay: true,
         calendarVerified: verified

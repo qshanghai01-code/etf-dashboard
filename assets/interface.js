@@ -379,7 +379,7 @@ function renderOverviewAutoMatrix() {
     <article class="telemetry-tile">
       <span class="telemetry-k"><i class="fa-solid fa-clock" aria-hidden="true"></i> 下次自动调仓</span>
       <strong class="telemetry-v">${escapeHtml(nextAuto.date)}</strong>
-      <small class="telemetry-s">${escapeHtml(nextAuto.weekdayLabel)} 15:15 自动换仓 · ${escapeHtml(nextAuto.countdownText || '自动执行')}</small>
+      <small class="telemetry-s">${escapeHtml(nextAuto.weekdayLabel)} 15:05 收盘同步 · ${escapeHtml(nextAuto.countdownText || '自动执行')}</small>
     </article>
     <article class="telemetry-tile is-hero-spark">
       <span class="telemetry-k"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> 近 6 年历史表现</span>

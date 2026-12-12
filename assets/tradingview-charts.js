@@ -1919,7 +1919,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.40';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.4';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2555,7 +2555,7 @@ var isWeekly = terminalState.timeframe === '1W';
       : (pad2R110(h) + ':' + pad2R110(m) + ':' + pad2R110(s));
 
     var isMon = p.dow === 1;
-    var isFriAfter = p.dow === 5 && mins >= 14 * 60 + 56;
+    var isFriAfter = p.dow === 5 && mins >= 14 * 60 + 57;
     var banner = isMon
       ? '交易铁律提醒：今日周一严格不补仓！若上周五错过调仓，请保持现状等待本周五 14:45–14:56。'
       : (isFriAfter
@@ -2805,7 +2805,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-11.40',
+    version: '2026-12-12.4',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
