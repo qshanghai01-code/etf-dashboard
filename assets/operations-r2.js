@@ -1608,8 +1608,8 @@ if (typeof renderServerDecision === 'function') {
     } else {
       banner.className = 'decision-verdict-banner is-switch';
       banner.innerHTML = `<div class="verdict-main">
-          <strong><i class="fa-solid fa-bolt" aria-hidden="true"></i> 本周有调仓动作 · 建议 14:45–14:56 完成</strong>
-          <span>本次需执行 ${sellCount} 笔卖出、${buyCount} 笔买入${sellCount > 0 && buyCount > 0 ? '（请严格先卖后买，防止资金未到账废单）' : ''}，避开 14:57 收盘集合竞价。</span>
+          <strong><i class="fa-solid fa-bolt" aria-hidden="true"></i> 本周有调仓动作 · 建议 14:55–14:56 下单打入 14:57 收盘集合竞价</strong>
+          <span>本次需执行 ${sellCount} 笔卖出、${buyCount} 笔买入${sellCount > 0 && buyCount > 0 ? '（请严格先卖后买，防止资金未到账废单）' : ''}，14:55–14:56 下单打入 14:57 收盘集合竞价。</span>
         </div>
         <span class="pill pill-top">${sellCount}卖 / ${buyCount}买</span>`;
     }
@@ -1753,7 +1753,7 @@ function renderBrokerExecChecklist(decision) {
   const steps = [
     {
       id: 's1',
-      label: '① 确认最新盘口时间（推荐周五 14:45–14:56 尾盘操作，避开 14:57 集合竞价）'
+      label: '① 确认最新盘口时间（周五 14:55 实时信号定型，14:55–14:56 下单打入 14:57 收盘集合竞价）'
     },
     sellList.length > 0
       ? { id: 's2', label: '② 先在券商 App 完成绿色「卖出」单（' + sellList.map(s => s.code).join('、') + '），确认资金已回到可用余额' }

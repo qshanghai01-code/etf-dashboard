@@ -531,7 +531,7 @@ function createBaseChart(stageEl, opts) {
     var dates = refData.dates;
     var n = dates.length;
     var rawMeta = [
-      { key: 'v4a', name: 'DY-Alpha 4.1', color: '#fbbf24' },
+      { key: 'v4a', name: 'DY-Alpha 5.0', color: '#fbbf24' },
       { key: 'v4', name: '标准版', color: '#f87171' },
       { key: 'v4v', name: '风控版', color: '#34d399' },
       { key: 'v4m', name: '医药增强版', color: '#38bdf8' }
@@ -1402,7 +1402,7 @@ function createBaseChart(stageEl, opts) {
       var meta = ETF_BY_CODE[terminalState.code] || { code: terminalState.code, name: '' };
       ctx.fillStyle = '#fbbf24';
       ctx.font = 'bold 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-      ctx.fillText('鼎盈 · DY-Alpha 4.1  |  ' + meta.name + ' (' + meta.code + ') · ' + (terminalState.timeframe === '1M' ? '分时 · VWAP' : (terminalState.timeframe === '1W' ? '周K' : '日K')), 16, 27);
+      ctx.fillText('鼎盈 · DY-Alpha 5.0  |  ' + meta.name + ' (' + meta.code + ') · ' + (terminalState.timeframe === '1M' ? '分时 · VWAP' : (terminalState.timeframe === '1W' ? '周K' : '日K')), 16, 27);
       ctx.fillStyle = '#8b909a';
       ctx.font = '12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
       var stamp = new Date().toISOString().slice(0, 10) + '  dingying.ccwu.cc';
@@ -1992,7 +1992,7 @@ try {
       '<div class="dy-guest-bt-head">' +
         '<div>' +
           '<span class="dy-vip-gate-badge">6 年历史回测 · 游客免费交互体验</span>' +
-          '<h3 class="dy-guest-bt-title">DY-Alpha 4.1 穿越牛熊 6 年逐日净值曲线（2021–2026）</h3>' +
+          '<h3 class="dy-guest-bt-title">DY-Alpha 5.0 穿越牛熊 6 年逐日净值曲线（2021–2026）</h3>' +
           '<div class="dy-guest-bt-sub" id="dyGuestBtSub">正在加载公开历史净值序列...</div>' +
         '</div>' +
       '</div>' +
@@ -2054,7 +2054,7 @@ try {
     chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.18, bottom: 0.08 } });
 
     var defs = [
-      { key: 'v4a', name: 'DY-Alpha 4.1', color: '#fbbf24', area: true },
+      { key: 'v4a', name: 'DY-Alpha 5.0', color: '#fbbf24', area: true },
       { key: 'v4', name: '经典动量版', color: '#38bdf8', area: false },
       { key: 'v4v', name: '波动均衡版', color: '#a78bfa', area: false },
       { key: 'hs300', name: '沪深300基准', color: '#8b909a', dashed: true }
@@ -2493,9 +2493,9 @@ var isWeekly = terminalState.timeframe === '1W';
 
   /* === Release 2026-12-10.11: 周五收盘窗口(14:45–14:56)智能倒计时与执行清单（严格遵循周五交易，周一不补） === */
   var FRIDAY_CHECKLIST_ITEMS = [
-    { id: 'c1', text: '14:45 前核对 DY-Alpha 4.1 本周目标持仓与风控信号' },
+    { id: 'c1', text: '14:55 实时核对 DY-Alpha 5.0 本周目标持仓与风控信号' },
     { id: 'c2', text: '打开 VIP K 线终端核对目标 ETF 实时 IOPV 折溢价率（回避 >0.5% 高溢价）' },
-    { id: 'c3', text: '14:45–14:56 黄金窗口内执行「先卖后买」完成调仓成交' },
+    { id: 'c3', text: '14:55–14:56 窗口内「先卖后买」下单打入 14:57 收盘集合竞价' },
     { id: 'c4', text: '严格遵循周五交易、周一不补：若错过周五 14:56，坚决不于周一早盘补仓' },
     { id: 'c5', text: '收盘后同步登记个人实盘账本，保持实盘成本线与持仓一致' }
   ];

@@ -126,7 +126,7 @@ export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
         cls: 'fri',
         badge: '尾盘执行窗口',
         title: `${dayLabel} · 14:45–14:56 黄金换仓时段（北京时间 ${stamp}）`,
-        desc: `现在是每周最佳换仓时段！如需在券商手动跟单，请在 14:56 前“先卖旧持仓、再买新标的”，避开 14:57 收盘集合竞价废单。`,
+        desc: `现在是每周最佳换仓时段！如需在券商手动跟单，请在 14:56 前“先卖旧持仓、再买新标的”，请在 14:55–14:56 下单打入 14:57 收盘集合竞价，15:05 同步官方收盘。`,
         isTradingSession: inSession,
         isRebalanceDay: true,
         calendarVerified: verified

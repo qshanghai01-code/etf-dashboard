@@ -32,7 +32,7 @@ function initRegimeMarkersR68() {
   }
   if (!document.querySelector('link[rel="manifest"]')) {
     const manifestObj = {
-      name: '鼎盈决策系统 · DY-Alpha 4.1',
+      name: '鼎盈决策系统 · DY-Alpha 5.0',
       short_name: '鼎盈决策',
       start_url: '/',
       display: 'standalone',
@@ -711,9 +711,9 @@ function initRegimeMarkersR68() {
           <div class="dy-mapp-account-hero">
             <div class="dy-mapp-status-row">
               <span class="dy-mapp-status-pill"><span class="dy-mapp-hero-dot"></span><span data-mh-status>云端托管运行中</span></span>
-              <span class="dy-mapp-next-date" data-mh-next>周五 15:15 自动换仓</span>
+              <span class="dy-mapp-next-date" data-mh-next>周五 15:05 收盘同步</span>
             </div>
-            <div class="dy-mapp-big-label">DY-Alpha 4.1 近 6 年历史模拟累计收益</div>
+            <div class="dy-mapp-big-label">DY-Alpha 5.0 近 6 年历史模拟累计收益</div>
             <div class="dy-mapp-big-val" data-mh-ret>—</div>
             <div class="dy-mapp-submetrics">
               <div>

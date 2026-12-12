@@ -8,11 +8,11 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-12.2'
+  release: '2026-12-12.3'
 };
 // 2026-12-12.2: Evict any pre-DY-Alpha-5.0 cached SWR snapshots before workspace-r2 hydrates
 try {
-  var _cutoffTs = 1797082700000;
+  var _cutoffTs = 1797086000000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
@@ -377,7 +377,7 @@ try {
 
   var REPLACERS = [
     ['DY-Alpha 4.0', VER],
-    ['DY-Alpha 4.1', VER],
+    ['DY-Alpha 5.0', VER],
     ['鼎盈 V4+ · r7', '鼎盈 ' + VER + ' · r7'],
     ['近 6 年历史模拟累计收益（AI 广度自适应）', VER + ' 近 6 年历史模拟累计收益'],
     ['AI 广度自适应版（强牛自动满仓 · 弱市自动控仓避险）', VER + '（牛市进攻 · 弱市避险）'],
@@ -420,7 +420,7 @@ try {
       if (el.children && el.children.length > 0) continue;
       var t = el.textContent;
       if (!t || t.length > 96) continue;
-      if (t.indexOf('广度自适应') === -1 && t.indexOf('云端自动巡航中') === -1 && t.indexOf('策略逻辑与近 6 年') === -1 && t.indexOf('DY-Alpha 4.0') === -1 && t.indexOf('DY-Alpha 4.1') === -1 && t.indexOf('鼎盈 V4+ · r7') === -1) continue;
+      if (t.indexOf('广度自适应') === -1 && t.indexOf('云端自动巡航中') === -1 && t.indexOf('策略逻辑与近 6 年') === -1 && t.indexOf('DY-Alpha 4.0') === -1 && t.indexOf('DY-Alpha 5.0') === -1 && t.indexOf('鼎盈 V4+ · r7') === -1) continue;
       var next = t;
       for (var k = 0; k < REPLACERS.length; k++) {
         if (next.indexOf(REPLACERS[k][0]) !== -1) next = next.split(REPLACERS[k][0]).join(REPLACERS[k][1]);
