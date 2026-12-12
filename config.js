@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-11.40'
+  release: '2026-12-12.1'
 };
 // 2026-12-09.97: Evict any pre-r97 cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -40,13 +40,30 @@ window.__DY_ALPHA_STATE__ = {
   activeVersion: 'DY-Alpha 4.1',
   activeStrategyKey: 'v4a',
   regimeLabel: '正常进攻（满仓许可）',
-  totalRet: 1015.11,
-  cagr: 52.73,
+  totalRet: 1001.62,
+  cagr: 52.37,
   maxDd: -14.22,
   effectiveCapPct: 100,
   statusLight: 'green',
   statusLabel: '状态良好 · 安心持有',
-  plainSummaryZh: '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。'
+  plainSummaryZh: '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。',
+  epochNo: 6,
+  lastTrainedAt: '2026-12-12',
+  corpusDays: 1383,
+  radarDays: 105,
+  corpusRange: ['2021-03-31', '2026-12-11'],
+  oosRange: ['2025-03-31', '2026-12-11'],
+  candidatesTested: 16,
+  decision: 'HOLD_OPTIMAL',
+  fullMetrics: { totalRet: 1001.62, cagr: 52.37, maxDd: -14.22, calmar: 3.68, sharpe: 1.79 },
+  oosMetrics: { totalRet: 121.68, cagr: 59.38, maxDd: -13.98, calmar: 4.25, sharpe: 1.81 },
+  shadowLeaderboard: [
+    { id: 'G06', name: 'DY-Alpha-M06 (70/30/0)', oosRet: 116.38, oosCagr: 57.14, oosMaxDd: -10.87, oosCalmar: 5.26, oosSharpe: 1.90, fullCalmar: 3.62, status: 'REJECTED_FULL_CALMAR' },
+    { id: 'G05', name: 'DY-Alpha-M05 (75/25/0)', oosRet: 117.31, oosCagr: 57.54, oosMaxDd: -10.96, oosCalmar: 5.25, oosSharpe: 1.89, fullCalmar: 3.64, status: 'REJECTED_FULL_CALMAR' },
+    { id: 'G14', name: 'DY-Alpha-M14 (80/15/5)', oosRet: 118.31, oosCagr: 57.96, oosMaxDd: -11.15, oosCalmar: 5.20, oosSharpe: 1.87, fullCalmar: 3.65, status: 'REJECTED_FULL_CALMAR' },
+    { id: 'G04', name: 'DY-Alpha-M04 (80/20/0)', oosRet: 118.22, oosCagr: 57.92, oosMaxDd: -11.15, oosCalmar: 5.19, oosSharpe: 1.87, fullCalmar: 3.65, status: 'REJECTED_FULL_CALMAR' }
+  ],
+  evolutionLog: 'Epoch #6 (2026-12-12) · 1383日语料 70/30盲测 · 16组基因变异赛马：最优影子 DY-Alpha-M06 (70/30/0) 样本外卡玛 5.26 (+23.76%)、回撤 -10.87%，但全周期卡玛 3.62 低于现役 3.68，防过拟合三门槛裁决 HOLD_OPTIMAL，继续锁定现役旗舰 v4a。'
 };
 try {
   if (typeof __dySeedSummaryR111 === 'object' && __dySeedSummaryR111) {
