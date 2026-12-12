@@ -4,15 +4,15 @@ window.DINGYING_CONFIG = {
   alphaBriefApi: 'https://alpha.dingying.ccwu.cc/api/dy-alpha/brief',
   supportUrl: '',
   supportLabel: '联系管理员了解开通方式',
-  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 4.1 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
+  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 5.0 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-12.1'
+  release: '2026-12-12.2'
 };
-// 2026-12-09.97: Evict any pre-r97 cached SWR snapshots before workspace-r2 hydrates
+// 2026-12-12.2: Evict any pre-DY-Alpha-5.0 cached SWR snapshots before workspace-r2 hydrates
 try {
-  var _cutoffTs = 1796980200000;
+  var _cutoffTs = 1797082700000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
@@ -37,33 +37,33 @@ window.__DY_ALPHA_STATE__ = {
   modelName: 'DingYing-Alpha',
   displayName: '鼎盈·Alpha',
   shortName: 'DY-Alpha',
-  activeVersion: 'DY-Alpha 4.1',
+  activeVersion: 'DY-Alpha 5.0',
   activeStrategyKey: 'v4a',
   regimeLabel: '正常进攻（满仓许可）',
-  totalRet: 1001.62,
-  cagr: 52.37,
-  maxDd: -14.22,
+  totalRet: 1012.18,
+  cagr: 52.62,
+  maxDd: -11.61,
   effectiveCapPct: 100,
   statusLight: 'green',
   statusLabel: '状态良好 · 安心持有',
-  plainSummaryZh: '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。',
-  epochNo: 6,
+  plainSummaryZh: '大盘环境平稳，当前持仓暂无明显利空冲击，按周五 14:55 信号窗口稳健执行即可。',
+  epochNo: 7,
   lastTrainedAt: '2026-12-12',
   corpusDays: 1383,
   radarDays: 105,
   corpusRange: ['2021-03-31', '2026-12-11'],
   oosRange: ['2025-03-31', '2026-12-11'],
-  candidatesTested: 16,
-  decision: 'HOLD_OPTIMAL',
-  fullMetrics: { totalRet: 1001.62, cagr: 52.37, maxDd: -14.22, calmar: 3.68, sharpe: 1.79 },
-  oosMetrics: { totalRet: 121.68, cagr: 59.38, maxDd: -13.98, calmar: 4.25, sharpe: 1.81 },
+  candidatesTested: 153,
+  decision: 'PROMOTE_CHAMP148',
+  fullMetrics: { totalRet: 1012.18, cagr: 52.62, maxDd: -11.61, calmar: 4.53, sharpe: 1.93 },
+  oosMetrics: { totalRet: 126.51, cagr: 61.88, maxDd: -10.49, calmar: 5.9, sharpe: 2.06 },
   shadowLeaderboard: [
+    { id: 'C148', name: 'DY-Alpha 5.0 (C148_SM06_20)', oosRet: 126.51, oosCagr: 61.88, oosMaxDd: -10.49, oosCalmar: 5.90, oosSharpe: 2.06, fullCalmar: 4.53, status: 'PROMOTED_ACTIVE' },
     { id: 'G06', name: 'DY-Alpha-M06 (70/30/0)', oosRet: 116.38, oosCagr: 57.14, oosMaxDd: -10.87, oosCalmar: 5.26, oosSharpe: 1.90, fullCalmar: 3.62, status: 'REJECTED_FULL_CALMAR' },
     { id: 'G05', name: 'DY-Alpha-M05 (75/25/0)', oosRet: 117.31, oosCagr: 57.54, oosMaxDd: -10.96, oosCalmar: 5.25, oosSharpe: 1.89, fullCalmar: 3.64, status: 'REJECTED_FULL_CALMAR' },
-    { id: 'G14', name: 'DY-Alpha-M14 (80/15/5)', oosRet: 118.31, oosCagr: 57.96, oosMaxDd: -11.15, oosCalmar: 5.20, oosSharpe: 1.87, fullCalmar: 3.65, status: 'REJECTED_FULL_CALMAR' },
-    { id: 'G04', name: 'DY-Alpha-M04 (80/20/0)', oosRet: 118.22, oosCagr: 57.92, oosMaxDd: -11.15, oosCalmar: 5.19, oosSharpe: 1.87, fullCalmar: 3.65, status: 'REJECTED_FULL_CALMAR' }
+    { id: 'G14', name: 'DY-Alpha-M14 (80/15/5)', oosRet: 118.31, oosCagr: 57.96, oosMaxDd: -11.15, oosCalmar: 5.20, oosSharpe: 1.87, fullCalmar: 3.65, status: 'REJECTED_FULL_CALMAR' }
   ],
-  evolutionLog: 'Epoch #6 (2026-12-12) · 1383日语料 70/30盲测 · 16组基因变异赛马：最优影子 DY-Alpha-M06 (70/30/0) 样本外卡玛 5.26 (+23.76%)、回撤 -10.87%，但全周期卡玛 3.62 低于现役 3.68，防过拟合三门槛裁决 HOLD_OPTIMAL，继续锁定现役旗舰 v4a。'
+  evolutionLog: 'Epoch #7 (2026-12-12) · DY-Alpha 5.0 (C148_SM06_20 双擎共振 + 周五 14:55/15:05 尾盘对齐版) 正式晋级上线：21年 553.1x (35.21% / -22.44%)，近6年 +1012.18% (52.62% / -11.61% / Cal 4.53)，样本外 +126.51% (Cal 5.90)，4/4 零未来函数验真通过。'
 };
 try {
   if (typeof __dySeedSummaryR111 === 'object' && __dySeedSummaryR111) {
@@ -77,7 +77,7 @@ try {
   if (typeof window === 'undefined' || window.__dyEnterpriseR89) return;
   window.__dyEnterpriseR89 = true;
 
-  var VER = (window.__DY_ALPHA_STATE__ && window.__DY_ALPHA_STATE__.activeVersion) || 'DY-Alpha 4.1';
+  var VER = (window.__DY_ALPHA_STATE__ && window.__DY_ALPHA_STATE__.activeVersion) || 'DY-Alpha 5.0';
 
   function patchCatalog(cat) {
     if (!cat || typeof cat !== 'object' || cat.__dyPatchedR89) return cat;
@@ -232,7 +232,7 @@ try {
       { title: '总览 · 今日操作与 6 年表现', sub: '首页看板', kw: '总览 首页 信号 overview', run: function () { safeGoTab('overview'); } },
       { title: '自动量化舱 · 跟单算股', sub: '精确买卖股数', kw: '量化 账本 算股 手数 calc ledger', run: function () { safeGoTab('calc'); } },
       { title: '盘面情报 · 今日消息与持仓体检', sub: '市场资讯', kw: '情报 新闻 资讯 体检 news', run: function () { safeGoTab('news'); } },
-      { title: 'DY-Alpha 4.1 策略说明', sub: '牛熊成绩单', kw: '策略 回测 说明 dy-alpha tdx', run: function () { safeGoTab('tdx'); } },
+      { title: 'DY-Alpha 5.0 策略说明', sub: '牛熊成绩单', kw: '策略 回测 说明 dy-alpha tdx', run: function () { safeGoTab('tdx'); } },
       { title: '账号与会员中心', sub: '权益与安全', kw: '账号 会员 密码 vip account', run: function () { safeGoTab('account'); } },
       { title: '返回页面顶部', sub: '一键回顶', kw: '顶部 top scroll', run: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); } }
     ];
@@ -377,6 +377,7 @@ try {
 
   var REPLACERS = [
     ['DY-Alpha 4.0', VER],
+    ['DY-Alpha 4.1', VER],
     ['鼎盈 V4+ · r7', '鼎盈 ' + VER + ' · r7'],
     ['近 6 年历史模拟累计收益（AI 广度自适应）', VER + ' 近 6 年历史模拟累计收益'],
     ['AI 广度自适应版（强牛自动满仓 · 弱市自动控仓避险）', VER + '（牛市进攻 · 弱市避险）'],
@@ -419,7 +420,7 @@ try {
       if (el.children && el.children.length > 0) continue;
       var t = el.textContent;
       if (!t || t.length > 96) continue;
-      if (t.indexOf('广度自适应') === -1 && t.indexOf('云端自动巡航中') === -1 && t.indexOf('策略逻辑与近 6 年') === -1 && t.indexOf('DY-Alpha 4.0') === -1 && t.indexOf('鼎盈 V4+ · r7') === -1) continue;
+      if (t.indexOf('广度自适应') === -1 && t.indexOf('云端自动巡航中') === -1 && t.indexOf('策略逻辑与近 6 年') === -1 && t.indexOf('DY-Alpha 4.0') === -1 && t.indexOf('DY-Alpha 4.1') === -1 && t.indexOf('鼎盈 V4+ · r7') === -1) continue;
       var next = t;
       for (var k = 0; k < REPLACERS.length; k++) {
         if (next.indexOf(REPLACERS[k][0]) !== -1) next = next.split(REPLACERS[k][0]).join(REPLACERS[k][1]);
@@ -445,7 +446,7 @@ try {
       '<span class="dy-alpha-dot-r85' + dotCls + '"></span>' +
       '<span>' + esc(VER) + ' 实时护航：' + esc(state.statusLabel || '状态良好') + '（安全仓位上限 ' + cap + '%）</span>' +
       '</div>' +
-      '<div class="dy-calc-guard-msg-r89">' + esc(state.plainSummaryZh || '大盘平稳，按计划执行即可。') + '</div>';
+      '<div class="dy-calc-guard-msg-r89">' + esc(state.plainSummaryZh || '大盘平稳，按周五 14:55 窗口执行即可。') + '</div>';
   }
 
   function renderBanner(state) {
@@ -465,9 +466,9 @@ try {
         '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
         '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85' + dotCls + '"></span>' + esc(state.statusLabel || (VER + ' 运行中')) + '</span>' +
         '</div>' +
-        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1015.11).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 52.73).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -14.22).toFixed(2) + '%</div>' +
+        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1012.18).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 52.62).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -11.61).toFixed(2) + '%</div>' +
         '</div>' +
-        '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按每周计划稳健拿着就行。') + '</div>';
+        '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按周五 14:55 信号窗口稳健执行即可。') + '</div>';
     }
     renderCalcGuardStrip(state);
   }
@@ -607,7 +608,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-11.40',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.2',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,
