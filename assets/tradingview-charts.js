@@ -1919,7 +1919,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.12';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.13';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2805,7 +2805,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-12.12',
+    version: '2026-12-12.13',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -3004,8 +3004,8 @@ var isWeekly = terminalState.timeframe === '1W';
           if (closeBtn) closeBtn.click();
           if (typeof window.switchTab === 'function') window.switchTab('calc');
         } else if (act === 'fri') {
-          var friBtn = document.querySelector('.dy-fri-pill');
-          if (friBtn) friBtn.click();
+          if (window.DingyingCharts && typeof window.DingyingCharts.openFridayChecklistModal === 'function') window.DingyingCharts.openFridayChecklistModal();
+          else { var friBtn = document.querySelector('.dy-fri-pill'); if (friBtn) friBtn.click(); }
         }
       });
     }
@@ -3117,4 +3117,123 @@ var isWeekly = terminalState.timeframe === '1W';
       '}';
     document.head.appendChild(st);
   }
+})();
+
+(function initTvMobileProP5_2026121213() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (!document.getElementById('dyTvMobileProP5_2026121213')) {
+    var st = document.createElement('style');
+    st.id = 'dyTvMobileProP5_2026121213';
+    st.textContent =
+      '@media (max-width:768px){' +
+      '.dy-tv-ind-strip{display:flex;align-items:center;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 10px;background:#0B0E11;border-top:1px solid #181A20;flex:0 0 auto}' +
+      '.dy-tv-ind-strip::-webkit-scrollbar{display:none}' +
+      '.dy-tv-ind-btn{flex:0 0 auto;height:26px;padding:0 9px;border-radius:4px;border:1px solid #1E2329;background:#14181F;color:#848E9C;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}' +
+      '.dy-tv-ind-btn.is-active{border-color:rgba(240,185,11,0.45);background:rgba(240,185,11,0.14);color:#F0B90B;font-weight:700}' +
+      '.dy-tv-ind-sep{width:1px;height:14px;background:#2B3139;flex:0 0 auto;margin:0 2px}' +
+      '.dy-tv-ind-btn.is-fs{margin-left:auto;border-color:#2B3139;color:#EAECEF}' +
+      'body.dy-tv-immersive .dy-tv-term-head{padding:4px 10px !important;min-height:36px !important}' +
+      'body.dy-tv-immersive .dy-tv-term-sig,body.dy-tv-immersive #dyTvMobileActionBar{display:none !important}' +
+      'body.dy-tv-immersive .dy-tv-panes{flex:1 1 auto !important;min-height:0 !important}' +
+      '.dy-fri-modal-bg,.dy-vip-gate-bg{align-items:flex-end !important;justify-content:center !important;padding:0 !important;background:rgba(0,0,0,0.72) !important}' +
+      '.dy-fri-modal-bg > *,.dy-vip-gate-card{width:100% !important;max-width:100% !important;border-radius:16px 16px 0 0 !important;background:#14181F !important;border:0 !important;border-top:1px solid #2B3139 !important;padding:14px 16px calc(18px + env(safe-area-inset-bottom)) !important;box-shadow:none !important;max-height:86dvh !important;overflow-y:auto !important}' +
+      '}' +
+      '@media (max-height:500px) and (orientation:landscape){' +
+      '#dyTvTerminalModal .dy-tv-term-head{padding:4px 10px !important;min-height:34px !important}' +
+      '#dyTvTerminalModal .dy-tv-term-sig,#dyTvTerminalModal #dyTvMobileActionBar{display:none !important}' +
+      '#dyTvTerminalModal .dy-tv-bar{padding:0 8px !important}' +
+      '#dyTvTerminalModal .dy-tv-btn{padding:5px 7px !important;font-size:11px !important}' +
+      '#dyTvTerminalModal .dy-tv-panes{flex:1 1 auto !important;min-height:0 !important}' +
+      '}' +
+      '@media (min-width:769px){.dy-tv-ind-strip{display:none !important}}';
+    document.head.appendChild(st);
+  }
+
+  function triggerChartResize() {
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 80);
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 260);
+  }
+
+  function syncStripState(strip) {
+    if (!strip) return;
+    var map = [
+      ['ma30', '#dyTvBtnMa30'],
+      ['ma10', '#dyTvBtnMa10'],
+      ['sig', '#dyTvBtnSignals']
+    ];
+    map.forEach(function (pair) {
+      var src = document.querySelector(pair[1]);
+      var dst = strip.querySelector('[data-ind-act="' + pair[0] + '"]');
+      if (src && dst) dst.classList.toggle('is-active', src.classList.contains('is-active'));
+    });
+    ['MACD', 'RSI', 'NONE'].forEach(function (sub) {
+      var src = document.querySelector('#dyTvTerminalModal [data-ksub="' + sub + '"]');
+      var dst = strip.querySelector('[data-ind-sub="' + sub + '"]');
+      if (src && dst) dst.classList.toggle('is-active', src.classList.contains('is-active'));
+    });
+    var fsBtn = strip.querySelector('[data-ind-act="fs"]');
+    if (fsBtn) {
+      var on = document.body.classList.contains('dy-tv-immersive');
+      fsBtn.classList.toggle('is-active', on);
+      fsBtn.textContent = on ? '退出全屏' : '⛶ 全屏';
+    }
+  }
+
+  function mountIndicatorStrip() {
+    var modal = document.getElementById('dyTvTerminalModal');
+    if (!modal) return;
+    var term = modal.querySelector('.dy-tv-terminal');
+    var panes = modal.querySelector('.dy-tv-panes');
+    if (!term || !panes) return;
+    var strip = term.querySelector('#dyTvMobileIndStrip');
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = 'dyTvMobileIndStrip';
+      strip.className = 'dy-tv-ind-strip';
+      strip.innerHTML =
+        '<button type="button" class="dy-tv-ind-btn is-active" data-ind-act="ma30">MA30</button>' +
+        '<button type="button" class="dy-tv-ind-btn is-active" data-ind-act="ma10">MA10</button>' +
+        '<button type="button" class="dy-tv-ind-btn is-active" data-ind-act="sig">买卖点</button>' +
+        '<span class="dy-tv-ind-sep"></span>' +
+        '<button type="button" class="dy-tv-ind-btn is-active" data-ind-sub="MACD">MACD</button>' +
+        '<button type="button" class="dy-tv-ind-btn" data-ind-sub="RSI">RSI</button>' +
+        '<button type="button" class="dy-tv-ind-btn" data-ind-sub="NONE">隐藏副图</button>' +
+        '<button type="button" class="dy-tv-ind-btn is-fs" data-ind-act="fs">⛶ 全屏</button>';
+      var dock = term.querySelector('#dyTvMobileActionBar');
+      if (dock) term.insertBefore(strip, dock);
+      else term.appendChild(strip);
+
+      strip.addEventListener('click', function (e) {
+        var btn = e.target.closest('button');
+        if (!btn) return;
+        var act = btn.getAttribute('data-ind-act');
+        var sub = btn.getAttribute('data-ind-sub');
+        if (act === 'ma30') { var b1 = document.getElementById('dyTvBtnMa30'); if (b1) b1.click(); }
+        else if (act === 'ma10') { var b2 = document.getElementById('dyTvBtnMa10'); if (b2) b2.click(); }
+        else if (act === 'sig') { var b3 = document.getElementById('dyTvBtnSignals'); if (b3) b3.click(); }
+        else if (act === 'fs') {
+          var nextOn = !document.body.classList.contains('dy-tv-immersive');
+          document.body.classList.toggle('dy-tv-immersive', nextOn);
+          if (nextOn && modal.requestFullscreen) { modal.requestFullscreen().catch(function () {}); }
+          else if (!nextOn && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); }
+          triggerChartResize();
+        } else if (sub) {
+          var sb = modal.querySelector('[data-ksub="' + sub + '"]');
+          if (sb) sb.click();
+          triggerChartResize();
+        }
+        setTimeout(function () { syncStripState(strip); }, 40);
+      });
+    }
+    syncStripState(strip);
+  }
+
+  window.addEventListener('orientationchange', triggerChartResize);
+  var mo = new MutationObserver(mountIndicatorStrip);
+  function start() {
+    mountIndicatorStrip();
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

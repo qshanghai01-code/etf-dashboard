@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.12';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.13';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -2076,4 +2076,136 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   else bootAuditFixes();
   setTimeout(bootAuditFixes, 800);
   document.addEventListener('click', () => setTimeout(syncDockOrderSummary, 120), { passive: true });
+})();
+
+(function initMobileBinanceHoldingsQuotes_2026121213() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileBinanceHoldingsQuotes_2026121213';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@media (max-width:768px){
+  .dy-mpro-h-cols{grid-template-columns:minmax(0,1.45fr) 76px 76px !important}
+  .dy-mpro-h-cols > :nth-child(2){text-align:right}
+  .dy-mpro-h-row{grid-template-columns:minmax(0,1.45fr) 76px 76px !important;gap:8px !important}
+  .dy-mpro-sym-sub{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:11px;color:#848E9C;font-variant-numeric:tabular-nums}
+  .dy-mpro-sym-w{color:#F0B90B;font-weight:600}
+  .dy-mpro-mini-bar{height:3px;width:44px;border-radius:2px;background:#1E2329;overflow:hidden;flex:0 0 auto}
+  .dy-mpro-mini-fill{height:100%;background:#F0B90B;border-radius:2px}
+  .dy-mpro-px-col{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:0}
+  .dy-mpro-px{font-size:14px;font-weight:700;color:#EAECEF;font-variant-numeric:tabular-nums;line-height:1.25}
+  .dy-mpro-px-sub{font-size:10px;color:#848E9C;margin-top:2px;font-variant-numeric:tabular-nums}
+  .dy-mpro-chg-pill{display:inline-flex;align-items:center;justify-content:center;width:76px;height:30px;border-radius:6px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#EAECEF;background:#2B3139}
+  .dy-mpro-chg-pill.is-up{background:#F6465D;color:#FFFFFF}
+  .dy-mpro-chg-pill.is-down{background:#0ECB81;color:#0B0E11}
+  body.dy-mpro-masked .dy-mpro-px,
+  body.dy-mpro-masked .dy-mpro-chg-pill{filter:blur(7px) !important;user-select:none !important}
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  function toSecid(code) {
+    return /^(5|6)/.test(code) ? ('1.' + code) : ('0.' + code);
+  }
+
+  async function fetchHoldingsQuotes(codes) {
+    if (!codes || !codes.length) return {};
+    const secids = codes.map(toSecid).join(',');
+    const url = 'https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&fields=f12,f2,f3&secids=' + encodeURIComponent(secids);
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(6500) });
+      if (!r.ok) return {};
+      const j = await r.json();
+      const map = {};
+      ((j && j.data && j.data.diff) || []).forEach((it) => {
+        const px = Number(it.f2);
+        const chg = Number(it.f3);
+        if (it.f12 && Number.isFinite(px) && px > 0) {
+          map[String(it.f12)] = { price: px, pct: Number.isFinite(chg) ? chg : null };
+        }
+      });
+      return map;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function formatPx(px) {
+    if (!Number.isFinite(px) || px <= 0) return '—';
+    return px >= 100 ? px.toFixed(2) : px.toFixed(3);
+  }
+
+  async function hydrateHoldingsWithQuotes() {
+    if (window.innerWidth > 768) return;
+    const box = document.getElementById('dyMobileProHoldings');
+    if (!box) return;
+    const rows = Array.from(box.querySelectorAll('.dy-mpro-h-row[data-mpro-code]'));
+    if (!rows.length) return;
+    const codes = rows.map((r) => r.getAttribute('data-mpro-code')).filter(Boolean);
+    const quotes = await fetchHoldingsQuotes(codes);
+
+    const cols = box.querySelector('.dy-mpro-h-cols');
+    if (cols && Object.keys(quotes).length > 0) {
+      cols.innerHTML = '<span>标的 / 目标仓位</span><span>最新价</span><span>今日涨跌</span>';
+    }
+
+    rows.forEach((row) => {
+      const code = row.getAttribute('data-mpro-code');
+      const q = quotes[code];
+      if (!q) return;
+      const weightText = (row.querySelector('.dy-mpro-w-pill') && row.querySelector('.dy-mpro-w-pill').textContent) || row.dataset.mproWeight || '';
+      if (weightText) row.dataset.mproWeight = weightText;
+      const wNum = parseFloat(weightText) || 0;
+      const barW = Math.max(8, Math.min(100, wNum)).toFixed(1);
+      const nameEl = row.querySelector('.dy-mpro-name');
+      const name = nameEl ? nameEl.textContent : ('ETF ' + code);
+
+      const pct = q.pct;
+      let pillCls = 'dy-mpro-chg-pill';
+      let pillTxt = weightText || '0.00%';
+      if (pct !== null) {
+        if (pct > 0.005) { pillCls += ' is-up'; pillTxt = '+' + pct.toFixed(2) + '%'; }
+        else if (pct < -0.005) { pillCls += ' is-down'; pillTxt = pct.toFixed(2) + '%'; }
+        else { pillTxt = '0.00%'; }
+      }
+
+      row.innerHTML =
+        '<div class="dy-mpro-sym">' +
+          '<span class="dy-mpro-name">' + name + '</span>' +
+          '<div class="dy-mpro-sym-sub">' +
+            '<span>' + code + '</span>' +
+            (weightText ? '<span class="dy-mpro-sym-w">目标 ' + weightText + '</span><span class="dy-mpro-mini-bar"><span class="dy-mpro-mini-fill" style="width:' + barW + '%"></span></span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="dy-mpro-px-col">' +
+          '<span class="dy-mpro-px">' + formatPx(q.price) + '</span>' +
+          '<span class="dy-mpro-px-sub">实时现价</span>' +
+        '</div>' +
+        '<span class="' + pillCls + '">' + pillTxt + '</span>';
+    });
+  }
+
+  window.__dyMproRefreshHoldingsQuotes = hydrateHoldingsWithQuotes;
+
+  function watchHoldings() {
+    hydrateHoldingsWithQuotes();
+    const box = document.getElementById('dyMobileProHoldings');
+    if (box && !box.dataset.quotesObs) {
+      box.dataset.quotesObs = '1';
+      let timer = null;
+      new MutationObserver(() => {
+        if (box.querySelector('.dy-mpro-w-pill')) {
+          clearTimeout(timer);
+          timer = setTimeout(hydrateHoldingsWithQuotes, 120);
+        }
+      }).observe(box, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchHoldings);
+  else watchHoldings();
+  setTimeout(watchHoldings, 1200);
+  setTimeout(watchHoldings, 2800);
 })();
