@@ -1138,7 +1138,7 @@ function updateStrategyNoticeV2() {
         </div>
         <details class="methodology-drawer">
           <summary><span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 真实核算口径与风险提示（截至 ${escapeHtml(summary.endDate)} · 分红与费用全计入）</span></summary>
-          <p>${escapeHtml(methText)} 系统每个交易日 15:15 收盘后自动更新曲线；历史模拟与实盘账本严格分账，历史表现不代表未来收益保证。</p>
+          <p>${escapeHtml(methText)} 系统每个交易日 15:05 收盘后自动更新曲线；历史模拟与实盘账本严格分账，历史表现不代表未来收益保证。</p>
         </details>`;
     } else {
       notice.innerHTML = '<div class="alert alert-info">正在加载近 6 年跨越牛熊的历史成绩单…</div>';

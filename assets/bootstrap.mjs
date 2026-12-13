@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.7';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.8';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -852,6 +852,7 @@ const pTxt = pNode.textContent.replace(/\s+/g, ' ').trim().replace(/^今日为�
       const id = el.id || '';
       const cls = el.className || '';
       if (id === 'tdxSectionNav' || cls.includes('page-intro')) return 'desktopOnly';
+    if (id === 'strategyVersionNotice' || cls.includes('strategy-hero-wrap')) return 'perf';
       if (el.querySelector?.('#refChartSvg, #refSvgChart') || id.includes('refChart') || cls.includes('tdx-card')) return 'chart';
       if (/flow|pipeline|method|faq|proof|discipline|rule/i.test(id) || el.querySelector?.('#vipRulesBody, .dy-pipe-card, .methodology-drawer, .investor-faq-item')) return 'rules';
       return 'perf';
