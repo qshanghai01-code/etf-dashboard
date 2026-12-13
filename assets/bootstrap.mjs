@@ -3410,9 +3410,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   function boot() {
-    mountNextGenHome();
-    setTimeout(mountNextGenHome, 700);
-    setTimeout(mountNextGenHome, 1800);
+    /* 2026-12-12.23: rolled back .21/.22 mobile overlays cleanly */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
@@ -4341,15 +4339,25 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   function start() {
-    if (window.innerWidth <= 768) {
+    if (false && window.innerWidth <= 768) {
       renderApp();
       refreshLiveData();
     }
     window.addEventListener('resize', () => {
       if (window.innerWidth > 768) document.body.classList.remove('dy-ng22-on');
-      else if (document.body.dataset.ng22Classic !== '1') renderApp();
+      else if (false && document.body.dataset.ng22Classic !== '1') renderApp();
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+
+// === Release 2026-12-12.23: Clean Rollback of .21/.22 Mobile Overlays ===
+(function cleanupMobileOverlay_2026121223() {
+  if (typeof document === 'undefined') return;
+  try {
+    document.body && document.body.classList.remove('dy-ng22-on', 'dy-ng22-masked');
+    const old22 = document.getElementById('dyNextGenMobileApp22');
+    if (old22) old22.remove();
+  } catch (_) {}
 })();
