@@ -1919,7 +1919,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.6';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.7';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2805,7 +2805,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-12.6',
+    version: '2026-12-12.7',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -3015,6 +3015,86 @@ var isWeekly = terminalState.timeframe === '1W';
   function start() {
     enhanceTerminalDom();
     if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+
+
+// === Release 2026-12-12.7: TradingView Mobile Bottom Sheet Category Filter & Active Holding Badges ===
+(function initTvMobileProP3_202612127() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (!document.getElementById('dyTvMobileProP3_202612127')) {
+    var st = document.createElement('style');
+    st.id = 'dyTvMobileProP3_202612127';
+    st.textContent =
+      '@media (max-width:768px){' +
+      '.dy-tv-bs-cats{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 14px 10px}' +
+      '.dy-tv-bs-cats::-webkit-scrollbar{display:none}' +
+      '.dy-tv-bs-cat{flex:0 0 auto;height:26px;padding:0 10px;border-radius:13px;border:1px solid #2B3139;background:#181A20;color:#848E9C;font-size:11.5px;font-weight:600;cursor:pointer}' +
+      '.dy-tv-bs-cat.is-active{border-color:#F0B90B;background:rgba(240,185,11,0.14);color:#F0B90B;font-weight:700}' +
+      '.dy-tv-bs-hold-tag{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:4px;background:rgba(240,185,11,0.16);color:#F0B90B;font-size:10px;font-weight:700;vertical-align:middle}' +
+      '}';
+    document.head.appendChild(st);
+  }
+
+  var CAT_RULES = {
+    all: function () { return true; },
+    hold: function (code) { return Array.isArray(window.__dyMproActiveCodes) && window.__dyMproActiveCodes.indexOf(code) !== -1; },
+    broad: function (code) { return ['510300', '159915', '588000', '510880', '512880', '515000', '512010'].indexOf(code) !== -1; },
+    safe: function (code) { return ['511260', '511010', '518880'].indexOf(code) !== -1; },
+    global: function (code) { return ['513100', '513180', '159985', '159981'].indexOf(code) !== -1; }
+  };
+
+  function applySheetEnhancements() {
+    var sheet = document.getElementById('dyTvBottomSheet');
+    if (!sheet) return;
+    var list = sheet.querySelector('#dyTvBsList');
+    if (!list) return;
+
+    if (!sheet.querySelector('#dyTvBsCats')) {
+      var cats = document.createElement('div');
+      cats.id = 'dyTvBsCats';
+      cats.className = 'dy-tv-bs-cats';
+      cats.innerHTML =
+        '<button type="button" class="dy-tv-bs-cat is-active" data-bs-cat="all">全部</button>' +
+        '<button type="button" class="dy-tv-bs-cat" data-bs-cat="hold">本周持仓</button>' +
+        '<button type="button" class="dy-tv-bs-cat" data-bs-cat="safe">国债/黄金</button>' +
+        '<button type="button" class="dy-tv-bs-cat" data-bs-cat="global">跨境/商品</button>' +
+        '<button type="button" class="dy-tv-bs-cat" data-bs-cat="broad">A股宽基/行业</button>';
+      list.parentNode.insertBefore(cats, list);
+      cats.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-bs-cat]');
+        if (!btn) return;
+        cats.querySelectorAll('.dy-tv-bs-cat').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        sheet.dataset.activeCat = btn.getAttribute('data-bs-cat') || 'all';
+        filterRows();
+      });
+    }
+
+    function filterRows() {
+      var cat = sheet.dataset.activeCat || 'all';
+      var rule = CAT_RULES[cat] || CAT_RULES.all;
+      var activeCodes = Array.isArray(window.__dyMproActiveCodes) ? window.__dyMproActiveCodes : [];
+      list.querySelectorAll('.dy-tv-bs-row[data-bs-code]').forEach(function (row) {
+        var code = row.getAttribute('data-bs-code') || '';
+        row.style.display = rule(code) ? '' : 'none';
+        var nameEl = row.querySelector('.dy-tv-bs-row-name');
+        if (nameEl && activeCodes.indexOf(code) !== -1 && !nameEl.querySelector('.dy-tv-bs-hold-tag')) {
+          var tag = document.createElement('span');
+          tag.className = 'dy-tv-bs-hold-tag';
+          tag.textContent = '持仓中';
+          nameEl.appendChild(tag);
+        }
+      });
+    }
+    filterRows();
+  }
+
+  var mo = new MutationObserver(applySheetEnhancements);
+  function start() {
+    applySheetEnhancements();
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

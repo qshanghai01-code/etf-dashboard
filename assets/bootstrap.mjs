@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.6';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.7';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -1508,4 +1508,297 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   setTimeout(runAll, 600);
   document.addEventListener('click', () => setTimeout(syncCalcDock, 80), { passive: true });
   window.addEventListener('hashchange', () => setTimeout(runAll, 120));
+})();
+
+
+// === Release 2026-12-12.7: Mobile Pro Phase 3 (Pull-to-Refresh, Swipe-Left Holdings, Friday Ticker, Haptic & Toast) ===
+(function initMobileProPhase3_202612127() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileProP3_202612127';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@keyframes dyMproSpin{to{transform:rotate(360deg)}}
+@keyframes dyMproPulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media (max-width:768px){
+  /* 1. Pull-to-Refresh indicator */
+  .dy-mpro-ptr{position:fixed;left:50%;top:0;transform:translate(-50%,-56px);z-index:110;display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:17px;background:#1E2329;border:1px solid #2B3139;color:#EAECEF;font-size:12px;font-weight:600;pointer-events:none;transition:transform .2s ease,opacity .2s ease;opacity:0}
+  .dy-mpro-ptr.is-pulling{transition:none;opacity:1}
+  .dy-mpro-ptr.is-loading{opacity:1;transform:translate(-50%,54px)}
+  .dy-mpro-ptr-ico{width:14px;height:14px;border-radius:50%;border:2px solid #474D57;border-top-color:#F0B90B;flex:0 0 auto}
+  .dy-mpro-ptr.is-loading .dy-mpro-ptr-ico{animation:dyMproSpin .7s linear infinite}
+
+  /* 2. Friday Execution Countdown Ticker */
+  .dy-mpro-fri-ticker{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin:8px 0 0;background:#14181F;border-top:1px solid #1E2329;border-bottom:1px solid #1E2329;font-size:11.5px;color:#B7BDC6;cursor:pointer}
+  .dy-mpro-fri-left{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .dy-mpro-fri-dot{width:6px;height:6px;border-radius:50%;background:#F0B90B;flex:0 0 auto}
+  .dy-mpro-fri-ticker.is-live .dy-mpro-fri-dot{background:#0ECB81;animation:dyMproPulse 1.1s infinite}
+  .dy-mpro-fri-ticker.is-live{border-color:rgba(14,203,129,0.35);background:rgba(14,203,129,0.08);color:#EAECEF}
+  .dy-mpro-fri-time{font-variant-numeric:tabular-nums;color:#F0B90B;font-weight:700;white-space:nowrap;flex:0 0 auto}
+
+  /* 3. Swipe-Left Quick Actions on Holdings Rows */
+  .dy-mpro-swipe-wrap{position:relative;overflow:hidden;border-bottom:1px solid #181A20}
+  .dy-mpro-swipe-wrap:last-child{border-bottom:0}
+  .dy-mpro-swipe-actions{position:absolute;top:0;right:0;bottom:0;width:116px;display:flex;align-items:stretch;z-index:1}
+  .dy-mpro-swipe-btn{flex:1;border:0;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .dy-mpro-swipe-btn.is-kline{background:#2B3139;color:#EAECEF}
+  .dy-mpro-swipe-btn.is-calc{background:#F0B90B;color:#0B0E11}
+  .dy-mpro-swipe-wrap .dy-mpro-h-row{position:relative;z-index:2;background:#0B0E11;border-bottom:0 !important;transition:transform .2s cubic-bezier(.22,1,.36,1);will-change:transform}
+  .dy-mpro-swipe-wrap.is-swiped .dy-mpro-h-row{transform:translateX(-116px)}
+  .dy-mpro-swipe-hint{font-size:10px;color:#5E6673;font-weight:400;margin-left:4px}
+
+  /* 4. Binance Floating Toast */
+  .dy-mpro-toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:130;padding:8px 15px;border-radius:18px;background:rgba(30,35,41,0.96);border:1px solid #2B3139;color:#EAECEF;font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .18s ease,transform .18s ease;box-shadow:0 6px 20px rgba(0,0,0,0.45)}
+  .dy-mpro-toast.is-show{opacity:1;transform:translate(-50%,0)}
+}
+@media (min-width:769px){
+  .dy-mpro-ptr,.dy-mpro-fri-ticker,.dy-mpro-swipe-actions,.dy-mpro-toast,.dy-mpro-swipe-hint{display:none !important}
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  // A. Haptic Tap & Binance Toast
+  function haptic(ms) {
+    try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(ms || 10); } catch (_) {}
+  }
+  let toastTimer = null;
+  function showToast(msg) {
+    if (window.innerWidth > 768 || !msg) return;
+    let el = document.getElementById('dyMproToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'dyMproToast';
+      el.className = 'dy-mpro-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('is-show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-show'), 1800);
+  }
+  window.__dyMproToast = showToast;
+  window.__dyMproHaptic = haptic;
+
+  // Wrap privacy toggle & quick-amount chips with haptic + toast
+  if (!window.__dyP3ToastWired) {
+    window.__dyP3ToastWired = true;
+    const origMask = window.__dyTogglePrivacyMask;
+    if (typeof origMask === 'function') {
+      window.__dyTogglePrivacyMask = function () {
+        origMask();
+        haptic(10);
+        const masked = document.body.classList.contains('dy-mpro-masked');
+        showToast(masked ? '已开启资产脱敏' : '已取消资产脱敏');
+      };
+    }
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth > 768) return;
+      const chip = e.target.closest('.dy-mpro-cap-chip');
+      if (chip) {
+        haptic(8);
+        showToast('核算本金已设为 ' + chip.textContent.trim());
+        return;
+      }
+      if (e.target.closest('#dyMproCdCopy')) {
+        haptic(14);
+        showToast('已触发复制下单清单');
+      }
+    }, { passive: true });
+  }
+
+  // B. Compact Friday 14:55 Signal Countdown Ticker (Beijing UTC+8)
+  function getBeijingNow() {
+    const now = new Date();
+    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+    return new Date(utcMs + 8 * 3600000);
+  }
+  function updateFridayTicker() {
+    const home = document.getElementById('dyMobileAppHomeR70');
+    const holdings = document.getElementById('dyMobileProHoldings');
+    if (!home) return;
+    let bar = document.getElementById('dyMproFriBanner');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'dyMproFriBanner';
+      bar.className = 'dy-mpro-fri-ticker';
+      bar.innerHTML = '<div class="dy-mpro-fri-left"><span class="dy-mpro-fri-dot"></span><span id="dyMproFriText">周五 14:55 实时信号 · 周一不补</span></div><span class="dy-mpro-fri-time" id="dyMproFriCd">--</span>';
+      if (holdings && holdings.parentNode === home) home.insertBefore(bar, holdings);
+      else home.appendChild(bar);
+      bar.addEventListener('click', () => {
+        haptic(10);
+        if (typeof window.switchTab === 'function') window.switchTab('calc');
+      });
+    }
+    const bj = getBeijingNow();
+    const dow = bj.getDay(); // 0=Sun..5=Fri
+    const mins = bj.getHours() * 60 + bj.getMinutes();
+    const isLiveWin = dow === 5 && mins >= 14 * 60 + 45 && mins <= 14 * 60 + 57;
+    bar.classList.toggle('is-live', isLiveWin);
+    const txt = document.getElementById('dyMproFriText');
+    const cd = document.getElementById('dyMproFriCd');
+    if (!txt || !cd) return;
+    if (isLiveWin) {
+      txt.textContent = '周五调仓窗口开启 · 14:55信号/14:57竞价';
+      cd.textContent = '立即执行 ›';
+      return;
+    }
+    let daysAhead = (5 - dow + 7) % 7;
+    if (daysAhead === 0 && mins > 14 * 60 + 57) daysAhead = 7;
+    const target = new Date(bj.getTime());
+    target.setDate(target.getDate() + daysAhead);
+    target.setHours(14, 55, 0, 0);
+    const diffMs = Math.max(0, target.getTime() - bj.getTime());
+    const d = Math.floor(diffMs / 86400000);
+    const h = Math.floor((diffMs % 86400000) / 3600000);
+    const m = Math.floor((diffMs % 3600000) / 60000);
+    txt.textContent = '严格周五调仓 · 14:55 信号 / 周一不补';
+    cd.textContent = d > 0 ? ('距窗口 ' + d + '天' + h + '时') : ('距窗口 ' + h + '时' + m + '分');
+  }
+
+  // C. Swipe-Left Quick Actions on Holdings Rows
+  function enhanceHoldingsSwipe() {
+    const box = document.getElementById('dyMobileProHoldings');
+    if (!box) return;
+    const rows = box.querySelectorAll('.dy-mpro-h-row[data-mpro-code]');
+    if (!rows.length) return;
+    const activeCodes = [];
+    rows.forEach((row) => {
+      const code = row.getAttribute('data-mpro-code');
+      if (code) activeCodes.push(code);
+      if (row.parentElement && row.parentElement.classList.contains('dy-mpro-swipe-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'dy-mpro-swipe-wrap';
+      wrap.setAttribute('data-swipe-code', code || '');
+      const acts = document.createElement('div');
+      acts.className = 'dy-mpro-swipe-actions';
+      acts.innerHTML = '<button type="button" class="dy-mpro-swipe-btn is-kline" data-sw-act="kline">K线</button><button type="button" class="dy-mpro-swipe-btn is-calc" data-sw-act="calc">去算股</button>';
+      row.parentNode.insertBefore(wrap, row);
+      wrap.appendChild(acts);
+      wrap.appendChild(row);
+
+      let sx = 0, sy = 0, tracking = false;
+      row.addEventListener('touchstart', (ev) => {
+        if (window.innerWidth > 768 || !ev.touches || ev.touches.length !== 1) return;
+        sx = ev.touches[0].clientX;
+        sy = ev.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+      row.addEventListener('touchend', (ev) => {
+        if (!tracking || !ev.changedTouches || !ev.changedTouches.length) return;
+        tracking = false;
+        const dx = ev.changedTouches[0].clientX - sx;
+        const dy = ev.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) < 32 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        if (dx < -32) {
+          box.querySelectorAll('.dy-mpro-swipe-wrap.is-swiped').forEach((w) => { if (w !== wrap) w.classList.remove('is-swiped'); });
+          wrap.classList.add('is-swiped');
+          haptic(8);
+        } else if (dx > 28) {
+          wrap.classList.remove('is-swiped');
+        }
+      }, { passive: true });
+
+      acts.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const btn = ev.target.closest('[data-sw-act]');
+        if (!btn) return;
+        haptic(10);
+        wrap.classList.remove('is-swiped');
+        const act = btn.getAttribute('data-sw-act');
+        if (act === 'kline' && typeof window.__dyOpenTvTerminal === 'function') window.__dyOpenTvTerminal(code);
+        else if (act === 'calc' && typeof window.switchTab === 'function') window.switchTab('calc');
+      });
+    });
+    window.__dyMproActiveCodes = activeCodes;
+    const headTitle = box.querySelector('.dy-mpro-h-title');
+    if (headTitle && !headTitle.querySelector('.dy-mpro-swipe-hint')) {
+      const hint = document.createElement('span');
+      hint.className = 'dy-mpro-swipe-hint';
+      hint.textContent = '左滑操作';
+      headTitle.appendChild(hint);
+    }
+  }
+
+  // D. PWA Pull-to-Refresh (in-place live-state sync, zero full reload)
+  function initPullToRefresh() {
+    if (document.getElementById('dyMproPtr')) return;
+    const ptr = document.createElement('div');
+    ptr.id = 'dyMproPtr';
+    ptr.className = 'dy-mpro-ptr';
+    ptr.innerHTML = '<span class="dy-mpro-ptr-ico"></span><span id="dyMproPtrTxt">下拉刷新实盘数据</span>';
+    document.body.appendChild(ptr);
+    const txt = ptr.querySelector('#dyMproPtrTxt');
+
+    let startY = 0, pulling = false, dist = 0, busy = false;
+    window.addEventListener('touchstart', (e) => {
+      if (busy || window.innerWidth > 768 || window.scrollY > 2) return;
+      if (e.target && e.target.closest('.dy-tv-terminal,.modal-card,.dy-tv-bs-sheet')) return;
+      startY = e.touches[0].clientY;
+      pulling = true;
+      dist = 0;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!pulling || busy) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy <= 8) {
+        if (dist > 0) { dist = 0; ptr.classList.remove('is-pulling'); ptr.style.transform = ''; }
+        return;
+      }
+      dist = Math.min(92, dy * 0.55);
+      ptr.classList.add('is-pulling');
+      ptr.style.transform = 'translate(-50%,' + (dist - 36).toFixed(1) + 'px)';
+      if (txt) txt.textContent = dist >= 64 ? '松手立即刷新' : '下拉刷新实盘数据';
+    }, { passive: true });
+
+    window.addEventListener('touchend', async () => {
+      if (!pulling) return;
+      pulling = false;
+      ptr.classList.remove('is-pulling');
+      ptr.style.transform = '';
+      if (dist < 64 || busy) return;
+      busy = true;
+      haptic(14);
+      ptr.classList.add('is-loading');
+      if (txt) txt.textContent = '正在同步最新实盘…';
+      try {
+        const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+        const res = await fetch(apiBase + '/api/dy-alpha5/live-state?t=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.state && data.state.weights) {
+          const dt = document.querySelector('#dyMobileProHoldings .dy-mpro-h-date');
+          if (dt && data.state.as_of_date) dt.textContent = data.state.as_of_date;
+        }
+        if (typeof window.recalc === 'function') window.recalc(false);
+        updateFridayTicker();
+        showToast('已同步最新实盘与信号');
+      } catch (_) {
+        showToast('网络波动，请稍后重试');
+      } finally {
+        setTimeout(() => {
+          ptr.classList.remove('is-loading');
+          busy = false;
+        }, 450);
+      }
+    }, { passive: true });
+  }
+
+  function runP3() {
+    updateFridayTicker();
+    enhanceHoldingsSwipe();
+    initPullToRefresh();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runP3);
+  else runP3();
+  setTimeout(runP3, 1200);
+  setInterval(updateFridayTicker, 30000);
+  const holdingsObserver = new MutationObserver(() => enhanceHoldingsSwipe());
+  const tryObs = () => {
+    const box = document.getElementById('dyMobileProHoldings');
+    if (box) holdingsObserver.observe(box, { childList: true });
+  };
+  setTimeout(tryObs, 500);
+  setTimeout(tryObs, 1500);
 })();
