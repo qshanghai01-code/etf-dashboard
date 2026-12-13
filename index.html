@@ -1728,14 +1728,14 @@ async function fetchSingleEtfBars(code) {
   const meta = ETF_META[code];
   if (!meta) throw new Error(`未知标的：${code}`);
   try {
-    const u = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${meta.qq},day,,,45,qfq`;
+    const u = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${meta.qq},day,,,150,qfq`;
     const r = await fetch(u, { mode: "cors", signal: AbortSignal.timeout(10000) });
     if (r.ok) {
       const j = await r.json(), d = j && j.data && j.data[meta.qq], bars = (d && (d.qfqday || d.day)) || [];
       if (bars.length >= 30) return { src: "腾讯前复权日线", bars: bars.map(b => ({ date: String(b[0]), close: parseFloat(b[2]) })) };
     }
   } catch (e) {}
-  const emUrl = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${meta.em}&fields1=f1,f2,f3&fields2=f51,f53&klt=101&fqt=1&end=20500101&lmt=45`;
+  const emUrl = `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${meta.em}&fields1=f1,f2,f3&fields2=f51,f53&klt=101&fqt=1&end=20500101&lmt=150`;
   let emJson = null;
   try { const r = await fetch(emUrl, { signal: AbortSignal.timeout(10000) }); if (r.ok) emJson = await r.json(); } catch (e) { emJson = await jsonpRequest(emUrl, "cb"); }
   const klines = (emJson && emJson.data && emJson.data.klines) || [];

@@ -8,11 +8,11 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-12.25'
+  release: '2026-12-13.1'
 };
-// 2026-12-12.2: Evict any pre-DY-Alpha-5.0 cached SWR snapshots before workspace-r2 hydrates
+// 2026-12-13.1: Evict any pre-Living-Engine cached SWR snapshots before workspace-r2 hydrates
 try {
-  var _cutoffTs = 1797140000000;
+  var _cutoffTs = 1797142500000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
@@ -39,31 +39,32 @@ window.__DY_ALPHA_STATE__ = {
   shortName: 'DY-Alpha',
   activeVersion: 'DY-Alpha 5.0',
   activeStrategyKey: 'v4a',
-  regimeLabel: '正常进攻（满仓许可）',
-  totalRet: 1012.18,
-  cagr: 52.62,
-  maxDd: -11.61,
+  regimeLabel: '系统性慢熊防御 · 三宝护盾主导',
+  totalRet: 1037.56,
+  cagr: 53.23,
+  maxDd: -10.65,
   effectiveCapPct: 100,
   statusLight: 'green',
-  statusLabel: '状态良好 · 安心持有',
-  plainSummaryZh: '大盘环境平稳，当前持仓暂无明显利空冲击，按周五 14:55 信号窗口稳健执行即可。',
-  epochNo: 7,
-  lastTrainedAt: '2026-12-12',
+  statusLabel: '状态良好 · 护盾守盘',
+  plainSummaryZh: '活引擎当前识别为慢熊防御态，已自动切入三宝危机护盾（豆粕 35% + 十年国债 65%），按周五 14:55 信号窗口稳健执行即可。',
+  epochNo: 8,
+  lastTrainedAt: '2026-12-13',
   corpusDays: 1383,
   radarDays: 105,
   corpusRange: ['2021-03-31', '2026-12-11'],
   oosRange: ['2025-03-31', '2026-12-11'],
-  candidatesTested: 153,
-  decision: 'PROMOTE_CHAMP148',
-  fullMetrics: { totalRet: 1012.18, cagr: 52.62, maxDd: -11.61, calmar: 4.53, sharpe: 1.93 },
-  oosMetrics: { totalRet: 126.51, cagr: 61.88, maxDd: -10.49, calmar: 5.9, sharpe: 2.06 },
+  candidatesTested: 215,
+  decision: 'PROMOTE_DY5_LIVING_V1',
+  fullMetrics: { totalRet: 1037.56, cagr: 53.23, maxDd: -10.65, calmar: 5.00, sharpe: 2.11 },
+  oosMetrics: { totalRet: 138.61, cagr: 66.92, maxDd: -10.49, calmar: 6.38, sharpe: 2.17 },
+  metrics21Y: { multiple: 576.86, totalRet: 57586.0, cagr: 35.49, maxDd: -20.04, calmar: 1.77, sharpe: 1.64 },
   shadowLeaderboard: [
-    { id: 'C148', name: 'DY-Alpha 5.0 (C148_SM06_20)', oosRet: 126.51, oosCagr: 61.88, oosMaxDd: -10.49, oosCalmar: 5.90, oosSharpe: 2.06, fullCalmar: 4.53, status: 'PROMOTED_ACTIVE' },
+    { id: 'LE5', name: 'DY-Alpha 5.0 Living Engine (DY5_LIVING_V1)', oosRet: 138.61, oosCagr: 66.92, oosMaxDd: -10.49, oosCalmar: 6.38, oosSharpe: 2.17, fullCalmar: 5.00, status: 'PROMOTED_ACTIVE' },
+    { id: 'C148', name: 'DY-Alpha 5.0 Legacy (C148_SM06_20)', oosRet: 126.51, oosCagr: 61.88, oosMaxDd: -10.49, oosCalmar: 5.90, oosSharpe: 2.06, fullCalmar: 4.53, status: 'SUPERSEDED_BY_LE5' },
     { id: 'G06', name: 'DY-Alpha-M06 (70/30/0)', oosRet: 116.38, oosCagr: 57.14, oosMaxDd: -10.87, oosCalmar: 5.26, oosSharpe: 1.90, fullCalmar: 3.62, status: 'REJECTED_FULL_CALMAR' },
-    { id: 'G05', name: 'DY-Alpha-M05 (75/25/0)', oosRet: 117.31, oosCagr: 57.54, oosMaxDd: -10.96, oosCalmar: 5.25, oosSharpe: 1.89, fullCalmar: 3.64, status: 'REJECTED_FULL_CALMAR' },
-    { id: 'G14', name: 'DY-Alpha-M14 (80/15/5)', oosRet: 118.31, oosCagr: 57.96, oosMaxDd: -11.15, oosCalmar: 5.20, oosSharpe: 1.87, fullCalmar: 3.65, status: 'REJECTED_FULL_CALMAR' }
+    { id: 'G05', name: 'DY-Alpha-M05 (75/25/0)', oosRet: 117.31, oosCagr: 57.54, oosMaxDd: -10.96, oosCalmar: 5.25, oosSharpe: 1.89, fullCalmar: 3.64, status: 'REJECTED_FULL_CALMAR' }
   ],
-  evolutionLog: 'Epoch #7 (2026-12-12) · DY-Alpha 5.0 (C148_SM06_20 双擎共振 + 周五 14:55/15:05 尾盘对齐版) 正式晋级上线：21年 553.1x (35.21% / -22.44%)，近6年 +1012.18% (52.62% / -11.61% / Cal 4.53)，样本外 +126.51% (Cal 5.90)，4/4 零未来函数验真通过。'
+  evolutionLog: 'Epoch #8 (2026-12-13) · DY-Alpha 5.0 活引擎 (DY5_LIVING_V1 · 五态体制研判 + 三静态专家动态路由) 实盘全栈接管上线：21年全周期 576.86x (35.49% / -20.04% / Cal 1.77 / Sharpe 1.64)，近6年 +1037.56% (53.23% / -10.65% / Cal 5.00 / Sharpe 2.11)，样本外 +138.61% (66.92% / Cal 6.38)，42点前缀截断零未来函数 MaxDiff=0.00000000 全通关。'
 };
 try {
   if (typeof __dySeedSummaryR111 === 'object' && __dySeedSummaryR111) {

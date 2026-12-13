@@ -57,7 +57,22 @@ export function normalizeBacktestRef(input, { format = 'stored', verifyYearly = 
       for (const key of SERIES_KEYS) if (typeof row[key] !== 'number' || !Number.isFinite(row[key]) || Math.abs(row[key] - yearly[i][key]) > 0.02) return fail(`${yearly[i].yr} 年 ${key} 收益与净值序列不一致，请重新计算后上传。`);
     }
   }
-  return { ok: true, issues: [], ref: { dates: dates.slice(), ...series, yearly, systemVersion: input.systemVersion.trim(), systemStatus: 'stable', updatedAt: Number(input.updatedAt) || null, methodology: typeof input.methodology === 'string' ? input.methodology.slice(0, 500) : '' } };
+  const normalizedRef = {
+    dates: dates.slice(),
+    ...series,
+    yearly,
+    systemVersion: input.systemVersion.trim(),
+    systemStatus: 'stable',
+    updatedAt: Number(input.updatedAt) || null,
+    methodology: typeof input.methodology === 'string' ? input.methodology.slice(0, 500) : ''
+  };
+  if (input.dyAlpha5Holdings && typeof input.dyAlpha5Holdings === 'object') {
+    normalizedRef.dyAlpha5Holdings = input.dyAlpha5Holdings;
+  }
+  if (input.dyAlpha5State && typeof input.dyAlpha5State === 'object') {
+    normalizedRef.dyAlpha5State = input.dyAlpha5State;
+  }
+  return { ok: true, issues: [], ref: normalizedRef };
 }
 
 export function summarizeBacktest(input) {
