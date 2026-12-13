@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-13.7'
+  release: '2026-12-13.8'
 };
 // 2026-12-13.1: Evict any pre-Living-Engine cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -609,7 +609,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-13.7',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-13.8',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,
