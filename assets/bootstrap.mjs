@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.10';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.11';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -1967,8 +1967,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   .brand-copy{flex-wrap:nowrap !important;min-width:0 !important;overflow:hidden !important}
   .brand-copy h1{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
   .dy-mapp-top-actions-r74{flex:0 0 auto !important;white-space:nowrap !important}
-  .mobile-nav,#mobileNav{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important}
-  .mobile-nav.admin-mode,#mobileNav.admin-mode{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+  .mobile-nav,#mobileNav,.mobile-nav.admin-mode,#mobileNav.admin-mode{display:flex !important;width:100% !important;left:0 !important;right:0 !important;padding-left:0 !important;padding-right:0 !important}
+  .mobile-nav .mnav-btn,#mobileNav .mnav-btn{flex:1 1 0 !important;min-width:0 !important;width:auto !important}
 }
 `;
     document.head.appendChild(st);
