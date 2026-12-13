@@ -1115,7 +1115,7 @@ function renderOverviewWealthSimulator(opts = {}) {
   const ddSaved = (hasBench && isNumber(bench.maxDrawdownPct) && isNumber(strat.maxDrawdownPct))
     ? Math.max(0, bench.maxDrawdownPct - strat.maxDrawdownPct)
     : null;
-  const variantTitle = variantKey === 'v4a' ? '鼎盈 AI 广度自适应版' : (variantKey === 'v4' ? '鼎盈进取标准版' : '鼎盈稳健风控版');
+  const variantTitle = variantKey === 'v4a' ? '鼎盈 DY-Alpha 5.0' : (variantKey === 'v4' ? '鼎盈进取标准版' : '鼎盈稳健风控版');
   const vip = hasVipAccess();
   const user = getCurrentUser();
   const ctaText = vip
@@ -1141,7 +1141,7 @@ function renderOverviewWealthSimulator(opts = {}) {
           <div class="card-sub" id="simSubText"></div>
         </div>
         <div class="wealth-sim-toggle" role="tablist" aria-label="试算方案切换">
-          <button type="button" class="sim-seg-btn" data-sim-var="v4a" onclick="setOverviewSimVariant('v4a')">AI 广度自适应（收益最高）</button>
+          <button type="button" class="sim-seg-btn" data-sim-var="v4a" onclick="setOverviewSimVariant('v4a')">DY-Alpha 5.0（收益最高）</button>
           <button type="button" class="sim-seg-btn" data-sim-var="v4v" onclick="setOverviewSimVariant('v4v')">稳健风控版（回撤更小）</button>
           <button type="button" class="sim-seg-btn" data-sim-var="v4" onclick="setOverviewSimVariant('v4')">进取标准版（收益更高）</button>
         </div>
@@ -3084,8 +3084,8 @@ function renderMarketNewsIntelData(data) {
     } else {
       tickerSegments.push(
         '<span class="obs-ticker-item is-lead" onclick="switchTab(\'news\')">' +
-          '<strong>' + escapeHtml(data?.briefingTeaser || '今日高纯度宏观情报已同步') + '</strong>' +
-          '<span class="obs-hold-pill is-gold">VIP 含持仓体检</span>' +
+          '<strong>' + escapeHtml(data?.briefingTeaser || '今日高纯度宏观情报已同步') + '</strong> ' +
+          '<span class="obs-hold-pill is-gold" style="margin-left:8px;">VIP 含持仓体检</span>' +
         '</span>'
       );
     }
@@ -3993,7 +3993,7 @@ function renderOverviewSimVisualDuet() {
   const hasBench = Boolean(bench && isNumber(bench.totalReturnPct));
   const benchEnd = hasBench ? cap * (1 + bench.totalReturnPct / 100) : cap;
   const stratMult = stratEnd / cap;
-  const variantLabel = variantKey === 'v4' ? '进取标准版' : '稳健风控版';
+  const variantLabel = variantKey === 'v4a' ? 'DY-Alpha 5.0' : (variantKey === 'v4' ? '进取标准版' : '稳健风控版');
 
   let duet = byId('simVisualDuet');
   if (!duet) {

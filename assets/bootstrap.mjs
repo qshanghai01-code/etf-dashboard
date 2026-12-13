@@ -1247,7 +1247,16 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
       const entries = Object.entries(s.weights)
         .filter(([, w]) => Number(w) > 0.001)
         .sort((a, b) => Number(b[1]) - Number(a[1]));
-      const regimeLabel = s.regime === 'CRASH' ? '避险防御 · 跨市场轮动' : (s.regime === 'BULL' ? '强牛进攻' : (s.regime || '运行中'));
+      const fmtRegimeZh = (raw) => {
+        const r = String(raw || '').toUpperCase();
+        if (r.includes('CRASH')) return '极端避险 · 危机护盾';
+        if (r.includes('SLOW_BEAR') || r.includes('BEAR')) return '慢熊防御 · 三宝护盾';
+        if (r.includes('CHOP') || r.includes('FAN')) return '震荡洗盘 · 分散趋势';
+        if (r.includes('BULL')) return '主升趋势 · 龙头进攻';
+        if (r.includes('CROSS')) return '跨市场轮动 · 活引擎';
+        return 'DY-Alpha 5.0 运行中';
+      };
+      const regimeLabel = fmtRegimeZh(s.regime);
       const rowsHtml = entries.map(([code, w]) => {
         const pct = (Number(w) * 100).toFixed(2) + '%';
         const name = ETF_NAMES[code] || ('ETF ' + code);
@@ -2119,24 +2128,30 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   async function fetchHoldingsQuotes(codes) {
     if (!codes || !codes.length) return {};
-    const secids = codes.map(toSecid).join(',');
-    const url = 'https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&fields=f12,f2,f3&secids=' + encodeURIComponent(secids);
+    const map = {};
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(6500) });
-      if (!r.ok) return {};
-      const j = await r.json();
-      const map = {};
-      ((j && j.data && j.data.diff) || []).forEach((it) => {
-        const px = Number(it.f2);
-        const chg = Number(it.f3);
-        if (it.f12 && Number.isFinite(px) && px > 0) {
-          map[String(it.f12)] = { price: px, pct: Number.isFinite(chg) ? chg : null };
-        }
+      const liveMap = window.liveSpotPrices || {};
+      codes.forEach((c) => {
+        const q = liveMap[c];
+        const px = Number(q && (q.price ?? q.close));
+        const pct = Number(q && q.chgPct);
+        if (Number.isFinite(px) && px > 0) map[String(c)] = { price: px, pct: Number.isFinite(pct) ? pct : null };
       });
-      return map;
-    } catch (_) {
-      return {};
-    }
+      if (Object.keys(map).length >= codes.length) return map;
+      const rawSwr = localStorage.getItem('dy_public_spot_swr_v1');
+      if (rawSwr) {
+        const parsed = JSON.parse(rawSwr);
+        const qMap = (parsed && (parsed.quotes || parsed.spotPrices || parsed.data)) || {};
+        codes.forEach((c) => {
+          if (map[c]) return;
+          const v = qMap[c];
+          const px = typeof v === 'number' ? v : Number(v && (v.price ?? v.close));
+          const pct = typeof v === 'object' && v ? Number(v.pct ?? v.chgPct) : NaN;
+          if (Number.isFinite(px) && px > 0) map[String(c)] = { price: px, pct: Number.isFinite(pct) ? pct : null };
+        });
+      }
+    } catch (_) {}
+    return map;
   }
 
   function formatPx(px) {
@@ -3196,9 +3211,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
     let pf = { total: 100000, totalPct: 0, posRatio: 87, holdings: [] };
     let regimeBadge = '稳健防御 · 仓位 87%';
-    let ret6y = '+1012.18%';
-    let cagr6y = '+52.62%';
-    let dd6y = '11.61%';
+    let ret6y = '+1037.56%';
+    let cagr6y = '+53.23%';
+    let dd6y = '10.65%';
 
     try {
       const [ledRes, stRes] = await Promise.all([
@@ -3210,7 +3225,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       }
       const st = stRes && stRes.state;
       if (st) {
-        const rName = st.regime === 'CRASH' ? '稳健防御' : (st.regime === 'BULL' ? '强牛进攻' : '双擎轮动');
+        const regUp = String(st.regime || '').toUpperCase();
+        const rName = (regUp.includes('CRASH') || regUp.includes('BEAR')) ? '稳健防御' : (regUp.includes('BULL') ? '强牛进攻' : '活引擎轮动');
         regimeBadge = rName + ' · 仓位 ' + pf.posRatio + '%';
         if (Number(st.equity_6y) > 100000) {
           const pct6 = ((Number(st.equity_6y) - 100000) / 100000) * 100;
@@ -3746,7 +3762,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     role: 'free',
     userEmail: '',
     pf: { initCap: 100000, cash: 13000, stockVal: 87000, total: 100133.94, totalPct: 0.13, posRatio: 87, holdings: [] },
-    liveState: { regime: 'CRASH', sub_regime: 'CROSS_ROTATION', as_of_date: '', equity_6y: 1112180, weights: { '159985': 0.4808, '511260': 0.5192 } },
+    liveState: { regime: '3:SLOW_BEAR', sub_regime: 'DEFENSIVE_BEAR', as_of_date: '2026-12-11', equity_6y: 1136988.67, weights: { '159985': 0.35, '511260': 0.65 } },
     health: null,
     news: []
   };
@@ -3865,13 +3881,14 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function getRet6y() {
     const eq = Number(state.liveState && state.liveState.equity_6y);
     if (Number.isFinite(eq) && eq > 100000) return '+' + (((eq - 100000) / 100000) * 100).toFixed(2) + '%';
-    return '+1012.18%';
+    return '+1037.56%';
   }
 
   function renderHome() {
     const pf = state.pf;
     const isVip = state.role === 'vip' || state.role === 'admin';
-    const rName = state.liveState.regime === 'CRASH' ? '稳健防御' : (state.liveState.regime === 'BULL' ? '强牛进攻' : '双擎轮动');
+    const regUpH = String(state.liveState.regime || '').toUpperCase();
+    const rName = (regUpH.includes('CRASH') || regUpH.includes('BEAR')) ? '稳健防御' : (regUpH.includes('BULL') ? '强牛进攻' : '活引擎轮动');
     const rowsHtml = pf.holdings.map(h => {
       const isSw = state.swipedCode === h.code;
       const isUp = h.chg >= 0;
@@ -3916,8 +3933,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         </div>
         <div class="ng22-kpis">
           <div><div class="ng22-kpi-l">6年累计收益</div><div class="ng22-kpi-v is-gold ng22-num">${getRet6y()}</div></div>
-          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+52.62%</div></div>
-          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">11.61%</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+53.23%</div></div>
+          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.65%</div></div>
         </div>
         <div class="ng22-spark">${buildSparkSvg()}</div>
         <div class="ng22-ctas">
@@ -4011,7 +4028,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function renderIntel() {
     const q = state.searchQ.trim().toLowerCase();
     const filtered = ETF_POOL.filter(e => !q || e.code.includes(q) || e.name.toLowerCase().includes(q) || e.cat.includes(q));
-    const rName = state.liveState.regime === 'CRASH' ? '稳健防御 (CRASH)' : (state.liveState.regime === 'BULL' ? '强牛进攻 (BULL)' : (state.liveState.regime || '双擎轮动'));
+    const regUpI = String(state.liveState.regime || '').toUpperCase();
+    const rName = regUpI.includes('CRASH') ? '极端避险 · 危机护盾' : (regUpI.includes('BEAR') ? '慢熊防御 · 三宝护盾' : (regUpI.includes('BULL') ? '主升趋势 · 龙头进攻' : '活引擎轮动'));
     const newsHtml = (state.news.length ? state.news : [
       'DY-Alpha 5.0 实时风控雷达在线：当前状态 ' + rName + '，严格执行周五 14:55 信号与 14:57 尾盘集合竞价。',
       '弱市防线已自动切换至高流动性避险资产（豆粕 / 国债 / 黄金），过滤盘中杂波与周一追高风险。'
@@ -4061,8 +4079,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         <div style="font-size:11px;color:#9BA3B0;margin-top:3px;">14 只高流动性场内 ETF · 周频换仓 · 弱市自动切避险三宝</div>
         <div class="ng22-kpis">
           <div><div class="ng22-kpi-l">6年累计收益</div><div class="ng22-kpi-v is-gold ng22-num">${getRet6y()}</div></div>
-          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+52.62%</div></div>
-          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">11.61%</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+53.23%</div></div>
+          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.65%</div></div>
         </div>
       </section>
 

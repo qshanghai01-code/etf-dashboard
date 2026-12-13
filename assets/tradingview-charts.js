@@ -445,17 +445,39 @@
   }
 
   function fitContentWithLeftMargin(chart) {
-if (!chart) return;
-try {
-var ts = chart.timeScale();
-ts.fitContent();
-var lr = ts.getVisibleLogicalRange();
-if (lr && Number.isFinite(lr.from) && Number.isFinite(lr.to)) {
-var span = Math.max(10, lr.to - lr.from);
-ts.setVisibleLogicalRange({ from: lr.from - Math.max(4, span * 0.035), to: lr.to });
-}
-} catch (_) {}
-}
+    if (!chart) return;
+    try {
+      var ts = chart.timeScale();
+      ts.fitContent();
+      var lr = ts.getVisibleLogicalRange();
+      if (lr && Number.isFinite(lr.from) && Number.isFinite(lr.to)) {
+        var span = Math.max(10, lr.to - lr.from);
+        ts.setVisibleLogicalRange({ from: lr.from - Math.max(4, span * 0.035), to: lr.to });
+      }
+    } catch (_) {}
+  }
+
+  function attachResize(chart, stageEl) {
+    if (!chart || !stageEl || typeof ResizeObserver !== 'function') return null;
+    try {
+      var ro = new ResizeObserver(function (entries) {
+        for (var k = 0; k < entries.length; k++) {
+          var rect = entries[k].contentRect;
+          var cw = Math.floor(rect.width);
+          var ch = Math.floor(rect.height);
+          if (cw > 120) {
+            var opts = { width: cw };
+            if (ch > 120) opts.height = ch;
+            try { chart.applyOptions(opts); } catch (_) {}
+          }
+        }
+      });
+      ro.observe(stageEl);
+      return ro;
+    } catch (_) {
+      return null;
+    }
+  }
 function createBaseChart(stageEl, opts) {
     var LWC = window.LightweightCharts;
     var w = Math.max(stageEl.clientWidth || 640, 240);
@@ -2156,7 +2178,7 @@ try {
       }
       var s = d.area
         ? chart.addAreaSeries({ lineColor: d.color, topColor: 'rgba(251, 191, 36, 0.22)', bottomColor: 'rgba(251, 191, 36, 0.00)', lineWidth: 2, priceLineVisible: true, lastValueVisible: true })
-        : chart.addLineSeries({ color: d.color, lineWidth: d.dashed ? 1.3 : 1.7, lineStyle: d.dashed ? LWC.LineStyle.Dashed : LWC.LineStyle.Solid, priceLineVisible: false, lastValueVisible: true });
+        : chart.addLineSeries({ color: d.color, lineWidth: d.dashed ? 1.3 : 1.7, lineStyle: d.dashed ? LWC.LineStyle.Dashed : LWC.LineStyle.Solid, priceLineVisible: false, lastValueVisible: false });
       s.setData(pts);
     });
 

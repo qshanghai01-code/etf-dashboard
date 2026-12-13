@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-13.2'
+  release: '2026-12-13.3'
 };
 // 2026-12-13.1: Evict any pre-Living-Engine cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -467,7 +467,7 @@ try {
         '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
         '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85' + dotCls + '"></span>' + esc(state.statusLabel || (VER + ' 运行中')) + '</span>' +
         '</div>' +
-        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1012.18).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 52.62).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -11.61).toFixed(2) + '%</div>' +
+        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 1037.56).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 53.23).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -10.65).toFixed(2) + '%</div>' +
         '</div>' +
         '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按周五 14:55 信号窗口稳健执行即可。') + '</div>';
     }
