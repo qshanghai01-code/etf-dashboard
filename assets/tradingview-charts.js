@@ -1919,7 +1919,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.15';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.16';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2805,7 +2805,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-12.15',
+    version: '2026-12-12.16',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -3236,4 +3236,24 @@ var isWeekly = terminalState.timeframe === '1W';
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+
+(function dyTvImmersiveCleanup_2026121216() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  function resetImmersiveIfClosed() {
+    var modal = document.getElementById('dyTvTerminalModal');
+    if (!modal || !modal.classList.contains('is-open')) {
+      if (document.body.classList.contains('dy-tv-immersive')) {
+        document.body.classList.remove('dy-tv-immersive');
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+    }
+  }
+  document.addEventListener('click', function () { setTimeout(resetImmersiveIfClosed, 40); }, { passive: true });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setTimeout(resetImmersiveIfClosed, 40); });
+  document.addEventListener('fullscreenchange', function () {
+    if (!document.fullscreenElement) resetImmersiveIfClosed();
+  });
 })();

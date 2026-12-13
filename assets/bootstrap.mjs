@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.15';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.16';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -1274,6 +1274,8 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
       if (!box.dataset.boundClick) {
         box.dataset.boundClick = '1';
         box.addEventListener('click', (e) => {
+          const openSwiped = box.querySelector('.dy-mpro-swipe-wrap.is-swiped');
+          if (openSwiped && !e.target.closest('.dy-mpro-swipe-actions')) { openSwiped.classList.remove('is-swiped'); return; }
           const row = e.target.closest('[data-mpro-code]');
           if (!row) return;
           const code = row.getAttribute('data-mpro-code');
@@ -1497,7 +1499,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       const act = row.getAttribute('data-acc-act');
       if (act === 'mask') window.__dyTogglePrivacyMask();
       else if (act === 'ics' && typeof window.__downloadFridayReminderIcsR53 === 'function') window.__downloadFridayReminderIcsR53();
-      else if (act === 'calc' && typeof window.switchTab === 'function') window.switchTab('calc');
+      else if (act === 'calc') { if (typeof window.openPersonalLedger === 'function') window.openPersonalLedger(); else if (typeof window.switchTab === 'function') window.switchTab('calc'); }
     });
   }
 
@@ -1712,7 +1714,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         wrap.classList.remove('is-swiped');
         const act = btn.getAttribute('data-sw-act');
         if (act === 'kline' && typeof window.__dyOpenTvTerminal === 'function') window.__dyOpenTvTerminal(code);
-        else if (act === 'calc' && typeof window.switchTab === 'function') window.switchTab('calc');
+        else if (act === 'calc') { if (typeof window.openPersonalLedger === 'function') window.openPersonalLedger(); else if (typeof window.switchTab === 'function') window.switchTab('calc'); }
       });
     });
     window.__dyMproActiveCodes = activeCodes;
@@ -1735,10 +1737,11 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     document.body.appendChild(ptr);
     const txt = ptr.querySelector('#dyMproPtrTxt');
 
-    let startY = 0, pulling = false, dist = 0, busy = false;
+    let startX = 0, startY = 0, pulling = false, dist = 0, busy = false;
     window.addEventListener('touchstart', (e) => {
       if (busy || window.innerWidth > 768 || window.scrollY > 2) return;
-      if (e.target && e.target.closest('.dy-tv-terminal,.modal-card,.dy-tv-bs-sheet')) return;
+      if (e.target && e.target.closest('.dy-tv-terminal,.modal-card,.dy-tv-bs-sheet,.report-modal-box,#autoReportModal,.dy-fri-modal-bg,.dy-vip-gate-bg,input,select,textarea')) return;
+      startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
       pulling = true;
       dist = 0;
@@ -1746,7 +1749,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
     window.addEventListener('touchmove', (e) => {
       if (!pulling || busy) return;
+      const dx = Math.abs(e.touches[0].clientX - startX);
       const dy = e.touches[0].clientY - startY;
+      if (dx > Math.abs(dy) && dist === 0) { pulling = false; return; }
       if (dy <= 8) {
         if (dist > 0) { dist = 0; ptr.classList.remove('is-pulling'); ptr.style.transform = ''; }
         return;
@@ -2268,7 +2273,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           const act = row.getAttribute('data-acc-act');
           if (act === 'mask' && typeof window.__dyTogglePrivacyMask === 'function') window.__dyTogglePrivacyMask();
           else if (act === 'ics' && typeof window.__downloadFridayReminderIcsR53 === 'function') window.__downloadFridayReminderIcsR53();
-          else if (act === 'calc' && typeof window.switchTab === 'function') window.switchTab('calc');
+          else if (act === 'calc') { if (typeof window.openPersonalLedger === 'function') window.openPersonalLedger(); else if (typeof window.switchTab === 'function') window.switchTab('calc'); }
         });
         acc.appendChild(list);
       }
