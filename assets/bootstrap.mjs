@@ -289,8 +289,10 @@ function initRegimeMarkersR68() {
     }
     const curDd = dds[n - 1] || 0;
     const minY = Math.min(-2, maxDd * 1.18);
-    const W = 960, H = 88;
-    const padL = reg.padL || 64, padR = reg.padR || 22, padT = 8, padB = 18;
+    const isNarrow = (wrap.clientWidth || window.innerWidth || 960) <= 520;
+    const W = isNarrow ? 460 : 960, H = isNarrow ? 94 : 88;
+    const padL = isNarrow ? 50 : (reg.padL || 64), padR = isNarrow ? 14 : (reg.padR || 22), padT = 10, padB = 16;
+    const fontSize = isNarrow ? 11 : 10.5;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const xAt = (i) => padL + (i / (n - 1)) * plotW;
     const yAt = (v) => padT + ((0 - v) / (0 - minY)) * plotH;
@@ -302,6 +304,8 @@ function initRegimeMarkersR68() {
     const maxY = yAt(maxDd);
     const midY = yAt(minY / 2);
     const [mx, my] = coords[maxDdIdx];
+    const showMidLbl = Math.abs(midY - padT) >= 15 && Math.abs(maxY - midY) >= 15;
+    const showMaxLbl = Math.abs(maxY - padT) >= 15;
 
     if (!pane) {
       pane = document.createElement('div');
@@ -320,7 +324,7 @@ function initRegimeMarkersR68() {
           <span class="dy-dd-pill-r69">最大 ${maxDd.toFixed(2)}% (${esc(reg.dates[maxDdIdx] || '')})</span>
         </span>
       </div>
-      <svg class="dy-dd-svg-r69" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <svg class="dy-dd-svg-r69" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
         <defs>
           <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#fb7185" stop-opacity="0.06" />
@@ -330,9 +334,9 @@ function initRegimeMarkersR68() {
         <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(148,163,184,0.28)" stroke-width="1" />
         <line x1="${padL}" y1="${midY.toFixed(1)}" x2="${W - padR}" y2="${midY.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" stroke-width="1" />
         <line x1="${padL}" y1="${maxY.toFixed(1)}" x2="${W - padR}" y2="${maxY.toFixed(1)}" stroke="rgba(251,113,133,0.42)" stroke-dasharray="4 3" stroke-width="1" />
-        <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="#8b9bb4" font-size="10.5">0%</text>
-        <text x="${padL - 8}" y="${(midY + 3).toFixed(1)}" text-anchor="end" fill="#8b9bb4" font-size="10.5">${(minY / 2).toFixed(1)}%</text>
-        <text x="${padL - 8}" y="${(maxY + 3).toFixed(1)}" text-anchor="end" fill="#fda4af" font-size="10.5">${maxDd.toFixed(1)}%</text>
+        <text x="${padL - 7}" y="${padT + 4}" text-anchor="end" fill="#8b9bb4" font-size="${fontSize}">0%</text>
+        ${showMidLbl ? `<text x="${padL - 7}" y="${(midY + 3.5).toFixed(1)}" text-anchor="end" fill="#8b9bb4" font-size="${fontSize}">${(minY / 2).toFixed(1)}%</text>` : ''}
+        ${showMaxLbl ? `<text x="${padL - 7}" y="${(maxY + 3.5).toFixed(1)}" text-anchor="end" fill="#fda4af" font-size="${fontSize}">${maxDd.toFixed(1)}%</text>` : ''}
         <path d="${areaD}" fill="url(#${gradId})" />
         <path d="${lineD}" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round" />
         <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3.6" fill="#f43f5e" stroke="#0b0d12" stroke-width="1.4" />
@@ -4724,6 +4728,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   function switchToClassicMode() {
     try { localStorage.setItem(MODE_KEY, 'classic'); } catch (_) {}
+    document.documentElement.classList.remove('dy-app4-root');
     document.body.classList.remove('dy-app4-on', 'dy-app4-sub', 'dy-app4-vip');
     document.body.removeAttribute('data-app4-view');
     if (typeof window.switchTab === 'function') window.switchTab('overview');
@@ -4944,8 +4949,364 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       </div>`;
   }
 
+  function ensureFinalApp4Styles() {
+    const STYLE_ID = 'dyApp4FinalStyle_202612137';
+    if (document.getElementById(STYLE_ID)) return;
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@media (max-width: 768px) {
+  /* 1. Kill 164px black bottom void (legacy html 68px + body 78px double padding) & 0.4px subpixel overflow */
+  html.dy-app4-root {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+    background: #0B0E11 !important;
+    scroll-padding-bottom: 0 !important;
+  }
+  html.dy-app4-root body.dy-app4-on {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+    margin: 0 !important;
+    padding-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html.dy-app4-root body.dy-app4-on.dy-app4-sub {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important;
+  }
+  html.dy-app4-root body.dy-app4-on .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px 14px 10px !important;
+    box-sizing: border-box !important;
+  }
+  html.dy-app4-root body.dy-app4-on #mobileNav,
+  html.dy-app4-root body.dy-app4-on #mobileNav.mobile-nav,
+  html.dy-app4-root body.dy-app4-on #mobileNav.admin-mode,
+  html.dy-app4-root body.dy-app4-on .mobile-nav.admin-mode,
+  html.dy-app4-root body.dy-app4-on footer,
+  html.dy-app4-root body.dy-app4-on #dyInstitutionalFooterR59,
+  html.dy-app4-root body.dy-app4-on #dyEnterpriseFooter {
+    display: none !important;
+  }
+
+  /* 2. Fix bottom dock z-index (below modals!) + remove harsh touch focus ring */
+  html.dy-app4-root body.dy-app4-on:not(.dy-app4-sub) #dyApp4Nav {
+    z-index: 900 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  html.dy-app4-root body.dy-app4-on.dy-app4-sub #dyApp4SubBar {
+    z-index: 910 !important;
+  }
+  html.dy-app4-root body.dy-app4-on .modal-backdrop,
+  html.dy-app4-root body.dy-app4-on #authModal,
+  html.dy-app4-root body.dy-app4-on #autoReportModal,
+  html.dy-app4-root body.dy-app4-on #dyVipKlineGateModal,
+  html.dy-app4-root body.dy-app4-on #dyFridayChecklistModal {
+    z-index: 1350 !important;
+  }
+  html.dy-app4-root body.dy-app4-on #authModal .modal-card,
+  html.dy-app4-root body.dy-app4-on .modal-backdrop .modal-card {
+    padding-bottom: calc(26px + env(safe-area-inset-bottom)) !important;
+    max-height: 90dvh !important;
+  }
+  html.dy-app4-root body.dy-app4-on .dy-app4-tab:focus:not(:focus-visible),
+  html.dy-app4-root body.dy-app4-on .dy-app4-top-btn:focus:not(:focus-visible),
+  html.dy-app4-root body.dy-app4-on .dy-a4-tile:focus:not(:focus-visible),
+  html.dy-app4-root body.dy-app4-on .dy-a4-menu-row:focus:not(:focus-visible),
+  html.dy-app4-root body.dy-app4-on .dy-app4-sub-back:focus:not(:focus-visible),
+  html.dy-app4-root body.dy-app4-on .dy-app4-sub-home:focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  /* 3. Fit Home 3-Card Layout (incl. complete 2x2 Explore Grid) cleanly inside 390x844 above dock */
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home {
+    gap: 10px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-card {
+    padding: 13px 14px !important;
+    border-radius: 16px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-hero-label {
+    margin-top: 9px !important;
+    font-size: 11.5px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-hero-val {
+    font-size: 32px !important;
+    margin-top: 2px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-kpis {
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-cta {
+    margin-top: 11px !important;
+    height: 41px !important;
+    font-size: 14px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-sec-head {
+    margin-bottom: 8px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-hold-list {
+    gap: 6px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-hold-row {
+    padding: 8px 11px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-hold-foot {
+    margin-top: 7px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-grid2 {
+    gap: 8px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-tile {
+    padding: 11px 12px !important;
+    gap: 5px !important;
+    border-radius: 14px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-tile-ico {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 13.5px !important;
+    border-radius: 9px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-tile strong {
+    font-size: 13.5px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .dy-a4-tile small {
+    font-size: 11px !important;
+  }
+
+  /* 4. Fix Tab 4 Me: enforce single auth card, crisp PWA right-aligned button, compact membership card */
+  html.dy-app4-root body.dy-app4-on #tab-account #accountPanelBody .card.dy-mpro-auth-hidden,
+  html.dy-app4-root body.dy-app4-on #accountPanelBody .dy-mpro-auth-hidden {
+    display: none !important;
+  }
+  html.dy-app4-root body.dy-app4-on #pwaInstallCardR58 {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  html.dy-app4-root body.dy-app4-on #pwaInstallCardR58 > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  html.dy-app4-root body.dy-app4-on #pwaInstallCardR58 button {
+    flex: 0 0 auto !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="me"] #accountPanelBody > .page-intro {
+    display: none !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="me"] #dyApp4MeMenu {
+    margin-top: 10px !important;
+    margin-bottom: 12px !important;
+  }
+
+  /* 5. Fix Tab 2 Trade & Sub-TDX: trim bloated repetitive VIP promo grid & side box on guest view */
+  html.dy-app4-root body.dy-app4-on[data-app4-view="trade"] #vipCalcGate .member-benefits,
+  html.dy-app4-root body.dy-app4-on[data-app4-view="trade"] #vipCalcGate .vip-gate-side,
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #vipTdxGate .member-benefits,
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #vipTdxGate .vip-gate-side {
+    display: none !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="trade"] #vipCalcGate .vip-gate-card,
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #vipTdxGate .vip-gate-card {
+    padding: 15px 14px !important;
+    margin-top: 10px !important;
+  }
+
+  /* 6. Fix Sub-Page Market Intel: zero left/right clipping on #macroRadarCard + compact VIP frosted preview */
+  html.dy-app4-root body.dy-app4-on #tab-news,
+  html.dy-app4-root body.dy-app4-on #marketIntelHost,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html.dy-app4-root body.dy-app4-on #macroRadarCard {
+    padding: 13px 12px !important;
+    overflow: hidden !important;
+  }
+  html.dy-app4-root body.dy-app4-on #macroRadarCard > *,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-head,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-title-wrap,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-title-wrap > div,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-controls,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-tabs,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi-grid,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-stage,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-svg-wrap,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-intel-banner {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-controls {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-title,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-sub {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi {
+    padding: 9px !important;
+  }
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi-label {
+    font-size: 11px !important;
+    flex-wrap: wrap !important;
+    gap: 2px 4px !important;
+  }
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi-val {
+    font-size: 14.5px !important;
+    gap: 4px !important;
+  }
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi-delta {
+    font-size: 11px !important;
+  }
+  html.dy-app4-root body.dy-app4-on #marketIntelHost .intel-frosted-wrap {
+    max-height: 235px !important;
+    overflow: hidden !important;
+  }
+  html.dy-app4-root body.dy-app4-on #marketIntelHost .intel-frosted-blur {
+    max-height: 220px !important;
+    overflow: hidden !important;
+  }
+  html.dy-app4-root body.dy-app4-on #marketIntelHost .intel-frosted-overlay {
+    padding: 14px 12px !important;
+    justify-content: center !important;
+  }
+
+  /* 7. Fix Sub-Page Public Ledger: full subtitle (no ... clamp), inline buttons, compact trade list spacing */
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard .card-sub {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard .card-head > div:last-child {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard .spot-status {
+    flex: 1 1 100% !important;
+    order: 3 !important;
+    font-size: 11.5px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #tab-overview > .grid-2 > .card:first-child .card-head {
+    margin-bottom: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveLedgerView .scope-note {
+    margin: 0 0 10px !important;
+    padding: 8px 10px !important;
+    font-size: 11.5px !important;
+  }
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  function resetScrollTop() {
+    try { window.scrollTo(0, 0); } catch (_) {}
+    try { document.documentElement.scrollTop = 0; } catch (_) {}
+    try { document.body.scrollTop = 0; } catch (_) {}
+    try {
+      requestAnimationFrame(() => {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      });
+    } catch (_) {}
+  }
+
+  function enforceSingleGuestAuthCard(paneOverride) {
+    if (!isApp4Active()) return;
+    const acc = document.getElementById('accountPanelBody');
+    if (!acc) return;
+    const loginFb = acc.querySelector('#pageLoginFb');
+    const regFb = acc.querySelector('#pageRegFb');
+    const loginCard = loginFb && loginFb.closest('.card');
+    const regCard = regFb && regFb.closest('.card');
+    if (loginCard && regCard) {
+      let tabs = acc.querySelector('#dyMproGuestAuthTabs');
+      if (!tabs) {
+        tabs = document.createElement('div');
+        tabs.id = 'dyMproGuestAuthTabs';
+        tabs.className = 'dy-mpro-auth-tabs';
+        tabs.innerHTML =
+          '<button type="button" class="dy-mpro-auth-tab is-active" data-auth-pane="login">登录账号</button>' +
+          '<button type="button" class="dy-mpro-auth-tab" data-auth-pane="register">免费注册</button>';
+        const grid = loginCard.parentNode;
+        if (grid && grid.parentNode) grid.parentNode.insertBefore(tabs, grid);
+      }
+      const pane = paneOverride || tabs.dataset.a4Pane || tabs.dataset.pane || 'login';
+      tabs.dataset.a4Pane = pane;
+      tabs.dataset.pane = pane;
+      tabs.querySelectorAll('.dy-mpro-auth-tab').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-auth-pane') === pane);
+      });
+      const showLogin = pane === 'login';
+      loginCard.classList.toggle('dy-mpro-auth-hidden', !showLogin);
+      loginCard.hidden = !showLogin;
+      if (!showLogin) loginCard.style.setProperty('display', 'none', 'important');
+      else loginCard.style.removeProperty('display');
+
+      regCard.classList.toggle('dy-mpro-auth-hidden', showLogin);
+      regCard.hidden = showLogin;
+      if (showLogin) regCard.style.setProperty('display', 'none', 'important');
+      else regCard.style.removeProperty('display');
+
+      if (!tabs.dataset.a4Bound) {
+        tabs.dataset.a4Bound = '1';
+        tabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-auth-pane]');
+          if (!btn) return;
+          e.stopPropagation();
+          enforceSingleGuestAuthCard(btn.getAttribute('data-auth-pane'));
+        }, true);
+      }
+    }
+
+    // Place native grouped menu directly below auth/account card (above long membershipInfo table)
+    const menu = document.getElementById('dyApp4MeMenu');
+    const mem = document.getElementById('membershipInfo');
+    if (menu && mem && mem.parentNode === acc && menu.nextSibling !== mem) {
+      acc.insertBefore(menu, mem);
+    }
+  }
+
   function syncBodyClasses() {
     const active = isApp4Active();
+    document.documentElement.classList.toggle('dy-app4-root', active);
     document.body.classList.toggle('dy-app4-on', active);
     if (!active) {
       document.body.classList.remove('dy-app4-sub', 'dy-app4-vip');
@@ -4978,6 +5339,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   function navigate(targetView, opts) {
     if (!isApp4Active()) return;
+    ensureFinalApp4Styles();
     ensureShellDom();
     const isSub = targetView.startsWith('sub-');
     if (isSub && !state.view.startsWith('sub-')) {
@@ -5014,9 +5376,12 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     renderTopActions();
     if (targetView === 'home') renderHome();
     if (targetView === 'ledger') renderGuestLedger();
-    if (targetView === 'me') renderMeMenu();
+    if (targetView === 'me') {
+      renderMeMenu();
+      enforceSingleGuestAuthCard();
+    }
 
-    try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (_) { window.scrollTo(0, 0); }
+    resetScrollTop();
 
     setTimeout(() => {
       try {
@@ -5029,8 +5394,11 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           if (typeof window.renderPublicLiveOverview === 'function') window.renderPublicLiveOverview();
         } else if (targetView === 'sub-sim') {
           if (typeof window.renderOverviewWealthSimulator === 'function') window.renderOverviewWealthSimulator();
+        } else if (targetView === 'me') {
+          enforceSingleGuestAuthCard();
         }
         window.dispatchEvent(new Event('resize'));
+        resetScrollTop();
       } catch (_) {}
     }, 80);
   }
@@ -5079,6 +5447,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   function applyApp4Mode() {
+    ensureFinalApp4Styles();
     ensureShellDom();
     wrapGlobalNavHooks();
     syncBodyClasses();
@@ -5087,21 +5456,22 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     renderHome();
     renderGuestLedger();
     renderMeMenu();
+    enforceSingleGuestAuthCard();
   }
 
   function boot() {
+    try { if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch (_) {}
     applyApp4Mode();
     fetchLiveState(false);
 
-    // Map initial hash/saved tab cleanly on first load
+    // Cold-start on a primary 4-Tab view unless URL hash explicitly requests a sub-page
     if (isApp4Active()) {
-      const activePanel = document.querySelector('.tab-panel.active');
-      const pid = activePanel ? activePanel.id : 'tab-overview';
-      if (pid === 'tab-calc') navigate('trade');
-      else if (pid === 'tab-news') navigate('sub-news');
-      else if (pid === 'tab-tdx') navigate('sub-tdx');
-      else if (pid === 'tab-account') navigate('me');
-      else if (pid === 'tab-admin') navigate('sub-admin');
+      const explicitHash = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+      if (explicitHash === 'news') navigate('sub-news');
+      else if (explicitHash === 'tdx') navigate('sub-tdx');
+      else if (explicitHash === 'admin') navigate('sub-admin');
+      else if (explicitHash === 'calc') navigate('trade');
+      else if (explicitHash === 'account') navigate('me');
       else navigate('home');
     }
 
@@ -5124,13 +5494,17 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const syncTimer = setInterval(() => {
       syncRuns++;
       if (isApp4Active()) {
+        ensureFinalApp4Styles();
         ensureShellDom();
         wrapGlobalNavHooks();
         syncBodyClasses();
         renderTopActions();
         if (state.view === 'home') renderHome();
         else if (state.view === 'ledger') renderGuestLedger();
-        else if (state.view === 'me') renderMeMenu();
+        else if (state.view === 'me') {
+          renderMeMenu();
+          enforceSingleGuestAuthCard();
+        }
       }
       if (syncRuns > 20) clearInterval(syncTimer);
     }, 1000);
@@ -5144,12 +5518,23 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         renderHome();
         renderGuestLedger();
         renderMeMenu();
+        enforceSingleGuestAuthCard();
       }).observe(userBar, { childList: true, subtree: true, characterData: true });
+    }
+
+    const accHost = document.getElementById('accountPanelBody');
+    if (accHost && typeof MutationObserver === 'function') {
+      new MutationObserver(() => {
+        if (!isApp4Active()) return;
+        ensureShellDom();
+        renderMeMenu();
+        enforceSingleGuestAuthCard();
+      }).observe(accHost, { childList: true });
     }
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-13.6',
+    version: '2026-12-13.7',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode

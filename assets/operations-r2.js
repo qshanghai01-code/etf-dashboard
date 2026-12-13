@@ -5578,7 +5578,7 @@ if (typeof window !== 'undefined') {
     bar.innerHTML =
       '<div class="intel-search-wrap">' +
         '<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>' +
-        '<input id="intelKeywordInput" class="intel-search-input" type="search" autocomplete="off" placeholder="搜索关键词（如 黄金 / 美联储 / 纳指 / 红利）" />' +
+        '<input id="intelKeywordInput" class="intel-search-input" type="search" autocomplete="off" placeholder="搜索 ETF 或关键词（如 黄金、纳指）" />' +
       '</div>' +
       '<div class="intel-sentiment-pills" role="group" aria-label="按情绪筛选">' +
         '<button type="button" class="intel-sent-pill" data-sent="ALL">全部</button>' +

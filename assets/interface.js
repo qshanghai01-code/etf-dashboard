@@ -1779,7 +1779,31 @@ const [cx, cy] = navCoords[i];
 return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(3.4 * Math.min(k, 1.35)).toFixed(1)}" fill="#34d399" stroke="#0f172a" stroke-width="1.4" />`;
 }).join('');
 
-const xTickIndices = [...new Set([0, Math.floor((navPoints.length - 1) / 3), Math.floor((navPoints.length - 1) * 2 / 3), navPoints.length - 1])];
+const rawTicks = [...new Set([0, Math.floor((navPoints.length - 1) / 3), Math.floor((navPoints.length - 1) * 2 / 3), navPoints.length - 1])];
+const estLblW = Math.max(84, Number(F) * 5.6);
+const minGap = 16;
+const lastIdxTick = navPoints.length - 1;
+const endLeftEdge = xAt(lastIdxTick) - estLblW;
+const xTickIndices = [];
+let prevRightEdge = -Infinity;
+for (const idx of rawTicks) {
+  const x = xAt(idx);
+  if (idx === 0) {
+    xTickIndices.push(idx);
+    prevRightEdge = x + estLblW;
+  } else if (idx === lastIdxTick) {
+    if (x - estLblW >= prevRightEdge + 6 || xTickIndices.length <= 1) {
+      xTickIndices.push(idx);
+    }
+  } else {
+    const leftEdge = x - estLblW / 2;
+    const rightEdge = x + estLblW / 2;
+    if (leftEdge >= prevRightEdge + minGap && rightEdge <= endLeftEdge - minGap) {
+      xTickIndices.push(idx);
+      prevRightEdge = rightEdge;
+    }
+  }
+}
 const xLabels = xTickIndices.map(idx => {
 const x = xAt(idx);
 const anchor = idx === 0? 'start': idx === navPoints.length - 1? 'end': 'middle';
