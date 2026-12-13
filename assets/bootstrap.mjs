@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.14';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.15';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -2324,4 +2324,101 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   else startAccountObserver();
   setTimeout(startAccountObserver, 900);
   document.addEventListener('click', () => setTimeout(ensureAccountProLayout, 150), { passive: true });
+})();
+
+(function initMobileBinanceIntelRadarGeo_2026121215() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileBinanceIntelRadarGeo_2026121215';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@media (max-width:768px){
+  /* 1. Global Binance Exchange Geometry (replace puffy 18px/14px bubbles with crisp 10px/8px) */
+  .card{border-radius:10px !important;background:#14181F !important;border:1px solid #1E2329 !important;box-shadow:none !important}
+  .calendar-banner{border-radius:8px !important}
+  input,select,textarea{border-radius:8px !important;background:#181A20 !important;border-color:#2B3139 !important;color:#EAECEF !important}
+  .dy-mapp-chip-r69.active{background:rgba(240,185,11,0.16) !important;border-color:#F0B90B !important;color:#F0B90B !important}
+
+  /* 2. Binance Data Panel Alignment for #macroRadarCard (机构资金与宏观风向) */
+  #macroRadarCard,.mr-card{background:#14181F !important;border:1px solid #1E2329 !important;border-radius:10px !important;padding:12px !important;box-shadow:none !important;margin-bottom:10px !important}
+  #macroRadarCard .mr-head{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important;margin-bottom:10px !important}
+  #macroRadarCard .mr-tabs{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch !important;scrollbar-width:none !important;gap:4px !important;border-bottom:1px solid #1E2329 !important;padding-bottom:0 !important;background:transparent !important;border-radius:0 !important}
+  #macroRadarCard .mr-tabs::-webkit-scrollbar{display:none}
+  #macroRadarCard .mr-tab{flex:0 0 auto !important;border:0 !important;border-bottom:2px solid transparent !important;border-radius:0 !important;background:transparent !important;color:#848E9C !important;font-size:12px !important;font-weight:600 !important;padding:7px 8px !important;white-space:nowrap !important}
+  #macroRadarCard .mr-tab.is-active,#macroRadarCard .mr-tab.active{color:#EAECEF !important;border-bottom-color:#F0B90B !important;background:transparent !important;font-weight:700 !important}
+  #macroRadarCard .mr-kpi-grid,#macroRadarCard .mr-sent-strip{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important}
+  #macroRadarCard .mr-kpi,#macroRadarCard .mr-sent-tile{background:#0B0E11 !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:10px !important;min-width:0 !important}
+  #macroRadarCard .mr-kpi.is-accent{border-color:rgba(240,185,11,0.35) !important}
+  #macroRadarCard .mr-kpi-val{font-size:16px !important;font-weight:800 !important;font-variant-numeric:tabular-nums !important;line-height:1.25 !important}
+  #macroRadarCard .mr-kpi-meta{font-size:10.5px !important;color:#848E9C !important;line-height:1.35 !important}
+  #macroRadarCard .mr-intel-banner{background:#0B0E11 !important;border:1px solid #1E2329 !important;border-left:2.5px solid #F0B90B !important;border-radius:8px !important;padding:10px 11px !important;margin-bottom:10px !important}
+  #macroRadarCard .mr-intel-signals{display:flex !important;flex-direction:column !important;gap:6px !important}
+
+  /* 3. Binance Square-style Clickable ETF Ticker Pills on 7x24 News Items */
+  .dy-mpro-news-tickers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .dy-mpro-news-ticker{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:4px;border:1px solid rgba(240,185,11,0.32);background:rgba(240,185,11,0.1);color:#F0B90B;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+  .dy-mpro-news-ticker:active{background:rgba(240,185,11,0.22)}
+}
+@media (max-width:360px){
+  /* Fix 360px narrow screen: keep Binance 4-column single-row icon grid instead of 2x2 stack */
+  .dy-mapp-quickgrid{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:2px !important;padding:10px 6px !important}
+  .dy-mapp-qtile{font-size:10.5px !important;padding:4px 1px !important}
+  .dy-mapp-qico{width:34px !important;height:34px !important;font-size:14px !important}
+}
+@media (min-width:769px){
+  .dy-mpro-news-tickers{display:none !important}
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  const NEWS_ETF_MAP = {
+    '511260': '十年国债ETF', '511010': '国债ETF', '518880': '黄金ETF',
+    '159985': '豆粕ETF', '513100': '纳指ETF', '513180': '恒生科技ETF',
+    '159981': '能源化工ETF', '510300': '沪深300ETF', '159915': '创业板ETF',
+    '588000': '科创50ETF', '510880': '红利ETF', '512880': '证券ETF',
+    '515000': '科技ETF', '512010': '医药ETF'
+  };
+  const CODE_KEYS = Object.keys(NEWS_ETF_MAP);
+
+  function enhanceNewsTickers() {
+    if (window.innerWidth > 768) return;
+    const host = document.getElementById('marketIntelHost');
+    if (!host) return;
+    host.querySelectorAll('.news-card, .intel-item').forEach((card) => {
+      if (card.dataset.tickersMounted) return;
+      const txt = card.textContent || '';
+      const matched = CODE_KEYS.filter((c) => txt.includes(c) || txt.includes(NEWS_ETF_MAP[c].replace('ETF', '')));
+      if (!matched.length) return;
+      card.dataset.tickersMounted = '1';
+      const wrap = document.createElement('div');
+      wrap.className = 'dy-mpro-news-tickers';
+      matched.slice(0, 3).forEach((code) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dy-mpro-news-ticker';
+        btn.textContent = code + ' ' + NEWS_ETF_MAP[code] + ' ›';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (typeof window.__dyOpenTvTerminal === 'function') window.__dyOpenTvTerminal(code);
+        });
+        wrap.appendChild(btn);
+      });
+      card.appendChild(wrap);
+    });
+  }
+
+  function startNewsEnhancer() {
+    enhanceNewsTickers();
+    const host = document.getElementById('marketIntelHost');
+    if (host && !host.dataset.tickersObs) {
+      host.dataset.tickersObs = '1';
+      new MutationObserver(() => setTimeout(enhanceNewsTickers, 60)).observe(host, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startNewsEnhancer);
+  else startNewsEnhancer();
+  setTimeout(startNewsEnhancer, 1000);
 })();
