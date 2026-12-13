@@ -765,6 +765,47 @@ function createBaseChart(stageEl, opts) {
   }
 
   var klineCache = new Map();
+  var klineInFlight = new Map();
+  var DY_KLINE_SWR_PREFIX = 'dy_kline_swr_v1_';
+  var DY_KLINE_SWR_MAX_AGE_MS = 12 * 3600 * 1000;
+
+  function isCnTradingHoursClient() {
+    try {
+      var bj = new Date(Date.now() + 8 * 3600 * 1000);
+      var dow = bj.getUTCDay();
+      if (dow === 0 || dow === 6) return false;
+      var mins = bj.getUTCHours() * 60 + bj.getUTCMinutes();
+      return (mins >= 565 && mins <= 695) || (mins >= 775 && mins <= 905);
+    } catch (_) { return false; }
+  }
+
+  function readKlineSwrCache(code) {
+    try {
+      var raw = window.localStorage && window.localStorage.getItem(DY_KLINE_SWR_PREFIX + code);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || !Array.isArray(obj.bars) || obj.bars.length < 20) return null;
+      var age = Date.now() - Number(obj.ts || 0);
+      if (age < 0 || age > DY_KLINE_SWR_MAX_AGE_MS) return null;
+      return { ts: Number(obj.ts || 0), bars: obj.bars, age: age };
+    } catch (_) { return null; }
+  }
+
+  function writeKlineSwrCache(code, bars) {
+    try {
+      if (!window.localStorage || !Array.isArray(bars) || bars.length < 20) return;
+      window.localStorage.setItem(DY_KLINE_SWR_PREFIX + code, JSON.stringify({ ts: Date.now(), bars: bars }));
+    } catch (_) {}
+  }
+
+  function fetchWithTimeoutR18(url, opts, timeoutMs) {
+    var ms = timeoutMs || 3800;
+    if (typeof AbortController === 'undefined') return fetch(url, opts);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, ms);
+    var merged = Object.assign({}, opts || {}, { signal: ctrl.signal });
+    return fetch(url, merged).finally(function () { clearTimeout(timer); });
+  }
   var publicLedgerEventsCache = { ts: 0, events: [], promise: null };
   var prefetchRunning = false;
 
@@ -897,7 +938,7 @@ function createBaseChart(stageEl, opts) {
       return vipAccessCache;
     }
     var now = Date.now();
-    if (!forceRefresh && vipAccessCache.token === token && now - vipAccessCache.at < 60000) {
+    if (!forceRefresh && vipAccessCache.token === token && now - vipAccessCache.at < 300000) {
       return vipAccessCache;
     }
     if (vipAccessCache.promise && vipAccessCache.token === token) {
@@ -1019,76 +1060,115 @@ function createBaseChart(stageEl, opts) {
     return null;
   }
 
-  async function fetchEtfOhlcv(code) {
-    var meta = ETF_BY_CODE[code];
-    if (!meta) return [];
-    var vipAcc = await resolveVipAccess(false);
-    if (!vipAcc || !vipAcc.allowed || !vipAcc.token) return [];
-    var cachedEntry28 = klineCache.get(code);
-  var cachedBars28 = Array.isArray(cachedEntry28) ? cachedEntry28 : (cachedEntry28 && Array.isArray(cachedEntry28.bars) && (!cachedEntry28.ts || Date.now() - cachedEntry28.ts < 120000) ? cachedEntry28.bars : null);
-  if (cachedBars28 && cachedBars28.length >= 20) return cachedBars28;
-    try {
-      var gwRes = await fetch(getApiBaseR109() + '/api/kline/' + encodeURIComponent(code) + '?limit=480', {
-        headers: { Authorization: 'Bearer ' + vipAcc.token }
-      });
-      if (gwRes.status === 401 || gwRes.status === 403) {
-        vipAccessCache.allowed = false;
-        return [];
-      }
-      if (gwRes.ok) {
-        var gwJson = await gwRes.json();
-        if (gwJson && gwJson.ok && Array.isArray(gwJson.bars) && gwJson.bars.length >= 2) {
-          klineCache.set(code, { ts: Date.now(), bars: gwJson.bars });
-          return gwJson.bars;
+  async function _fetchEtfOhlcvNetwork(code, meta, vipAcc) {
+    if (klineInFlight.has(code)) return klineInFlight.get(code);
+    var p = (async function () {
+      try {
+        var gwRes = await fetchWithTimeoutR18(getApiBaseR109() + '/api/kline/' + encodeURIComponent(code) + '?limit=480', {
+          headers: { Authorization: 'Bearer ' + vipAcc.token }
+        }, 3800);
+        if (gwRes.status === 401 || gwRes.status === 403) {
+          vipAccessCache.allowed = false;
+          return [];
         }
-      }
-    } catch (_) {}
-    var cached = klineCache.get(code);
-    if (cached && Date.now() - cached.ts < 120000) return cached.bars;
-    var bars = [];
-    try {
-      var qqUrl = 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=' + meta.qq + ',day,,,500,qfq';
-      var r = await fetch(qqUrl, { mode: 'cors' });
-      if (r.ok) {
+        if (gwRes.ok) {
+          var gwJson = await gwRes.json();
+          if (gwJson && gwJson.ok && Array.isArray(gwJson.bars) && gwJson.bars.length >= 2) {
+            klineCache.set(code, { ts: Date.now(), bars: gwJson.bars });
+            writeKlineSwrCache(code, gwJson.bars);
+            return gwJson.bars;
+          }
+        }
+      } catch (_) {}
+
+      /* Gateway failed/timed out: race Tencent & Eastmoney in parallel */
+      var raceQq = (async function () {
+        var qqUrl = 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=' + meta.qq + ',day,,,500,qfq';
+        var r = await fetchWithTimeoutR18(qqUrl, { mode: 'cors' }, 3500);
+        if (!r.ok) throw new Error('qq_err');
         var j = await r.json();
         var d = j && j.data && j.data[meta.qq];
         var raw = (d && (d.qfqday || d.day)) || [];
+        var out = [];
         for (var i = 0; i < raw.length; i++) {
           var row = raw[i];
           var time = String(row[0] || '').slice(0, 10);
           var open = parseFloat(row[1]), close = parseFloat(row[2]), high = parseFloat(row[3]), low = parseFloat(row[4]);
           var volume = parseFloat(row[5]) || 0;
           if (time && Number.isFinite(open) && Number.isFinite(close) && Number.isFinite(high) && Number.isFinite(low)) {
-            bars.push({ time: time, open: open, high: high, low: low, close: close, volume: volume });
+            out.push({ time: time, open: open, high: high, low: low, close: close, volume: volume });
           }
         }
-      }
-    } catch (_) {}
-    if (bars.length < 30) {
-      bars = [];
-      try {
+        if (out.length < 20) throw new Error('qq_short');
+        return out;
+      })();
+
+      var raceEm = (async function () {
         var emUrl = 'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=' + meta.em + '&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=1&end=20500101&lmt=500';
-        var er = await fetch(emUrl, { mode: 'cors' });
-        if (er.ok) {
-          var ej = await er.json();
-          var kl = (ej && ej.data && ej.data.klines) || [];
-          for (var k = 0; k < kl.length; k++) {
-            var p = String(kl[k]).split(',');
-            var t = p[0], o = parseFloat(p[1]), c = parseFloat(p[2]), h = parseFloat(p[3]), l = parseFloat(p[4]), v = parseFloat(p[5]) || 0;
-            if (t && Number.isFinite(o) && Number.isFinite(c) && Number.isFinite(h) && Number.isFinite(l)) {
-              bars.push({ time: t, open: o, high: h, low: l, close: c, volume: v });
-            }
+        var er = await fetchWithTimeoutR18(emUrl, { mode: 'cors' }, 3500);
+        if (!er.ok) throw new Error('em_err');
+        var ej = await er.json();
+        var kl = (ej && ej.data && ej.data.klines) || [];
+        var out = [];
+        for (var k = 0; k < kl.length; k++) {
+          var pp = String(kl[k]).split(',');
+          var t = pp[0], o = parseFloat(pp[1]), c = parseFloat(pp[2]), h = parseFloat(pp[3]), l = parseFloat(pp[4]), v = parseFloat(pp[5]) || 0;
+          if (t && Number.isFinite(o) && Number.isFinite(c) && Number.isFinite(h) && Number.isFinite(l)) {
+            out.push({ time: t, open: o, high: h, low: l, close: c, volume: v });
           }
+        }
+        if (out.length < 20) throw new Error('em_short');
+        return out;
+      })();
+
+      var bars = [];
+      try {
+        if (typeof Promise.any === 'function') {
+          bars = await Promise.any([raceQq, raceEm]);
+        } else {
+          bars = await raceQq.catch(function () { return raceEm; });
         }
       } catch (_) {}
+
+      var dedup = [], seen = new Set();
+      bars.sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
+      for (var m = 0; m < bars.length; m++) {
+        if (!seen.has(bars[m].time)) { seen.add(bars[m].time); dedup.push(bars[m]); }
+      }
+      if (dedup.length >= 20) {
+        klineCache.set(code, { ts: Date.now(), bars: dedup });
+        writeKlineSwrCache(code, dedup);
+      }
+      return dedup;
+    })().finally(function () {
+      klineInFlight.delete(code);
+    });
+    klineInFlight.set(code, p);
+    return p;
+  }
+
+  async function fetchEtfOhlcv(code) {
+    var meta = ETF_BY_CODE[code];
+    if (!meta) return [];
+    var vipAcc = await resolveVipAccess(false);
+    if (!vipAcc || !vipAcc.allowed || !vipAcc.token) return [];
+
+    var freshTtl = isCnTradingHoursClient() ? 120000 : 1800000;
+    var cachedEntry28 = klineCache.get(code);
+    var cachedBars28 = Array.isArray(cachedEntry28) ? cachedEntry28 : (cachedEntry28 && Array.isArray(cachedEntry28.bars) && (!cachedEntry28.ts || Date.now() - cachedEntry28.ts < freshTtl) ? cachedEntry28.bars : null);
+    if (cachedBars28 && cachedBars28.length >= 20) return cachedBars28;
+
+    /* VIP-gated localStorage SWR hit: render immediately (<10ms) & revalidate silently if stale */
+    var swr = readKlineSwrCache(code);
+    if (swr && swr.bars.length >= 20) {
+      klineCache.set(code, { ts: swr.ts, bars: swr.bars });
+      if (swr.age > freshTtl) {
+        _fetchEtfOhlcvNetwork(code, meta, vipAcc).catch(function () {});
+      }
+      return swr.bars;
     }
-    var dedup = [], seen = new Set();
-    bars.sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
-    for (var m = 0; m < bars.length; m++) {
-      if (!seen.has(bars[m].time)) { seen.add(bars[m].time); dedup.push(bars[m]); }
-    }
-    if (dedup.length >= 20) klineCache.set(code, { ts: Date.now(), bars: dedup });
-    return dedup;
+
+    return _fetchEtfOhlcvNetwork(code, meta, vipAcc);
   }
 
   /* 4 路并发预加载 14 只 ETF 自选池行情 */
@@ -1101,12 +1181,13 @@ function createBaseChart(stageEl, opts) {
     var cursor = 0;
     var active = 0;
     var CONCURRENCY = 4;
+    var effConcurrency = (typeof window !== 'undefined' && window.innerWidth <= 768) ? 2 : CONCURRENCY;
     function pump() {
       if (!terminalState.open) {
         if (active === 0) prefetchRunning = false;
         return;
       }
-      while (active < CONCURRENCY && cursor < queue.length) {
+      while (active < effConcurrency && cursor < queue.length) {
         (function (code) {
           active++;
           fetchEtfOhlcv(code).then(function () {
@@ -1716,9 +1797,9 @@ function createBaseChart(stageEl, opts) {
     var cached = intradayCache.get(code);
     if (cached && Date.now() - cached.at < 15000) return cached.data;
     try {
-      var res = await fetch(getApiBaseR109() + '/api/intraday/' + encodeURIComponent(code), {
+      var res = await fetchWithTimeoutR18(getApiBaseR109() + '/api/intraday/' + encodeURIComponent(code), {
         headers: { Authorization: 'Bearer ' + vipAcc.token }
-      });
+      }, 4500);
       if (res.status === 401 || res.status === 403) {
         vipAccessCache.allowed = false;
         return null;
@@ -1752,7 +1833,7 @@ if (subWrap) subWrap.style.display = 'none';
     ]);
     var data = results[0];
     var liveEvents = results[1];
-    if (terminalState.code !== code || terminalState.timeframe !== '1M') return;
+    if (terminalState.code !== code || terminalState.timeframe !== '1M' || (typeof els.seq === 'number' && terminalState.__dyLoadSeq16 !== els.seq)) return;
     if (!data || !Array.isArray(data.points) || data.points.length < 2 || !window.LightweightCharts) {
       loadingEl.textContent = '当前暂无 ' + meta.code + ' 盘中分时数据，可先切换回日K/周K查看。';
       return;
@@ -1919,7 +2000,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.17';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.18';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2127,7 +2208,6 @@ try {
     var meta = ETF_BY_CODE[code];
     var bg = ensureTerminalModal();
     renderWatchlistSidebar();
-    prefetchWatchlistQuotes();
 
     var mobSelSync2026121124 = bg.querySelector('#dyTvMobileEtfSelect');
     if (mobSelSync2026121124 && mobSelSync2026121124.value !== code) { mobSelSync2026121124.value = code; }
@@ -2150,7 +2230,7 @@ var mySeq16 = terminalState.__dyLoadSeq16;
 var isIntraday = terminalState.timeframe === '1M';
 if (bg) bg.classList.toggle('is-intraday-mode', isIntraday);
 if (isIntraday && typeof renderIntradayIntoTerminal === 'function') {
-return renderIntradayIntoTerminal(code, meta, { symEl: symEl, codeEl: codeEl, pxEl: pxEl, chgEl: chgEl, sigEl: sigEl, loadingEl: loadingEl, stageEl: stageEl, hudEl: hudEl, subWrap: subWrap, subStage: subStage });
+return renderIntradayIntoTerminal(code, meta, { symEl: symEl, codeEl: codeEl, pxEl: pxEl, chgEl: chgEl, sigEl: sigEl, loadingEl: loadingEl, stageEl: stageEl, hudEl: hudEl, subWrap: subWrap, subStage: subStage, seq: mySeq16 });
 }
 var isWeekly = terminalState.timeframe === '1W';
     if (ma30Btn) ma30Btn.innerHTML = '<span class="dy-tv-chip-dot" style="background:#fbbf24"></span>' + (isWeekly ? 'MA10W 生命线' : 'MA30 生命线');
@@ -2166,9 +2246,17 @@ var isWeekly = terminalState.timeframe === '1W';
     loadingEl.style.display = 'flex';
     loadingEl.textContent = '正在加载 ' + meta.code + ' 前复权 K 线...';
 
+    var ledgerWithFastCap = Promise.race([
+      fetchPublicLedgerEvents().catch(function () { return []; }),
+      new Promise(function (resolve) {
+        setTimeout(function () {
+          resolve(Array.isArray(publicLedgerEventsCache.events) ? publicLedgerEventsCache.events : []);
+        }, 1000);
+      })
+    ]);
     var results = await Promise.all([
       fetchEtfOhlcv(code).catch(function () { return []; }),
-      fetchPublicLedgerEvents().catch(function () { return []; })
+      ledgerWithFastCap
     ]);
     var dailyBars = results[0];
     var liveEvents = results[1];
@@ -2180,6 +2268,7 @@ var isWeekly = terminalState.timeframe === '1W';
     }
     loadingEl.style.display = 'none';
     renderWatchlistSidebar(liveEvents);
+    setTimeout(function () { if (terminalState.open) prefetchWatchlistQuotes(); }, 900);
 
     var displayBars = isWeekly ? aggregateWeeklyBars(dailyBars) : dailyBars;
     var tradeData = computeDyAlphaTradeMarkers(dailyBars, displayBars, terminalState.timeframe, liveEvents, code);
@@ -2805,7 +2894,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-12.17',
+    version: '2026-12-12.18',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -3256,4 +3345,41 @@ var isWeekly = terminalState.timeframe === '1W';
   document.addEventListener('fullscreenchange', function () {
     if (!document.fullscreenElement) resetImmersiveIfClosed();
   });
+
+  /* === Release 2026-12-12.18: VIP K-Line Idle Pre-Warmer (Zero Cold-Tap Wait) === */
+  function dyIdlePrewarmKline_2026121218() {
+    try {
+      if (!getSessionTokenR109()) return;
+      resolveVipAccess(false).then(function (acc) {
+        if (!acc || !acc.allowed) return;
+        fetchPublicLedgerEvents().catch(function () {});
+        var targets = [];
+        try {
+          var rows = document.querySelectorAll('#dyMobileProHoldings [data-kline-code], .exec-card [data-kline-code]');
+          for (var i = 0; i < rows.length && targets.length < 2; i++) {
+            var c = rows[i].getAttribute('data-kline-code');
+            if (c && ETF_BY_CODE[c] && targets.indexOf(c) === -1) targets.push(c);
+          }
+        } catch (_) {}
+        if (!targets.length) targets = ['511260', '159985'];
+        targets.forEach(function (c, idx) {
+          setTimeout(function () { fetchEtfOhlcv(c).catch(function () {}); }, idx * 350);
+        });
+      }).catch(function () {});
+    } catch (_) {}
+  }
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    var schedulePrewarm18 = function () {
+      setTimeout(function () {
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(dyIdlePrewarmKline_2026121218, { timeout: 2500 });
+        } else {
+          dyIdlePrewarmKline_2026121218();
+        }
+      }, 1800);
+    };
+    if (document.readyState === 'complete') schedulePrewarm18();
+    else window.addEventListener('load', schedulePrewarm18, { once: true });
+  }
+
 })();
