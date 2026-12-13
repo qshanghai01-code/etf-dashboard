@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.5';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.6';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -1292,4 +1292,220 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleHoldingsMount);
   else scheduleHoldingsMount();
+})();
+
+
+// === Release 2026-12-12.6: Mobile Pro Phase 2 (Binance Trading Dock, Privacy Mask, Bottom Sheet Modals, 7x24 Timeline & Skeletons) ===
+(function initMobileProPhase2_202612126() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileProP2_202612126';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@keyframes dyMproShimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.dy-mpro-skel{background:linear-gradient(90deg,#181A20 25%,#252A33 50%,#181A20 75%);background-size:200% 100%;animation:dyMproShimmer 1.35s infinite linear;border-radius:4px}
+
+/* Privacy Mask Mode (Binance Eye Toggle — zero DOM mutation, zero calc side-effects) */
+body.dy-mpro-masked [data-mh-ret],
+body.dy-mpro-masked .dy-mpro-w-pill,
+body.dy-mpro-masked #capital,
+body.dy-mpro-masked .summary-facts strong,
+body.dy-mpro-masked .kpi-val,
+body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:none !important;transition:filter .15s ease}
+
+.dy-mpro-eye-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:26px;border-radius:6px;border:0;background:#1E2329;color:#B7BDC6;font-size:12px;cursor:pointer;margin-left:6px;vertical-align:middle}
+.dy-mpro-eye-btn.is-masked{color:#F0B90B;background:rgba(240,185,11,0.14)}
+
+@media (max-width:768px){
+  /* 1. Binance Quick-Amount Chips under #capital */
+  .dy-mpro-cap-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px;width:100%}
+  .dy-mpro-cap-chip{height:30px;border-radius:6px;border:1px solid #2B3139;background:#181A20;color:#B7BDC6;font-size:11.5px;font-weight:600;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+  .dy-mpro-cap-chip.is-active{border-color:#F0B90B;background:rgba(240,185,11,0.14);color:#F0B90B;font-weight:700}
+
+  /* 2. Sticky Bottom Order Bar inside Calc Workbench */
+  .dy-mpro-calc-dock{position:fixed;left:0;right:0;bottom:calc(54px + env(safe-area-inset-bottom));z-index:92;display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:rgba(11,14,17,0.97);border-top:1px solid #1E2329;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .dy-mpro-calc-dock.is-visible{display:flex}
+  .dy-mpro-cd-meta{display:flex;flex-direction:column;min-width:0}
+  .dy-mpro-cd-lbl{font-size:10.5px;color:#848E9C;line-height:1.2}
+  .dy-mpro-cd-val{font-size:14.5px;font-weight:800;color:#EAECEF;font-variant-numeric:tabular-nums;line-height:1.3}
+  .dy-mpro-cd-cta{height:38px;padding:0 16px;border-radius:8px;border:0;background:#F0B90B;color:#0B0E11;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;flex:0 0 auto}
+
+  /* 3. Bottom Sheet Modals (Login/Register & Dialogs slide up from bottom like Binance App) */
+  .modal-backdrop,#authModal{align-items:flex-end !important;justify-content:center !important;padding:0 !important;background:rgba(0,0,0,0.7) !important}
+  .modal-backdrop .modal-card,#authModal .modal-card{width:100% !important;max-width:100% !important;margin:0 !important;border-radius:16px 16px 0 0 !important;background:#14181F !important;border:0 !important;border-top:1px solid #2B3139 !important;max-height:86dvh !important;overflow-y:auto !important;padding:12px 16px calc(18px + env(safe-area-inset-bottom)) !important;box-shadow:none !important;position:relative !important}
+  .modal-backdrop .modal-card::before,#authModal .modal-card::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:#3B424D;margin:0 auto 12px}
+
+  /* 4. Binance 7x24 Compact News Timeline & Single-Row Heat Filter */
+  #marketIntelHost .intel-heat-zones{display:flex !important;flex-direction:column !important;gap:6px !important;padding:8px 0 !important}
+  #marketIntelHost .intel-heat-strip{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch !important;scrollbar-width:none !important;gap:6px !important;padding-bottom:2px !important}
+  #marketIntelHost .intel-heat-strip::-webkit-scrollbar{display:none}
+  #marketIntelHost .intel-heat-chip{flex:0 0 auto !important;padding:5px 9px !important;border-radius:6px !important;background:#181A20 !important;border:1px solid #2B3139 !important}
+  #marketIntelHost .news-card,#marketIntelHost .intel-item{position:relative !important;margin-left:10px !important;padding:10px 10px 10px 14px !important;border-radius:0 !important;background:transparent !important;border:0 !important;border-left:1.5px solid #2B3139 !important;border-bottom:1px solid #181A20 !important;box-shadow:none !important}
+  #marketIntelHost .news-card::before,#marketIntelHost .intel-item::before{content:'';position:absolute;left:-4.5px;top:15px;width:7px;height:7px;border-radius:50%;background:#F0B90B}
+
+  /* 5. Compact Binance-Style Account Profile & Settings List */
+  #accountPanelBody .grid-2{display:flex !important;flex-direction:column !important;gap:10px !important}
+  #accountPanelBody .kv{padding:11px 0 !important;border-bottom:1px solid #1E2329 !important;font-size:13px !important}
+  .dy-mpro-acc-list{background:#14181F;border:1px solid #1E2329;border-radius:8px;overflow:hidden;margin-top:10px}
+  .dy-mpro-acc-row{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid #1E2329;font-size:13.5px;color:#EAECEF;cursor:pointer}
+  .dy-mpro-acc-row:last-child{border-bottom:0}
+  .dy-mpro-acc-row:active{background:#1E2329}
+  .dy-mpro-acc-sub{font-size:12px;color:#848E9C}
+}
+@media (min-width:769px){
+  .dy-mpro-cap-chips,.dy-mpro-calc-dock,.dy-mpro-acc-list{display:none !important}
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  // A. Privacy Eye Mask Toggle
+  const MASK_KEY = 'dy_mpro_privacy_mask';
+  function isMasked() {
+    try { return localStorage.getItem(MASK_KEY) === '1'; } catch (_) { return false; }
+  }
+  function applyMaskState(masked) {
+    document.body.classList.toggle('dy-mpro-masked', masked);
+    try { localStorage.setItem(MASK_KEY, masked ? '1' : '0'); } catch (_) {}
+    document.querySelectorAll('.dy-mpro-eye-btn').forEach((b) => {
+      b.classList.toggle('is-masked', masked);
+      b.innerHTML = masked ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+      b.title = masked ? '取消资产脱敏' : '一键隐藏资产数字';
+    });
+    const stLbl = document.getElementById('dyMproMaskStatus');
+    if (stLbl) stLbl.textContent = masked ? '已开启脱敏' : '已关闭';
+  }
+  window.__dyTogglePrivacyMask = function () { applyMaskState(!isMasked()); };
+
+  function mountPrivacyEye() {
+    const lbl = document.querySelector('#dyMobileAppHomeR70 .dy-mapp-big-label');
+    if (lbl && !lbl.querySelector('#dyMproPrivacyBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'dyMproPrivacyBtn';
+      btn.type = 'button';
+      btn.className = 'dy-mpro-eye-btn';
+      btn.setAttribute('aria-label', '切换资产脱敏显示');
+      btn.addEventListener('click', (e) => { e.stopPropagation(); window.__dyTogglePrivacyMask(); });
+      lbl.appendChild(btn);
+    }
+    applyMaskState(isMasked());
+  }
+
+  // B. Skeleton placeholder for Mobile Pro Holdings before fetch resolves
+  function mountHoldingsSkeleton() {
+    const box = document.getElementById('dyMobileProHoldings');
+    if (box && !box.innerHTML.trim()) {
+      box.innerHTML = `
+        <div class="dy-mpro-h-head"><div class="dy-mpro-skel" style="width:130px;height:16px"></div><div class="dy-mpro-skel" style="width:68px;height:14px"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #181A20"><div class="dy-mpro-skel" style="width:110px;height:28px"></div><div class="dy-mpro-skel" style="width:74px;height:28px"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0"><div class="dy-mpro-skel" style="width:110px;height:28px"></div><div class="dy-mpro-skel" style="width:74px;height:28px"></div></div>
+      `;
+    }
+  }
+
+  // C. Binance Quick-Amount Chips & Sticky Calc Order Dock
+  const PRESET_CAPS = [
+    { label: '5万', val: 50000 },
+    { label: '10万', val: 100000 },
+    { label: '20万', val: 200000 },
+    { label: '50万', val: 500000 },
+    { label: '100万', val: 1000000 }
+  ];
+  function syncCalcDock() {
+    const dock = document.getElementById('dyMproCalcDock');
+    if (!dock) return;
+    const calcPanel = document.getElementById('tab-calc') || document.querySelector('.tab-panel[data-tab="calc"]');
+    const wb = document.getElementById('calcViewWorkbench');
+    const visible = window.innerWidth <= 768 && calcPanel && calcPanel.classList.contains('active') && (!wb || wb.style.display !== 'none');
+    dock.classList.toggle('is-visible', !!visible);
+    const capEl = document.getElementById('capital');
+    const valEl = document.getElementById('dyMproCdVal');
+    if (capEl && valEl) {
+      const n = Number(capEl.value || 0);
+      valEl.textContent = n > 0 ? ('¥' + n.toLocaleString('zh-CN')) : '—';
+    }
+    document.querySelectorAll('.dy-mpro-cap-chip').forEach((c) => {
+      c.classList.toggle('is-active', capEl && Number(capEl.value) === Number(c.getAttribute('data-cap')));
+    });
+  }
+
+  function mountCalcEnhancements() {
+    const capEl = document.getElementById('capital');
+    if (capEl) {
+      capEl.setAttribute('inputmode', 'decimal');
+      if (!document.getElementById('dyMproCapChips')) {
+        const row = document.createElement('div');
+        row.id = 'dyMproCapChips';
+        row.className = 'dy-mpro-cap-chips';
+        row.innerHTML = PRESET_CAPS.map((p) => `<button type="button" class="dy-mpro-cap-chip" data-cap="${p.val}">${p.label}</button>`).join('');
+        capEl.insertAdjacentElement('afterend', row);
+        row.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-cap]');
+          if (!btn) return;
+          capEl.value = btn.getAttribute('data-cap');
+          capEl.dispatchEvent(new Event('input', { bubbles: true }));
+          if (typeof window.recalc === 'function') window.recalc(false);
+          syncCalcDock();
+        });
+        capEl.addEventListener('input', syncCalcDock);
+      }
+    }
+    if (!document.getElementById('dyMproCalcDock')) {
+      const dock = document.createElement('div');
+      dock.id = 'dyMproCalcDock';
+      dock.className = 'dy-mpro-calc-dock';
+      dock.innerHTML = `
+        <div class="dy-mpro-cd-meta">
+          <span class="dy-mpro-cd-lbl">核算本金 · 先卖后买</span>
+          <span class="dy-mpro-cd-val" id="dyMproCdVal">¥100,000</span>
+        </div>
+        <button type="button" class="dy-mpro-cd-cta" id="dyMproCdCopy">复制下单清单</button>
+      `;
+      document.body.appendChild(dock);
+      dock.querySelector('#dyMproCdCopy').addEventListener('click', () => {
+        if (typeof window.copyOrderMemo === 'function') window.copyOrderMemo();
+        else {
+          const step3 = document.getElementById('calcStep3');
+          if (step3) step3.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    }
+    syncCalcDock();
+  }
+
+  // D. Binance-style Account Settings Group
+  function mountAccountQuickList() {
+    const acc = document.getElementById('accountPanelBody');
+    if (!acc || acc.querySelector('#dyMproAccountQuick') || !acc.innerHTML.trim()) return;
+    const list = document.createElement('div');
+    list.id = 'dyMproAccountQuick';
+    list.className = 'dy-mpro-acc-list';
+    list.innerHTML = `
+      <div class="dy-mpro-acc-row" data-acc-act="mask"><span><i class="fa-regular fa-eye" style="color:#F0B90B;margin-right:8px"></i>资产数字脱敏显示</span><span class="dy-mpro-acc-sub" id="dyMproMaskStatus">${isMasked() ? '已开启脱敏' : '已关闭'} ›</span></div>
+      <div class="dy-mpro-acc-row" data-acc-act="ics"><span><i class="fa-regular fa-bell" style="color:#F0B90B;margin-right:8px"></i>导出每周五调仓日历提醒</span><span class="dy-mpro-acc-sub">支持 iOS/安卓 ›</span></div>
+      <div class="dy-mpro-acc-row" data-acc-act="calc"><span><i class="fa-solid fa-wallet" style="color:#F0B90B;margin-right:8px"></i>我的全自动复利账本</span><span class="dy-mpro-acc-sub">前往 ›</span></div>
+    `;
+    acc.appendChild(list);
+    list.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-acc-act]');
+      if (!row) return;
+      const act = row.getAttribute('data-acc-act');
+      if (act === 'mask') window.__dyTogglePrivacyMask();
+      else if (act === 'ics' && typeof window.__downloadFridayReminderIcsR53 === 'function') window.__downloadFridayReminderIcsR53();
+      else if (act === 'calc' && typeof window.switchTab === 'function') window.switchTab('calc');
+    });
+  }
+
+  function runAll() {
+    mountHoldingsSkeleton();
+    mountPrivacyEye();
+    mountCalcEnhancements();
+    mountAccountQuickList();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runAll);
+  else runAll();
+  setTimeout(runAll, 600);
+  document.addEventListener('click', () => setTimeout(syncCalcDock, 80), { passive: true });
+  window.addEventListener('hashchange', () => setTimeout(runAll, 120));
 })();
