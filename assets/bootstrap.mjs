@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.13';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.14';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -1775,6 +1775,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           const dt = document.querySelector('#dyMobileProHoldings .dy-mpro-h-date');
           if (dt && data.state.as_of_date) dt.textContent = data.state.as_of_date;
         }
+        if (typeof window.__dyMproRefreshHoldingsQuotes === 'function') await window.__dyMproRefreshHoldingsQuotes();
         if (typeof window.recalc === 'function') window.recalc(false);
         updateFridayTicker();
         showToast('已同步最新实盘与信号');
@@ -2208,4 +2209,119 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   else watchHoldings();
   setTimeout(watchHoldings, 1200);
   setTimeout(watchHoldings, 2800);
+})();
+
+(function initMobileBinanceLedgerAuthPtr_2026121214() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileBinanceLedgerAuthPtr_2026121214';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@media (max-width:768px){
+  /* 1. Binance Segmented Auth Switch on Guest Account Page (collapses stacked Login+Register into 1 clean card) */
+  .dy-mpro-auth-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#14181F;border:1px solid #1E2329;border-radius:8px;padding:3px;margin:0 0 10px}
+  .dy-mpro-auth-tab{height:36px;border:0;border-radius:6px;background:transparent;color:#848E9C;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s ease}
+  .dy-mpro-auth-tab.is-active{background:#2B3139;color:#F0B90B}
+  #accountPanelBody .dy-mpro-auth-hidden{display:none !important}
+
+  /* 2. Binance Earn / Spot Wallet Alignment for Personal Ledger (#myPersonalLedger) */
+  #myPersonalLedger{background:#0B0E11 !important;border:0 !important;border-radius:0 !important;padding:12px 0 !important;box-shadow:none !important}
+  #myPersonalLedger .card-head{border-bottom:1px solid #1E2329 !important;padding-bottom:10px !important;margin-bottom:10px !important}
+  #myPersonalLedger .ledger-storage-note{display:flex !important;flex-wrap:wrap !important;gap:4px 10px !important;font-size:11px !important;color:#848E9C !important;background:#14181F !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:8px 10px !important;margin-bottom:10px !important}
+  #myAutoPilotBar{background:#14181F !important;border:1px solid #2B3139 !important;border-left:3px solid #F0B90B !important;border-radius:8px !important;padding:10px 12px !important;font-size:12px !important;color:#EAECEF !important;gap:6px !important}
+  #myAutoPilotBar select{background:#0B0E11 !important;border:1px solid #2B3139 !important;color:#EAECEF !important;border-radius:6px !important;min-height:32px !important;font-size:12px !important}
+  #myCashFormWrap{background:#14181F !important;border:1px solid #2B3139 !important;border-radius:8px !important;padding:12px !important}
+  #myLedgerOnboarding{background:#14181F !important;border:1px solid #2B3139 !important;border-radius:10px !important;padding:14px !important}
+  #myLedgerOnboarding .quick-caps{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important;background:transparent !important;border:0 !important;padding:0 !important;margin-top:8px !important}
+  #myLedgerOnboarding .quick-caps .chip-btn{height:30px !important;padding:0 4px !important;border-radius:6px !important;border:1px solid #2B3139 !important;background:#181A20 !important;color:#B7BDC6 !important;font-size:11.5px !important;font-weight:600 !important}
+  .btn-success{background:#0ECB81 !important;color:#0B0E11 !important;box-shadow:none !important;border-radius:8px !important;font-weight:800 !important}
+}
+@media (min-width:769px){
+  .dy-mpro-auth-tabs{display:none !important}
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  let accSyncLock = false;
+  function ensureAccountProLayout() {
+    if (accSyncLock || window.innerWidth > 768) return;
+    const acc = document.getElementById('accountPanelBody');
+    if (!acc || !acc.innerHTML.trim()) return;
+    accSyncLock = true;
+    try {
+      // 1. Re-mount #dyMproAccountQuick if login/logout wiped #accountPanelBody
+      let list = acc.querySelector('#dyMproAccountQuick');
+      if (!list) {
+        const masked = document.body.classList.contains('dy-mpro-masked');
+        list = document.createElement('div');
+        list.id = 'dyMproAccountQuick';
+        list.className = 'dy-mpro-acc-list';
+        list.innerHTML =
+          '<div class="dy-mpro-acc-row" data-acc-act="mask"><span><i class="fa-regular fa-eye" style="color:#F0B90B;margin-right:8px"></i>资产数字脱敏显示</span><span class="dy-mpro-acc-sub" id="dyMproMaskStatus">' + (masked ? '已开启脱敏' : '已关闭') + ' ›</span></div>' +
+          '<div class="dy-mpro-acc-row" data-acc-act="ics"><span><i class="fa-regular fa-bell" style="color:#F0B90B;margin-right:8px"></i>导出每周五调仓日历提醒</span><span class="dy-mpro-acc-sub">支持 iOS/安卓 ›</span></div>' +
+          '<div class="dy-mpro-acc-row" data-acc-act="calc"><span><i class="fa-solid fa-wallet" style="color:#F0B90B;margin-right:8px"></i>我的全自动复利账本</span><span class="dy-mpro-acc-sub">前往 ›</span></div>';
+        list.addEventListener('click', (e) => {
+          const row = e.target.closest('[data-acc-act]');
+          if (!row) return;
+          const act = row.getAttribute('data-acc-act');
+          if (act === 'mask' && typeof window.__dyTogglePrivacyMask === 'function') window.__dyTogglePrivacyMask();
+          else if (act === 'ics' && typeof window.__downloadFridayReminderIcsR53 === 'function') window.__downloadFridayReminderIcsR53();
+          else if (act === 'calc' && typeof window.switchTab === 'function') window.switchTab('calc');
+        });
+        acc.appendChild(list);
+      }
+      const mem = document.getElementById('membershipInfo');
+      if (mem && mem.parentNode === acc && list.compareDocumentPosition(mem) & Node.DOCUMENT_POSITION_PRECEDING) {
+        acc.insertBefore(list, mem);
+      }
+
+      // 2. Guest mode: turn stacked Login + Register cards into Binance segmented switcher
+      const loginFb = acc.querySelector('#pageLoginFb');
+      const regFb = acc.querySelector('#pageRegFb');
+      const loginCard = loginFb && loginFb.closest('.card');
+      const regCard = regFb && regFb.closest('.card');
+      if (loginCard && regCard && loginCard.parentNode === regCard.parentNode) {
+        const grid = loginCard.parentNode;
+        let tabs = acc.querySelector('#dyMproGuestAuthTabs');
+        if (!tabs) {
+          tabs = document.createElement('div');
+          tabs.id = 'dyMproGuestAuthTabs';
+          tabs.className = 'dy-mpro-auth-tabs';
+          tabs.innerHTML =
+            '<button type="button" class="dy-mpro-auth-tab is-active" data-auth-pane="login">登录账号</button>' +
+            '<button type="button" class="dy-mpro-auth-tab" data-auth-pane="register">免费注册</button>';
+          grid.parentNode.insertBefore(tabs, grid);
+          const applyPane = (pane) => {
+            tabs.dataset.pane = pane;
+            tabs.querySelectorAll('.dy-mpro-auth-tab').forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-auth-pane') === pane));
+            loginCard.classList.toggle('dy-mpro-auth-hidden', pane !== 'login');
+            regCard.classList.toggle('dy-mpro-auth-hidden', pane !== 'register');
+          };
+          tabs.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-auth-pane]');
+            if (btn) applyPane(btn.getAttribute('data-auth-pane'));
+          });
+          applyPane('login');
+        }
+      }
+    } finally {
+      accSyncLock = false;
+    }
+  }
+
+  function startAccountObserver() {
+    ensureAccountProLayout();
+    const acc = document.getElementById('accountPanelBody');
+    if (acc && !acc.dataset.pro14Obs) {
+      acc.dataset.pro14Obs = '1';
+      new MutationObserver(() => setTimeout(ensureAccountProLayout, 30)).observe(acc, { childList: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startAccountObserver);
+  else startAccountObserver();
+  setTimeout(startAccountObserver, 900);
+  document.addEventListener('click', () => setTimeout(ensureAccountProLayout, 150), { passive: true });
 })();
