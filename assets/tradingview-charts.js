@@ -1919,7 +1919,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.8';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.9';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2805,7 +2805,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-12.8',
+    version: '2026-12-12.9',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -3098,4 +3098,23 @@ var isWeekly = terminalState.timeframe === '1W';
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+
+
+// === Release 2026-12-12.9: Binance-Style Underline Range Bar & Non-Overlapping Chart HUD on Mobile ===
+(function initTvMobileProP4_202612129() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (!document.getElementById('dyTvMobileProP4_202612129')) {
+    var st = document.createElement('style');
+    st.id = 'dyTvMobileProP4_202612129';
+    st.textContent =
+      '@media (max-width:768px){' +
+      '.dy-tv-bar{background:#0B0E11 !important;border-bottom:1px solid #1E2329 !important;padding:0 8px !important;gap:2px !important}' +
+      '.dy-tv-btn{border:0 !important;border-bottom:2px solid transparent !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;color:#848E9C !important;padding:8px 8px !important;font-size:11.5px !important;font-weight:600 !important}' +
+      '.dy-tv-btn.is-active{color:#EAECEF !important;border-bottom-color:#F0B90B !important;font-weight:700 !important}' +
+      '.dy-tv-wrap .dy-tv-hud{position:relative !important;top:auto !important;left:auto !important;max-width:100% !important;width:100% !important;padding:5px 10px !important;background:#0B0E11 !important;border-bottom:1px solid #181A20 !important;font-size:11px !important;line-height:1.35 !important;white-space:nowrap !important;overflow-x:auto !important;scrollbar-width:none !important;border-radius:0 !important}' +
+      '.dy-tv-wrap .dy-tv-hud::-webkit-scrollbar{display:none}' +
+      '}';
+    document.head.appendChild(st);
+  }
 })();

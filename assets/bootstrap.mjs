@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.8';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.9';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -1802,4 +1802,121 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   };
   setTimeout(tryObs, 500);
   setTimeout(tryObs, 1500);
+})();
+
+
+// === Release 2026-12-12.9: Mobile Pro Phase 4 (Full De-Blue Binance Palette, Order-Ticket Calc Cards, 2x2 Proof Matrix, Compact VIP Gate & Smooth Tab Transition) ===
+(function initMobileProPhase4_202612129() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileProP4_202612129';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@keyframes dyMproTabIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width:768px){
+  /* 1. Full De-Blue Binance Palette — eliminate legacy blue/indigo gradients & borders */
+  #publicLiveKpis .kpi:first-child{background:#14181F !important;border:1px solid #2B3139 !important;box-shadow:none !important;grid-column:1 / -1 !important}
+  #publicLiveKpis .kpi:first-child .kpi-label{color:#848E9C !important}
+  #publicLiveKpis .kpi:first-child .kpi-val{font-size:30px !important;font-weight:800 !important}
+  .kpi{background:#14181F !important;border:1px solid #1E2329 !important;border-radius:8px !important;box-shadow:none !important;padding:11px 12px !important}
+  .kpi::after{display:none !important}
+  .btn-primary{background:#F0B90B !important;color:#0B0E11 !important;box-shadow:none !important;border-radius:8px !important;font-weight:800 !important}
+  .btn-gold{background:#F0B90B !important;color:#0B0E11 !important;box-shadow:none !important;border-radius:8px !important;font-weight:800 !important}
+  .btn-ghost{background:#1E2329 !important;border:1px solid #2B3139 !important;color:#EAECEF !important;border-radius:8px !important}
+  .step-num{background:#2B3139 !important;color:#F0B90B !important;border-radius:6px !important;width:22px !important;height:22px !important;font-size:11.5px !important}
+
+  /* 2. Binance Spot Order-Ticket Calc Workbench */
+  .workflow-guide{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px !important;margin:0 0 10px !important}
+  .workflow-guide a{background:#14181F !important;border:1px solid #2B3139 !important;border-radius:8px !important;color:#EAECEF !important;padding:7px 6px !important;font-size:11px !important;gap:5px !important;justify-content:center !important}
+  .workflow-guide .guide-num{width:18px !important;height:18px !important;flex:0 0 18px !important;font-size:10.5px !important;background:#F0B90B !important;color:#0B0E11 !important;font-weight:800 !important}
+  .step-helper{background:#14181F !important;border:1px solid #1E2329 !important;border-left:2.5px solid #F0B90B !important;color:#B7BDC6 !important;font-size:11.5px !important;padding:8px 10px !important;border-radius:6px !important;margin-bottom:10px !important}
+  .decision-wrap{background:#14181F !important;border:1px solid #2B3139 !important;border-left:3px solid #F0B90B !important;border-radius:8px !important;padding:12px !important}
+  .decision-wrap.hold{border-left-color:#0ECB81 !important}
+  .decision-wrap.safe{border-left-color:#F0B90B !important}
+  .decision-headline{font-size:15.5px !important;color:#EAECEF !important;margin:4px 0 10px !important}
+  .exec-flow{gap:8px !important}
+  .exec-card{background:#0B0E11 !important;border:1px solid #2B3139 !important;border-left:3px solid #848E9C !important;border-radius:8px !important;padding:10px 12px !important}
+  .exec-card.buy{border-left-color:#F6465D !important}
+  .exec-card.sell{border-left-color:#0ECB81 !important}
+  .exec-card.keep{border-left-color:#F0B90B !important}
+  .exec-tag{border-radius:4px !important;font-size:10.5px !important;padding:2px 7px !important;margin-bottom:5px !important}
+  .tag-buy{background:rgba(246,70,93,0.18) !important;color:#F6465D !important}
+  .tag-sell{background:rgba(14,203,129,0.18) !important;color:#0ECB81 !important}
+  .tag-keep{background:rgba(240,185,11,0.16) !important;color:#F0B90B !important}
+  .exec-etf{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;font-size:15.5px !important;color:#EAECEF !important;margin-bottom:6px !important}
+  .dy-mpro-copy-code{height:24px;padding:0 8px;border-radius:4px;border:1px solid #2B3139;background:#181A20;color:#F0B90B;font-size:11px;font-weight:700;cursor:pointer;flex:0 0 auto}
+  .exec-card .kv{padding:5px 0 !important;border-bottom:1px solid #181A20 !important;font-size:12px !important}
+  .exec-card .kv:last-child{border-bottom:0 !important}
+
+  /* 3. Binance Strategy Plaza 2x2 Proof & Analytics Matrix */
+  .strategy-proof-grid{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;margin-bottom:10px !important}
+  .proof-tile{background:#14181F !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:11px 12px !important;box-shadow:none !important;display:flex !important;flex-direction:column !important;gap:3px !important}
+  .proof-tile.is-accent{border-color:rgba(240,185,11,0.35) !important}
+  .proof-tile-k{font-size:11px !important;color:#848E9C !important;font-weight:600 !important}
+  .proof-tile-v{font-size:21px !important;font-weight:800 !important;font-variant-numeric:tabular-nums !important;line-height:1.2 !important;color:#EAECEF !important}
+  .proof-tile-s{font-size:10.5px !important;color:#848E9C !important;line-height:1.35 !important}
+  .methodology-drawer{background:#14181F !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:10px 12px !important;font-size:12px !important;color:#B7BDC6 !important}
+
+  /* 4. Compact Black-Gold VIP Gate Card (1-screen conversion) */
+  .vip-gate-card{background:#14181F !important;border:1px solid rgba(240,185,11,0.35) !important;border-radius:10px !important;padding:14px !important;box-shadow:none !important}
+  .vip-gate-card::before{background:#F0B90B !important;height:2px !important;border-radius:10px 10px 0 0 !important}
+  .vip-gate-card h2{font-size:17px !important;margin:6px 0 6px !important;color:#EAECEF !important}
+  .vip-gate-card .member-lead{font-size:12px !important;color:#848E9C !important;margin:0 0 10px !important}
+  .vip-gate-card .member-benefits{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;margin-bottom:12px !important}
+  .vip-gate-card .member-benefits > div{background:#0B0E11 !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:9px !important}
+  .vip-gate-card .member-benefits b{color:#F0B90B !important;font-size:11px !important}
+  .vip-gate-card .member-benefits strong{display:block !important;font-size:12px !important;color:#EAECEF !important;margin:2px 0 !important}
+  .vip-gate-card .member-benefits span{font-size:10.5px !important;color:#848E9C !important;line-height:1.35 !important}
+  .vip-blur-box{background:#0B0E11 !important;border:1px solid #2B3139 !important;border-radius:8px !important;padding:10px !important}
+
+  /* 5. Smooth Tab Transition & Explicit 5-col Mobile Nav Grid */
+  .mobile-nav,#mobileNav{grid-template-columns:repeat(5,1fr) !important}
+  .mobile-nav.admin-mode,#mobileNav.admin-mode{grid-template-columns:repeat(6,1fr) !important}
+  .mobile-nav .mnav-btn .ico{transition:transform .16s cubic-bezier(.22,1,.36,1)}
+  .mobile-nav .mnav-btn.active .ico{transform:scale(1.1)}
+  .tab-panel.active{animation:dyMproTabIn .14s ease-out}
+}
+@media (min-width:769px){
+  .dy-mpro-copy-code{display:none !important}
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  // Inject one-tap "复制代码" button on each .exec-card ETF header
+  function enhanceExecCards() {
+    if (window.innerWidth > 768) return;
+    document.querySelectorAll('.exec-card .exec-etf').forEach((el) => {
+      if (el.querySelector('.dy-mpro-copy-code')) return;
+      const m = (el.textContent || '').match(/(d{6})/);
+      if (!m) return;
+      const code = m[1];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dy-mpro-copy-code';
+      btn.textContent = '复制代码';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).catch(() => {});
+        }
+        if (typeof window.__dyMproHaptic === 'function') window.__dyMproHaptic(10);
+        if (typeof window.__dyMproToast === 'function') window.__dyMproToast('已复制代码 ' + code);
+      });
+      el.appendChild(btn);
+    });
+  }
+
+  function startP4() {
+    enhanceExecCards();
+    const box = document.getElementById('decisionBox');
+    if (box && !box.dataset.p4Obs) {
+      box.dataset.p4Obs = '1';
+      new MutationObserver(enhanceExecCards).observe(box, { childList: true, subtree: true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startP4);
+  else startP4();
+  setTimeout(startP4, 800);
 })();

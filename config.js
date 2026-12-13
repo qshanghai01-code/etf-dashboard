@@ -8,11 +8,11 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-12.8'
+  release: '2026-12-12.9'
 };
 // 2026-12-12.2: Evict any pre-DY-Alpha-5.0 cached SWR snapshots before workspace-r2 hydrates
 try {
-  var _cutoffTs = 1797129500000;
+  var _cutoffTs = 1797131000000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
