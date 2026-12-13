@@ -2465,6 +2465,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
 // === Release 2026-12-12.19: Next-Gen Obsidian x Champagne Gold Mobile Surface Elevation (<=768px only) ===
 (function initMobileNextGenSurface_2026121219() {
+  return; /* Rolled back in 2026-12-12.25 to pre-sandbox (.18) mobile UI */
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (document.getElementById('dyMobileNextGen19Style')) return;
   const st = document.createElement('style');
@@ -2496,6 +2497,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
 // === Release 2026-12-12.20: Next-Gen Obsidian x Champagne Gold Mobile UI Overhaul (<=768px only) ===
 (function initMobileNextGenVisual_2026121220() {
+  return; /* Rolled back in 2026-12-12.25 to pre-sandbox (.18) mobile UI */
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const STYLE_ID = 'dyMobileNextGen20Style';
   function mountStyle() {
@@ -2905,6 +2907,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
 // === Release 2026-12-12.21: 1:1 Next-Gen Obsidian x Champagne Gold Mobile Home (<=768px only) ===
 (function initMobileNextGenHome1to1_2026121221() {
+  return; /* Rolled back in 2026-12-12.25 to pre-sandbox (.18) mobile UI */
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const STYLE_ID = 'dyMobileNextGen21HomeStyle';
 
@@ -4359,5 +4362,21 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     document.body && document.body.classList.remove('dy-ng22-on', 'dy-ng22-masked');
     const old22 = document.getElementById('dyNextGenMobileApp22');
     if (old22) old22.remove();
+  } catch (_) {}
+})();
+
+// === Release 2026-12-12.25: Restore Mobile to Pre-Sandbox (.18) Version ===
+(function cleanupMobilePreSandbox_2026121225() {
+  if (typeof document === 'undefined') return;
+  try {
+    ['dyMobileNextGen19Style', 'dyMobileNextGen20Style', 'dyMobileNextGen21HomeStyle', 'dyNextGenMobileApp22'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    if (document.body) {
+      document.body.classList.remove('dy-ng22-on', 'dy-ng22-masked');
+    }
+    const home = document.getElementById('dyMobileAppHomeR70');
+    if (home) home.classList.remove('dy-ng21-active');
   } catch (_) {}
 })();
