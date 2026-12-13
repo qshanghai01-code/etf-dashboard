@@ -2493,3 +2493,412 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   `;
   (document.head || document.documentElement).appendChild(st);
 })();
+
+// === Release 2026-12-12.20: Next-Gen Obsidian x Champagne Gold Mobile UI Overhaul (<=768px only) ===
+(function initMobileNextGenVisual_2026121220() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileNextGen20Style';
+  function mountStyle() {
+    let st = document.getElementById(STYLE_ID);
+    if (!st) {
+      st = document.createElement('style');
+      st.id = STYLE_ID;
+      st.textContent = `
+@media (max-width: 768px) {
+  /* 1. Deep Obsidian Base & Ambient Frosted Topbar */
+  html, body {
+    background: #080A0E !important;
+    color: #F3F5F8 !important;
+    padding-bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+    -webkit-font-smoothing: antialiased !important;
+  }
+  html body .wrap, html body .container, html body main {
+    background: #080A0E !important;
+    padding: 0 12px 20px !important;
+  }
+  html body .topbar {
+    background: rgba(8, 10, 14, 0.86) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: calc(7px + env(safe-area-inset-top)) 12px 7px !important;
+  }
+  html body .dy-mapp-title-r69 {
+    border-radius: 999px !important;
+    padding: 3px 9px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    color: #FCD535 !important;
+    background: rgba(240, 185, 11, 0.12) !important;
+    border: 1px solid rgba(240, 185, 11, 0.24) !important;
+  }
+  html body .dy-mapp-top-btn-r74 {
+    border-radius: 999px !important;
+    padding: 5px 11px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    color: #EAECEF !important;
+    transition: transform 0.15s ease, background 0.15s ease !important;
+  }
+  html body .dy-mapp-top-btn-r74.is-gold {
+    background: linear-gradient(135deg, #FCD535 0%, #F0B90B 100%) !important;
+    border-color: rgba(252, 213, 53, 0.5) !important;
+    color: #090B0F !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 14px rgba(240, 185, 11, 0.28) !important;
+  }
+
+  /* 2. Frosted Pill Segmented Sub-Tabs */
+  html body .dy-mapp-seg-r69,
+  html body #calcSubViewBar {
+    top: calc(46px + env(safe-area-inset-top)) !important;
+    margin: 0 -12px 12px !important;
+    width: calc(100% + 24px) !important;
+    padding: 7px 12px !important;
+    gap: 6px !important;
+    background: rgba(8, 10, 14, 0.88) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  }
+  html body .dy-mapp-seg-btn,
+  html body #calcSubViewBar .subview-btn {
+    border-radius: 999px !important;
+    padding: 7px 6px !important;
+    font-size: 12.5px !important;
+    color: #8E98A8 !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid transparent !important;
+    transition: all 0.18s ease !important;
+  }
+  html body .dy-mapp-seg-btn.active,
+  html body #calcSubViewBar .subview-btn.active {
+    background: rgba(240, 185, 11, 0.14) !important;
+    border-color: rgba(240, 185, 11, 0.30) !important;
+    color: #FCD535 !important;
+    font-weight: 700 !important;
+  }
+  html body .dy-mapp-seg-btn.active::after,
+  html body #calcSubViewBar .subview-btn.active::after {
+    display: none !important;
+  }
+
+  /* 3. Signature Obsidian x Champagne Gold Hero Card */
+  html body #dyMobileAppHomeR70.dy-mapp-home-r70,
+  html body .dy-mapp-home-r70 {
+    margin: 4px 0 14px !important;
+    width: 100% !important;
+    gap: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html body .dy-mapp-account-hero {
+    position: relative !important;
+    overflow: hidden !important;
+    padding: 18px 16px 16px !important;
+    border-radius: 22px !important;
+    background: linear-gradient(155deg, #191E2B 0%, #10131B 58%, #1C160C 100%) !important;
+    border: 1px solid rgba(240, 185, 11, 0.26) !important;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  }
+  html body .dy-mapp-account-hero::before {
+    content: '';
+    position: absolute;
+    top: -48px;
+    right: -36px;
+    width: 170px;
+    height: 170px;
+    background: radial-gradient(circle, rgba(240, 185, 11, 0.20) 0%, rgba(240, 185, 11, 0) 70%);
+    pointer-events: none;
+  }
+  html body .dy-mapp-status-row {
+    position: relative !important;
+    z-index: 1 !important;
+    margin-bottom: 12px !important;
+  }
+  html body .dy-mapp-status-pill {
+    border-radius: 999px !important;
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #20DF92 !important;
+    background: rgba(14, 203, 129, 0.14) !important;
+    border: 1px solid rgba(14, 203, 129, 0.28) !important;
+  }
+  html body .dy-mapp-hero-dot {
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 999px !important;
+    background: #20DF92 !important;
+    box-shadow: 0 0 8px rgba(32, 223, 146, 0.85) !important;
+  }
+  html body .dy-mapp-next-date {
+    font-size: 11px !important;
+    color: #B4BCC8 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  html body .dy-mapp-big-label {
+    position: relative !important;
+    z-index: 1 !important;
+    font-size: 12px !important;
+    color: #9BA4B4 !important;
+    margin-bottom: 4px !important;
+  }
+  html body .dy-mapp-big-val {
+    position: relative !important;
+    z-index: 1 !important;
+    font-size: 38px !important;
+    line-height: 1.08 !important;
+    font-weight: 800 !important;
+    letter-spacing: -1.1px !important;
+    color: #FF5B6E !important;
+    text-shadow: 0 4px 22px rgba(246, 70, 93, 0.26) !important;
+    font-variant-numeric: tabular-nums !important;
+    margin-bottom: 14px !important;
+  }
+  html body .dy-mapp-submetrics {
+    position: relative !important;
+    z-index: 1 !important;
+    background: rgba(8, 10, 14, 0.46) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-radius: 14px !important;
+    padding: 11px 12px !important;
+    margin-bottom: 14px !important;
+  }
+  html body .dy-mapp-sm-lbl {
+    font-size: 10.5px !important;
+    color: #8E98A8 !important;
+    margin-bottom: 3px !important;
+  }
+  html body .dy-mapp-sm-val {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #F3F5F8 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  html body .dy-mapp-sm-val.is-gold { color: #FCD535 !important; }
+  html body .dy-mapp-sm-val.is-green { color: #20DF92 !important; }
+  html body .dy-mapp-cta-row {
+    position: relative !important;
+    z-index: 1 !important;
+    gap: 10px !important;
+  }
+  html body .dy-mapp-btn-gold {
+    border-radius: 13px !important;
+    padding: 12px 14px !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    background: linear-gradient(135deg, #FCD535 0%, #F0B90B 55%, #D99B06 100%) !important;
+    color: #090B0F !important;
+    box-shadow: 0 8px 22px rgba(240, 185, 11, 0.28) !important;
+    transition: transform 0.14s ease, filter 0.14s ease !important;
+  }
+  html body .dy-mapp-btn-ghost {
+    border-radius: 13px !important;
+    padding: 12px 12px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    color: #F3F5F8 !important;
+    transition: transform 0.14s ease, background 0.14s ease !important;
+  }
+  html body .dy-mapp-btn-gold:active,
+  html body .dy-mapp-btn-ghost:active,
+  html body .dy-mapp-qtile:active,
+  html body .btn-primary:active {
+    transform: scale(0.97) !important;
+  }
+
+  /* 4. Elevated 4x1 Bento Quick-Action Cards */
+  html body .dy-mapp-quickgrid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+  html body .dy-mapp-qtile {
+    background: #131720 !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-radius: 16px !important;
+    padding: 12px 4px 10px !important;
+    gap: 7px !important;
+    color: #D5DCE6 !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24) !important;
+    transition: transform 0.14s ease, border-color 0.14s ease !important;
+  }
+  html body .dy-mapp-qico {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 12px !important;
+    font-size: 16px !important;
+    background: rgba(240, 185, 11, 0.13) !important;
+    border: 1px solid rgba(240, 185, 11, 0.24) !important;
+    color: #FCD535 !important;
+  }
+  html body .dy-mapp-quickgrid .dy-mapp-qtile:nth-child(2) .dy-mapp-qico {
+    background: rgba(56, 189, 248, 0.13) !important;
+    border-color: rgba(56, 189, 248, 0.26) !important;
+    color: #38BDF8 !important;
+  }
+  html body .dy-mapp-quickgrid .dy-mapp-qtile:nth-child(3) .dy-mapp-qico {
+    background: rgba(14, 203, 129, 0.13) !important;
+    border-color: rgba(14, 203, 129, 0.26) !important;
+    color: #20DF92 !important;
+  }
+  html body .dy-mapp-quickgrid .dy-mapp-qtile:nth-child(4) .dy-mapp-qico {
+    background: rgba(167, 139, 250, 0.13) !important;
+    border-color: rgba(167, 139, 250, 0.26) !important;
+    color: #A78BFA !important;
+  }
+
+  /* 5. Elevated 3-Column Live Holdings Card */
+  html body #dyMobileProHoldings.dy-mpro-holdings,
+  html body .dy-mpro-holdings {
+    background: #131720 !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-radius: 18px !important;
+    padding: 14px 14px 8px !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30) !important;
+  }
+  html body .dy-mpro-h-title { font-size: 14px !important; color: #F3F5F8 !important; }
+  html body .dy-mpro-h-tag {
+    border-radius: 999px !important;
+    padding: 2px 8px !important;
+    background: rgba(240, 185, 11, 0.14) !important;
+    border: 1px solid rgba(240, 185, 11, 0.24) !important;
+    color: #FCD535 !important;
+  }
+  html body .dy-mpro-h-cols {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    color: #8E98A8 !important;
+  }
+  html body .dy-mpro-h-row {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    padding: 12px 2px !important;
+    border-radius: 10px !important;
+    transition: background 0.14s ease !important;
+  }
+  html body .dy-mpro-h-row:active { background: rgba(255, 255, 255, 0.04) !important; }
+  html body .dy-mpro-bar-track {
+    height: 5px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+  }
+  html body .dy-mpro-bar-fill {
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #F0B90B 0%, #FCD535 100%) !important;
+  }
+  html body .dy-mpro-w-pill {
+    border-radius: 10px !important;
+    height: 31px !important;
+    font-weight: 800 !important;
+    background: rgba(246, 70, 93, 0.16) !important;
+    border: 1px solid rgba(246, 70, 93, 0.26) !important;
+    color: #FF6B7D !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  /* 6. Action List Card, Workbench & General Surfaces */
+  html body .dy-mapp-list-card {
+    background: #131720 !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-radius: 18px !important;
+    padding: 2px 14px !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26) !important;
+    margin: 0 !important;
+  }
+  html body .dy-mapp-list-row {
+    padding: 13px 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  }
+  html body .dy-mapp-lr-badge {
+    border-radius: 999px !important;
+    padding: 3px 8px !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+    color: #D5DCE6 !important;
+  }
+  html body .dy-mapp-lr-badge.is-gold {
+    background: rgba(240, 185, 11, 0.14) !important;
+    color: #FCD535 !important;
+    border: 1px solid rgba(240, 185, 11, 0.22) !important;
+  }
+  html body .card,
+  html body .exec-card,
+  html body #macroRadarCard {
+    border-radius: 16px !important;
+    background: #131720 !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25) !important;
+    padding: 14px !important;
+    margin-bottom: 12px !important;
+  }
+  html body #planSummary,
+  html body .plan-summary,
+  html body .strip-pill,
+  html body .etf-mcard,
+  html body .calendar-banner {
+    background: #131720 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 14px !important;
+  }
+  html body #planSummary,
+  html body .plan-summary {
+    border-left: 3px solid #F0B90B !important;
+  }
+  html body .dy-tv-wrap {
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    background: #0D1017 !important;
+  }
+
+  /* 7. Frosted-Glass Full-Width Bottom Dock (Preserves flex:1 1 0 for 5-tab & 6-tab admin modes) */
+  html body .mobile-nav,
+  html body #mobileNav {
+    display: flex !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    background: rgba(10, 12, 17, 0.88) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
+    gap: 2px !important;
+  }
+  html body .mobile-nav .mnav-btn,
+  html body #mobileNav .mnav-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    border-radius: 12px !important;
+    color: #8E98A8 !important;
+    transition: background 0.16s ease, color 0.16s ease !important;
+  }
+  html body .mobile-nav .mnav-btn.active,
+  html body #mobileNav .mnav-btn.active {
+    background: rgba(240, 185, 11, 0.12) !important;
+    color: #FCD535 !important;
+    font-weight: 700 !important;
+  }
+}
+`;
+    }
+    (document.head || document.documentElement).appendChild(st);
+  }
+  mountStyle();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountStyle);
+  }
+  setTimeout(mountStyle, 150);
+})();
