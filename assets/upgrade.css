@@ -14797,8 +14797,20 @@ table tbody tr.is-total td {
   }
   body.dy-app4-on .brand-copy .subtitle,
   body.dy-app4-on .brand-row,
-  body.dy-app4-on #userBar {
+  body.dy-app4-on #userBar,
+  body.dy-app4-on #dyTvTopbarRightGroup,
+  body.dy-app4-on .dy-tv-topbar-right,
+  body.dy-app4-on #dyTvTopbarLaunchBtn,
+  body.dy-app4-on .dy-fri-pill {
     display: none !important;
+  }
+  body.dy-app4-on .brand-lockup {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+  body.dy-app4-on .brand-copy h1 {
+    white-space: nowrap !important;
+    overflow: visible !important;
   }
   body.dy-app4-on #dyApp4TopActions {
     display: flex !important;

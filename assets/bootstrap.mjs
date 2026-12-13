@@ -4863,7 +4863,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           </div>
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;">
             <div><div style="font-size:11px;color:#848E9C;">公开实盘累计收益</div><div style="font-size:24px;font-weight:800;color:#F6465D;font-variant-numeric:tabular-nums;">${pub.ret}</div></div>
-            <div style="text-align:right;"><div style="font-size:11px;color:#848E9C;">当前示范净值</div><div style="font-size:16px;font-weight:700;color:#EAECEF;font-variant-numeric:tabular-nums;">${pub.eq}</div></div>
+            <div style="text-align:right;"><div style="font-size:11px;color:#848E9C;">公开累计盈亏</div><div style="font-size:16px;font-weight:700;color:#EAECEF;font-variant-numeric:tabular-nums;">${pub.eq}</div></div>
           </div>
           <button type="button" class="dy-app4-top-btn" style="width:100%;height:38px;border-radius:11px;" data-a4-go="sub-public">查看公开示范账本与流水 ›</button>
         </section>`
@@ -5149,7 +5149,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-13.5',
+    version: '2026-12-13.6',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode
