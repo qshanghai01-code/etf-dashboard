@@ -2000,7 +2000,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.18';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.19';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2563,20 +2563,48 @@ var isWeekly = terminalState.timeframe === '1W';
     });
   }
 
+  var __dyKlineHistPushed19 = false;
   function _openEtfKlineTerminalVip(code) {
     if (!window.LightweightCharts) return;
     var bg = ensureTerminalModal();
     terminalState.open = true;
     bg.classList.add('is-open');
+    try {
+      if (typeof window !== 'undefined' && window.history && typeof window.history.pushState === 'function' && (!window.history.state || window.history.state.dyTvModal !== 'kline')) {
+        window.history.pushState({ dyTvModal: 'kline' }, '');
+        __dyKlineHistPushed19 = true;
+      }
+    } catch (_) {}
     loadEtfIntoTerminal(code || terminalState.code || '513100');
   }
 
-  function closeEtfKlineTerminal() {
+  function closeEtfKlineTerminal(fromPopstate) {
     var bg = document.getElementById('dyTvTerminalModal');
     if (bg) bg.classList.remove('is-open');
+    var bs = document.getElementById('dyTvBottomSheetBg');
+    if (bs) bs.classList.remove('is-open');
+    try { document.body.classList.remove('dy-tv-immersive'); } catch (_) {}
     terminalState.open = false;
     terminalState.measureA = null;
     terminalState.measureB = null;
+    if (!fromPopstate && __dyKlineHistPushed19) {
+      __dyKlineHistPushed19 = false;
+      try {
+        if (window.history && window.history.state && window.history.state.dyTvModal === 'kline') {
+          window.history.back();
+        }
+      } catch (_) {}
+    } else if (fromPopstate) {
+      __dyKlineHistPushed19 = false;
+    }
+  }
+  if (typeof window !== 'undefined' && !window.__dyTvPopstateBound19) {
+    window.__dyTvPopstateBound19 = true;
+    window.addEventListener('popstate', function () {
+      if (terminalState.open) {
+        closeEtfKlineTerminal(true);
+      }
+    });
   }
 
 
@@ -2894,7 +2922,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-12.18',
+    version: '2026-12-12.19',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -3346,7 +3374,7 @@ var isWeekly = terminalState.timeframe === '1W';
     if (!document.fullscreenElement) resetImmersiveIfClosed();
   });
 
-  /* === Release 2026-12-12.18: VIP K-Line Idle Pre-Warmer (Zero Cold-Tap Wait) === */
+  /* === Release 2026-12-12.19: VIP K-Line Idle Pre-Warmer (Zero Cold-Tap Wait) === */
   function dyIdlePrewarmKline_2026121218() {
     try {
       if (!getSessionTokenR109()) return;

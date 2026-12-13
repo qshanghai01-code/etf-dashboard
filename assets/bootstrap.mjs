@@ -1923,7 +1923,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const box = document.getElementById('decisionBox');
     if (box && !box.dataset.p4Obs) {
       box.dataset.p4Obs = '1';
-      new MutationObserver(enhanceExecCards).observe(box, { childList: true, subtree: true });
+      let _p4Timer19 = null; new MutationObserver(() => { clearTimeout(_p4Timer19); _p4Timer19 = setTimeout(enhanceExecCards, 60); }).observe(box, { childList: true, subtree: true });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startP4);
@@ -2075,7 +2075,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const box = document.getElementById('decisionBox');
     if (box && !box.dataset.audit12Obs) {
       box.dataset.audit12Obs = '1';
-      new MutationObserver(syncDockOrderSummary).observe(box, { childList: true, subtree: true });
+      let _dockTimer19 = null; new MutationObserver(() => { clearTimeout(_dockTimer19); _dockTimer19 = setTimeout(syncDockOrderSummary, 60); }).observe(box, { childList: true, subtree: true });
     }
   }
 
@@ -2322,7 +2322,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const acc = document.getElementById('accountPanelBody');
     if (acc && !acc.dataset.pro14Obs) {
       acc.dataset.pro14Obs = '1';
-      new MutationObserver(() => setTimeout(ensureAccountProLayout, 30)).observe(acc, { childList: true });
+      let _accTimer19 = null; new MutationObserver(() => { clearTimeout(_accTimer19); _accTimer19 = setTimeout(ensureAccountProLayout, 60); }).observe(acc, { childList: true });
     }
   }
 
@@ -2420,7 +2420,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const host = document.getElementById('marketIntelHost');
     if (host && !host.dataset.tickersObs) {
       host.dataset.tickersObs = '1';
-      new MutationObserver(() => setTimeout(enhanceNewsTickers, 60)).observe(host, { childList: true, subtree: true });
+      let _newsTimer19 = null; new MutationObserver(() => { clearTimeout(_newsTimer19); _newsTimer19 = setTimeout(enhanceNewsTickers, 60); }).observe(host, { childList: true, subtree: true });
     }
   }
 
@@ -2461,4 +2461,35 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 `;
     document.head.appendChild(st);
   }
+})();
+
+// === Release 2026-12-12.19: Next-Gen Obsidian x Champagne Gold Mobile Surface Elevation (<=768px only) ===
+(function initMobileNextGenSurface_2026121219() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (document.getElementById('dyMobileNextGen19Style')) return;
+  const st = document.createElement('style');
+  st.id = 'dyMobileNextGen19Style';
+  st.textContent = `
+    @media (max-width: 768px) {
+      .dy-mapp-hero, .dy-mpro-hero {
+        border-radius: 18px !important;
+        border: 1px solid rgba(240, 185, 11, 0.22) !important;
+        background: linear-gradient(155deg, #171c26 0%, #101319 64%, #17140d 100%) !important;
+      }
+      .dy-mapp-list-card, .exec-card, #macroRadarCard, #myPersonalLedger .card {
+        border-radius: 14px !important;
+        border-color: rgba(255, 255, 255, 0.07) !important;
+      }
+      .dy-mapp-quickbtn, .dy-mpro-hold-row, .btn-primary, .dy-mpro-copy-code {
+        transition: transform 0.14s ease, filter 0.14s ease !important;
+      }
+      .dy-mapp-quickbtn:active, .btn-primary:active, .dy-mpro-copy-code:active {
+        transform: scale(0.97) !important;
+      }
+      .dy-mpro-hold-px, .dy-mpro-chg-pill, .dy-mapp-hero-val, .kpi-val {
+        font-variant-numeric: tabular-nums !important;
+      }
+    }
+  `;
+  (document.head || document.documentElement).appendChild(st);
 })();
