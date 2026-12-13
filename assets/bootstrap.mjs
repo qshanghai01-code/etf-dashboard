@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.9';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.10';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -1919,4 +1919,86 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startP4);
   else startP4();
   setTimeout(startP4, 800);
+})();
+
+
+// === Release 2026-12-12.10: All-Page Mobile Layout & Binance Rationality Polish ===
+(function initMobileLayoutPolish_2026121210() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileLayoutPolish_2026121210';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@media (max-width:768px){
+  /* 1. Calc Tab: hide PC-only 'all' button for crisp 1x2 sub-tab & add bottom clearance for sticky order dock */
+  #calcSubViewBar [data-calc-view="all"]{display:none !important}
+  #calcSubViewBar{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  body.dy-mpro-calc-dock-open #tab-calc{padding-bottom:calc(72px + env(safe-area-inset-bottom)) !important}
+
+  /* 2. Account Tab: reflow 3-col VIP comparison table into Binance 2-row compact list */
+  .benefits-table.is-pro-compare{display:flex !important;flex-direction:column !important;gap:0 !important;border:1px solid #1E2329 !important;border-radius:8px !important;overflow:hidden !important;background:#0B0E11 !important}
+  .benefits-table.is-pro-compare > div:first-child{display:none !important}
+  .benefits-table.is-pro-compare > div:not(:first-child){display:grid !important;grid-template-columns:minmax(0,1fr) auto !important;grid-template-rows:auto auto !important;gap:3px 8px !important;padding:10px 12px !important;border-bottom:1px solid #181A20 !important;align-items:center !important}
+  .benefits-table.is-pro-compare > div:not(:first-child):last-child{border-bottom:0 !important}
+  .benefits-table.is-pro-compare > div:not(:first-child) > span:nth-child(1){grid-column:1;grid-row:1;font-size:12.5px !important;font-weight:700 !important;color:#EAECEF !important;line-height:1.3 !important}
+  .benefits-table.is-pro-compare > div:not(:first-child) > span:nth-child(3){grid-column:2;grid-row:1;font-size:11px !important;font-weight:700 !important;color:#F0B90B !important;white-space:nowrap !important;background:rgba(240,185,11,0.12);padding:2px 6px;border-radius:4px}
+  .benefits-table.is-pro-compare > div:not(:first-child) > span:nth-child(2){grid-column:1 / -1;grid-row:2;font-size:11px !important;color:#848E9C !important}
+  .benefits-table.is-pro-compare > div:not(:first-child) > span:nth-child(2)::before{content:'免费访客：';color:#5E6673}
+  .dy-mpro-acc-list{margin:10px 0 12px !important}
+
+  /* 3. Market Intel Tab: flatten header actions & tighten briefing grid + timeline card */
+  #marketIntelHost .intel-exec-card .news-head-actions{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;scrollbar-width:none !important;gap:6px !important}
+  #marketIntelHost .intel-exec-card .news-head-actions::-webkit-scrollbar{display:none}
+  #marketIntelHost .intel-exec-card .news-head-actions .btn{width:auto !important;flex:0 0 auto !important;min-height:30px !important;padding:4px 10px !important;font-size:11.5px !important}
+  #marketIntelHost .intel-briefing-grid{display:grid !important;grid-template-columns:1fr !important;gap:8px !important}
+  #marketIntelHost .intel-briefing-grid > *{background:#14181F !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:10px 12px !important;box-shadow:none !important}
+  #marketIntelHost .intel-timeline-card{background:#0B0E11 !important;border:0 !important;border-top:1px solid #1E2329 !important;border-radius:0 !important;padding:10px 0 !important;box-shadow:none !important}
+
+  /* 4. Overview Hero: remove duplicate next-rebalance date since #dyMproFriBanner shows live countdown */
+  #dyMobileAppHomeR70 .dy-mapp-next-date{display:none !important}
+
+  /* 5. Strategy Tab: compact Binance exchange rows for #refYearlyMobile */
+  #refYearlyMobile > *{background:#14181F !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:9px 11px !important;margin-bottom:6px !important;box-shadow:none !important;font-variant-numeric:tabular-nums !important}
+
+  /* 6. Global Topbar single-row lock (prevents 360px wrap covering sticky sub-tab) & unified Grid Bottom Nav */
+  .topbar-flex{flex-wrap:nowrap !important;min-height:32px !important;gap:6px !important}
+  .brand-lockup{min-width:0 !important;overflow:hidden !important}
+  .brand-copy{flex-wrap:nowrap !important;min-width:0 !important;overflow:hidden !important}
+  .brand-copy h1{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+  .dy-mapp-top-actions-r74{flex:0 0 auto !important;white-space:nowrap !important}
+  .mobile-nav,#mobileNav{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important}
+  .mobile-nav.admin-mode,#mobileNav.admin-mode{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  // Sync body class when sticky calc dock is visible so #tab-calc gets exact bottom clearance
+  function syncCalcDockPadding() {
+    const dock = document.getElementById('dyMproCalcDock');
+    const isOpen = !!(dock && dock.classList.contains('is-visible') && window.innerWidth <= 768);
+    document.body.classList.toggle('dy-mpro-calc-dock-open', isOpen);
+  }
+
+  // Move #dyMproAccountQuick right below user profile card (above long #membershipInfo table)
+  function promoteAccountQuickList() {
+    if (window.innerWidth > 768) return;
+    const acc = document.getElementById('accountPanelBody');
+    const list = document.getElementById('dyMproAccountQuick');
+    const mem = document.getElementById('membershipInfo');
+    if (acc && list && mem && mem.parentNode === acc && list.compareDocumentPosition(mem) & Node.DOCUMENT_POSITION_PRECEDING) {
+      acc.insertBefore(list, mem);
+    }
+  }
+
+  function runPolish() {
+    syncCalcDockPadding();
+    promoteAccountQuickList();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runPolish);
+  else runPolish();
+  setTimeout(runPolish, 700);
+  setTimeout(runPolish, 1600);
+  document.addEventListener('click', () => setTimeout(runPolish, 100), { passive: true });
 })();
