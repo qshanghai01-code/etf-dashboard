@@ -1919,7 +1919,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.16';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.17';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2805,7 +2805,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-12.16',
+    version: '2026-12-12.17',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -3011,7 +3011,7 @@ var isWeekly = terminalState.timeframe === '1W';
     }
   }
 
-  var obs = new MutationObserver(enhanceTerminalDom);
+  var _obsT = null; var obs = new MutationObserver(function () { if (_obsT) return; _obsT = setTimeout(function () { _obsT = null; enhanceTerminalDom(); }, 60); });
   function start() {
     enhanceTerminalDom();
     if (document.body) obs.observe(document.body, { childList: true, subtree: true });
@@ -3091,7 +3091,7 @@ var isWeekly = terminalState.timeframe === '1W';
     filterRows();
   }
 
-  var mo = new MutationObserver(applySheetEnhancements);
+  var _moSheetT = null; var mo = new MutationObserver(function () { if (_moSheetT) return; _moSheetT = setTimeout(function () { _moSheetT = null; applySheetEnhancements(); }, 60); });
   function start() {
     applySheetEnhancements();
     if (document.body) mo.observe(document.body, { childList: true, subtree: true });
@@ -3229,7 +3229,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.addEventListener('orientationchange', triggerChartResize);
-  var mo = new MutationObserver(mountIndicatorStrip);
+  var _moStripT = null; var mo = new MutationObserver(function () { if (_moStripT) return; _moStripT = setTimeout(function () { _moStripT = null; mountIndicatorStrip(); }, 60); });
   function start() {
     mountIndicatorStrip();
     if (document.body) mo.observe(document.body, { childList: true, subtree: true });

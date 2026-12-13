@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.16';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.17';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -730,7 +730,7 @@ function initRegimeMarkersR68() {
               </div>
             </div>
             <div class="dy-mapp-cta-row">
-              <button type="button" class="dy-mapp-btn-gold" data-mh-go="calc">进入我的自动账本 →</button>
+              <button type="button" class="dy-mapp-btn-gold" data-mh-go="ledger">进入我的自动账本 →</button>
               <button type="button" class="dy-mapp-btn-ghost" data-mh-seg="live">查看公开实盘</button>
             </div>
           </div>
@@ -767,9 +767,10 @@ function initRegimeMarkersR68() {
           </div>`;
         home.addEventListener('click', (e) => {
           const go = e.target.closest('[data-mh-go]');
-          if (go && typeof window.switchTab === 'function') {
-            window.switchTab(go.getAttribute('data-mh-go'));
-            return;
+          if (go) {
+            const dest = go.getAttribute('data-mh-go');
+            if (dest === 'ledger' && typeof window.openPersonalLedger === 'function') { window.openPersonalLedger(); return; }
+            if (typeof window.switchTab === 'function') { window.switchTab(dest === 'ledger' ? 'calc' : dest); return; }
           }
           const seg = e.target.closest('[data-mh-seg]');
           if (seg) selectOverviewSeg(seg.getAttribute('data-mh-seg'));
@@ -2426,4 +2427,38 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startNewsEnhancer);
   else startNewsEnhancer();
   setTimeout(startNewsEnhancer, 1000);
+})();
+
+(function initMobileBinanceHomeCalcPolish_2026121217() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileBinanceHomeCalcPolish_2026121217';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@media (max-width:768px){
+  /* 1. Home List Card: pure Binance flat list, remove legacy #38bdf8 blue badge & 16px bubble */
+  .dy-mapp-list-card{background:#0B0E11 !important;border:0 !important;border-radius:0 !important;border-bottom:6px solid #14181F !important;padding:0 14px !important;box-shadow:none !important;margin:0 !important}
+  .dy-mapp-list-row{padding:12px 0 !important;border-bottom:1px solid #181A20 !important;border-radius:0 !important;background:transparent !important}
+  .dy-mapp-list-row:last-child{border-bottom:0 !important}
+  .dy-mapp-list-row:active{background:#14181F !important}
+  .dy-mapp-lr-badge{border-radius:4px !important;padding:2px 7px !important;font-size:10.5px !important;font-weight:700 !important;color:#EAECEF !important;background:#1E2329 !important;border:0 !important}
+  .dy-mapp-lr-badge.is-gold{color:#F0B90B !important;background:rgba(240,185,11,0.14) !important}
+  .dy-mapp-lr-title{font-size:13px !important;color:#EAECEF !important;font-weight:500 !important}
+  .dy-mapp-lr-arrow{color:#5E6673 !important;font-size:16px !important}
+
+  /* 2. Auto-Cabin Workbench: Binance Exchange surfaces for #planSummary, .status-strip & .etf-mcard */
+  #planSummary,.plan-summary{background:#14181F !important;border:1px solid #1E2329 !important;border-left:2.5px solid #F0B90B !important;border-radius:8px !important;padding:10px 12px !important;box-shadow:none !important;margin-bottom:10px !important}
+  .status-strip{gap:6px !important;margin-bottom:10px !important}
+  .strip-pill{background:#14181F !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:8px 10px !important;box-shadow:none !important}
+  .strip-lbl{font-size:10.5px !important;color:#848E9C !important}
+  .strip-val{font-size:12.5px !important;color:#EAECEF !important;font-variant-numeric:tabular-nums !important}
+  .etf-mcard{background:#14181F !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:10px 11px !important;margin-bottom:8px !important;box-shadow:none !important}
+  .etf-mcard-top > strong{font-size:13.5px !important;color:#EAECEF !important}
+  .etf-mcard .mcell label{font-size:10.5px !important;color:#848E9C !important}
+  .etf-mcard .mcell input{height:34px !important;min-height:34px !important;padding:4px 6px !important;font-size:14px !important;font-variant-numeric:tabular-nums !important;border-radius:6px !important;background:#0B0E11 !important;border:1px solid #2B3139 !important;color:#EAECEF !important}
+}
+`;
+    document.head.appendChild(st);
+  }
 })();
