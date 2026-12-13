@@ -1674,7 +1674,7 @@ function createBaseChart(stageEl, opts) {
     bg.querySelector('#dyTvKReset').addEventListener('click', function () {
       var rec = chartRegistry.get('klineTerminal');
       if (rec && rec.chart) {
-        rec.fitContentWithLeftMargin(chart);
+        fitContentWithLeftMargin(rec.chart);
         syncSubToMain(rec.chart, rec.subChart);
       }
     });
@@ -2045,7 +2045,7 @@ if (subWrap) subWrap.style.display = 'none';
     var rec = chartRegistry.get('guestBacktestChart');
     if (stageEl && rec && rec.chart && stageEl.clientWidth > 120) {
       rec.chart.applyOptions({ width: stageEl.clientWidth });
-      rec.fitContentWithLeftMargin(chart);
+      fitContentWithLeftMargin(rec.chart);
     }
   }
 
