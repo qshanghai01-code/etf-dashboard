@@ -2902,3 +2902,518 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
   setTimeout(mountStyle, 150);
 })();
+
+// === Release 2026-12-12.21: 1:1 Next-Gen Obsidian x Champagne Gold Mobile Home (<=768px only) ===
+(function initMobileNextGenHome1to1_2026121221() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileNextGen21HomeStyle';
+
+  function injectStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@media (max-width: 768px) {
+  /* Hide legacy home blocks inside #dyMobileAppHomeR70 when 1:1 Next-Gen shell is mounted */
+  #dyMobileAppHomeR70.dy-ng21-active > .dy-mapp-account-hero,
+  #dyMobileAppHomeR70.dy-ng21-active > .dy-mapp-quickgrid,
+  #dyMobileAppHomeR70.dy-ng21-active > #dyMobileProHoldings,
+  #dyMobileAppHomeR70.dy-ng21-active > .dy-mapp-list-card {
+    display: none !important;
+  }
+
+  /* Compact Next-Gen Topbar polish (preserves original assets/icon.svg) */
+  html body .brand-logo { width: 32px !important; height: 32px !important; flex: 0 0 32px !important; }
+  html body .brand-copy h1 { font-size: 15px !important; font-weight: 800 !important; color: #FFFFFF !important; line-height: 1.15 !important; }
+  html body .dy-ng21-sub { display: block; font-size: 10px; color: #9BA3B0; font-weight: 500; margin-top: 1px; letter-spacing: 0.1px; }
+
+  /* Root Wrapper */
+  .dy-ng21-root { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  .dy-ng21-num { font-variant-numeric: tabular-nums; }
+
+  /* Hero Card — exact Obsidian x Champagne Gold surface */
+  .dy-ng21-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    padding: 16px;
+    background: linear-gradient(155deg, #191E2A 0%, #11141C 62%, #1A150D 100%);
+    border: 1px solid rgba(240, 185, 11, 0.24);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .dy-ng21-hero::before {
+    content: '';
+    position: absolute;
+    top: -42px;
+    right: -30px;
+    width: 170px;
+    height: 170px;
+    background: radial-gradient(circle, rgba(240, 185, 11, 0.18) 0%, rgba(240, 185, 11, 0) 70%);
+    pointer-events: none;
+  }
+  .dy-ng21-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 1; }
+  .dy-ng21-hero-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #9BA3B0; }
+  .dy-ng21-eye {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 7px; border: 0;
+    background: transparent; color: #9BA3B0; cursor: pointer; padding: 0;
+  }
+  .dy-ng21-eye:active { background: rgba(255,255,255,0.08); }
+  .dy-ng21-pill-gold {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    color: #FCD535; background: rgba(240, 185, 11, 0.14); border: 1px solid rgba(240, 185, 11, 0.28);
+    white-space: nowrap;
+  }
+
+  .dy-ng21-asset-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; position: relative; z-index: 1; }
+  .dy-ng21-asset-val { font-size: 30px; font-weight: 800; letter-spacing: -0.9px; color: #FFFFFF; line-height: 1.1; }
+  .dy-ng21-asset-pct { font-size: 13px; font-weight: 700; }
+  .dy-ng21-asset-pct.is-up { color: #F6465D; }
+  .dy-ng21-asset-pct.is-dn { color: #0ECB81; }
+
+  /* 3-Column 6Y Proof Strip */
+  .dy-ng21-kpis {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px; margin-top: 12px; padding: 10px 8px;
+    border-radius: 13px; background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.06);
+    text-align: center;
+  }
+  .dy-ng21-kpi-mid { border-left: 1px solid rgba(255,255,255,0.07); border-right: 1px solid rgba(255,255,255,0.07); }
+  .dy-ng21-kpi-l { font-size: 10px; color: #9BA3B0; }
+  .dy-ng21-kpi-v { font-size: 13.5px; font-weight: 800; color: #FFFFFF; margin-top: 3px; }
+  .dy-ng21-kpi-v.is-gold { color: #FCD535; }
+  .dy-ng21-kpi-v.is-green { color: #0ECB81; }
+
+  /* Sparkline Area Chart */
+  .dy-ng21-spark { position: relative; z-index: 1; margin-top: 12px; height: 84px; width: 100%; }
+  .dy-ng21-spark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  /* Dual Primary CTAs */
+  .dy-ng21-ctas { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+  .dy-ng21-btn-gold {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 40px; border-radius: 12px; border: 0; cursor: pointer;
+    background: linear-gradient(135deg, #FCD535 0%, #F0B90B 60%, #D99B06 100%);
+    color: #0B0E11; font-size: 12.5px; font-weight: 800;
+    box-shadow: 0 6px 18px rgba(240, 185, 11, 0.25);
+    transition: transform 0.14s ease;
+  }
+  .dy-ng21-btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 40px; border-radius: 12px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.10);
+    color: #F3F5F8; font-size: 12.5px; font-weight: 700;
+    transition: transform 0.14s ease;
+  }
+  .dy-ng21-btn-gold:active, .dy-ng21-btn-ghost:active, .dy-ng21-qcard:active { transform: scale(0.97); }
+
+  /* 4x1 Bento Quick Action Matrix */
+  .dy-ng21-qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .dy-ng21-qcard {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 4px; border-radius: 15px; cursor: pointer;
+    background: #141820; border: 1px solid rgba(255, 255, 255, 0.07);
+    color: #FFFFFF; font-size: 11px; font-weight: 600;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .dy-ng21-qico {
+    width: 34px; height: 34px; border-radius: 11px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .dy-ng21-qico.is-gold { background: rgba(240, 185, 11, 0.12); color: #FCD535; }
+  .dy-ng21-qico.is-red { background: rgba(246, 70, 93, 0.12); color: #F6465D; }
+  .dy-ng21-qico.is-green { background: rgba(14, 203, 129, 0.12); color: #0ECB81; }
+  .dy-ng21-qico.is-white { background: rgba(255, 255, 255, 0.10); color: #FFFFFF; }
+
+  /* Active Holdings Section */
+  .dy-ng21-sec-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 0; }
+  .dy-ng21-sec-title { font-size: 13px; font-weight: 800; color: #FFFFFF; }
+  .dy-ng21-sec-hint { font-size: 10.5px; color: #9BA3B0; }
+  .dy-ng21-hlist { display: flex; flex-direction: column; gap: 8px; }
+  .dy-ng21-hwrap {
+    position: relative; overflow: hidden; border-radius: 14px;
+    background: #141820; border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .dy-ng21-hrow {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 11px 12px; cursor: pointer; background: #141820;
+    transition: transform 0.2s ease; position: relative; z-index: 2;
+  }
+  .dy-ng21-hwrap.is-swiped .dy-ng21-hrow { transform: translateX(-112px); }
+  .dy-ng21-hleft { min-width: 0; flex: 1; }
+  .dy-ng21-hname-line { display: flex; align-items: center; gap: 6px; }
+  .dy-ng21-hname { font-size: 13.5px; font-weight: 800; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dy-ng21-hcode { font-size: 10.5px; color: #6B7484; }
+  .dy-ng21-hsub { font-size: 10.5px; color: #9BA3B0; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dy-ng21-hmid { text-align: right; flex-shrink: 0; }
+  .dy-ng21-hpx { font-size: 13.5px; font-weight: 800; color: #FFFFFF; }
+  .dy-ng21-hcost { font-size: 10.5px; color: #9BA3B0; margin-top: 2px; }
+  .dy-ng21-hright { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .dy-ng21-hpill {
+    min-width: 58px; text-align: center; padding: 5px 7px; border-radius: 8px;
+    font-size: 11.5px; font-weight: 800;
+  }
+  .dy-ng21-hpill.is-up { background: rgba(246, 70, 93, 0.16); color: #F6465D; }
+  .dy-ng21-hpill.is-dn { background: rgba(14, 203, 129, 0.16); color: #0ECB81; }
+  .dy-ng21-hmore {
+    width: 24px; height: 24px; border-radius: 7px; border: 0;
+    background: rgba(255, 255, 255, 0.05); color: #9BA3B0;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+  }
+  .dy-ng21-hactions {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 112px;
+    display: flex; z-index: 1;
+  }
+  .dy-ng21-hact-k { flex: 1; border: 0; background: #F0B90B; color: #0B0E11; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .dy-ng21-hact-c { flex: 1; border: 0; background: #2B3139; color: #FFFFFF; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+  /* Mode A Friday Discipline Strip */
+  .dy-ng21-fri {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 13px; border-radius: 15px;
+    background: #141820; border: 1px solid rgba(240, 185, 11, 0.22);
+  }
+  .dy-ng21-fri-t { font-size: 11.5px; font-weight: 800; color: #FCD535; }
+  .dy-ng21-fri-d { font-size: 10.5px; color: #9BA3B0; margin-top: 2px; line-height: 1.35; }
+  .dy-ng21-fri-btn {
+    padding: 7px 11px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.06); color: #FFFFFF; font-size: 11px; font-weight: 700;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Privacy Mask Blur */
+  body.dy-mpro-masked .dy-ng21-maskable { filter: blur(7px) !important; user-select: none !important; }
+}
+`;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  const ETF_MAP = {
+    '511260': '十年国债ETF', '511010': '国债ETF', '159985': '豆粕ETF', '518880': '黄金ETF',
+    '510300': '沪深300ETF', '159915': '创业板ETF', '588000': '科创50ETF', '510880': '红利ETF',
+    '513100': '纳指ETF', '513180': '恒生科技ETF', '159981': '能源化工ETF', '512010': '医药ETF',
+    '512880': '证券ETF', '515000': '科技ETF'
+  };
+
+  function fmtMoney(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return '¥—';
+    return '¥' + n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtPct(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return '—';
+    return (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+  }
+
+  function computeLedgerHoldings(ledger) {
+    const initCap = Number(ledger && ledger.initialCapital) || 100000;
+    let cash = initCap;
+    const pos = {};
+    const events = Array.isArray(ledger && ledger.events) ? ledger.events : [];
+    for (const ev of events) {
+      const code = String(ev.code || '').trim();
+      const sh = Number(ev.shares) || 0;
+      const px = Number(ev.price) || 0;
+      const fee = Number(ev.fee) || 0;
+      if (!code || sh <= 0 || px <= 0) continue;
+      if (!pos[code]) pos[code] = { code, name: ev.name || ETF_MAP[code] || ('ETF ' + code), shares: 0, costSum: 0, last: px };
+      const p = pos[code];
+      p.last = px;
+      if (ev.type === 'BUY') {
+        p.shares += sh;
+        p.costSum += sh * px + fee;
+        cash -= (sh * px + fee);
+      } else if (ev.type === 'SELL') {
+        const avg = p.shares > 0 ? p.costSum / p.shares : px;
+        const sold = Math.min(sh, p.shares);
+        p.shares -= sold;
+        p.costSum = Math.max(0, p.costSum - sold * avg);
+        cash += (sh * px - fee);
+      }
+    }
+    const list = Object.values(pos).filter(p => p.shares > 0).map(p => {
+      const avgCost = p.shares > 0 ? p.costSum / p.shares : p.last;
+      const mktVal = p.shares * p.last;
+      const chg = avgCost > 0 ? ((p.last - avgCost) / avgCost) * 100 : 0;
+      return { ...p, avgCost, mktVal, chg };
+    }).sort((a, b) => b.mktVal - a.mktVal);
+    const stockVal = list.reduce((acc, h) => acc + h.mktVal, 0);
+    const total = cash + stockVal;
+    const totalPct = initCap > 0 ? ((total - initCap) / initCap) * 100 : 0;
+    const posRatio = total > 0 ? Math.round((stockVal / total) * 100) : 0;
+    return { initCap, cash, stockVal, total, totalPct, posRatio, holdings: list };
+  }
+
+  function buildSparkSvg() {
+    return `<svg viewBox="0 0 320 84" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="dyNg21SparkFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F0B90B" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#F0B90B" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,74 C36,72 68,70 104,64 C144,57 178,48 214,35 C252,22 286,12 320,4 L320,84 L0,84 Z" fill="url(#dyNg21SparkFill)"/>
+      <path d="M0,74 C36,72 68,70 104,64 C144,57 178,48 214,35 C252,22 286,12 320,4" fill="none" stroke="#FCD535" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function enhanceTopbarSubtitle() {
+    if (window.innerWidth > 768) return;
+    const copy = document.querySelector('.topbar .brand-copy');
+    if (copy && !copy.querySelector('.dy-ng21-sub')) {
+      const sub = document.createElement('span');
+      sub.className = 'dy-ng21-sub';
+      sub.textContent = 'DY-Alpha 5.0 · 双擎共振';
+      copy.appendChild(sub);
+    }
+  }
+
+  let _lastTopCode = '159985';
+
+  async function mountNextGenHome() {
+    if (window.innerWidth > 768) return;
+    injectStyle();
+    enhanceTopbarSubtitle();
+
+    const home = document.getElementById('dyMobileAppHomeR70');
+    if (!home) return;
+    home.classList.add('dy-ng21-active');
+
+    let root = document.getElementById('dyNextGen21Home');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'dyNextGen21Home';
+      root.className = 'dy-ng21-root';
+      home.prepend(root);
+    }
+
+    const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+    let pf = { total: 100000, totalPct: 0, posRatio: 87, holdings: [] };
+    let regimeBadge = '稳健防御 · 仓位 87%';
+    let ret6y = '+1012.18%';
+    let cagr6y = '+52.62%';
+    let dd6y = '11.61%';
+
+    try {
+      const [ledRes, stRes] = await Promise.all([
+        fetch(apiBase + '/api/public-ledger', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+        fetch(apiBase + '/api/dy-alpha5/live-state', { cache: 'no-store' }).then(r => r.json()).catch(() => null)
+      ]);
+      if (ledRes && ledRes.ok && ledRes.ledger) {
+        pf = computeLedgerHoldings(ledRes.ledger);
+      }
+      const st = stRes && stRes.state;
+      if (st) {
+        const rName = st.regime === 'CRASH' ? '稳健防御' : (st.regime === 'BULL' ? '强牛进攻' : '双擎轮动');
+        regimeBadge = rName + ' · 仓位 ' + pf.posRatio + '%';
+        if (Number(st.equity_6y) > 100000) {
+          const pct6 = ((Number(st.equity_6y) - 100000) / 100000) * 100;
+          ret6y = '+' + pct6.toFixed(2) + '%';
+        }
+        if (pf.holdings.length === 0 && st.weights) {
+          pf.holdings = Object.entries(st.weights)
+            .filter(([, w]) => Number(w) > 0.001)
+            .sort((a, b) => Number(b[1]) - Number(a[1]))
+            .map(([code, w]) => ({
+              code, name: ETF_MAP[code] || ('ETF ' + code),
+              shares: 0, avgCost: 0, last: 0, mktVal: pf.total * Number(w), chg: Number(w) * 100, isWeightFallback: true
+            }));
+        }
+      }
+    } catch (_) {}
+
+    if (pf.holdings.length > 0) _lastTopCode = pf.holdings[0].code;
+
+    const rowsHtml = pf.holdings.map(h => {
+      const isUp = h.chg >= 0;
+      const subText = h.isWeightFallback
+        ? '目标权重 ' + h.chg.toFixed(1) + '% · 预计 ' + fmtMoney(h.mktVal)
+        : h.shares.toLocaleString('zh-CN') + ' 股 · 市值 ' + fmtMoney(h.mktVal);
+      const pxHtml = h.isWeightFallback
+        ? '<div class="dy-ng21-hpx dy-ng21-num">' + h.chg.toFixed(1) + '%</div><div class="dy-ng21-hcost">目标仓位</div>'
+        : '<div class="dy-ng21-hpx dy-ng21-num">' + h.last.toFixed(3) + '</div><div class="dy-ng21-hcost dy-ng21-num">成本 ' + h.avgCost.toFixed(3) + '</div>';
+      const pillText = h.isWeightFallback ? '持有中' : fmtPct(h.chg);
+      return `<div class="dy-ng21-hwrap" data-ng21-wrap="${h.code}">
+        <div class="dy-ng21-hrow" data-ng21-open="${h.code}">
+          <div class="dy-ng21-hleft">
+            <div class="dy-ng21-hname-line">
+              <span class="dy-ng21-hname">${h.name}</span>
+              <span class="dy-ng21-hcode dy-ng21-num">${h.code}</span>
+            </div>
+            <div class="dy-ng21-hsub dy-ng21-num dy-ng21-maskable">${subText}</div>
+          </div>
+          <div class="dy-ng21-hmid">${pxHtml}</div>
+          <div class="dy-ng21-hright">
+            <span class="dy-ng21-hpill dy-ng21-num ${isUp ? 'is-up' : 'is-dn'}">${pillText}</span>
+            <button type="button" class="dy-ng21-hmore" data-ng21-swipe="${h.code}" aria-label="快捷操作">⋮</button>
+          </div>
+        </div>
+        <div class="dy-ng21-hactions">
+          <button type="button" class="dy-ng21-hact-k" data-ng21-kline="${h.code}">K线</button>
+          <button type="button" class="dy-ng21-hact-c" data-ng21-copy="${h.code}">复制</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    root.innerHTML = `
+      <section class="dy-ng21-hero">
+        <div class="dy-ng21-hero-top">
+          <div class="dy-ng21-hero-lbl">
+            <span>实盘组合总资产 (CNY)</span>
+            <button type="button" class="dy-ng21-eye" data-ng21-eye aria-label="切换隐私显示">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="dy-ng21-pill-gold">${regimeBadge}</span>
+        </div>
+
+        <div class="dy-ng21-asset-row">
+          <div class="dy-ng21-asset-val dy-ng21-num dy-ng21-maskable">${fmtMoney(pf.total)}</div>
+          <span class="dy-ng21-asset-pct dy-ng21-num ${pf.totalPct >= 0 ? 'is-up' : 'is-dn'}">${fmtPct(pf.totalPct)}</span>
+        </div>
+
+        <div class="dy-ng21-kpis">
+          <div>
+            <div class="dy-ng21-kpi-l">6年累计收益</div>
+            <div class="dy-ng21-kpi-v is-gold dy-ng21-num">${ret6y}</div>
+          </div>
+          <div class="dy-ng21-kpi-mid">
+            <div class="dy-ng21-kpi-l">复合年化</div>
+            <div class="dy-ng21-kpi-v dy-ng21-num">${cagr6y}</div>
+          </div>
+          <div>
+            <div class="dy-ng21-kpi-l">最大回撤</div>
+            <div class="dy-ng21-kpi-v is-green dy-ng21-num">${dd6y}</div>
+          </div>
+        </div>
+
+        <div class="dy-ng21-spark">${buildSparkSvg()}</div>
+
+        <div class="dy-ng21-ctas">
+          <button type="button" class="dy-ng21-btn-gold" data-ng21-go="ledger">进入我的自动账本 →</button>
+          <button type="button" class="dy-ng21-btn-ghost" data-ng21-go="kline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FCD535" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v4"/><rect width="4" height="6" x="7" y="9" rx="1"/><path d="M9 15v2"/><path d="M17 3v2"/><rect width="4" height="8" x="15" y="5" rx="1"/><path d="M17 13v3"/></svg>
+            <span>VIP K 线终端</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="dy-ng21-qgrid">
+        <button type="button" class="dy-ng21-qcard" data-ng21-qa="calc">
+          <span class="dy-ng21-qico is-gold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="11" y2="11"/><line x1="12" x2="12" y1="11" y2="11"/><line x1="16" x2="16" y1="11" y2="11"/><line x1="8" x2="8" y1="15" y2="15"/><line x1="12" x2="12" y1="15" y2="15"/><line x1="16" x2="16" y1="15" y2="15"/></svg></span>
+          <span>算股下单</span>
+        </button>
+        <button type="button" class="dy-ng21-qcard" data-ng21-qa="kline">
+          <span class="dy-ng21-qico is-red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v4"/><rect width="4" height="6" x="7" y="9" rx="1"/><path d="M9 15v2"/><path d="M17 3v2"/><rect width="4" height="8" x="15" y="5" rx="1"/><path d="M17 13v3"/></svg></span>
+          <span>K线终端</span>
+        </button>
+        <button type="button" class="dy-ng21-qcard" data-ng21-qa="friday">
+          <span class="dy-ng21-qico is-green"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+          <span>周五清单</span>
+        </button>
+        <button type="button" class="dy-ng21-qcard" data-ng21-qa="radar">
+          <span class="dy-ng21-qico is-white"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></svg></span>
+          <span>宏观雷达</span>
+        </button>
+      </section>
+
+      <section>
+        <div class="dy-ng21-sec-head">
+          <div class="dy-ng21-sec-title">当前活跃持仓</div>
+          <div class="dy-ng21-sec-hint">点行看 K 线 · 点 ⋮ 快捷操作</div>
+        </div>
+        <div class="dy-ng21-hlist" style="margin-top:8px;">${rowsHtml}</div>
+      </section>
+
+      <section class="dy-ng21-fri">
+        <div>
+          <div class="dy-ng21-fri-t">Mode A 周五收盘执行铁律</div>
+          <div class="dy-ng21-fri-d">14:55 实时信号 → 14:57 集合竞价 → 15:05 同步 · 周一不补</div>
+        </div>
+        <button type="button" class="dy-ng21-fri-btn" data-ng21-qa="friday">核对</button>
+      </section>
+    `;
+
+    if (!root.dataset.ng21Bound) {
+      root.dataset.ng21Bound = '1';
+      root.addEventListener('click', (e) => {
+        if (e.target.closest('[data-ng21-eye]')) {
+          document.body.classList.toggle('dy-mpro-masked');
+          return;
+        }
+        const swBtn = e.target.closest('[data-ng21-swipe]');
+        if (swBtn) {
+          e.stopPropagation();
+          const code = swBtn.getAttribute('data-ng21-swipe');
+          const wrap = root.querySelector('[data-ng21-wrap="' + code + '"]');
+          root.querySelectorAll('.dy-ng21-hwrap.is-swiped').forEach(el => { if (el !== wrap) el.classList.remove('is-swiped'); });
+          if (wrap) wrap.classList.toggle('is-swiped');
+          return;
+        }
+        const kAct = e.target.closest('[data-ng21-kline]');
+        if (kAct) {
+          e.stopPropagation();
+          const code = kAct.getAttribute('data-ng21-kline');
+          if (typeof window.__dyOpenTvTerminal === 'function') window.__dyOpenTvTerminal(code);
+          else if (typeof window.switchTab === 'function') window.switchTab('calc');
+          return;
+        }
+        const cAct = e.target.closest('[data-ng21-copy]');
+        if (cAct) {
+          e.stopPropagation();
+          const code = cAct.getAttribute('data-ng21-copy');
+          try { navigator.clipboard.writeText(code); } catch (_) {}
+          cAct.textContent = '已复制';
+          setTimeout(() => { cAct.textContent = '复制'; }, 1200);
+          return;
+        }
+        const openRow = e.target.closest('[data-ng21-open]');
+        if (openRow) {
+          const code = openRow.getAttribute('data-ng21-open');
+          const swiped = root.querySelector('.dy-ng21-hwrap.is-swiped');
+          if (swiped) { swiped.classList.remove('is-swiped'); return; }
+          if (typeof window.__dyOpenTvTerminal === 'function') window.__dyOpenTvTerminal(code);
+          else if (typeof window.switchTab === 'function') window.switchTab('calc');
+          return;
+        }
+        const go = e.target.closest('[data-ng21-go]');
+        if (go) {
+          const dest = go.getAttribute('data-ng21-go');
+          if (dest === 'ledger') {
+            if (typeof window.openPersonalLedger === 'function') window.openPersonalLedger();
+            else if (typeof window.switchTab === 'function') window.switchTab('calc');
+          } else if (dest === 'kline') {
+            if (typeof window.__dyOpenTvTerminal === 'function') window.__dyOpenTvTerminal(_lastTopCode);
+            else if (typeof window.switchTab === 'function') window.switchTab('calc');
+          }
+          return;
+        }
+        const qa = e.target.closest('[data-ng21-qa]');
+        if (qa) {
+          const act = qa.getAttribute('data-ng21-qa');
+          if (act === 'calc' || act === 'friday') {
+            if (typeof window.switchTab === 'function') window.switchTab('calc');
+          } else if (act === 'kline') {
+            if (typeof window.__dyOpenTvTerminal === 'function') window.__dyOpenTvTerminal(_lastTopCode);
+            else if (typeof window.switchTab === 'function') window.switchTab('calc');
+          } else if (act === 'radar') {
+            const seg = document.querySelector('.dy-mapp-seg-r69[data-seg="overview"] [data-seg-val="radar"]');
+            if (seg) seg.click();
+            else if (typeof window.switchTab === 'function') window.switchTab('news');
+          }
+        }
+      });
+    }
+  }
+
+  function boot() {
+    mountNextGenHome();
+    setTimeout(mountNextGenHome, 700);
+    setTimeout(mountNextGenHome, 1800);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
