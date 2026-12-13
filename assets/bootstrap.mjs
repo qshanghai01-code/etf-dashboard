@@ -951,6 +951,7 @@ const pTxt = pNode.textContent.replace(/\s+/g, ' ').trim().replace(/^今日为�
 
     let calcAutoSwitched = false;
     function syncMobileAppShell() {
+      if (document.documentElement && document.documentElement.classList.contains('dy-app4-root')) return;
       const ov = document.getElementById('tab-overview');
       if (ov) {
         mountSegmentedControl(ov, 'overview', [
@@ -995,6 +996,7 @@ const pTxt = pNode.textContent.replace(/\s+/g, ' ').trim().replace(/^今日为�
       const prevSwitch = window.switchTab;
       window.switchTab = function r69SwitchTab() {
         const res = prevSwitch.apply(this, arguments);
+        if (document.documentElement && document.documentElement.classList.contains('dy-app4-root')) return res;
         setTimeout(() => {
           syncMobileAppShell();
           try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (_) {}
@@ -1231,6 +1233,7 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
   };
 
   async function mountMobileProHoldings() {
+    if (document.documentElement && document.documentElement.classList.contains('dy-app4-root')) return;
     const home = document.getElementById('dyMobileAppHomeR70');
     if (!home) return;
     let box = document.getElementById('dyMobileProHoldings');
@@ -4409,6 +4412,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   const MODE_KEY = 'dy_mobile_ui_mode';
   const MASK_KEY = 'dy_mpro_privacy_mask';
+  const LIVE_SWR_KEY = 'dy_app4_live_swr_v1';
   const ETF_NAMES = {
     '511260': '十年国债ETF', '511010': '国债ETF', '159985': '豆粕ETF', '518880': '黄金ETF',
     '510300': '沪深300ETF', '159915': '创业板ETF', '588000': '科创50ETF', '510880': '红利ETF',
@@ -4433,6 +4437,10 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   };
 
   try { state.privacy = localStorage.getItem(MASK_KEY) === '1'; } catch (_) {}
+  try {
+    const cachedLive = JSON.parse(localStorage.getItem(LIVE_SWR_KEY) || 'null');
+    if (cachedLive && cachedLive.weights) state.live = cachedLive;
+  } catch (_) {}
 
   function isMobileViewport() {
     return window.innerWidth <= 768;
@@ -4550,25 +4558,32 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function ensureShellDom() {
     // 1. Minimal Top Bar Right Actions
     const topFlex = document.querySelector('.topbar-flex');
-    if (topFlex && !document.getElementById('dyApp4TopActions')) {
-      const actions = document.createElement('div');
-      actions.id = 'dyApp4TopActions';
-      topFlex.appendChild(actions);
-      actions.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-a4-top]');
-        if (!btn) return;
-        const act = btn.getAttribute('data-a4-top');
-        if (act === 'kline') openKline();
-        else if (act === 'login') {
-          if (typeof window.openAuthModal === 'function') window.openAuthModal('login');
-          else navigate('me');
-        } else if (act === 'me') navigate('me');
-      });
+    if (topFlex) {
+      let actions = document.getElementById('dyApp4TopActions');
+      if (!actions) {
+        actions = document.createElement('div');
+        actions.id = 'dyApp4TopActions';
+        topFlex.appendChild(actions);
+      }
+      if (!actions.dataset.a4Bound) {
+        actions.dataset.a4Bound = '1';
+        actions.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-a4-top]');
+          if (!btn) return;
+          const act = btn.getAttribute('data-a4-top');
+          if (act === 'kline') openKline();
+          else if (act === 'login') {
+            if (typeof window.openAuthModal === 'function') window.openAuthModal('login');
+            else navigate('me');
+          } else if (act === 'me') navigate('me');
+        });
+      }
     }
 
     // 2. Native Sub-Page Top Bar
-    if (!document.getElementById('dyApp4SubBar')) {
-      const bar = document.createElement('header');
+    let bar = document.getElementById('dyApp4SubBar');
+    if (!bar) {
+      bar = document.createElement('header');
       bar.id = 'dyApp4SubBar';
       bar.setAttribute('aria-label', '二级页面导航');
       bar.innerHTML = `
@@ -4576,6 +4591,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         <div class="dy-app4-sub-title" id="dyApp4SubTitle">详情</div>
         <button type="button" class="dy-app4-sub-home" data-a4-home="1">首页</button>`;
       document.body.insertBefore(bar, document.body.firstChild);
+    }
+    if (!bar.dataset.a4Bound) {
+      bar.dataset.a4Bound = '1';
       bar.addEventListener('click', (e) => {
         if (e.target.closest('[data-a4-back]')) goBackFromSub();
         else if (e.target.closest('[data-a4-home]')) navigate('home');
@@ -4583,8 +4601,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     }
 
     // 3. Native 4-Tab Bottom Navigation
-    if (!document.getElementById('dyApp4Nav')) {
-      const nav = document.createElement('nav');
+    let nav = document.getElementById('dyApp4Nav');
+    if (!nav) {
+      nav = document.createElement('nav');
       nav.id = 'dyApp4Nav';
       nav.setAttribute('aria-label', '移动端主导航');
       nav.innerHTML = `
@@ -4593,6 +4612,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         <button type="button" class="dy-app4-tab" data-a4-tab="ledger"><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>账本</span></button>
         <button type="button" class="dy-app4-tab" data-a4-tab="me"><i class="fa-solid fa-user" aria-hidden="true"></i><span>我的</span></button>`;
       document.body.appendChild(nav);
+    }
+    if (!nav.dataset.a4Bound) {
+      nav.dataset.a4Bound = '1';
       nav.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-a4-tab]');
         if (!btn) return;
@@ -4604,26 +4626,32 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
     // 4. Clean 3-Card Home Container inside #tab-overview
     const ov = document.getElementById('tab-overview');
-    if (ov && !document.getElementById('dyApp4Home')) {
-      const home = document.createElement('div');
-      home.id = 'dyApp4Home';
-      ov.prepend(home);
-      home.addEventListener('click', (e) => {
-        if (e.target.closest('[data-a4-privacy]')) {
-          togglePrivacy();
-          return;
-        }
-        const kRow = e.target.closest('[data-a4-kline]');
-        if (kRow) {
-          openKline(kRow.getAttribute('data-a4-kline'));
-          return;
-        }
-        const go = e.target.closest('[data-a4-go]');
-        if (go) {
-          navigate(go.getAttribute('data-a4-go'));
-          return;
-        }
-      });
+    if (ov) {
+      let home = document.getElementById('dyApp4Home');
+      if (!home) {
+        home = document.createElement('div');
+        home.id = 'dyApp4Home';
+        ov.prepend(home);
+      }
+      if (!home.dataset.a4Bound) {
+        home.dataset.a4Bound = '1';
+        home.addEventListener('click', (e) => {
+          if (e.target.closest('[data-a4-privacy]')) {
+            togglePrivacy();
+            return;
+          }
+          const kRow = e.target.closest('[data-a4-kline]');
+          if (kRow) {
+            openKline(kRow.getAttribute('data-a4-kline'));
+            return;
+          }
+          const go = e.target.closest('[data-a4-go]');
+          if (go) {
+            navigate(go.getAttribute('data-a4-go'));
+            return;
+          }
+        });
+      }
     }
 
     // 5. Clean Trade Header + Collapsible Lot Calculator + Guest Ledger inside #tab-calc
@@ -4728,9 +4756,12 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   function switchToClassicMode() {
     try { localStorage.setItem(MODE_KEY, 'classic'); } catch (_) {}
-    document.documentElement.classList.remove('dy-app4-root');
+    document.documentElement.classList.remove('dy-app4-root', 'dy-app4-ready');
     document.body.classList.remove('dy-app4-on', 'dy-app4-sub', 'dy-app4-vip');
     document.body.removeAttribute('data-app4-view');
+    if (typeof window.__syncMobileAppShellR69 === 'function') {
+      try { window.__syncMobileAppShellR69(); } catch (_) {}
+    }
     if (typeof window.switchTab === 'function') window.switchTab('overview');
   }
 
@@ -4792,7 +4823,15 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
             <div class="dy-a4-hold-name">正在同步本周目标持仓…</div>
             <div class="dy-a4-hold-code">DY-Alpha 5.0 活引擎</div>
           </div>
-          <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:40%"></div></div>
+          <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:65%"></div></div>
+          <div class="dy-a4-w-badge">--</div>
+        </div>
+        <div class="dy-a4-hold-row" data-a4-go="trade">
+          <div>
+            <div class="dy-a4-hold-name">同步策略最新仓位权重</div>
+            <div class="dy-a4-hold-code">周五收盘自动轮动</div>
+          </div>
+          <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:35%"></div></div>
           <div class="dy-a4-w-badge">--</div>
         </div>`;
 
@@ -5409,13 +5448,19 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   async function fetchLiveState(force) {
-    if (state.live && !force) return;
     try {
       const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
       const res = await fetch(apiBase + '/api/dy-alpha5/live-state', { cache: 'no-store' });
       const data = await res.json();
       if (data && data.state) {
         state.live = data.state;
+        try {
+          localStorage.setItem(LIVE_SWR_KEY, JSON.stringify({
+            regime: data.state.regime || '',
+            as_of_date: data.state.as_of_date || '',
+            weights: data.state.weights || {}
+          }));
+        } catch (_) {}
         renderHome();
       }
     } catch (_) {}
@@ -5467,12 +5512,23 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     // Cold-start on a primary 4-Tab view unless URL hash explicitly requests a sub-page
     if (isApp4Active()) {
       const explicitHash = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
-      if (explicitHash === 'news') navigate('sub-news');
-      else if (explicitHash === 'tdx') navigate('sub-tdx');
-      else if (explicitHash === 'admin') navigate('sub-admin');
-      else if (explicitHash === 'calc') navigate('trade');
-      else if (explicitHash === 'account') navigate('me');
-      else navigate('home');
+      let desired = 'home';
+      if (explicitHash === 'news') desired = 'sub-news';
+      else if (explicitHash === 'tdx') desired = 'sub-tdx';
+      else if (explicitHash === 'admin') desired = 'sub-admin';
+      else if (explicitHash === 'calc') desired = 'trade';
+      else if (explicitHash === 'account') desired = 'me';
+
+      const prePaintedView = document.body.getAttribute('data-app4-view');
+      if (prePaintedView === desired && desired === 'home') {
+        state.view = 'home';
+        syncBodyClasses();
+        renderTopActions();
+        renderHome();
+        resetScrollTop();
+      } else {
+        navigate(desired);
+      }
     }
 
     window.addEventListener('popstate', () => {
@@ -5534,7 +5590,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-13.8',
+    version: '2026-12-13.9',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode

@@ -600,6 +600,39 @@
   @media (max-width: 768px) {
     #publicLiveKpis .kpi:first-child, #publicLiveKpis .kpi:nth-child(4) { grid-column: 1 / -1; }
     #publicLiveKpis .kpi:first-child .kpi-val { font-size: 34px; }
+    /* dyApp4BootCritical: 0ms zero-flicker mobile preload gate (<=768px only) */
+    html.dy-app4-root { background:#0B0E11 !important; padding:0 !important; margin:0 !important; overflow-x:clip !important; }
+    html.dy-app4-root body { background:#0B0E11 !important; color:#EAECEF !important; margin:0 !important; padding-top:0 !important; padding-left:0 !important; padding-right:0 !important; padding-bottom:calc(68px + env(safe-area-inset-bottom)) !important; overflow-x:clip !important; }
+    html.dy-app4-root #bootStatus,
+    html.dy-app4-root #mobileNav,
+    html.dy-app4-root .mobile-nav,
+    html.dy-app4-root .tabs-wrap,
+    html.dy-app4-root .brand-copy .subtitle,
+    html.dy-app4-root .brand-row,
+    html.dy-app4-root #userBar,
+    html.dy-app4-root #dyTvTopbarRightGroup,
+    html.dy-app4-root .dy-tv-topbar-right,
+    html.dy-app4-root #dyTvTopbarLaunchBtn,
+    html.dy-app4-root .dy-fri-pill,
+    html.dy-app4-root #dyMobileTopActionsR74,
+    html.dy-app4-root #dyMobileAppTitleR69,
+    html.dy-app4-root .dy-mapp-seg-r69,
+    html.dy-app4-root #dyMobileAppHomeR70,
+    html.dy-app4-root #dyMobileProHoldings,
+    html.dy-app4-root #dyMproFriBanner,
+    html.dy-app4-root #dyMproCalcDock,
+    html.dy-app4-root #dyMproPtr,
+    html.dy-app4-root footer,
+    html.dy-app4-root #dyInstitutionalFooterR59,
+    html.dy-app4-root #dyEnterpriseFooter { display:none !important; }
+    html.dy-app4-root:not(.dy-app4-ready) #tab-overview > :not(#dyApp4Home),
+    html.dy-app4-root:not(.dy-app4-ready) #tab-calc > :not(#dyApp4TradeHead):not(#dyApp4GuestLedger),
+    html.dy-app4-root:not(.dy-app4-ready) #tab-news,
+    html.dy-app4-root:not(.dy-app4-ready) #tab-tdx,
+    html.dy-app4-root:not(.dy-app4-ready) #tab-account,
+    html.dy-app4-root:not(.dy-app4-ready) #tab-admin { display:none !important; }
+    html.dy-app4-root .tab-panel,
+    html.dy-app4-root .tab-panel.active { animation:none !important; opacity:1 !important; transform:none !important; }
   }
 
 </style>
@@ -609,6 +642,16 @@
 <script src="./config.js"></script>
 
   <link rel="manifest" href="./manifest.json">
+<script id="dyApp4PreloadGate">
+(function(){
+  try {
+    if (window.innerWidth <= 768 && localStorage.getItem('dy_mobile_ui_mode') !== 'classic') {
+      document.documentElement.classList.add('dy-app4-root');
+      if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    }
+  } catch (_) {}
+})();
+</script>
 </head>
 <body>
 
@@ -1118,6 +1161,130 @@
   <button class="mnav-btn" data-tab="account" onclick="switchTab('account')"><span class="ico"><i class="fa-solid fa-user" aria-hidden="true"></i></span><span>账号</span></button>
   <button class="mnav-btn" id="adminMobileTab" data-tab="admin" style="display:none;" onclick="switchTab('admin')"><span class="ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><span>管理</span></button>
 </nav>
+<script id="dyApp4FirstPaint">
+(function(){
+  try {
+    if (!document.documentElement.classList.contains('dy-app4-root') || window.innerWidth > 768) return;
+    var hash = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+    var initView = 'home';
+    var initPanel = 'overview';
+    if (hash === 'calc') { initView = 'trade'; initPanel = 'calc'; }
+    else if (hash === 'account') { initView = 'me'; initPanel = 'account'; }
+    else if (hash === 'news') { initView = 'sub-news'; initPanel = 'news'; }
+    else if (hash === 'tdx') { initView = 'sub-tdx'; initPanel = 'tdx'; }
+    else if (hash === 'admin') { initView = 'sub-admin'; initPanel = 'admin'; }
+
+    var isSub = initView.indexOf('sub-') === 0;
+    document.body.classList.add('dy-app4-on');
+    if (isSub) document.body.classList.add('dy-app4-sub');
+    document.body.setAttribute('data-app4-view', initView);
+
+    var panels = document.querySelectorAll('.tab-panel');
+    for (var i = 0; i < panels.length; i++) panels[i].classList.toggle('active', panels[i].id === 'tab-' + initPanel);
+
+    var topFlex = document.querySelector('.topbar-flex');
+    if (topFlex && !document.getElementById('dyApp4TopActions')) {
+      var ta = document.createElement('div');
+      ta.id = 'dyApp4TopActions';
+      ta.innerHTML = '<button type="button" class="dy-app4-top-btn" data-a4-top="kline"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> K线</button><button type="button" class="dy-app4-top-btn is-gold" data-a4-top="login"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> 登录</button>';
+      topFlex.appendChild(ta);
+    }
+
+    if (!document.getElementById('dyApp4SubBar')) {
+      var titles = { 'sub-news': '盘面情报', 'sub-tdx': '6年曲线与策略', 'sub-sim': '复利收益试算', 'sub-public': '公开示范账本', 'sub-admin': '管理后台' };
+      var sb = document.createElement('header');
+      sb.id = 'dyApp4SubBar';
+      sb.setAttribute('aria-label', '二级页面导航');
+      sb.innerHTML = '<button type="button" class="dy-app4-sub-back" data-a4-back="1"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> 返回</button><div class="dy-app4-sub-title" id="dyApp4SubTitle">' + (titles[initView] || '详情') + '</div><button type="button" class="dy-app4-sub-home" data-a4-home="1">首页</button>';
+      document.body.insertBefore(sb, document.body.firstChild);
+    }
+
+    if (!document.getElementById('dyApp4Nav')) {
+      var nav = document.createElement('nav');
+      nav.id = 'dyApp4Nav';
+      nav.setAttribute('aria-label', '移动端主导航');
+      nav.innerHTML =
+        '<button type="button" class="dy-app4-tab' + (initView === 'home' ? ' active' : '') + '" data-a4-tab="home"><i class="fa-solid fa-house" aria-hidden="true"></i><span>首页</span></button>' +
+        '<button type="button" class="dy-app4-tab' + (initView === 'trade' ? ' active' : '') + '" data-a4-tab="trade"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>调仓</span></button>' +
+        '<button type="button" class="dy-app4-tab' + (initView === 'ledger' ? ' active' : '') + '" data-a4-tab="ledger"><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>账本</span></button>' +
+        '<button type="button" class="dy-app4-tab' + (initView === 'me' ? ' active' : '') + '" data-a4-tab="me"><i class="fa-solid fa-user" aria-hidden="true"></i><span>我的</span></button>';
+      document.body.appendChild(nav);
+    }
+
+    var ov = document.getElementById('tab-overview');
+    if (ov && !document.getElementById('dyApp4Home')) {
+      var ETF_NAMES = {'511260':'十年国债ETF','511010':'国债ETF','159985':'豆粕ETF','518880':'黄金ETF','510300':'沪深300ETF','159915':'创业板ETF','588000':'科创50ETF','510880':'红利ETF','513100':'纳指ETF','513180':'恒生科技ETF','159981':'能源化工ETF','512010':'医药ETF','512880':'证券ETF','515000':'科技ETF'};
+      var masked = localStorage.getItem('dy_mpro_privacy_mask') === '1';
+      var cached = null;
+      try { cached = JSON.parse(localStorage.getItem('dy_app4_live_swr_v1') || 'null'); } catch (_) {}
+      var rRaw = String((cached && cached.regime) || '').toUpperCase();
+      var regLabel = 'DY-Alpha 5.0 巡航中', regTone = '';
+      if (rRaw.indexOf('CRASH') >= 0) { regLabel = '极端避险 · 危机护盾'; regTone = 'is-danger'; }
+      else if (rRaw.indexOf('SLOW_BEAR') >= 0 || rRaw.indexOf('BEAR') >= 0) { regLabel = '慢熊防御 · 三宝护盾'; regTone = 'is-warn'; }
+      else if (rRaw.indexOf('CHOP') >= 0 || rRaw.indexOf('FAN') >= 0) { regLabel = '震荡洗盘 · 分散趋势'; regTone = 'is-warn'; }
+      else if (rRaw.indexOf('BULL') >= 0) { regLabel = '主升趋势 · 龙头进攻'; }
+      else if (rRaw.indexOf('CROSS') >= 0) { regLabel = '跨市场轮动 · 活引擎'; }
+
+      var entries = [];
+      if (cached && cached.weights) {
+        var keys = Object.keys(cached.weights);
+        for (var k = 0; k < keys.length; k++) {
+          var w = Number(cached.weights[keys[k]]);
+          if (w > 0.001) entries.push([keys[k], w]);
+        }
+        entries.sort(function(a, b){ return b[1] - a[1]; });
+      }
+      var asOf = cached && cached.as_of_date ? String(cached.as_of_date).slice(5) : '';
+      var holdHtml = entries.length ? entries.map(function(pair){
+        var c = pair[0], w = pair[1];
+        var pct = (w * 100).toFixed(1) + '%';
+        var bw = Math.max(8, Math.min(100, w * 100)).toFixed(1);
+        return '<div class="dy-a4-hold-row" data-a4-kline="' + c + '"><div><div class="dy-a4-hold-name">' + (ETF_NAMES[c] || ('ETF ' + c)) + '</div><div class="dy-a4-hold-code">' + c + '</div></div><div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:' + bw + '%"></div></div><div class="dy-a4-w-badge">' + (masked ? '**%' : pct) + '</div></div>';
+      }).join('') : (
+        '<div class="dy-a4-hold-row" data-a4-go="trade"><div><div class="dy-a4-hold-name">正在同步本周目标持仓…</div><div class="dy-a4-hold-code">DY-Alpha 5.0 活引擎</div></div><div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:65%"></div></div><div class="dy-a4-w-badge">--</div></div>' +
+        '<div class="dy-a4-hold-row" data-a4-go="trade"><div><div class="dy-a4-hold-name">同步策略最新仓位权重</div><div class="dy-a4-hold-code">周五收盘自动轮动</div></div><div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:35%"></div></div><div class="dy-a4-w-badge">--</div></div>'
+      );
+
+      var now = new Date();
+      var bj = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
+      var day = bj.getDay(), mins = bj.getHours() * 60 + bj.getMinutes();
+      var friText = '周五 14:55 调仓';
+      if (day === 5 && mins >= 870 && mins <= 900) friText = '调仓窗口进行中';
+      else {
+        var du = (5 - day + 7) % 7; if (du === 0 && mins > 900) du = 7;
+        var tgt = new Date(bj.getTime()); tgt.setDate(bj.getDate() + du); tgt.setHours(14, 55, 0, 0);
+        var dm = Math.max(0, tgt.getTime() - bj.getTime());
+        var dd = Math.floor(dm / 86400000), hh = Math.floor((dm % 86400000) / 3600000), mm = Math.floor((dm % 3600000) / 60000);
+        friText = dd > 0 ? ('周五14:55 · ' + dd + '天' + hh + '时') : (hh > 0 ? ('今日14:55 · ' + hh + '时' + mm + '分') : ('今日14:55 · ' + mm + '分'));
+      }
+
+      var home = document.createElement('div');
+      home.id = 'dyApp4Home';
+      home.innerHTML =
+        '<section class="dy-a4-card dy-a4-hero">' +
+          '<div class="dy-a4-hero-top"><span class="dy-a4-regime-pill ' + regTone + '"><span class="dy-a4-regime-dot"></span>' + regLabel + '</span><button type="button" class="dy-a4-eye-btn" data-a4-privacy="1" aria-label="' + (masked ? '显示数值' : '隐藏数值') + '"><i class="fa-regular ' + (masked ? 'fa-eye-slash' : 'fa-eye') + '" aria-hidden="true"></i></button></div>' +
+          '<div class="dy-a4-hero-label">近 6 年全天候复利模拟 · DY-Alpha 5.0</div>' +
+          '<div class="dy-a4-hero-val">' + (masked ? '****' : '+1,037.56%') + '</div>' +
+          '<div class="dy-a4-kpis"><div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">' + (masked ? '***' : '+53.23%') + '</strong></div><div class="dy-a4-kpi"><span>最大回撤</span><strong class="is-down">' + (masked ? '***' : '-10.65%') + '</strong></div><div class="dy-a4-kpi"><span>卡玛比率</span><strong class="is-gold">' + (masked ? '***' : '5.00') + '</strong></div></div>' +
+          '<button type="button" class="dy-a4-cta" data-a4-go="trade"><i class="fa-solid fa-bolt" aria-hidden="true"></i> 核对本周调仓</button>' +
+        '</section>' +
+        '<section class="dy-a4-card">' +
+          '<div class="dy-a4-sec-head"><div class="dy-a4-sec-title"><span>本周目标持仓</span>' + (asOf ? '<span class="dy-a4-sec-date">' + asOf + '</span>' : '') + '</div><span class="dy-a4-fri-chip">' + friText + '</span></div>' +
+          '<div class="dy-a4-hold-list">' + holdHtml + '</div>' +
+          '<div class="dy-a4-hold-foot"><span>点任意标的看 VIP K 线走势</span><span>每周五收盘统一调仓</span></div>' +
+        '</section>' +
+        '<section class="dy-a4-grid2" aria-label="深度功能入口">' +
+          '<button type="button" class="dy-a4-tile" data-a4-go="sub-news"><span class="dy-a4-tile-ico is-blue"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></span><strong>盘面情报</strong><small>宏观与 ETF 实时雷达</small></button>' +
+          '<button type="button" class="dy-a4-tile" data-a4-go="sub-tdx"><span class="dy-a4-tile-ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><strong>策略与曲线</strong><small>6 年牛熊净值实证</small></button>' +
+          '<button type="button" class="dy-a4-tile" data-a4-go="sub-sim"><span class="dy-a4-tile-ico is-red"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span><strong>收益试算</strong><small>输入本金测复利曲线</small></button>' +
+          '<button type="button" class="dy-a4-tile" data-a4-go="sub-public"><span class="dy-a4-tile-ico is-green"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span><strong>公开实盘</strong><small>云端示范账本与流水</small></button>' +
+        '</section>';
+      ov.prepend(home);
+    }
+    document.documentElement.classList.add('dy-app4-ready');
+  } catch (_) {}
+})();
+</script>
 
 <!-- AUTH MODAL -->
 <div class="modal-backdrop" id="authModal" onclick="if(event.target===this) closeAuthModal()">
@@ -2235,6 +2402,9 @@ function resolveSavedTab() {
 }
 
 function persistActiveTab(id) {
+  if (document.documentElement.classList.contains("dy-app4-root") && (id === "tdx" || id === "news" || id === "admin")) {
+    return;
+  }
   safeStorageSet("dingying_last_tab", id);
   try { sessionStorage.setItem("dingying_last_tab", id); } catch (e) {}
   try {
@@ -2334,10 +2504,14 @@ async function initializeAuthAndApp() {
     }
   }
   refreshEntireApp();
-  // 刷新/重新打开页面后，完整恢复到当前停留的 6 个标签页之一，不强制跳回总览
-  const savedTab = resolveSavedTab();
-  if (savedTab !== "overview" || currentTab !== "overview") {
-    switchTab(savedTab, { preserveScroll: true });
+  // 手机极简 4-Tab App 模式下若访问无 Hash 根地址，不再被旧 localStorage 异步甩去二级页或其它 Tab
+  const isApp4NoHash = document.documentElement.classList.contains("dy-app4-root") && !String(window.location.hash || "").replace(/^#\/?/, "").trim();
+  if (!isApp4NoHash) {
+    // 刷新/重新打开页面后，完整恢复到当前停留的 6 个标签页之一，不强制跳回总览
+    const savedTab = resolveSavedTab();
+    if (savedTab !== "overview" || currentTab !== "overview") {
+      switchTab(savedTab, { preserveScroll: true });
+    }
   }
 }
 
