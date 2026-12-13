@@ -1266,7 +1266,7 @@ function renderAdminPanel() {
   if (table) table.remove();
   const list = document.createElement('div'); list.className = 'admin-ledger-list'; list.innerHTML = eventListHtml((m.valid ? ledger.events : []).slice().reverse(), 'adminDeletePublicLiveEvent'); card.appendChild(list);
   const notice = document.createElement('div'); notice.className = 'admin-ledger-note';
-  notice.innerHTML = !m.valid ? ledgerErrorHtml(m.issues) : `<div class="scope-note">${publicLedgerError ? escapeHtml(publicLedgerError) : `全自动跟单已开启：每周调仓日 15:15 收盘后按最佳决策自动执行差额买卖，无需管理员手动录入 · 版本时间 ${escapeHtml(formatBjTime(publicLedgerUpdatedAt))}。`} ${escapeHtml(publicLedgerMigrationNote || '')}</div>`;
+  notice.innerHTML = !m.valid ? ledgerErrorHtml(m.issues) : `<div class="scope-note">${publicLedgerError ? escapeHtml(publicLedgerError) : `全自动跟单已开启：每周调仓日 15:05 收盘后按最佳决策自动执行差额买卖，无需管理员手动录入 · 版本时间 ${escapeHtml(formatBjTime(publicLedgerUpdatedAt))}。`} ${escapeHtml(publicLedgerMigrationNote || '')}</div>`;
   card.insertBefore(notice, card.querySelector('.kpi-row'));
 }
 async function adminTriggerPublicAutoTrade() {

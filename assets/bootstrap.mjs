@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.11';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.12';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -1418,7 +1418,10 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     if (!dock) return;
     const calcPanel = document.getElementById('tab-calc') || document.querySelector('.tab-panel[data-tab="calc"]');
     const wb = document.getElementById('calcViewWorkbench');
-    const visible = window.innerWidth <= 768 && calcPanel && calcPanel.classList.contains('active') && (!wb || wb.style.display !== 'none');
+    const vipContent = document.getElementById('vipCalcContent');
+    const vipVisible = !vipContent || (vipContent.style.display !== 'none' && getComputedStyle(vipContent).display !== 'none');
+    const wbVisible = !wb || (wb.style.display !== 'none' && getComputedStyle(wb).display !== 'none');
+    const visible = window.innerWidth <= 768 && calcPanel && calcPanel.classList.contains('active') && vipVisible && wbVisible;
     dock.classList.toggle('is-visible', !!visible);
     const capEl = document.getElementById('capital');
     const valEl = document.getElementById('dyMproCdVal');
@@ -1889,7 +1892,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     if (window.innerWidth > 768) return;
     document.querySelectorAll('.exec-card .exec-etf').forEach((el) => {
       if (el.querySelector('.dy-mpro-copy-code')) return;
-      const m = (el.textContent || '').match(/(d{6})/);
+      const m = (el.textContent || '').match(/\b(\d{6})\b/);
       if (!m) return;
       const code = m[1];
       const btn = document.createElement('button');
@@ -2001,4 +2004,76 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   setTimeout(runPolish, 700);
   setTimeout(runPolish, 1600);
   document.addEventListener('click', () => setTimeout(runPolish, 100), { passive: true });
+})();
+
+(function initMobileBinanceAuditFixes_2026121212() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileBinanceAuditFixes_2026121212';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@media (max-width:768px){
+  /* 1. Eliminate duplicate legacy quick-caps under #capital (unified 5-col #dyMproCapChips replaces it) */
+  #calcViewWorkbench .quick-caps{display:none !important}
+
+  /* 2. Exact 55px dock alignment above #mobileNav & lift toast above dock when open */
+  .dy-mpro-calc-dock{bottom:calc(55px + env(safe-area-inset-bottom)) !important}
+  body.dy-mpro-calc-dock-open .dy-mpro-toast{bottom:calc(122px + env(safe-area-inset-bottom)) !important}
+
+  /* 3. Binance Black-Gold Bottom Sheet for #autoReportModal (zero legacy blue/slate) */
+  .report-modal-backdrop,#autoReportModal{align-items:flex-end !important;justify-content:center !important;padding:0 !important;background:rgba(0,0,0,0.72) !important}
+  .report-modal-box{width:100% !important;max-width:100% !important;border-radius:16px 16px 0 0 !important;background:#14181F !important;border:0 !important;border-top:1px solid #2B3139 !important;padding:12px 16px calc(18px + env(safe-area-inset-bottom)) !important;box-shadow:none !important;max-height:88dvh !important}
+  .report-modal-box::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:#3B424D;margin:0 auto 12px}
+  .report-card-preview{background:#0B0E11 !important;border:1px solid #2B3139 !important;border-radius:10px !important;padding:14px !important}
+  .report-brand{color:#F0B90B !important}
+  .report-kpi-grid > div{background:#14181F !important;border:1px solid #1E2329 !important;border-radius:8px !important}
+  .report-pos-item{background:#14181F !important;border:1px solid #1E2329 !important}
+
+  /* 4. Final De-Blue Sweep on alerts, calendar banners, top pills & form focus rings */
+  .alert-info{background:rgba(240,185,11,0.08) !important;border-color:rgba(240,185,11,0.28) !important;color:#EAECEF !important}
+  .calendar-banner.wknd{background:#14181F !important;border-color:#2B3139 !important;color:#EAECEF !important}
+  .pill-top{background:rgba(240,185,11,0.16) !important;color:#F0B90B !important}
+  .etf-mcard.win{border-color:rgba(240,185,11,0.45) !important;background:rgba(240,185,11,0.06) !important}
+  .field input:focus,.field select:focus{border-color:#F0B90B !important;box-shadow:0 0 0 2px rgba(240,185,11,0.2) !important}
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  function syncDockOrderSummary() {
+    if (window.innerWidth > 768) return;
+    const lbl = document.querySelector('#dyMproCalcDock .dy-mpro-cd-lbl');
+    if (!lbl) return;
+    const box = document.getElementById('decisionBox');
+    if (!box) return;
+    const buys = box.querySelectorAll('.exec-card.buy').length;
+    const sells = box.querySelectorAll('.exec-card.sell').length;
+    const keeps = box.querySelectorAll('.exec-card.keep').length;
+    if (sells > 0 && buys > 0) {
+      lbl.textContent = '先卖后买 · ' + sells + '卖 ' + buys + '买';
+    } else if (buys > 0) {
+      lbl.textContent = '建仓买入 · ' + buys + '笔指令';
+    } else if (sells > 0) {
+      lbl.textContent = '防御卖出 · ' + sells + '笔指令';
+    } else if (keeps > 0) {
+      lbl.textContent = '继续持有 · 无需换仓';
+    } else {
+      lbl.textContent = '核算本金 · 周五 14:55 执行';
+    }
+  }
+
+  function bootAuditFixes() {
+    syncDockOrderSummary();
+    const box = document.getElementById('decisionBox');
+    if (box && !box.dataset.audit12Obs) {
+      box.dataset.audit12Obs = '1';
+      new MutationObserver(syncDockOrderSummary).observe(box, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAuditFixes);
+  else bootAuditFixes();
+  setTimeout(bootAuditFixes, 800);
+  document.addEventListener('click', () => setTimeout(syncDockOrderSummary, 120), { passive: true });
 })();
