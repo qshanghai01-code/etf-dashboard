@@ -14657,3 +14657,867 @@ table tbody tr.is-total td {
   color: #f8fafc !important;
   transform: translateY(0) !important;
 }
+
+/* ==========================================================================
+   RELEASE 2026-12-13.5: ULTRA-CLEAN 4-TAB NATIVE MOBILE APP SHELL
+   Strictly isolated to <=768px & body.dy-app4-on. Desktop (>768px) untouched.
+   ========================================================================== */
+#dyApp4Nav,
+#dyApp4SubBar,
+#dyApp4Home,
+#dyApp4TradeHead,
+#dyApp4GuestLedger,
+#dyApp4MeMenu,
+#dyApp4TopActions,
+#dyApp4LotToggle,
+#dyApp4RestorePill {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  /* Fix lot calculator hint truncation & 3-pill ratio row on narrow screens */
+  #dyLotCodeHintR61 {
+    grid-column: 1 / -1 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.45 !important;
+    display: block !important;
+  }
+  .dy-lot-field-r61:has([data-ratio]) .dy-lot-pills-r61 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  /* Floating pill shown ONLY when user explicitly switches back to classic web view */
+  body:not(.dy-app4-on) #dyApp4RestorePill {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    position: fixed;
+    right: 12px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 1090;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(240, 185, 11, 0.45);
+    background: rgba(15, 20, 28, 0.94);
+    color: #FCD535;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+  }
+
+  /* ---- Core Mobile 4-Tab App Frame ---- */
+  body.dy-app4-on {
+    background: #0B0E11 !important;
+    color: #EAECEF !important;
+    overflow-x: hidden !important;
+    padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+  }
+  body.dy-app4-on.dy-app4-sub {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom)) !important;
+  }
+  body.dy-app4-on .tabs-wrap,
+  body.dy-app4-on #mobileNav,
+  body.dy-app4-on #mobileNav.mobile-nav,
+  body.dy-app4-on #dyMproCalcDock,
+  body.dy-app4-on #dyMproPtr,
+  body.dy-app4-on #dyMobileTopActionsR74,
+  body.dy-app4-on #dyMobileAppTitleR69,
+  body.dy-app4-on #dyMproAccountQuick,
+  body.dy-app4-on #dyMobileSimFallbackR73 {
+    display: none !important;
+  }
+
+  /* ---- Minimal 50px App Top Bar ---- */
+  body.dy-app4-on .topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 90 !important;
+    background: rgba(11, 14, 17, 0.92) !important;
+    backdrop-filter: blur(18px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: calc(6px + env(safe-area-inset-top)) 14px 8px !important;
+    min-height: 50px !important;
+  }
+  body.dy-app4-on .topbar::after {
+    display: none !important;
+  }
+  body.dy-app4-on.dy-app4-sub .topbar {
+    display: none !important;
+  }
+  body.dy-app4-on .topbar-inner {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  body.dy-app4-on .topbar-flex {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    min-height: 36px !important;
+  }
+  body.dy-app4-on .brand-lockup {
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  body.dy-app4-on .brand-logo {
+    width: 28px !important;
+    height: 28px !important;
+    flex-shrink: 0 !important;
+  }
+  body.dy-app4-on .brand-copy {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  body.dy-app4-on .brand-copy h1 {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.01em !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    color: #F8FAFC !important;
+  }
+  body.dy-app4-on .brand-copy h1::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0ECB81;
+    margin-left: 6px;
+    vertical-align: middle;
+    box-shadow: 0 0 8px rgba(14, 203, 129, 0.75);
+  }
+  body.dy-app4-on .brand-copy .subtitle,
+  body.dy-app4-on .brand-row,
+  body.dy-app4-on #userBar {
+    display: none !important;
+  }
+  body.dy-app4-on #dyApp4TopActions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    flex-shrink: 0 !important;
+  }
+  body.dy-app4-on .dy-app4-top-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.05);
+    color: #E2E8F0;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+  body.dy-app4-on .dy-app4-top-btn:active {
+    transform: scale(0.95);
+  }
+  body.dy-app4-on .dy-app4-top-btn.is-gold {
+    background: rgba(240, 185, 11, 0.14);
+    border-color: rgba(240, 185, 11, 0.42);
+    color: #FCD535;
+    font-weight: 700;
+  }
+  body.dy-app4-on .dy-app4-top-btn.is-vip {
+    background: rgba(14, 203, 129, 0.12);
+    border-color: rgba(14, 203, 129, 0.35);
+    color: #34D399;
+    font-weight: 700;
+  }
+
+  /* ---- Native Sub-Page Navigation Bar (#dyApp4SubBar) ---- */
+  body.dy-app4-on.dy-app4-sub #dyApp4SubBar {
+    display: grid !important;
+    grid-template-columns: 76px minmax(0, 1fr) 76px;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    min-height: calc(50px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 10px 0;
+    background: rgba(11, 14, 17, 0.94);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  body.dy-app4-on .dy-app4-sub-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 38px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: #FCD535;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    justify-self: start;
+  }
+  body.dy-app4-on .dy-app4-sub-title {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #F8FAFC;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.dy-app4-on .dy-app4-sub-home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    height: 38px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: #94A3B8;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    justify-self: end;
+  }
+
+  /* ---- Main Container Padding ---- */
+  body.dy-app4-on .container {
+    padding: 12px 14px 18px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ---- Native 4-Tab Frosted Bottom Dock (#dyApp4Nav) ---- */
+  body.dy-app4-on:not(.dy-app4-sub) #dyApp4Nav {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 1050 !important;
+    background: rgba(11, 14, 17, 0.95) !important;
+    backdrop-filter: blur(20px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) !important;
+    gap: 4px !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45) !important;
+  }
+  body.dy-app4-on .dy-app4-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 46px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #848E9C;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.14s ease, transform 0.1s ease;
+    position: relative;
+  }
+  body.dy-app4-on .dy-app4-tab i {
+    font-size: 18px;
+    line-height: 1;
+  }
+  body.dy-app4-on .dy-app4-tab.active {
+    color: #F0B90B;
+    font-weight: 700;
+  }
+  body.dy-app4-on .dy-app4-tab.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 22px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: #F0B90B;
+  }
+  body.dy-app4-on .dy-app4-tab:active {
+    transform: scale(0.93);
+  }
+
+  /* ========================================================================
+     VIEW ISOLATION BY body[data-app4-view]
+     Zero duplicate navs, zero overlapping legacy blocks
+     ======================================================================== */
+
+  /* 1) HOME VIEW: ONLY #dyApp4Home inside #tab-overview */
+  body.dy-app4-on[data-app4-view="home"] #tab-overview > :not(#dyApp4Home) {
+    display: none !important;
+  }
+  body.dy-app4-on[data-app4-view="home"] #dyApp4Home {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  /* 2) SUB-SIM VIEW: ONLY #overviewWealthSimCard inside #tab-overview */
+  body.dy-app4-on[data-app4-view="sub-sim"] #tab-overview > :not(#overviewWealthSimCard) {
+    display: none !important;
+  }
+  body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard,
+  body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard.dy-mapp-hidden-r69 {
+    display: block !important;
+    margin-top: 0 !important;
+  }
+
+  /* 3) SUB-PUBLIC VIEW: ONLY #publicLedgerCard + Public Settled Trades card */
+  body.dy-app4-on[data-app4-view="sub-public"] #tab-overview > :not(#publicLedgerCard):not(.grid-2) {
+    display: none !important;
+  }
+  body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard,
+  body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard.dy-mapp-hidden-r69 {
+    display: block !important;
+    margin-top: 0 !important;
+  }
+  body.dy-app4-on[data-app4-view="sub-public"] #tab-overview > .grid-2,
+  body.dy-app4-on[data-app4-view="sub-public"] #tab-overview > .grid-2.dy-mapp-hidden-r69 {
+    display: grid !important;
+    margin-top: 12px !important;
+  }
+  body.dy-app4-on[data-app4-view="sub-public"] #tab-overview > .grid-2 > .card:nth-child(2) {
+    display: none !important;
+  }
+
+  /* 4) TRADE VIEW (Tab 2): Clean Workbench + Collapsible Lot Calc for guests */
+  body.dy-app4-on[data-app4-view="trade"] #tab-calc .page-intro,
+  body.dy-app4-on[data-app4-view="trade"] #calcCalBanner,
+  body.dy-app4-on[data-app4-view="trade"] #calcSubViewBar,
+  body.dy-app4-on[data-app4-view="trade"] #calcViewLedger,
+  body.dy-app4-on[data-app4-view="trade"] .workflow-guide,
+  body.dy-app4-on[data-app4-view="trade"] .status-strip,
+  body.dy-app4-on[data-app4-view="trade"] #dyApp4GuestLedger {
+    display: none !important;
+  }
+  body.dy-app4-on[data-app4-view="trade"] #dyApp4TradeHead {
+    display: flex !important;
+  }
+  body.dy-app4-on[data-app4-view="trade"] #dyApp4LotToggle {
+    display: flex !important;
+  }
+  body.dy-app4-on[data-app4-view="trade"] #dyLotCalcCardR61:not(.is-app4-open) {
+    display: none !important;
+  }
+  body.dy-app4-on[data-app4-view="trade"] #dyLotCalcCardR61.is-app4-open {
+    display: block !important;
+    margin-top: 10px !important;
+  }
+
+  /* 5) LEDGER VIEW (Tab 3): Pure Personal Ledger (VIP) OR Guest Ledger Preview */
+  body.dy-app4-on[data-app4-view="ledger"] #tab-calc .page-intro,
+  body.dy-app4-on[data-app4-view="ledger"] #calcCalBanner,
+  body.dy-app4-on[data-app4-view="ledger"] #calcSubViewBar,
+  body.dy-app4-on[data-app4-view="ledger"] #calcViewWorkbench,
+  body.dy-app4-on[data-app4-view="ledger"] #dyLotCalcCardR61,
+  body.dy-app4-on[data-app4-view="ledger"] #dyApp4TradeHead,
+  body.dy-app4-on[data-app4-view="ledger"] #dyApp4LotToggle {
+    display: none !important;
+  }
+  body.dy-app4-on[data-app4-view="ledger"].dy-app4-vip #vipCalcGate,
+  body.dy-app4-on[data-app4-view="ledger"].dy-app4-vip #dyApp4GuestLedger {
+    display: none !important;
+  }
+  body.dy-app4-on[data-app4-view="ledger"].dy-app4-vip #calcViewLedger {
+    display: block !important;
+  }
+  body.dy-app4-on[data-app4-view="ledger"]:not(.dy-app4-vip) #vipCalcGate,
+  body.dy-app4-on[data-app4-view="ledger"]:not(.dy-app4-vip) #vipCalcContent {
+    display: none !important;
+  }
+  body.dy-app4-on[data-app4-view="ledger"]:not(.dy-app4-vip) #dyApp4GuestLedger {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 6) ME VIEW (Tab 4): Native Grouped Menu beneath Account Panel */
+  body.dy-app4-on[data-app4-view="me"] #dyApp4MeMenu {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  /* 7) SUB-TDX VIEW: Clean strategy & 6Y chart without sticky sub-seg collision */
+  body.dy-app4-on[data-app4-view="sub-tdx"] #tab-tdx .page-intro,
+  body.dy-app4-on[data-app4-view="sub-tdx"] #vipTdxContent > .dy-mapp-seg-r69 {
+    display: none !important;
+  }
+  body.dy-app4-on[data-app4-view="sub-tdx"] #vipTdxContent > .dy-mapp-hidden-r69 {
+    display: block !important;
+  }
+  body.dy-app4-on[data-app4-view="sub-tdx"] #vipTdxContent > #tdxSectionNav {
+    display: none !important;
+  }
+
+  /* ========================================================================
+     APP4 HOME CARDS — INSTITUTIONAL OBSIDIAN + CHAMPAGNE GOLD FINTECH AESTHETIC
+     ======================================================================== */
+  body.dy-app4-on .dy-a4-card {
+    background: linear-gradient(180deg, #161A22 0%, #12161D 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+  body.dy-app4-on .dy-a4-hero {
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(240, 185, 11, 0.13) 0%, rgba(240, 185, 11, 0) 58%),
+      linear-gradient(180deg, #181D27 0%, #11151C 100%);
+    border: 1px solid rgba(240, 185, 11, 0.18);
+  }
+  body.dy-app4-on .dy-a4-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  body.dy-app4-on .dy-a4-regime-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(14, 203, 129, 0.11);
+    border: 1px solid rgba(14, 203, 129, 0.28);
+    color: #34D399;
+    font-size: 11.5px;
+    font-weight: 700;
+    max-width: calc(100% - 44px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.dy-app4-on .dy-a4-regime-pill.is-warn {
+    background: rgba(240, 185, 11, 0.12);
+    border-color: rgba(240, 185, 11, 0.34);
+    color: #FCD535;
+  }
+  body.dy-app4-on .dy-a4-regime-pill.is-danger {
+    background: rgba(246, 70, 93, 0.13);
+    border-color: rgba(246, 70, 93, 0.34);
+    color: #FB7185;
+  }
+  body.dy-app4-on .dy-a4-regime-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  body.dy-app4-on .dy-a4-eye-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    color: #94A3B8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  body.dy-app4-on .dy-a4-hero-label {
+    margin-top: 14px;
+    font-size: 12px;
+    color: #848E9C;
+    font-weight: 500;
+  }
+  body.dy-app4-on .dy-a4-hero-val {
+    margin-top: 4px;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: #F6465D;
+    font-variant-numeric: tabular-nums;
+  }
+  body.dy-app4-on .dy-a4-personal-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #E2E8F0;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  body.dy-app4-on .dy-a4-personal-chip b {
+    color: #FCD535;
+    font-weight: 700;
+  }
+  body.dy-app4-on .dy-a4-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  body.dy-app4-on .dy-a4-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  body.dy-app4-on .dy-a4-kpi span {
+    font-size: 11px;
+    color: #848E9C;
+  }
+  body.dy-app4-on .dy-a4-kpi strong {
+    font-size: 15px;
+    font-weight: 800;
+    color: #EAECEF;
+    font-variant-numeric: tabular-nums;
+  }
+  body.dy-app4-on .dy-a4-kpi strong.is-up { color: #F6465D; }
+  body.dy-app4-on .dy-a4-kpi strong.is-down { color: #0ECB81; }
+  body.dy-app4-on .dy-a4-kpi strong.is-gold { color: #FCD535; }
+  body.dy-app4-on .dy-a4-cta {
+    margin-top: 15px;
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #FCD535 0%, #F0B90B 100%);
+    color: #0B0E11;
+    font-size: 14.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    box-shadow: 0 6px 18px rgba(240, 185, 11, 0.24);
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.14s ease;
+  }
+  body.dy-app4-on .dy-a4-cta:active {
+    transform: scale(0.975);
+    filter: brightness(0.95);
+  }
+
+  /* Holdings Card */
+  body.dy-app4-on .dy-a4-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  body.dy-app4-on .dy-a4-sec-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #F8FAFC;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  body.dy-app4-on .dy-a4-sec-date {
+    font-size: 11px;
+    color: #848E9C;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  body.dy-app4-on .dy-a4-fri-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(240, 185, 11, 0.10);
+    border: 1px solid rgba(240, 185, 11, 0.24);
+    color: #FCD535;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  body.dy-app4-on .dy-a4-hold-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  body.dy-app4-on .dy-a4-hold-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 74px 58px;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: background-color 0.12s ease, transform 0.1s ease;
+  }
+  body.dy-app4-on .dy-a4-hold-row:active {
+    background: rgba(255, 255, 255, 0.07);
+    transform: scale(0.985);
+  }
+  body.dy-app4-on .dy-a4-hold-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #F8FAFC;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.dy-app4-on .dy-a4-hold-code {
+    margin-top: 2px;
+    font-size: 11px;
+    color: #848E9C;
+    font-variant-numeric: tabular-nums;
+  }
+  body.dy-app4-on .dy-a4-bar-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  body.dy-app4-on .dy-a4-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #F0B90B 0%, #FCD535 100%);
+  }
+  body.dy-app4-on .dy-a4-w-badge {
+    text-align: right;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #FCD535;
+    font-variant-numeric: tabular-nums;
+  }
+  body.dy-app4-on .dy-a4-hold-foot {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #64748B;
+  }
+
+  /* 2x2 Explore Grid */
+  body.dy-app4-on .dy-a4-grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  body.dy-app4-on .dy-a4-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px;
+    border-radius: 16px;
+    background: #141820;
+    border: 1px solid rgba(255, 255, 255, 0.065);
+    color: #EAECEF;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.14s ease;
+  }
+  body.dy-app4-on .dy-a4-tile:active {
+    transform: scale(0.97);
+    border-color: rgba(240, 185, 11, 0.35);
+  }
+  body.dy-app4-on .dy-a4-tile-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    background: rgba(240, 185, 11, 0.11);
+    color: #FCD535;
+  }
+  body.dy-app4-on .dy-a4-tile-ico.is-green {
+    background: rgba(14, 203, 129, 0.12);
+    color: #34D399;
+  }
+  body.dy-app4-on .dy-a4-tile-ico.is-blue {
+    background: rgba(56, 189, 248, 0.12);
+    color: #38BDF8;
+  }
+  body.dy-app4-on .dy-a4-tile-ico.is-red {
+    background: rgba(246, 70, 93, 0.12);
+    color: #FB7185;
+  }
+  body.dy-app4-on .dy-a4-tile strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.25;
+  }
+  body.dy-app4-on .dy-a4-tile small {
+    font-size: 11.5px;
+    color: #848E9C;
+    line-height: 1.35;
+  }
+
+  /* Trade Header & Collapsible Lot Calculator */
+  body.dy-app4-on #dyApp4TradeHead {
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: #141820;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  body.dy-app4-on #dyApp4TradeHead h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #F8FAFC;
+  }
+  body.dy-app4-on #dyApp4TradeHead p {
+    margin: 3px 0 0;
+    font-size: 11.5px;
+    color: #848E9C;
+  }
+  body.dy-app4-on #dyApp4LotToggle {
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding: 13px 15px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #141820;
+    color: #E2E8F0;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.dy-app4-on #dyApp4LotToggle small {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #848E9C;
+  }
+
+  /* Guest Ledger Preview Card */
+  body.dy-app4-on .dy-a4-guest-hero {
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(14, 203, 129, 0.13) 0%, rgba(14, 203, 129, 0) 60%),
+      linear-gradient(180deg, #171D26 0%, #11151C 100%);
+    border: 1px solid rgba(14, 203, 129, 0.24);
+    border-radius: 18px;
+    padding: 18px 16px;
+  }
+  body.dy-app4-on .dy-a4-guest-hero h2 {
+    margin: 8px 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #F8FAFC;
+  }
+  body.dy-app4-on .dy-a4-guest-hero p {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #94A3B8;
+  }
+  body.dy-app4-on .dy-a4-guest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 15px;
+    padding: 0;
+    list-style: none;
+    font-size: 12.5px;
+    color: #CBD5E1;
+  }
+  body.dy-app4-on .dy-a4-guest-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  body.dy-app4-on .dy-a4-guest-list i {
+    color: #34D399;
+    font-size: 13px;
+  }
+
+  /* Native Grouped Settings Menu in Me Tab */
+  body.dy-app4-on .dy-a4-menu-group {
+    background: #141820;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  body.dy-app4-on .dy-a4-menu-title {
+    padding: 10px 14px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748B;
+    letter-spacing: 0.03em;
+  }
+  body.dy-app4-on .dy-a4-menu-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    background: transparent;
+    color: #EAECEF;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  body.dy-app4-on .dy-a4-menu-row:first-of-type {
+    border-top: 0;
+  }
+  body.dy-app4-on .dy-a4-menu-row:active {
+    background: rgba(255, 255, 255, 0.045);
+  }
+  body.dy-app4-on .dy-a4-menu-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  body.dy-app4-on .dy-a4-menu-left i {
+    width: 20px;
+    text-align: center;
+    color: #F0B90B;
+    font-size: 14px;
+  }
+  body.dy-app4-on .dy-a4-menu-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #848E9C;
+  }
+}

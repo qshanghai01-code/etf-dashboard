@@ -4398,3 +4398,763 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     if (home) home.classList.remove('dy-ng21-active');
   } catch (_) {}
 })();
+
+// === Release 2026-12-13.5: Ultra-Clean 4-Tab Native Mobile App Shell (<=768px Only) ===
+(function initMobileApp4Shell_202612135() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  const MODE_KEY = 'dy_mobile_ui_mode';
+  const MASK_KEY = 'dy_mpro_privacy_mask';
+  const ETF_NAMES = {
+    '511260': '十年国债ETF', '511010': '国债ETF', '159985': '豆粕ETF', '518880': '黄金ETF',
+    '510300': '沪深300ETF', '159915': '创业板ETF', '588000': '科创50ETF', '510880': '红利ETF',
+    '513100': '纳指ETF', '513180': '恒生科技ETF', '159981': '能源化工ETF', '512010': '医药ETF',
+    '512880': '证券ETF', '515000': '科技ETF'
+  };
+  const SUB_TITLES = {
+    'sub-news': '盘面情报',
+    'sub-tdx': '6年曲线与策略',
+    'sub-sim': '复利收益试算',
+    'sub-public': '公开示范账本',
+    'sub-admin': '管理后台'
+  };
+
+  const state = {
+    view: 'home',
+    returnView: 'home',
+    privacy: false,
+    live: null,
+    lotOpen: false,
+    internalSwitch: false
+  };
+
+  try { state.privacy = localStorage.getItem(MASK_KEY) === '1'; } catch (_) {}
+
+  function isMobileViewport() {
+    return window.innerWidth <= 768;
+  }
+  function isClassicMode() {
+    try { return localStorage.getItem(MODE_KEY) === 'classic'; } catch (_) { return false; }
+  }
+  function isApp4Active() {
+    return isMobileViewport() && !isClassicMode();
+  }
+  function detectAuthState() {
+    let loggedIn = false;
+    let isVip = false;
+    let isAdmin = false;
+    let userLabel = '';
+    try {
+      if (typeof window.hasVipAccess === 'function') isVip = !!window.hasVipAccess();
+    } catch (_) {}
+    try {
+      if (typeof window.isAdminUser === 'function') isAdmin = !!window.isAdminUser();
+    } catch (_) {}
+    const userBar = document.getElementById('userBar');
+    const txt = (userBar ? userBar.textContent : '').replace(/\s+/g, ' ').trim();
+    if (/退出|改密|会员管理|管理员|VIP|到期/.test(txt)) loggedIn = true;
+    if (/管理员|会员管理/.test(txt)) isAdmin = true;
+    const admDesk = document.getElementById('adminDesktopTab');
+    if (admDesk && admDesk.style.display !== 'none') isAdmin = true;
+    if (isAdmin) isVip = true;
+    if (isVip) loggedIn = true;
+    const chip = userBar ? userBar.querySelector('.user-chip') : null;
+    if (chip) userLabel = (chip.textContent || '').trim();
+    const vipContent = document.getElementById('vipCalcContent');
+    if (vipContent && vipContent.style.display !== 'none' && loggedIn) isVip = true;
+    return { loggedIn, isVip, isAdmin, userLabel };
+  }
+
+  function fmtRegime(raw) {
+    const r = String(raw || '').toUpperCase();
+    if (r.includes('CRASH')) return { label: '极端避险 · 危机护盾', tone: 'is-danger' };
+    if (r.includes('SLOW_BEAR') || r.includes('BEAR')) return { label: '慢熊防御 · 三宝护盾', tone: 'is-warn' };
+    if (r.includes('CHOP') || r.includes('FAN')) return { label: '震荡洗盘 · 分散趋势', tone: 'is-warn' };
+    if (r.includes('BULL')) return { label: '主升趋势 · 龙头进攻', tone: '' };
+    if (r.includes('CROSS')) return { label: '跨市场轮动 · 活引擎', tone: '' };
+    return { label: 'DY-Alpha 5.0 巡航中', tone: '' };
+  }
+
+  function computeFridayCountdownText() {
+    try {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const bj = new Date(utcMs + 8 * 3600000);
+      const day = bj.getDay();
+      const mins = bj.getHours() * 60 + bj.getMinutes();
+      if (day === 5 && mins >= 14 * 60 + 30 && mins <= 15 * 60) {
+        return '调仓窗口进行中';
+      }
+      let daysUntil = (5 - day + 7) % 7;
+      if (daysUntil === 0 && mins > 15 * 60) daysUntil = 7;
+      const target = new Date(bj.getTime());
+      target.setDate(bj.getDate() + daysUntil);
+      target.setHours(14, 55, 0, 0);
+      const diffMs = Math.max(0, target.getTime() - bj.getTime());
+      const d = Math.floor(diffMs / 86400000);
+      const h = Math.floor((diffMs % 86400000) / 3600000);
+      const m = Math.floor((diffMs % 3600000) / 60000);
+      if (d > 0) return `周五14:55 · ${d}天${h}时`;
+      if (h > 0) return `今日14:55 · ${h}时${m}分`;
+      return `今日14:55 · ${m}分`;
+    } catch (_) {
+      return '周五 14:55 调仓';
+    }
+  }
+
+  function openKline(code) {
+    const target = code || (state.live && state.live.weights ? Object.keys(state.live.weights)[0] : '513100') || '513100';
+    try {
+      if (window.DingyingTradingViewCharts && typeof window.DingyingTradingViewCharts.openEtfKlineTerminal === 'function') {
+        window.DingyingTradingViewCharts.openEtfKlineTerminal(target);
+        return;
+      }
+      if (typeof window.__dyOpenTvTerminal === 'function') {
+        window.__dyOpenTvTerminal(target);
+        return;
+      }
+    } catch (_) {}
+    navigate('trade');
+  }
+
+  function readPersonalLedgerSnapshot() {
+    try {
+      const kpis = document.querySelectorAll('#myLiveKpis .kpi-val, #myLiveKpis .metric-val, #myLiveKpis .kpi strong');
+      if (!kpis || kpis.length < 2) return null;
+      const equity = (kpis[0].textContent || '').trim();
+      const ret = (kpis[1].textContent || '').trim();
+      if (!equity || equity === '--' || equity === '—') return null;
+      return { equity, ret };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function readPublicLedgerSnapshot() {
+    try {
+      const vals = document.querySelectorAll('#publicLiveKpis .kpi-val, #publicLiveKpis .metric-val');
+      if (!vals || vals.length < 2) return null;
+      const ret = (vals[0].textContent || '').trim();
+      const eq = (vals[1].textContent || '').trim();
+      if (!ret || ret === '--' || ret === '—') return null;
+      return { ret, eq };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function ensureShellDom() {
+    // 1. Minimal Top Bar Right Actions
+    const topFlex = document.querySelector('.topbar-flex');
+    if (topFlex && !document.getElementById('dyApp4TopActions')) {
+      const actions = document.createElement('div');
+      actions.id = 'dyApp4TopActions';
+      topFlex.appendChild(actions);
+      actions.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-a4-top]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-a4-top');
+        if (act === 'kline') openKline();
+        else if (act === 'login') {
+          if (typeof window.openAuthModal === 'function') window.openAuthModal('login');
+          else navigate('me');
+        } else if (act === 'me') navigate('me');
+      });
+    }
+
+    // 2. Native Sub-Page Top Bar
+    if (!document.getElementById('dyApp4SubBar')) {
+      const bar = document.createElement('header');
+      bar.id = 'dyApp4SubBar';
+      bar.setAttribute('aria-label', '二级页面导航');
+      bar.innerHTML = `
+        <button type="button" class="dy-app4-sub-back" data-a4-back="1"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> 返回</button>
+        <div class="dy-app4-sub-title" id="dyApp4SubTitle">详情</div>
+        <button type="button" class="dy-app4-sub-home" data-a4-home="1">首页</button>`;
+      document.body.insertBefore(bar, document.body.firstChild);
+      bar.addEventListener('click', (e) => {
+        if (e.target.closest('[data-a4-back]')) goBackFromSub();
+        else if (e.target.closest('[data-a4-home]')) navigate('home');
+      });
+    }
+
+    // 3. Native 4-Tab Bottom Navigation
+    if (!document.getElementById('dyApp4Nav')) {
+      const nav = document.createElement('nav');
+      nav.id = 'dyApp4Nav';
+      nav.setAttribute('aria-label', '移动端主导航');
+      nav.innerHTML = `
+        <button type="button" class="dy-app4-tab active" data-a4-tab="home"><i class="fa-solid fa-house" aria-hidden="true"></i><span>首页</span></button>
+        <button type="button" class="dy-app4-tab" data-a4-tab="trade"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>调仓</span></button>
+        <button type="button" class="dy-app4-tab" data-a4-tab="ledger"><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>账本</span></button>
+        <button type="button" class="dy-app4-tab" data-a4-tab="me"><i class="fa-solid fa-user" aria-hidden="true"></i><span>我的</span></button>`;
+      document.body.appendChild(nav);
+      nav.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-a4-tab]');
+        if (!btn) return;
+        const t = btn.getAttribute('data-a4-tab');
+        if (typeof window.__dyMproHaptic === 'function') window.__dyMproHaptic(10);
+        navigate(t);
+      });
+    }
+
+    // 4. Clean 3-Card Home Container inside #tab-overview
+    const ov = document.getElementById('tab-overview');
+    if (ov && !document.getElementById('dyApp4Home')) {
+      const home = document.createElement('div');
+      home.id = 'dyApp4Home';
+      ov.prepend(home);
+      home.addEventListener('click', (e) => {
+        if (e.target.closest('[data-a4-privacy]')) {
+          togglePrivacy();
+          return;
+        }
+        const kRow = e.target.closest('[data-a4-kline]');
+        if (kRow) {
+          openKline(kRow.getAttribute('data-a4-kline'));
+          return;
+        }
+        const go = e.target.closest('[data-a4-go]');
+        if (go) {
+          navigate(go.getAttribute('data-a4-go'));
+          return;
+        }
+      });
+    }
+
+    // 5. Clean Trade Header + Collapsible Lot Calculator + Guest Ledger inside #tab-calc
+    const calc = document.getElementById('tab-calc');
+    if (calc) {
+      if (!document.getElementById('dyApp4TradeHead')) {
+        const th = document.createElement('div');
+        th.id = 'dyApp4TradeHead';
+        th.innerHTML = `
+          <div>
+            <h2>本周实盘调仓</h2>
+            <p>周五 14:55 窗口核对 · 资金留在您自己券商</p>
+          </div>
+          <button type="button" class="dy-app4-top-btn is-gold" data-a4-refresh-trade="1"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> 刷新</button>`;
+        calc.prepend(th);
+        th.addEventListener('click', (e) => {
+          if (!e.target.closest('[data-a4-refresh-trade]')) return;
+          const auth = detectAuthState();
+          if (auth.isVip) {
+            const btn = document.querySelector('#calcStep1 .btn-primary, #calcStep1 button');
+            if (btn) btn.click();
+            else if (typeof window.refreshAllQuotes === 'function') window.refreshAllQuotes();
+          } else {
+            fetchLiveState(true);
+            if (typeof window.__dyMproToast === 'function') window.__dyMproToast('已同步最新策略信号');
+          }
+        });
+      }
+      if (!document.getElementById('dyApp4GuestLedger')) {
+        const gl = document.createElement('div');
+        gl.id = 'dyApp4GuestLedger';
+        calc.appendChild(gl);
+        gl.addEventListener('click', (e) => {
+          if (e.target.closest('[data-a4-login]')) {
+            if (typeof window.openAuthModal === 'function') window.openAuthModal('login');
+            else navigate('me');
+            return;
+          }
+          const go = e.target.closest('[data-a4-go]');
+          if (go) navigate(go.getAttribute('data-a4-go'));
+        });
+      }
+      const lotCard = document.getElementById('dyLotCalcCardR61');
+      if (lotCard && !document.getElementById('dyApp4LotToggle')) {
+        const tog = document.createElement('button');
+        tog.type = 'button';
+        tog.id = 'dyApp4LotToggle';
+        tog.innerHTML = `
+          <span>免费工具 · ETF 100股手数计算器<small>输入金额与现价，一键算整百股数与佣金</small></span>
+          <i class="fa-solid fa-chevron-down" id="dyApp4LotChev" aria-hidden="true"></i>`;
+        lotCard.parentNode.insertBefore(tog, lotCard);
+        tog.addEventListener('click', () => {
+          state.lotOpen = !state.lotOpen;
+          lotCard.classList.toggle('is-app4-open', state.lotOpen);
+          const chev = document.getElementById('dyApp4LotChev');
+          if (chev) chev.className = state.lotOpen ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
+        });
+      }
+    }
+
+    // 6. Native Grouped Menu inside #tab-account
+    const acc = document.getElementById('tab-account');
+    if (acc && !document.getElementById('dyApp4MeMenu')) {
+      const menu = document.createElement('div');
+      menu.id = 'dyApp4MeMenu';
+      acc.appendChild(menu);
+      menu.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-a4-menu]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-a4-menu');
+        if (act === 'kline') openKline();
+        else if (act === 'privacy') togglePrivacy();
+        else if (act === 'classic') switchToClassicMode();
+        else navigate(act);
+      });
+    }
+
+    // 7. Restore App Mode Floating Pill (visible only in classic mobile mode)
+    if (!document.getElementById('dyApp4RestorePill')) {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.id = 'dyApp4RestorePill';
+      pill.innerHTML = '<i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> 回到 App 极简版';
+      document.body.appendChild(pill);
+      pill.addEventListener('click', () => {
+        try { localStorage.setItem(MODE_KEY, 'app4'); } catch (_) {}
+        applyApp4Mode();
+        navigate('home');
+      });
+    }
+  }
+
+  function togglePrivacy() {
+    state.privacy = !state.privacy;
+    try { localStorage.setItem(MASK_KEY, state.privacy ? '1' : '0'); } catch (_) {}
+    renderHome();
+    renderMeMenu();
+    if (typeof window.__dyMproToast === 'function') {
+      window.__dyMproToast(state.privacy ? '已隐藏核心数值' : '已显示核心数值');
+    }
+  }
+
+  function switchToClassicMode() {
+    try { localStorage.setItem(MODE_KEY, 'classic'); } catch (_) {}
+    document.body.classList.remove('dy-app4-on', 'dy-app4-sub', 'dy-app4-vip');
+    document.body.removeAttribute('data-app4-view');
+    if (typeof window.switchTab === 'function') window.switchTab('overview');
+  }
+
+  function renderTopActions() {
+    const box = document.getElementById('dyApp4TopActions');
+    if (!box) return;
+    const auth = detectAuthState();
+    const sig = `${auth.loggedIn ? 1 : 0}|${auth.isVip ? 1 : 0}|${auth.isAdmin ? 1 : 0}|${auth.userLabel}`;
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    let rightBtn = `<button type="button" class="dy-app4-top-btn is-gold" data-a4-top="login"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> 登录</button>`;
+    if (auth.loggedIn) {
+      const lbl = auth.isAdmin ? '管理员' : (auth.isVip ? 'VIP' : (auth.userLabel.slice(0, 6) || '我的'));
+      rightBtn = `<button type="button" class="dy-app4-top-btn ${auth.isVip ? 'is-vip' : ''}" data-a4-top="me"><i class="fa-solid fa-crown" aria-hidden="true"></i> ${lbl}</button>`;
+    }
+    box.innerHTML = `<button type="button" class="dy-app4-top-btn" data-a4-top="kline"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> K线</button>${rightBtn}`;
+  }
+
+  function renderHome() {
+    const home = document.getElementById('dyApp4Home');
+    if (!home) return;
+    const s = state.live;
+    const reg = fmtRegime(s && s.regime);
+    const masked = state.privacy;
+    const totalRet = masked ? '****' : '+1,037.56%';
+    const cagr = masked ? '***' : '+53.23%';
+    const mdd = masked ? '***' : '-10.65%';
+    const calmar = masked ? '***' : '5.00';
+    const personal = readPersonalLedgerSnapshot();
+    const personalHtml = personal
+      ? `<div class="dy-a4-personal-chip" data-a4-go="ledger"><span>我的账本</span><b>${masked ? '****' : personal.equity}</b><span>${masked ? '' : personal.ret}</span><i class="fa-solid fa-chevron-right" style="font-size:10px;opacity:.65" aria-hidden="true"></i></div>`
+      : '';
+
+    const entries = s && s.weights
+      ? Object.entries(s.weights).filter(([, w]) => Number(w) > 0.001).sort((a, b) => Number(b[1]) - Number(a[1]))
+      : [];
+    const asOf = s && s.as_of_date ? String(s.as_of_date).slice(5) : '';
+    const friText = computeFridayCountdownText();
+    const homeSig = `${reg.label}|${masked ? 1 : 0}|${personal ? personal.equity + personal.ret : ''}|${asOf}|${friText}|${entries.map(([c, w]) => c + ':' + Number(w).toFixed(4)).join(',')}`;
+    if (home.dataset.sig === homeSig) return;
+    home.dataset.sig = homeSig;
+
+    const holdingsHtml = entries.length
+      ? entries.map(([code, w]) => {
+          const pct = (Number(w) * 100).toFixed(1) + '%';
+          const barW = Math.max(8, Math.min(100, Number(w) * 100)).toFixed(1);
+          const name = ETF_NAMES[code] || ('ETF ' + code);
+          return `<div class="dy-a4-hold-row" data-a4-kline="${code}">
+            <div>
+              <div class="dy-a4-hold-name">${name}</div>
+              <div class="dy-a4-hold-code">${code}</div>
+            </div>
+            <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:${barW}%"></div></div>
+            <div class="dy-a4-w-badge">${masked ? '**%' : pct}</div>
+          </div>`;
+        }).join('')
+      : `<div class="dy-a4-hold-row" data-a4-go="trade">
+          <div>
+            <div class="dy-a4-hold-name">正在同步本周目标持仓…</div>
+            <div class="dy-a4-hold-code">DY-Alpha 5.0 活引擎</div>
+          </div>
+          <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:40%"></div></div>
+          <div class="dy-a4-w-badge">--</div>
+        </div>`;
+
+    home.innerHTML = `
+      <section class="dy-a4-card dy-a4-hero">
+        <div class="dy-a4-hero-top">
+          <span class="dy-a4-regime-pill ${reg.tone}"><span class="dy-a4-regime-dot"></span>${reg.label}</span>
+          <button type="button" class="dy-a4-eye-btn" data-a4-privacy="1" aria-label="${masked ? '显示数值' : '隐藏数值'}">
+            <i class="fa-regular ${masked ? 'fa-eye-slash' : 'fa-eye'}" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="dy-a4-hero-label">近 6 年全天候复利模拟 · DY-Alpha 5.0</div>
+        <div class="dy-a4-hero-val">${totalRet}</div>
+        ${personalHtml}
+        <div class="dy-a4-kpis">
+          <div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">${cagr}</strong></div>
+          <div class="dy-a4-kpi"><span>最大回撤</span><strong class="is-down">${mdd}</strong></div>
+          <div class="dy-a4-kpi"><span>卡玛比率</span><strong class="is-gold">${calmar}</strong></div>
+        </div>
+        <button type="button" class="dy-a4-cta" data-a4-go="trade">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i> 核对本周调仓
+        </button>
+      </section>
+
+      <section class="dy-a4-card">
+        <div class="dy-a4-sec-head">
+          <div class="dy-a4-sec-title"><span>本周目标持仓</span>${asOf ? `<span class="dy-a4-sec-date">${asOf}</span>` : ''}</div>
+          <span class="dy-a4-fri-chip">${friText}</span>
+        </div>
+        <div class="dy-a4-hold-list">${holdingsHtml}</div>
+        <div class="dy-a4-hold-foot">
+          <span>点任意标的看 VIP K 线走势</span>
+          <span>每周五收盘统一调仓</span>
+        </div>
+      </section>
+
+      <section class="dy-a4-grid2" aria-label="深度功能入口">
+        <button type="button" class="dy-a4-tile" data-a4-go="sub-news">
+          <span class="dy-a4-tile-ico is-blue"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></span>
+          <strong>盘面情报</strong>
+          <small>宏观与 ETF 实时雷达</small>
+        </button>
+        <button type="button" class="dy-a4-tile" data-a4-go="sub-tdx">
+          <span class="dy-a4-tile-ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+          <strong>策略与曲线</strong>
+          <small>6 年牛熊净值实证</small>
+        </button>
+        <button type="button" class="dy-a4-tile" data-a4-go="sub-sim">
+          <span class="dy-a4-tile-ico is-red"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span>
+          <strong>收益试算</strong>
+          <small>输入本金测复利曲线</small>
+        </button>
+        <button type="button" class="dy-a4-tile" data-a4-go="sub-public">
+          <span class="dy-a4-tile-ico is-green"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span>
+          <strong>公开实盘</strong>
+          <small>云端示范账本与流水</small>
+        </button>
+      </section>`;
+  }
+
+  function renderGuestLedger() {
+    const gl = document.getElementById('dyApp4GuestLedger');
+    if (!gl) return;
+    const pub = readPublicLedgerSnapshot();
+    const glSig = pub ? `${pub.ret}|${pub.eq}` : 'empty';
+    if (gl.dataset.sig === glSig) return;
+    gl.dataset.sig = glSig;
+    const pubCard = pub
+      ? `<section class="dy-a4-card">
+          <div class="dy-a4-sec-head" style="margin-bottom:8px;">
+            <div class="dy-a4-sec-title"><span>云端公开示范账本</span></div>
+            <span class="dy-a4-sec-date">延迟 7 天公示</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;">
+            <div><div style="font-size:11px;color:#848E9C;">公开实盘累计收益</div><div style="font-size:24px;font-weight:800;color:#F6465D;font-variant-numeric:tabular-nums;">${pub.ret}</div></div>
+            <div style="text-align:right;"><div style="font-size:11px;color:#848E9C;">当前示范净值</div><div style="font-size:16px;font-weight:700;color:#EAECEF;font-variant-numeric:tabular-nums;">${pub.eq}</div></div>
+          </div>
+          <button type="button" class="dy-app4-top-btn" style="width:100%;height:38px;border-radius:11px;" data-a4-go="sub-public">查看公开示范账本与流水 ›</button>
+        </section>`
+      : `<section class="dy-a4-card">
+          <div class="dy-a4-sec-head" style="margin-bottom:8px;">
+            <div class="dy-a4-sec-title"><span>云端公开示范账本</span></div>
+            <span class="dy-a4-sec-date">真金白银口径</span>
+          </div>
+          <p style="margin:0 0 12px;font-size:12.5px;color:#94A3B8;line-height:1.5;">想先看系统真实跟踪记录？点击查看云端公开示范账本净值曲线与历史调仓流水。</p>
+          <button type="button" class="dy-app4-top-btn" style="width:100%;height:38px;border-radius:11px;" data-a4-go="sub-public">查看公开示范账本与流水 ›</button>
+        </section>`;
+
+    gl.innerHTML = `
+      <section class="dy-a4-guest-hero">
+        <span class="dy-a4-regime-pill"><span class="dy-a4-regime-dot"></span>7×24 云端全自动复利记账</span>
+        <h2>3 秒开启您的个人自动账本</h2>
+        <p>只需输入打算投入的本金（无需绑定银行卡或券商密码），系统每周五自动按策略换仓，记录每一笔收益与月度复利曲线。</p>
+        <ul class="dy-a4-guest-list">
+          <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 随时追加 / 转出资金，自动核算复利净值</li>
+          <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 调仓页一键带入账本持仓，自动算买卖差额股数</li>
+          <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 手机与电脑云端实时同步，一键生成收益战报</li>
+        </ul>
+        <button type="button" class="dy-a4-cta" style="margin-top:0;" data-a4-login="1">
+          <i class="fa-solid fa-crown" aria-hidden="true"></i> 登录 / 开通 VIP 开启账本
+        </button>
+      </section>
+      ${pubCard}`;
+  }
+
+  function renderMeMenu() {
+    const menu = document.getElementById('dyApp4MeMenu');
+    if (!menu) return;
+    const auth = detectAuthState();
+    const mSig = `${auth.isAdmin ? 1 : 0}|${state.privacy ? 1 : 0}`;
+    if (menu.dataset.sig === mSig) return;
+    menu.dataset.sig = mSig;
+    const adminRow = auth.isAdmin
+      ? `<button type="button" class="dy-a4-menu-row" data-a4-menu="sub-admin">
+          <span class="dy-a4-menu-left"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>管理后台</span></span>
+          <span class="dy-a4-menu-right">运维与巡航 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+        </button>`
+      : '';
+    menu.innerHTML = `
+      <div class="dy-a4-menu-group">
+        <div class="dy-a4-menu-title">数据与深度工具</div>
+        <button type="button" class="dy-a4-menu-row" data-a4-menu="kline">
+          <span class="dy-a4-menu-left"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>VIP K 线行情终端</span></span>
+          <span class="dy-a4-menu-right">日/周 K 线 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="dy-a4-menu-row" data-a4-menu="sub-news">
+          <span class="dy-a4-menu-left"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i><span>盘面情报与宏观雷达</span></span>
+          <span class="dy-a4-menu-right"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="dy-a4-menu-row" data-a4-menu="sub-tdx">
+          <span class="dy-a4-menu-left"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>6 年策略曲线与规则</span></span>
+          <span class="dy-a4-menu-right"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="dy-a4-menu-row" data-a4-menu="sub-sim">
+          <span class="dy-a4-menu-left"><i class="fa-solid fa-calculator" aria-hidden="true"></i><span>复利收益试算器</span></span>
+          <span class="dy-a4-menu-right"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="dy-a4-menu-row" data-a4-menu="sub-public">
+          <span class="dy-a4-menu-left"><i class="fa-solid fa-receipt" aria-hidden="true"></i><span>公开示范账本</span></span>
+          <span class="dy-a4-menu-right"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+        </button>
+      </div>
+      <div class="dy-a4-menu-group">
+        <div class="dy-a4-menu-title">界面与偏好</div>
+        <button type="button" class="dy-a4-menu-row" data-a4-menu="privacy">
+          <span class="dy-a4-menu-left"><i class="fa-regular ${state.privacy ? 'fa-eye-slash' : 'fa-eye'}" aria-hidden="true"></i><span>核心数值隐私隐藏</span></span>
+          <span class="dy-a4-menu-right">${state.privacy ? '已开启' : '已关闭'} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+        </button>
+        ${adminRow}
+        <button type="button" class="dy-a4-menu-row" data-a4-menu="classic">
+          <span class="dy-a4-menu-left"><i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>切换为经典网页版</span></span>
+          <span class="dy-a4-menu-right">传统多栏 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+        </button>
+      </div>`;
+  }
+
+  function syncBodyClasses() {
+    const active = isApp4Active();
+    document.body.classList.toggle('dy-app4-on', active);
+    if (!active) {
+      document.body.classList.remove('dy-app4-sub', 'dy-app4-vip');
+      document.body.removeAttribute('data-app4-view');
+      return;
+    }
+    const auth = detectAuthState();
+    document.body.classList.toggle('dy-app4-vip', auth.isVip);
+    const isSub = state.view.startsWith('sub-');
+    document.body.classList.toggle('dy-app4-sub', isSub);
+    document.body.setAttribute('data-app4-view', state.view);
+
+    const subTitle = document.getElementById('dyApp4SubTitle');
+    if (subTitle && isSub) subTitle.textContent = SUB_TITLES[state.view] || '详情';
+
+    document.querySelectorAll('#dyApp4Nav .dy-app4-tab').forEach((btn) => {
+      btn.classList.toggle('active', !isSub && btn.getAttribute('data-a4-tab') === state.view);
+    });
+  }
+
+  function callOriginalSwitchTab(tabId) {
+    if (typeof window.__dyApp4OrigSwitchTab === 'function') {
+      state.internalSwitch = true;
+      try { window.__dyApp4OrigSwitchTab(tabId); } finally { state.internalSwitch = false; }
+    } else if (typeof window.switchTab === 'function') {
+      state.internalSwitch = true;
+      try { window.switchTab(tabId); } finally { state.internalSwitch = false; }
+    }
+  }
+
+  function navigate(targetView, opts) {
+    if (!isApp4Active()) return;
+    ensureShellDom();
+    const isSub = targetView.startsWith('sub-');
+    if (isSub && !state.view.startsWith('sub-')) {
+      state.returnView = state.view;
+      if (!(opts && opts.fromPop)) {
+        try { window.history.pushState({ dyApp4Sub: targetView }, '', window.location.hash || '#overview'); } catch (_) {}
+      }
+    }
+    state.view = targetView;
+
+    if (targetView === 'home' || targetView === 'sub-sim' || targetView === 'sub-public') {
+      callOriginalSwitchTab('overview');
+    } else if (targetView === 'trade') {
+      callOriginalSwitchTab('calc');
+      if (typeof window.setCalcSubView === 'function') {
+        try { window.setCalcSubView('workbench'); } catch (_) {}
+      }
+    } else if (targetView === 'ledger') {
+      callOriginalSwitchTab('calc');
+      if (typeof window.setCalcSubView === 'function') {
+        try { window.setCalcSubView('ledger'); } catch (_) {}
+      }
+    } else if (targetView === 'me') {
+      callOriginalSwitchTab('account');
+    } else if (targetView === 'sub-news') {
+      callOriginalSwitchTab('news');
+    } else if (targetView === 'sub-tdx') {
+      callOriginalSwitchTab('tdx');
+    } else if (targetView === 'sub-admin') {
+      callOriginalSwitchTab('admin');
+    }
+
+    syncBodyClasses();
+    renderTopActions();
+    if (targetView === 'home') renderHome();
+    if (targetView === 'ledger') renderGuestLedger();
+    if (targetView === 'me') renderMeMenu();
+
+    try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (_) { window.scrollTo(0, 0); }
+
+    setTimeout(() => {
+      try {
+        if (targetView === 'sub-tdx') {
+          if (typeof window.renderBacktestRefChart === 'function') window.renderBacktestRefChart();
+          if (window.DingyingTradingViewCharts && typeof window.DingyingTradingViewCharts.renderRefBacktestTv === 'function') {
+            window.DingyingTradingViewCharts.renderRefBacktestTv();
+          }
+        } else if (targetView === 'sub-public') {
+          if (typeof window.renderPublicLiveOverview === 'function') window.renderPublicLiveOverview();
+        } else if (targetView === 'sub-sim') {
+          if (typeof window.renderOverviewWealthSimulator === 'function') window.renderOverviewWealthSimulator();
+        }
+        window.dispatchEvent(new Event('resize'));
+      } catch (_) {}
+    }, 80);
+  }
+
+  function goBackFromSub() {
+    const dest = state.returnView && !state.returnView.startsWith('sub-') ? state.returnView : 'home';
+    navigate(dest, { fromPop: true });
+  }
+
+  async function fetchLiveState(force) {
+    if (state.live && !force) return;
+    try {
+      const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+      const res = await fetch(apiBase + '/api/dy-alpha5/live-state', { cache: 'no-store' });
+      const data = await res.json();
+      if (data && data.state) {
+        state.live = data.state;
+        renderHome();
+      }
+    } catch (_) {}
+  }
+
+  function wrapGlobalNavHooks() {
+    if (typeof window.switchTab === 'function' && !window.__dyApp4OrigSwitchTab) {
+      window.__dyApp4OrigSwitchTab = window.switchTab;
+      window.switchTab = function dyApp4WrappedSwitchTab(id, opts) {
+        if (!isApp4Active() || state.internalSwitch) {
+          return window.__dyApp4OrigSwitchTab.apply(this, arguments);
+        }
+        if (id === 'overview') navigate('home');
+        else if (id === 'calc') navigate(state.view === 'ledger' ? 'ledger' : 'trade');
+        else if (id === 'news') navigate('sub-news');
+        else if (id === 'tdx') navigate('sub-tdx');
+        else if (id === 'account') navigate('me');
+        else if (id === 'admin') navigate('sub-admin');
+        else return window.__dyApp4OrigSwitchTab.apply(this, arguments);
+      };
+    }
+    if (typeof window.openPersonalLedger === 'function' && !window.__dyApp4OrigOpenLedger) {
+      window.__dyApp4OrigOpenLedger = window.openPersonalLedger;
+      window.openPersonalLedger = function dyApp4WrappedOpenLedger() {
+        if (!isApp4Active()) return window.__dyApp4OrigOpenLedger.apply(this, arguments);
+        navigate('ledger');
+      };
+    }
+  }
+
+  function applyApp4Mode() {
+    ensureShellDom();
+    wrapGlobalNavHooks();
+    syncBodyClasses();
+    if (!isApp4Active()) return;
+    renderTopActions();
+    renderHome();
+    renderGuestLedger();
+    renderMeMenu();
+  }
+
+  function boot() {
+    applyApp4Mode();
+    fetchLiveState(false);
+
+    // Map initial hash/saved tab cleanly on first load
+    if (isApp4Active()) {
+      const activePanel = document.querySelector('.tab-panel.active');
+      const pid = activePanel ? activePanel.id : 'tab-overview';
+      if (pid === 'tab-calc') navigate('trade');
+      else if (pid === 'tab-news') navigate('sub-news');
+      else if (pid === 'tab-tdx') navigate('sub-tdx');
+      else if (pid === 'tab-account') navigate('me');
+      else if (pid === 'tab-admin') navigate('sub-admin');
+      else navigate('home');
+    }
+
+    window.addEventListener('popstate', () => {
+      if (isApp4Active() && state.view.startsWith('sub-')) {
+        goBackFromSub();
+      }
+    });
+    window.addEventListener('resize', () => {
+      const wasOn = document.body.classList.contains('dy-app4-on');
+      const shouldOn = isApp4Active();
+      if (wasOn !== shouldOn) {
+        applyApp4Mode();
+        if (shouldOn) navigate(state.view || 'home');
+      }
+    });
+
+    // Periodically keep auth/VIP/ledger snapshot badges synced with zero layout thrash
+    let syncRuns = 0;
+    const syncTimer = setInterval(() => {
+      syncRuns++;
+      if (isApp4Active()) {
+        ensureShellDom();
+        wrapGlobalNavHooks();
+        syncBodyClasses();
+        renderTopActions();
+        if (state.view === 'home') renderHome();
+        else if (state.view === 'ledger') renderGuestLedger();
+        else if (state.view === 'me') renderMeMenu();
+      }
+      if (syncRuns > 20) clearInterval(syncTimer);
+    }, 1000);
+
+    const userBar = document.getElementById('userBar');
+    if (userBar && typeof MutationObserver === 'function') {
+      new MutationObserver(() => {
+        if (!isApp4Active()) return;
+        syncBodyClasses();
+        renderTopActions();
+        renderHome();
+        renderGuestLedger();
+        renderMeMenu();
+      }).observe(userBar, { childList: true, subtree: true, characterData: true });
+    }
+  }
+
+  window.DingyingMobileApp4 = {
+    version: '2026-12-13.5',
+    navigate,
+    goBack: goBackFromSub,
+    switchToClassicMode
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
