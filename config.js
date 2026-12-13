@@ -609,7 +609,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.2',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-13.4',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,
@@ -665,7 +665,10 @@ try {
         return res;
       }, function (err) {
         var dt = Date.now() - t0;
-        sendTelemetry('api_error', { endpoint: cleanPath, statusCode: 0, durationMs: dt, message: (err && err.message) || 'Network error' });
+        var isAbort = err && (err.name === 'AbortError' || /aborted/i.test(String(err.message || '')));
+        if (!isAbort) {
+          sendTelemetry('api_error', { endpoint: cleanPath, statusCode: 0, durationMs: dt, message: (err && err.message) || 'Network error' });
+        }
         throw err;
       });
     };
