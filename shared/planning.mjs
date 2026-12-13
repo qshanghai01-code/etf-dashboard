@@ -57,7 +57,7 @@ export function inspectMarketSnapshot(marketBars, codes, marketMeta = {}, now = 
   let commonDate = '', earliestQuote = Infinity;
   for (const code of codes) {
     const bars = marketBars && marketBars[code];
-    if (!Array.isArray(bars) || bars.length < 30 || bars.length > 120) throw new Error(`${code} 日线不足或格式无效，请刷新行情。`);
+    if (!Array.isArray(bars) || bars.length < 30 || bars.length > 260) throw new Error(`${code} 日线不足或格式无效，请刷新行情。`);
     for (let i = 0; i < bars.length; i++) {
       const b = bars[i];
       if (!b || !isIsoDate(b.date) || typeof b.close !== 'number' || !Number.isFinite(b.close) || b.close <= 0 || (i && b.date <= bars[i - 1].date)) throw new Error(`${code} 日线存在无效价格、重复或倒序日期。`);
