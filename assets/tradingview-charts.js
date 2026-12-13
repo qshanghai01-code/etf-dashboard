@@ -1919,7 +1919,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.4';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.5';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2805,7 +2805,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-12.4',
+    version: '2026-12-12.5',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -2873,4 +2873,149 @@ var isWeekly = terminalState.timeframe === '1W';
     setTimeout(fixHostLayoutOverlaps, 1200);
     setTimeout(fixHostLayoutOverlaps, 3000);
   }
+})();
+
+
+/* === Release 2026-12-12.5: TradingView Mobile Pro Bottom Sheet Symbol Picker & Thumb Action Bar === */
+(function initTvMobileBottomSheet202612125() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (!document.getElementById('dyTvMobilePro202612125')) {
+    var st = document.createElement('style');
+    st.id = 'dyTvMobilePro202612125';
+    st.textContent = [
+      '@media(max-width:768px){',
+      '  .dy-tv-terminal{background:#0B0E11!important;padding-bottom:0!important;display:flex!important;flex-direction:column!important;}',
+      '  .dy-tv-term-head{background:#0B0E11!important;border-bottom:1px solid #1E2329!important;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px!important;}',
+      '  .dy-tv-term-sym-wrap{cursor:pointer;display:flex!important;flex-direction:column!important;}',
+      '  .dy-tv-term-symbol::after{content:" ▾";font-size:12px;color:#F0B90B;vertical-align:middle;}',
+      '  #dyTvMobileEtfSelect{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;}',
+      '  .dy-tv-watchlist-wrap{display:none!important;}',
+      '  .dy-tv-term-body{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;}',
+      '  .dy-tv-main{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;}',
+      '  .dy-tv-bar{background:#0B0E11!important;border-bottom:1px solid #1E2329!important;padding:4px 10px!important;min-height:36px!important;}',
+      '  .dy-tv-bar .dy-tv-seg{background:transparent!important;border:0!important;gap:2px!important;}',
+      '  .dy-tv-bar .dy-tv-btn{background:transparent!important;border:0!important;border-radius:0!important;color:#848E9C!important;font-size:12px!important;padding:6px 8px!important;position:relative!important;}',
+      '  .dy-tv-bar .dy-tv-btn.is-active{color:#EAECEF!important;font-weight:700!important;}',
+      '  .dy-tv-bar .dy-tv-btn.is-active::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:16px;height:2px;background:#F0B90B;border-radius:2px;}',
+      '  .dy-tv-panes{flex:1 1 auto!important;min-height:0!important;}',
+      '  .dy-tv-stage.is-live{height:300px!important;}',
+      '  .dy-tv-mob-dock{display:grid!important;grid-template-columns:1fr 1.2fr 1fr;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:#0B0E11;border-top:1px solid #1E2329;flex:0 0 auto;}',
+      '  .dy-tv-mob-dock-btn{height:38px;border-radius:8px;border:0;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;}',
+      '  .dy-tv-mob-dock-btn.is-sec{background:#1E2329;color:#EAECEF;}',
+      '  .dy-tv-mob-dock-btn.is-pri{background:#F0B90B;color:#0B0E11;}',
+      '}',
+      '@media(min-width:769px){.dy-tv-mob-dock{display:none!important;}}',
+      '.dy-tv-bs-bg{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.68);display:none;align-items:flex-end;justify-content:center;}',
+      '.dy-tv-bs-bg.is-open{display:flex;}',
+      '.dy-tv-bs-sheet{width:100%;max-width:520px;max-height:74dvh;background:#14181F;border-top-left-radius:16px;border-top-right-radius:16px;border-top:1px solid #2B3139;display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px);animation:dyBsUp .18s ease-out;}',
+      '@keyframes dyBsUp{from{transform:translateY(28px);opacity:0.4}to{transform:translateY(0);opacity:1}}',
+      '.dy-tv-bs-handle{width:36px;height:4px;border-radius:2px;background:#3B424D;margin:8px auto 4px;flex:0 0 auto;}',
+      '.dy-tv-bs-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px 10px;border-bottom:1px solid #1E2329;}',
+      '.dy-tv-bs-head strong{font-size:15px;color:#EAECEF;}',
+      '.dy-tv-bs-close{border:0;background:#1E2329;color:#B7BDC6;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;}',
+      '.dy-tv-bs-search{margin:10px 14px 8px;height:36px;border-radius:8px;border:1px solid #2B3139;background:#0B0E11;color:#EAECEF;padding:0 12px;font-size:13px;outline:none;}',
+      '.dy-tv-bs-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px 14px;flex:1 1 auto;}',
+      '.dy-tv-bs-row{display:flex;align-items:center;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #1E2329;cursor:pointer;}',
+      '.dy-tv-bs-row:active{background:#1E2329;}',
+      '.dy-tv-bs-row-l{display:flex;flex-direction:column;}',
+      '.dy-tv-bs-row-name{font-size:14px;font-weight:700;color:#EAECEF;}',
+      '.dy-tv-bs-row-code{font-size:11px;color:#848E9C;font-variant-numeric:tabular-nums;margin-top:2px;}',
+      '.dy-tv-bs-row-badge{font-size:11px;font-weight:700;padding:4px 9px;border-radius:5px;background:#1E2329;color:#F0B90B;}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function openBottomSheet() {
+    var sel = document.getElementById('dyTvMobileEtfSelect');
+    if (!sel) return;
+    var bg = document.getElementById('dyTvBottomSheetBg');
+    if (!bg) {
+      bg = document.createElement('div');
+      bg.id = 'dyTvBottomSheetBg';
+      bg.className = 'dy-tv-bs-bg';
+      bg.innerHTML = '<div class="dy-tv-bs-sheet" id="dyTvBottomSheet">' +
+        '<div class="dy-tv-bs-handle"></div>' +
+        '<div class="dy-tv-bs-head"><strong>切换 ETF 标的</strong><button type="button" class="dy-tv-bs-close" id="dyTvBsClose">关闭</button></div>' +
+        '<input type="search" class="dy-tv-bs-search" id="dyTvBsSearch" placeholder="搜索代码或名称，如 513100 / 黄金..." />' +
+        '<div class="dy-tv-bs-list" id="dyTvBsList"></div>' +
+        '</div>';
+      document.body.appendChild(bg);
+      bg.addEventListener('click', function (e) {
+        if (e.target === bg || e.target.id === 'dyTvBsClose') bg.classList.remove('is-open');
+      });
+      var inp = bg.querySelector('#dyTvBsSearch');
+      inp.addEventListener('input', function () { renderList(inp.value.trim().toLowerCase()); });
+    }
+    function renderList(q) {
+      var list = bg.querySelector('#dyTvBsList');
+      var opts = Array.prototype.slice.call(sel.options || []);
+      var cur = sel.value;
+      list.innerHTML = opts.filter(function (o) {
+        if (!q) return true;
+        return (o.value + ' ' + o.textContent).toLowerCase().indexOf(q) !== -1;
+      }).map(function (o) {
+        var active = o.value === cur;
+        var label = (o.textContent || o.value).replace(o.value, '').replace(/[·\s-]+$/, '').trim() || o.value;
+        return '<div class="dy-tv-bs-row" data-bs-code="' + o.value + '">' +
+          '<div class="dy-tv-bs-row-l"><span class="dy-tv-bs-row-name">' + label + '</span><span class="dy-tv-bs-row-code">' + o.value + '</span></div>' +
+          '<span class="dy-tv-bs-row-badge">' + (active ? '当前查看' : '切换') + '</span></div>';
+      }).join('');
+      list.querySelectorAll('[data-bs-code]').forEach(function (row) {
+        row.addEventListener('click', function () {
+          var code = row.getAttribute('data-bs-code');
+          sel.value = code;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          bg.classList.remove('is-open');
+        });
+      });
+    }
+    var searchInp = bg.querySelector('#dyTvBsSearch');
+    if (searchInp) searchInp.value = '';
+    renderList('');
+    bg.classList.add('is-open');
+  }
+
+  function enhanceTerminalDom() {
+    var term = document.querySelector('.dy-tv-terminal');
+    if (!term) return;
+    var symWrap = term.querySelector('.dy-tv-term-sym-wrap');
+    if (symWrap && !symWrap.dataset.bsBound) {
+      symWrap.dataset.bsBound = '1';
+      symWrap.addEventListener('click', function () {
+        if (window.innerWidth <= 768) openBottomSheet();
+      });
+    }
+    if (!term.querySelector('#dyTvMobileActionBar')) {
+      var dock = document.createElement('div');
+      dock.id = 'dyTvMobileActionBar';
+      dock.className = 'dy-tv-mob-dock';
+      dock.innerHTML =
+        '<button type="button" class="dy-tv-mob-dock-btn is-sec" data-tv-act="switch">切换 ETF ▾</button>' +
+        '<button type="button" class="dy-tv-mob-dock-btn is-pri" data-tv-act="calc">去跟单算股</button>' +
+        '<button type="button" class="dy-tv-mob-dock-btn is-sec" data-tv-act="fri">周五纪律</button>';
+      term.appendChild(dock);
+      dock.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-tv-act]');
+        if (!btn) return;
+        var act = btn.getAttribute('data-tv-act');
+        if (act === 'switch') openBottomSheet();
+        else if (act === 'calc') {
+          var closeBtn = document.getElementById('dyTvTermClose');
+          if (closeBtn) closeBtn.click();
+          if (typeof window.switchTab === 'function') window.switchTab('calc');
+        } else if (act === 'fri') {
+          var friBtn = document.querySelector('.dy-fri-pill');
+          if (friBtn) friBtn.click();
+        }
+      });
+    }
+  }
+
+  var obs = new MutationObserver(enhanceTerminalDom);
+  function start() {
+    enhanceTerminalDom();
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

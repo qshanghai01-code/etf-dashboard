@@ -19,7 +19,7 @@ Object.assign(window, {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.4';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.5';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
 
@@ -1125,3 +1125,171 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
     } catch (_) {}
   });
 }
+
+
+// === Release 2026-12-12.5: Mobile Pro Overhaul (Binance Pro x TradingView Mobile Design System) ===
+(function initMobileProOverhaul202612125() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobilePro202612125';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+@media (max-width:768px){
+  /* 1. Pure Exchange Surface Palette — zero marketing glow, zero heavy drop shadows */
+  html,body{background:#0B0E11 !important;color:#EAECEF !important;padding-bottom:calc(68px + env(safe-area-inset-bottom)) !important}
+  .wrap,.container,main{padding:0 12px 18px !important;background:#0B0E11 !important}
+
+  /* 2. Compact 44px Exchange Topbar */
+  .topbar{padding:calc(6px + env(safe-area-inset-top)) 12px 6px !important;background:rgba(11,14,17,0.96) !important;border-bottom:1px solid #1E2329 !important;backdrop-filter:blur(16px) !important;-webkit-backdrop-filter:blur(16px) !important}
+  .brand-lockup{min-height:32px !important;gap:6px !important}
+  .brand-logo{width:24px !important;height:24px !important;flex:0 0 24px !important}
+  .brand-copy h1{font-size:15.5px !important;font-weight:800 !important;letter-spacing:0 !important;color:#EAECEF !important}
+  .dy-mapp-title-r69{padding:2px 7px !important;border-radius:4px !important;font-size:10.5px !important;font-weight:700 !important;color:#F0B90B !important;background:rgba(240,185,11,0.12) !important;border:0 !important}
+  .dy-mapp-top-btn-r74{min-height:28px !important;padding:4px 10px !important;border-radius:6px !important;font-size:11.5px !important;font-weight:600 !important;background:#1E2329 !important;border:0 !important;color:#EAECEF !important}
+  .dy-mapp-top-btn-r74.is-gold{background:#F0B90B !important;color:#0B0E11 !important;font-weight:700 !important}
+
+  /* 3. Flush Binance-Style Underline Sub-Tabs (kills bulky capsule boxes & saves vertical space) */
+  .dy-mapp-seg-r69,#calcSubViewBar{top:calc(44px + env(safe-area-inset-top)) !important;margin:0 -12px 10px !important;width:calc(100% + 24px) !important;padding:0 12px !important;border-radius:0 !important;background:#0B0E11 !important;border:0 !important;border-bottom:1px solid #1E2329 !important;gap:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+  .dy-mapp-seg-btn,#calcSubViewBar .subview-btn{position:relative !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;border:0 !important;color:#848E9C !important;font-size:13px !important;font-weight:600 !important;padding:10px 4px !important}
+  .dy-mapp-seg-btn.active,#calcSubViewBar .subview-btn.active{background:transparent !important;box-shadow:none !important;color:#EAECEF !important;font-weight:700 !important}
+  .dy-mapp-seg-btn.active::after,#calcSubViewBar .subview-btn.active::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:22px;height:2.5px;border-radius:2px;background:#F0B90B}
+
+  /* 4. Flat Exchange-Grade Hero (no radial spotlight, no 20px bubble, no heavy shadow) */
+  .dy-mapp-home-r70{gap:0 !important;margin:0 -12px 10px !important;width:calc(100% + 24px) !important}
+  .dy-mapp-account-hero{padding:14px 14px 16px !important;border-radius:0 !important;background:#0B0E11 !important;border:0 !important;border-bottom:1px solid #1E2329 !important;box-shadow:none !important}
+  .dy-mapp-status-row{margin-bottom:8px !important}
+  .dy-mapp-status-pill{padding:2px 7px !important;border-radius:4px !important;font-size:11px !important;color:#0ECB81 !important;background:rgba(14,203,129,0.12) !important;border:0 !important}
+  .dy-mapp-hero-dot{width:5px !important;height:5px !important;background:#0ECB81 !important;box-shadow:none !important}
+  .dy-mapp-next-date{font-size:11px !important;color:#848E9C !important}
+  .dy-mapp-big-label{font-size:12px !important;color:#848E9C !important;margin-bottom:2px !important}
+  .dy-mapp-big-val{font-size:32px !important;font-weight:800 !important;letter-spacing:-0.8px !important;color:#F6465D !important;margin-bottom:10px !important}
+  .dy-mapp-submetrics{padding:10px 0 12px !important;border-top:1px solid #1E2329 !important;border-bottom:0 !important;margin-bottom:10px !important}
+  .dy-mapp-sm-lbl{font-size:11px !important;color:#848E9C !important}
+  .dy-mapp-sm-val{font-size:14px !important;font-weight:700 !important;color:#EAECEF !important}
+  .dy-mapp-sm-val.is-gold{color:#F0B90B !important}
+  .dy-mapp-sm-val.is-green{color:#0ECB81 !important}
+  .dy-mapp-cta-row{gap:8px !important}
+  .dy-mapp-btn-gold{border-radius:8px !important;padding:10px 12px !important;font-size:13px !important;font-weight:700 !important;background:#F0B90B !important;color:#0B0E11 !important;box-shadow:none !important}
+  .dy-mapp-btn-ghost{border-radius:8px !important;padding:10px 10px !important;font-size:13px !important;font-weight:600 !important;background:#1E2329 !important;border:0 !important;color:#EAECEF !important}
+
+  /* 5. Clean Binance Flat Quick-Action Icon Row */
+  .dy-mapp-quickgrid{padding:12px 10px !important;gap:4px !important;background:#0B0E11 !important;border-bottom:1px solid #1E2329 !important}
+  .dy-mapp-qtile{padding:6px 2px !important;border-radius:8px !important;background:transparent !important;border:0 !important;color:#B7BDC6 !important;font-size:11px !important;font-weight:500 !important;gap:5px !important}
+  .dy-mapp-qico{width:36px !important;height:36px !important;border-radius:10px !important;font-size:15px !important;color:#F0B90B !important;background:#181A20 !important;border:1px solid #2B3139 !important}
+
+  /* 6. Binance-Style 3-Column Live Holdings List (Zero Horizontal Scroll) */
+  .dy-mpro-holdings{background:#0B0E11;border-bottom:6px solid #14181F;padding:12px 14px 6px}
+  .dy-mpro-h-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .dy-mpro-h-title{font-size:13.5px;font-weight:700;color:#EAECEF;display:flex;align-items:center;gap:6px}
+  .dy-mpro-h-tag{font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:4px;background:rgba(240,185,11,0.14);color:#F0B90B}
+  .dy-mpro-h-date{font-size:11px;color:#848E9C;font-variant-numeric:tabular-nums}
+  .dy-mpro-h-cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 74px;gap:8px;padding:0 0 6px;font-size:10.5px;color:#848E9C;border-bottom:1px solid #1E2329}
+  .dy-mpro-h-cols > :last-child{text-align:right}
+  .dy-mpro-h-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 74px;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid #181A20;cursor:pointer}
+  .dy-mpro-h-row:last-child{border-bottom:0}
+  .dy-mpro-h-row:active{background:#14181F}
+  .dy-mpro-sym{display:flex;flex-direction:column;min-width:0}
+  .dy-mpro-name{font-size:14px;font-weight:700;color:#EAECEF;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dy-mpro-code{font-size:11px;color:#848E9C;font-variant-numeric:tabular-nums;margin-top:2px}
+  .dy-mpro-bar-wrap{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .dy-mpro-bar-track{height:4px;border-radius:2px;background:#1E2329;overflow:hidden;width:100%}
+  .dy-mpro-bar-fill{height:100%;border-radius:2px;background:#F0B90B}
+  .dy-mpro-bar-sub{font-size:10.5px;color:#848E9C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dy-mpro-w-pill{display:inline-flex;align-items:center;justify-content:center;width:74px;height:30px;border-radius:6px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(246,70,93,0.16);color:#F6465D}
+
+  /* 7. Flat Native List Card & Edge-to-Edge Charts/Sections */
+  .dy-mapp-list-card{border-radius:0 !important;background:#0B0E11 !important;border:0 !important;border-bottom:6px solid #14181F !important}
+  .dy-mapp-list-row{padding:12px 14px !important;border-bottom:1px solid #181A20 !important}
+  .dy-mapp-lr-badge{border-radius:4px !important;font-size:10.5px !important;padding:2px 6px !important}
+  .card{border-radius:8px !important;background:#14181F !important;border:1px solid #1E2329 !important;box-shadow:none !important;padding:12px !important;margin-bottom:10px !important}
+  .dy-tv-wrap{border-radius:0 !important;border-left:0 !important;border-right:0 !important;border-color:#1E2329 !important;margin-left:-12px !important;margin-right:-12px !important;width:calc(100% + 24px) !important;background:#0B0E11 !important}
+  .dy-tv-bar{background:#0B0E11 !important;border-bottom:1px solid #1E2329 !important}
+  .calendar-banner{border-radius:6px !important;background:#14181F !important;border:1px solid #1E2329 !important;padding:8px 10px !important;font-size:12px !important;margin-bottom:10px !important}
+
+  /* 8. Native Flush Docked Bottom TabBar (Binance / iOS App Feel — zero floating glass bubble) */
+  .mobile-nav,#mobileNav{left:0 !important;right:0 !important;bottom:0 !important;border-radius:0 !important;background:rgba(11,14,17,0.97) !important;border:0 !important;border-top:1px solid #1E2329 !important;box-shadow:none !important;padding:4px 4px calc(4px + env(safe-area-inset-bottom)) !important;gap:0 !important}
+  .mobile-nav .mnav-btn{min-height:46px !important;border-radius:0 !important;background:transparent !important;color:#848E9C !important;font-size:10.5px !important;gap:2px !important;padding:4px 2px !important}
+  .mobile-nav .mnav-btn .ico{font-size:17px !important}
+  .mobile-nav .mnav-btn.active{background:transparent !important;color:#F0B90B !important;font-weight:700 !important}
+}
+`;
+    document.head.appendChild(st);
+  }
+
+  const ETF_NAMES = {
+    '511260': '十年国债ETF', '511010': '国债ETF', '159985': '豆粕ETF', '518880': '黄金ETF',
+    '510300': '沪深300ETF', '159915': '创业板ETF', '588000': '科创50ETF', '510880': '红利ETF',
+    '513100': '纳指ETF', '513180': '恒生科技ETF', '159981': '能源化工ETF', '512010': '医药ETF',
+    '512880': '证券ETF', '515000': '科技ETF'
+  };
+
+  async function mountMobileProHoldings() {
+    const home = document.getElementById('dyMobileAppHomeR70');
+    if (!home) return;
+    let box = document.getElementById('dyMobileProHoldings');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'dyMobileProHoldings';
+      box.className = 'dy-mpro-holdings';
+      const quick = home.querySelector('.dy-mapp-quickgrid');
+      if (quick && quick.nextSibling) home.insertBefore(box, quick.nextSibling);
+      else home.appendChild(box);
+    }
+    try {
+      const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+      const res = await fetch(apiBase + '/api/dy-alpha5/live-state', { cache: 'no-store' });
+      const data = await res.json();
+      const s = data && data.state;
+      if (!s || !s.weights) return;
+      const entries = Object.entries(s.weights)
+        .filter(([, w]) => Number(w) > 0.001)
+        .sort((a, b) => Number(b[1]) - Number(a[1]));
+      const regimeLabel = s.regime === 'CRASH' ? '避险防御 · 跨市场轮动' : (s.regime === 'BULL' ? '强牛进攻' : (s.regime || '运行中'));
+      const rowsHtml = entries.map(([code, w]) => {
+        const pct = (Number(w) * 100).toFixed(2) + '%';
+        const name = ETF_NAMES[code] || ('ETF ' + code);
+        const barW = Math.max(8, Math.min(100, Number(w) * 100)).toFixed(1);
+        return `<div class="dy-mpro-h-row" data-mpro-code="${code}">
+          <div class="dy-mpro-sym">
+            <span class="dy-mpro-name">${name}</span>
+            <span class="dy-mpro-code">${code}</span>
+          </div>
+          <div class="dy-mpro-bar-wrap">
+            <div class="dy-mpro-bar-track"><div class="dy-mpro-bar-fill" style="width:${barW}%"></div></div>
+            <span class="dy-mpro-bar-sub">DY-Alpha 5.0 目标仓位</span>
+          </div>
+          <span class="dy-mpro-w-pill">${pct}</span>
+        </div>`;
+      }).join('');
+      box.innerHTML = `
+        <div class="dy-mpro-h-head">
+          <div class="dy-mpro-h-title"><span>本周实盘持仓</span><span class="dy-mpro-h-tag">${regimeLabel}</span></div>
+          <span class="dy-mpro-h-date">${s.as_of_date || ''}</span>
+        </div>
+        <div class="dy-mpro-h-cols"><span>标的 / 代码</span><span>仓位占比</span><span>目标权重</span></div>
+        ${rowsHtml}
+      `;
+      if (!box.dataset.boundClick) {
+        box.dataset.boundClick = '1';
+        box.addEventListener('click', (e) => {
+          const row = e.target.closest('[data-mpro-code]');
+          if (!row) return;
+          const code = row.getAttribute('data-mpro-code');
+          if (typeof window.__dyOpenTvTerminal === 'function') {
+            window.__dyOpenTvTerminal(code);
+          } else if (typeof window.switchTab === 'function') {
+            window.switchTab('calc');
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  function scheduleHoldingsMount() {
+    mountMobileProHoldings();
+    setTimeout(mountMobileProHoldings, 900);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleHoldingsMount);
+  else scheduleHoldingsMount();
+})();
