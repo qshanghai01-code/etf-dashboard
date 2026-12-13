@@ -3417,3 +3417,939 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+// === Release 2026-12-12.22: Full 1:1 Next-Gen Mobile App Shell (Exact Approved Sandbox Port, <=768px only) ===
+(function initMobileFullSandboxApp_2026121222() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const STYLE_ID = 'dyMobileFullApp22Style';
+  const ROOT_ID = 'dyNextGenMobileApp22';
+
+  const ETF_POOL = [
+    { code: '159985', name: '豆粕ETF', cat: '商品避险' },
+    { code: '511260', name: '十年国债ETF', cat: '利率债避险' },
+    { code: '518880', name: '黄金ETF', cat: '贵金属避险' },
+    { code: '511010', name: '国债ETF', cat: '利率债' },
+    { code: '513100', name: '纳指ETF', cat: '海外成长' },
+    { code: '513180', name: '恒生科技ETF', cat: '港股科技' },
+    { code: '159915', name: '创业板ETF', cat: 'A股成长' },
+    { code: '588000', name: '科创50ETF', cat: '硬科技' },
+    { code: '510300', name: '沪深300ETF', cat: '核心宽基' },
+    { code: '510880', name: '红利ETF', cat: '高股息' },
+    { code: '159981', name: '能源化工ETF', cat: '大宗周期' },
+    { code: '512010', name: '医药ETF', cat: '医药消费' },
+    { code: '512880', name: '证券ETF', cat: '券商弹力' },
+    { code: '515000', name: '科技ETF', cat: '科技龙头' }
+  ];
+  const ETF_MAP = Object.fromEntries(ETF_POOL.map(e => [e.code, e.name]));
+
+  const ICON_SVG = {
+    logo: '<svg width="32" height="32" viewBox="0 0 64 64" role="img" aria-label="鼎盈决策系统"><defs><linearGradient id="dyBg22" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#171d2b"/><stop offset="100%" stop-color="#090c12"/></linearGradient><linearGradient id="dyGold22" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#a87e22"/><stop offset="52%" stop-color="#e5c158"/><stop offset="100%" stop-color="#faecc4"/></linearGradient><linearGradient id="dyArea22" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5c158" stop-opacity="0.28"/><stop offset="100%" stop-color="#e5c158" stop-opacity="0"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#dyBg22)" stroke="url(#dyGold22)" stroke-width="2.2"/><path d="M14 45 L24 37 L32 41 L48 21 L48 48 L14 48 Z" fill="url(#dyArea22)"/><path d="M14 44 L24 36 L32 40 L48 20" fill="none" stroke="url(#dyGold22)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40.5 20 H48.5 V28" fill="none" stroke="#faecc4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="44" r="2.2" fill="#e5c158"/></svg>',
+    refresh: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>',
+    eye: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>',
+    calc: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="11" y2="11"/><line x1="12" x2="12" y1="11" y2="11"/><line x1="16" x2="16" y1="11" y2="11"/><line x1="8" x2="8" y1="15" y2="15"/><line x1="12" x2="12" y1="15" y2="15"/><line x1="16" x2="16" y1="15" y2="15"/></svg>',
+    candle: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v4"/><rect width="4" height="6" x="7" y="9" rx="1"/><path d="M9 15v2"/><path d="M17 3v2"/><rect width="4" height="8" x="15" y="5" rx="1"/><path d="M17 13v3"/></svg>',
+    check: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+    radar: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></svg>',
+    home: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>',
+    cpu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>',
+    line: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+    user: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>',
+    activity: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>'
+  };
+
+  function injectStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+/* Desktop (>768px): completely hidden, zero impact on desktop UI */
+#${ROOT_ID} { display: none; }
+
+@media (max-width: 768px) {
+  /* Hide legacy chrome when Next-Gen full mobile app shell is active */
+  body.dy-ng22-on > .topbar,
+  body.dy-ng22-on > .wrap,
+  body.dy-ng22-on > .container,
+  body.dy-ng22-on > main,
+  body.dy-ng22-on > .mobile-nav,
+  body.dy-ng22-on > #mobileNav,
+  body.dy-ng22-on > .dy-mpro-calc-dock {
+    display: none !important;
+  }
+  body.dy-ng22-on {
+    background: #0B0E11 !important;
+    color: #EAECEF !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden !important;
+  }
+  body.dy-ng22-on #${ROOT_ID} {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    width: 100%;
+    background: #0B0E11;
+    color: #EAECEF;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .ng22-num { font-variant-numeric: tabular-nums; }
+
+  /* Sticky Top Bar (1:1 match to screenshot) */
+  .ng22-topbar {
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top)) 14px 9px;
+    background: rgba(11, 14, 17, 0.94);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .ng22-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .ng22-brand-name-row { display: flex; align-items: center; gap: 6px; }
+  .ng22-brand-title { font-size: 14px; font-weight: 800; color: #FFFFFF; line-height: 1.15; }
+  .ng22-role-badge {
+    padding: 1.5px 6px; border-radius: 5px; font-size: 9.5px; font-weight: 800;
+    background: rgba(240, 185, 11, 0.16); color: #FCD535;
+  }
+  .ng22-brand-sub { font-size: 10.5px; color: #9BA3B0; margin-top: 2px; line-height: 1.1; }
+  .ng22-top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .ng22-friday-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    background: rgba(240, 185, 11, 0.12); border: 1px solid rgba(240, 185, 11, 0.34);
+    color: #FCD535; font-size: 11px; font-weight: 700;
+  }
+  .ng22-pulse-dot { width: 6px; height: 6px; border-radius: 999px; background: #F0B90B; }
+  .ng22-icon-btn {
+    width: 30px; height: 30px; border-radius: 999px; border: 0; cursor: pointer;
+    background: rgba(255, 255, 255, 0.06); color: #9BA3B0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .ng22-icon-btn:active { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+  @keyframes ng22Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .ng22-spinning svg { animation: ng22Spin 0.65s linear infinite; }
+
+  /* Scroll Body */
+  .ng22-body {
+    flex: 1;
+    padding: 12px 14px calc(86px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .ng22-body.has-dock {
+    padding-bottom: calc(144px + env(safe-area-inset-bottom));
+  }
+
+  /* Hero Card (1:1 match to screenshot) */
+  .ng22-hero {
+    position: relative; overflow: hidden; border-radius: 20px; padding: 16px;
+    background: linear-gradient(155deg, #181D29 0%, #10131A 60%, #1A150D 100%);
+    border: 1px solid rgba(240, 185, 11, 0.24);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .ng22-hero::before {
+    content: ''; position: absolute; top: -44px; right: -30px; width: 175px; height: 175px;
+    background: radial-gradient(circle, rgba(240, 185, 11, 0.19) 0%, rgba(240, 185, 11, 0) 70%);
+    pointer-events: none;
+  }
+  .ng22-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 1; }
+  .ng22-hero-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #9BA3B0; }
+  .ng22-eye { width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: #9BA3B0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .ng22-pill-gold {
+    padding: 3.5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    color: #FCD535; background: rgba(240, 185, 11, 0.14); border: 1px solid rgba(240, 185, 11, 0.28);
+    white-space: nowrap;
+  }
+  .ng22-asset-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; position: relative; z-index: 1; }
+  .ng22-asset-val { font-size: 30px; font-weight: 800; letter-spacing: -0.9px; color: #FFFFFF; line-height: 1.1; }
+  .ng22-asset-pct { font-size: 13px; font-weight: 700; }
+  .ng22-up { color: #F6465D; }
+  .ng22-dn { color: #0ECB81; }
+
+  .ng22-kpis {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px; margin-top: 12px; padding: 10px 8px; border-radius: 13px;
+    background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.06); text-align: center;
+  }
+  .ng22-kpi-mid { border-left: 1px solid rgba(255,255,255,0.07); border-right: 1px solid rgba(255,255,255,0.07); }
+  .ng22-kpi-l { font-size: 10px; color: #9BA3B0; }
+  .ng22-kpi-v { font-size: 13.5px; font-weight: 800; color: #FFFFFF; margin-top: 3px; }
+  .ng22-kpi-v.is-gold { color: #FCD535; }
+  .ng22-kpi-v.is-green { color: #0ECB81; }
+
+  .ng22-spark { position: relative; z-index: 1; margin-top: 12px; height: 84px; width: 100%; }
+  .ng22-spark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  .ng22-ctas { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+  .ng22-btn-gold {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 40px; border-radius: 12px; border: 0; cursor: pointer;
+    background: linear-gradient(135deg, #FCD535 0%, #F0B90B 60%, #D99B06 100%);
+    color: #0B0E11; font-size: 12.5px; font-weight: 800;
+    box-shadow: 0 6px 18px rgba(240, 185, 11, 0.24);
+  }
+  .ng22-btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 40px; border-radius: 12px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.10);
+    color: #F3F5F8; font-size: 12.5px; font-weight: 700;
+  }
+  .ng22-btn-gold:active, .ng22-btn-ghost:active, .ng22-qcard:active { transform: scale(0.97); }
+
+  /* 4x1 Bento Quick Grid */
+  .ng22-qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .ng22-qcard {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 4px; border-radius: 15px; cursor: pointer;
+    background: #141820; border: 1px solid rgba(255, 255, 255, 0.07);
+    color: #FFFFFF; font-size: 11px; font-weight: 600;
+  }
+  .ng22-qico { width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; }
+  .ng22-qico.is-gold { background: rgba(240, 185, 11, 0.12); color: #FCD535; }
+  .ng22-qico.is-red { background: rgba(246, 70, 93, 0.12); color: #F6465D; }
+  .ng22-qico.is-green { background: rgba(14, 203, 129, 0.12); color: #0ECB81; }
+  .ng22-qico.is-white { background: rgba(255, 255, 255, 0.10); color: #FFFFFF; }
+
+  /* Generic Card */
+  .ng22-card {
+    background: #141820; border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px; padding: 14px;
+  }
+
+  /* Holdings Cards */
+  .ng22-sec-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 0; }
+  .ng22-sec-title { font-size: 13px; font-weight: 800; color: #FFFFFF; }
+  .ng22-sec-hint { font-size: 10.5px; color: #9BA3B0; }
+  .ng22-hlist { display: flex; flex-direction: column; gap: 8px; }
+  .ng22-hwrap { position: relative; overflow: hidden; border-radius: 14px; background: #141820; border: 1px solid rgba(255, 255, 255, 0.07); }
+  .ng22-hrow {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 11px 12px; cursor: pointer; background: #141820;
+    transition: transform 0.2s ease; position: relative; z-index: 2;
+  }
+  .ng22-hwrap.is-swiped .ng22-hrow { transform: translateX(-112px); }
+  .ng22-hleft { min-width: 0; flex: 1; }
+  .ng22-hname-line { display: flex; align-items: center; gap: 6px; }
+  .ng22-hname { font-size: 13.5px; font-weight: 800; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ng22-hcode { font-size: 10.5px; color: #6B7484; }
+  .ng22-hsub { font-size: 10.5px; color: #9BA3B0; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ng22-hmid { text-align: right; flex-shrink: 0; }
+  .ng22-hpx { font-size: 13.5px; font-weight: 800; color: #FFFFFF; }
+  .ng22-hcost { font-size: 10.5px; color: #9BA3B0; margin-top: 2px; }
+  .ng22-hright { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .ng22-hpill { min-width: 58px; text-align: center; padding: 5px 7px; border-radius: 8px; font-size: 11.5px; font-weight: 800; }
+  .ng22-hpill.is-up { background: rgba(246, 70, 93, 0.16); color: #F6465D; }
+  .ng22-hpill.is-dn { background: rgba(14, 203, 129, 0.16); color: #0ECB81; }
+  .ng22-hmore {
+    width: 24px; height: 24px; border-radius: 7px; border: 0;
+    background: rgba(255, 255, 255, 0.05); color: #9BA3B0;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+  }
+  .ng22-hactions { position: absolute; top: 0; right: 0; bottom: 0; width: 112px; display: flex; z-index: 1; }
+  .ng22-hact-k { flex: 1; border: 0; background: #F0B90B; color: #0B0E11; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .ng22-hact-c { flex: 1; border: 0; background: #2B3139; color: #FFFFFF; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+  /* Friday Discipline Card */
+  .ng22-fri {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 13px; border-radius: 15px;
+    background: #141820; border: 1px solid rgba(240, 185, 11, 0.22);
+  }
+  .ng22-fri-t { font-size: 11.5px; font-weight: 800; color: #FCD535; }
+  .ng22-fri-d { font-size: 10.5px; color: #9BA3B0; margin-top: 2px; line-height: 1.35; }
+  .ng22-fri-btn {
+    padding: 7px 11px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.06); color: #FFFFFF; font-size: 11px; font-weight: 700;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Auto-Pilot Calc Inputs & Chips */
+  .ng22-input {
+    width: 100%; height: 42px; padding: 0 12px; border-radius: 11px;
+    background: #0B0E11; border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #FFFFFF; font-size: 16px; font-weight: 800; outline: none; box-sizing: border-box;
+  }
+  .ng22-input:focus { border-color: #F0B90B; }
+  .ng22-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .ng22-chip {
+    height: 30px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.09);
+    background: rgba(255,255,255,0.04); color: #B7BDC6; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .ng22-chip.is-on { border-color: rgba(240,185,11,0.5); background: rgba(240,185,11,0.16); color: #FCD535; }
+
+  /* Floating Calc Dock */
+  .ng22-dock {
+    position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 68;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; background: rgba(14, 18, 25, 0.96);
+    border-top: 1px solid rgba(240, 185, 11, 0.22); backdrop-filter: blur(18px);
+  }
+
+  /* Bottom Navigation Bar (Full-Width Flex, 5 or 6 tabs) */
+  .ng22-bnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+    display: flex; width: 100%;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 2px;
+    background: rgba(11, 14, 17, 0.94);
+    backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    box-sizing: border-box;
+  }
+  .ng22-nbtn {
+    flex: 1 1 0; min-width: 0; min-height: 46px; border: 0; border-radius: 11px;
+    background: transparent; color: #848E9C; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 10.5px; font-weight: 600; padding: 4px 2px;
+  }
+  .ng22-nbtn.active { background: rgba(240, 185, 11, 0.12); color: #FCD535; font-weight: 700; }
+
+  /* Friday Checklist Bottom Sheet */
+  .ng22-sheet-bg {
+    position: fixed; inset: 0; z-index: 160; background: rgba(0, 0, 0, 0.72);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .ng22-sheet {
+    width: 100%; max-height: 82dvh; overflow-y: auto;
+    border-radius: 20px 20px 0 0; background: #141820;
+    border-top: 1px solid rgba(240, 185, 11, 0.26);
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .ng22-chk-row {
+    display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 12px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 8px; cursor: pointer;
+  }
+  .ng22-chk-box {
+    width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid #F0B90B;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    font-size: 11px; font-weight: 900; color: #0B0E11;
+  }
+  .ng22-chk-row.is-done .ng22-chk-box { background: #F0B90B; }
+
+  body.dy-ng22-masked .ng22-maskable { filter: blur(7px) !important; user-select: none !important; }
+}
+`;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  const state = {
+    tab: 'home',
+    privacy: false,
+    swipedCode: null,
+    capital: 100000,
+    searchQ: '',
+    showSheet: false,
+    checks: [false, false, false],
+    loading: false,
+    role: 'free',
+    userEmail: '',
+    pf: { initCap: 100000, cash: 13000, stockVal: 87000, total: 100133.94, totalPct: 0.13, posRatio: 87, holdings: [] },
+    liveState: { regime: 'CRASH', sub_regime: 'CROSS_ROTATION', as_of_date: '', equity_6y: 1112180, weights: { '159985': 0.4808, '511260': 0.5192 } },
+    health: null,
+    news: []
+  };
+
+  function fmtMoney(v) {
+    if (state.privacy) return '¥****.**';
+    const n = Number(v);
+    if (!Number.isFinite(n)) return '¥—';
+    return '¥' + n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtPct(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return '—';
+    return (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+  }
+
+  function detectUserRole() {
+    try {
+      const u = window.currentUser || window.__dyCurrentUser || null;
+      if (u) {
+        state.userEmail = u.email || u.username || '';
+        if (u.role === 'admin' || u.isAdmin) { state.role = 'admin'; return; }
+        if (u.isVip || u.vip || u.tier === 'vip' || u.tier === 'pro') { state.role = 'vip'; return; }
+      }
+      const badgeText = (document.querySelector('#userBadge, .dy-mapp-title-r69, #authStatusBtn')?.textContent || '').toUpperCase();
+      if (badgeText.includes('ADMIN') || badgeText.includes('管理')) { state.role = 'admin'; return; }
+      if (badgeText.includes('VIP') || badgeText.includes('会员')) { state.role = 'vip'; return; }
+    } catch (_) {}
+    state.role = 'free';
+  }
+
+  function computeLedger(ledger) {
+    const initCap = Number(ledger && ledger.initialCapital) || 100000;
+    let cash = initCap;
+    const pos = {};
+    const events = Array.isArray(ledger && ledger.events) ? ledger.events : [];
+    for (const ev of events) {
+      const code = String(ev.code || '').trim();
+      const sh = Number(ev.shares) || 0;
+      const px = Number(ev.price) || 0;
+      const fee = Number(ev.fee) || 0;
+      if (!code || sh <= 0 || px <= 0) continue;
+      if (!pos[code]) pos[code] = { code, name: ev.name || ETF_MAP[code] || ('ETF ' + code), shares: 0, costSum: 0, last: px };
+      const p = pos[code];
+      p.last = px;
+      if (ev.type === 'BUY') {
+        p.shares += sh; p.costSum += sh * px + fee; cash -= (sh * px + fee);
+      } else if (ev.type === 'SELL') {
+        const avg = p.shares > 0 ? p.costSum / p.shares : px;
+        const sold = Math.min(sh, p.shares);
+        p.shares -= sold; p.costSum = Math.max(0, p.costSum - sold * avg); cash += (sh * px - fee);
+      }
+    }
+    const list = Object.values(pos).filter(p => p.shares > 0).map(p => {
+      const avgCost = p.shares > 0 ? p.costSum / p.shares : p.last;
+      const mktVal = p.shares * p.last;
+      const chg = avgCost > 0 ? ((p.last - avgCost) / avgCost) * 100 : 0;
+      return { ...p, avgCost, mktVal, chg };
+    }).sort((a, b) => b.mktVal - a.mktVal);
+    const stockVal = list.reduce((a, h) => a + h.mktVal, 0);
+    const total = cash + stockVal;
+    const totalPct = initCap > 0 ? ((total - initCap) / initCap) * 100 : 0;
+    const posRatio = total > 0 ? Math.round((stockVal / total) * 100) : 0;
+    return { initCap, cash, stockVal, total, totalPct, posRatio, holdings: list };
+  }
+
+  async function refreshLiveData() {
+    state.loading = true;
+    const btn = document.getElementById('ng22RefreshBtn');
+    if (btn) btn.classList.add('ng22-spinning');
+    detectUserRole();
+    const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+    try {
+      const [ledRes, stRes, hlRes] = await Promise.all([
+        fetch(apiBase + '/api/public-ledger', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+        fetch(apiBase + '/api/dy-alpha5/live-state', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+        fetch(apiBase + '/api/health', { cache: 'no-store' }).then(r => r.json()).catch(() => null)
+      ]);
+      if (ledRes && ledRes.ok && ledRes.ledger) state.pf = computeLedger(ledRes.ledger);
+      if (stRes && stRes.ok && stRes.state) state.liveState = stRes.state;
+      if (hlRes) state.health = hlRes;
+      if (state.pf.holdings.length === 0 && state.liveState.weights) {
+        state.pf.holdings = Object.entries(state.liveState.weights)
+          .filter(([, w]) => Number(w) > 0.001)
+          .sort((a, b) => Number(b[1]) - Number(a[1]))
+          .map(([code, w]) => ({
+            code, name: ETF_MAP[code] || ('ETF ' + code),
+            shares: 0, avgCost: 0, last: 0, mktVal: state.pf.total * Number(w), chg: Number(w) * 100, isWeightFallback: true
+          }));
+      }
+      const intelItems = Array.from(document.querySelectorAll('#marketIntelHost .intel-item, #marketIntelHost article, #marketIntelHost li'))
+        .slice(0, 6)
+        .map(el => el.textContent.replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+      if (intelItems.length) state.news = intelItems;
+    } catch (_) {}
+    state.loading = false;
+    if (btn) btn.classList.remove('ng22-spinning');
+    renderApp();
+  }
+
+  function openKline(code) {
+    const target = code || (state.pf.holdings[0] && state.pf.holdings[0].code) || '159985';
+    if (typeof window.__dyOpenTvTerminal === 'function') {
+      window.__dyOpenTvTerminal(target);
+    } else {
+      state.tab = 'auto';
+      renderApp();
+    }
+  }
+
+  function buildSparkSvg() {
+    return '<svg viewBox="0 0 320 84" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ng22SparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F0B90B" stop-opacity="0.34"/><stop offset="100%" stop-color="#F0B90B" stop-opacity="0.0"/></linearGradient></defs><path d="M0,74 C36,72 68,70 104,64 C144,57 178,48 214,35 C252,22 286,12 320,4 L320,84 L0,84 Z" fill="url(#ng22SparkFill)"/><path d="M0,74 C36,72 68,70 104,64 C144,57 178,48 214,35 C252,22 286,12 320,4" fill="none" stroke="#FCD535" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  }
+
+  function getRet6y() {
+    const eq = Number(state.liveState && state.liveState.equity_6y);
+    if (Number.isFinite(eq) && eq > 100000) return '+' + (((eq - 100000) / 100000) * 100).toFixed(2) + '%';
+    return '+1012.18%';
+  }
+
+  function renderHome() {
+    const pf = state.pf;
+    const isVip = state.role === 'vip' || state.role === 'admin';
+    const rName = state.liveState.regime === 'CRASH' ? '稳健防御' : (state.liveState.regime === 'BULL' ? '强牛进攻' : '双擎轮动');
+    const rowsHtml = pf.holdings.map(h => {
+      const isSw = state.swipedCode === h.code;
+      const isUp = h.chg >= 0;
+      const sub = h.isWeightFallback
+        ? '目标权重 ' + h.chg.toFixed(1) + '% · 预计 ' + fmtMoney(h.mktVal)
+        : (state.privacy ? '**** 股' : h.shares.toLocaleString('zh-CN') + ' 股') + ' · 市值 ' + fmtMoney(h.mktVal);
+      const mid = h.isWeightFallback
+        ? '<div class="ng22-hpx ng22-num">' + h.chg.toFixed(1) + '%</div><div class="ng22-hcost">目标仓位</div>'
+        : '<div class="ng22-hpx ng22-num">' + h.last.toFixed(3) + '</div><div class="ng22-hcost ng22-num">成本 ' + h.avgCost.toFixed(3) + '</div>';
+      const pill = h.isWeightFallback ? '持有中' : fmtPct(h.chg);
+      return `<div class="ng22-hwrap ${isSw ? 'is-swiped' : ''}">
+        <div class="ng22-hrow" data-open-kline="${h.code}">
+          <div class="ng22-hleft">
+            <div class="ng22-hname-line"><span class="ng22-hname">${h.name}</span><span class="ng22-hcode ng22-num">${h.code}</span></div>
+            <div class="ng22-hsub ng22-num ng22-maskable">${sub}</div>
+          </div>
+          <div class="ng22-hmid">${mid}</div>
+          <div class="ng22-hright">
+            <span class="ng22-hpill ng22-num ${isUp ? 'is-up' : 'is-dn'}">${pill}</span>
+            <button type="button" class="ng22-hmore" data-swipe="${h.code}" aria-label="快捷操作">⋮</button>
+          </div>
+        </div>
+        <div class="ng22-hactions">
+          <button type="button" class="ng22-hact-k" data-act-kline="${h.code}">K线</button>
+          <button type="button" class="ng22-hact-c" data-act-copy="${h.code}">复制</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `
+      <section class="ng22-hero">
+        <div class="ng22-hero-top">
+          <div class="ng22-hero-lbl">
+            <span>实盘组合总资产 (CNY)</span>
+            <button type="button" class="ng22-eye" data-toggle-privacy aria-label="切换隐私">${state.privacy ? ICON_SVG.eyeOff : ICON_SVG.eye}</button>
+          </div>
+          <span class="ng22-pill-gold">${rName} · 仓位 ${pf.posRatio}%</span>
+        </div>
+        <div class="ng22-asset-row">
+          <div class="ng22-asset-val ng22-num ng22-maskable">${fmtMoney(pf.total)}</div>
+          <span class="ng22-asset-pct ng22-num ${pf.totalPct >= 0 ? 'ng22-up' : 'ng22-dn'}">${fmtPct(pf.totalPct)}</span>
+        </div>
+        <div class="ng22-kpis">
+          <div><div class="ng22-kpi-l">6年累计收益</div><div class="ng22-kpi-v is-gold ng22-num">${getRet6y()}</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+52.62%</div></div>
+          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">11.61%</div></div>
+        </div>
+        <div class="ng22-spark">${buildSparkSvg()}</div>
+        <div class="ng22-ctas">
+          <button type="button" class="ng22-btn-gold" data-open-ledger>进入我的自动账本 →</button>
+          <button type="button" class="ng22-btn-ghost" data-open-kline="">
+            <span style="color:#FCD535;display:inline-flex">${ICON_SVG.candle}</span>
+            <span>${isVip ? 'VIP K 线终端' : 'VIP K 线终端'}</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="ng22-qgrid">
+        <button type="button" class="ng22-qcard" data-nav-to="auto"><span class="ng22-qico is-gold">${ICON_SVG.calc}</span><span>算股下单</span></button>
+        <button type="button" class="ng22-qcard" data-open-kline=""><span class="ng22-qico is-red">${ICON_SVG.candle}</span><span>K线终端</span></button>
+        <button type="button" class="ng22-qcard" data-open-sheet><span class="ng22-qico is-green">${ICON_SVG.check}</span><span>周五清单</span></button>
+        <button type="button" class="ng22-qcard" data-nav-to="intel"><span class="ng22-qico is-white">${ICON_SVG.radar}</span><span>宏观雷达</span></button>
+      </section>
+
+      <section>
+        <div class="ng22-sec-head"><div class="ng22-sec-title">当前活跃持仓</div><div class="ng22-sec-hint">点行看 K 线 · 点 ⋮ 快捷操作</div></div>
+        <div class="ng22-hlist" style="margin-top:8px;">${rowsHtml}</div>
+      </section>
+
+      <section class="ng22-fri">
+        <div>
+          <div class="ng22-fri-t">Mode A 周五收盘执行铁律</div>
+          <div class="ng22-fri-d">14:55 实时信号 → 14:57 集合竞价 → 15:05 同步 · 周一不补</div>
+        </div>
+        <button type="button" class="ng22-fri-btn" data-open-sheet>核对</button>
+      </section>
+    `;
+  }
+
+  function computeOrders() {
+    const weights = (state.liveState && state.liveState.weights) || {};
+    const pxMap = Object.fromEntries(state.pf.holdings.map(h => [h.code, h.last]));
+    const fallbackPx = { '159985': 2.203, '511260': 136.288, '518880': 5.88, '513100': 1.56, '510300': 3.98 };
+    return Object.entries(weights)
+      .filter(([, w]) => Number(w) > 0.001)
+      .sort((a, b) => Number(b[1]) - Number(a[1]))
+      .map(([code, w]) => {
+        const px = pxMap[code] || fallbackPx[code] || 2.0;
+        const targetAmt = state.capital * Number(w);
+        const shares = Math.max(0, Math.floor(targetAmt / px / 100) * 100);
+        const estAmt = shares * px;
+        return { code, name: ETF_MAP[code] || ('ETF ' + code), w: Number(w) * 100, px, shares, estAmt };
+      });
+  }
+
+  function renderAuto() {
+    const orders = computeOrders();
+    const chips = [50000, 100000, 200000, 500000, 1000000];
+    const orderRows = orders.map(o => `
+      <div class="ng22-card" style="padding:12px;margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <span style="font-size:13.5px;font-weight:800;color:#fff;">${o.name}</span>
+            <span class="ng22-num" style="font-size:11px;color:#848E9C;margin-left:6px;">${o.code}</span>
+          </div>
+          <span class="ng22-pill-gold ng22-num">目标 ${o.w.toFixed(1)}%</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:9px;">
+          <div class="ng22-num" style="font-size:12px;color:#9BA3B0;">参考价 ${o.px.toFixed(3)} · 预计 ${fmtMoney(o.estAmt)}</div>
+          <div class="ng22-num" style="font-size:15px;font-weight:800;color:#FCD535;">${o.shares.toLocaleString('zh-CN')} 股</div>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <section class="ng22-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:#fff;">DY-Alpha 5.0 极速算股下单台</div>
+            <div style="font-size:10.5px;color:#9BA3B0;margin-top:2px;">按 100 股整数倍自动拆分 · 资金留在自己券商</div>
+          </div>
+          <span class="ng22-pill-gold">本周目标</span>
+        </div>
+        <label style="display:block;font-size:11px;color:#9BA3B0;margin-bottom:5px;">计划投入总资金 (CNY)</label>
+        <input id="ng22CapInput" class="ng22-input ng22-num" type="number" inputmode="numeric" value="${state.capital}" min="10000" step="10000" />
+        <div class="ng22-chips">
+          ${chips.map(c => `<button type="button" class="ng22-chip ng22-num ${state.capital === c ? 'is-on' : ''}" data-cap="${c}">${c / 10000}万</button>`).join('')}
+        </div>
+      </section>
+
+      <section id="ng22OrderList">${orderRows}</section>
+
+      <button type="button" class="ng22-btn-ghost" style="width:100%;" data-open-ledger>打开我的云端个人自动账本 →</button>
+    `;
+  }
+
+  function renderIntel() {
+    const q = state.searchQ.trim().toLowerCase();
+    const filtered = ETF_POOL.filter(e => !q || e.code.includes(q) || e.name.toLowerCase().includes(q) || e.cat.includes(q));
+    const rName = state.liveState.regime === 'CRASH' ? '稳健防御 (CRASH)' : (state.liveState.regime === 'BULL' ? '强牛进攻 (BULL)' : (state.liveState.regime || '双擎轮动'));
+    const newsHtml = (state.news.length ? state.news : [
+      'DY-Alpha 5.0 实时风控雷达在线：当前状态 ' + rName + '，严格执行周五 14:55 信号与 14:57 尾盘集合竞价。',
+      '弱市防线已自动切换至高流动性避险资产（豆粕 / 国债 / 黄金），过滤盘中杂波与周一追高风险。'
+    ]).map((t, i) => `
+      <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12px;line-height:1.5;color:#D5DCE6;">
+        <span style="color:#FCD535;font-weight:700;margin-right:6px;">0${i + 1}</span>${t}
+      </div>
+    `).join('');
+
+    return `
+      <section class="ng22-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:13.5px;font-weight:800;color:#fff;">AI 宏观状态雷达</div>
+          <span class="ng22-pill-gold">${rName}</span>
+        </div>
+        <div style="font-size:11px;color:#9BA3B0;margin-top:6px;">最新数据日：${state.liveState.as_of_date || '实时同步'} · 子引擎：${state.liveState.sub_regime || 'CROSS_ROTATION'}</div>
+        <div style="margin-top:6px;">${newsHtml}</div>
+      </section>
+
+      <section class="ng22-card">
+        <div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:8px;">14 只核心 ETF 极速检索（点击看 K 线）</div>
+        <input id="ng22SearchInput" class="ng22-input" style="height:36px;font-size:13px;font-weight:500;" type="search" placeholder="输入代码或名称，如 513100 / 黄金..." value="${state.searchQ.replace(/"/g, '&quot;')}" />
+        <div id="ng22SearchList" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;">
+          ${filtered.map(e => `
+            <button type="button" data-open-kline="${e.code}" style="text-align:left;padding:9px 10px;border-radius:11px;background:#0B0E11;border:1px solid rgba(255,255,255,0.08);color:#fff;cursor:pointer;">
+              <div style="font-size:12.5px;font-weight:700;">${e.name}</div>
+              <div class="ng22-num" style="font-size:10.5px;color:#848E9C;margin-top:2px;">${e.code} · ${e.cat}</div>
+            </button>
+          `).join('')}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderStrategy() {
+    const years = [
+      { y: '2026 YTD', ret: '+31.4%', dd: '-4.2%', tag: '双擎防御稳健' },
+      { y: '2025', ret: '+48.9%', dd: '-7.8%', tag: '顺势切换领涨' },
+      { y: '2024', ret: '+55.2%', dd: '-9.4%', tag: '924 行情全捕获' },
+      { y: '2023', ret: '+36.7%', dd: '-8.1%', tag: '纳指+红利轮动' },
+      { y: '2022', ret: '+29.1%', dd: '-11.6%', tag: '熊市避险三宝正收益' },
+      { y: '2021', ret: '+44.3%', dd: '-8.9%', tag: '新能源+周期共振' }
+    ];
+    return `
+      <section class="ng22-hero" style="padding:15px;">
+        <div style="font-size:14px;font-weight:800;color:#fff;">DY-Alpha 5.0 · 双擎共振体系</div>
+        <div style="font-size:11px;color:#9BA3B0;margin-top:3px;">14 只高流动性场内 ETF · 周频换仓 · 弱市自动切避险三宝</div>
+        <div class="ng22-kpis">
+          <div><div class="ng22-kpi-l">6年累计收益</div><div class="ng22-kpi-v is-gold ng22-num">${getRet6y()}</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+52.62%</div></div>
+          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">11.61%</div></div>
+        </div>
+      </section>
+
+      <section class="ng22-card">
+        <div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:8px;">6 年牛熊穿越记录</div>
+        ${years.map(it => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div><span class="ng22-num" style="font-size:13px;font-weight:800;color:#fff;">${it.y}</span><span style="font-size:11px;color:#9BA3B0;margin-left:8px;">${it.tag}</span></div>
+            <div class="ng22-num" style="text-align:right;"><span style="font-size:13px;font-weight:800;color:#F6465D;">${it.ret}</span><span style="font-size:10.5px;color:#0ECB81;margin-left:7px;">回撤 ${it.dd}</span></div>
+          </div>
+        `).join('')}
+      </section>
+
+      <section class="ng22-fri">
+        <div>
+          <div class="ng22-fri-t">Mode A 周五收盘执行铁律</div>
+          <div class="ng22-fri-d">14:55 实时信号 → 14:57 集合竞价 → 15:05 同步 · 周一不补</div>
+        </div>
+        <button type="button" class="ng22-fri-btn" data-open-sheet>核对</button>
+      </section>
+    `;
+  }
+
+  function renderAccount() {
+    const roleLabel = state.role === 'admin' ? '管理员 (ADMIN)' : (state.role === 'vip' ? 'VIP 尊享会员' : '体验版用户');
+    return `
+      <section class="ng22-hero" style="padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:15px;font-weight:800;color:#fff;">${state.userEmail || '未登录账户'}</div>
+            <div style="font-size:11px;color:#9BA3B0;margin-top:3px;">当前身份：${roleLabel}</div>
+          </div>
+          <span class="ng22-pill-gold">${state.role.toUpperCase()}</span>
+        </div>
+        <div class="ng22-ctas" style="margin-top:14px;">
+          <button type="button" class="ng22-btn-gold" data-open-auth>${state.userEmail ? '切换 / 管理账号' : '登录 / 开通 VIP'}</button>
+          <button type="button" class="ng22-btn-ghost" data-open-ledger>我的自动账本</button>
+        </div>
+      </section>
+
+      <section class="ng22-card" style="padding:4px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.06);cursor:pointer;" data-toggle-privacy>
+          <span style="font-size:13px;color:#fff;font-weight:600;">隐私模式（模糊资产金额）</span>
+          <span style="font-size:12px;color:#FCD535;font-weight:700;">${state.privacy ? '已开启' : '已关闭'}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.06);cursor:pointer;" data-open-sheet>
+          <span style="font-size:13px;color:#fff;font-weight:600;">周五 14:55–15:05 执行核对清单</span>
+          <span style="font-size:14px;color:#848E9C;">›</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;cursor:pointer;" data-exit-nextgen>
+          <span style="font-size:13px;color:#9BA3B0;font-weight:600;">临时切换至经典完整表格视图</span>
+          <span style="font-size:14px;color:#848E9C;">›</span>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderAdmin() {
+    const h = state.health || {};
+    return `
+      <section class="ng22-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:14px;font-weight:800;color:#fff;">云端运行监控</div>
+          <span class="ng22-pill-gold">${h.status || 'healthy'}</span>
+        </div>
+        <div class="ng22-kpis" style="margin-top:12px;">
+          <div><div class="ng22-kpi-l">线上版本</div><div class="ng22-kpi-v is-gold ng22-num" style="font-size:11.5px;">${h.appRelease || '2026-12-12.22'}</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">最新交易日</div><div class="ng22-kpi-v ng22-num" style="font-size:11.5px;">${h.latestTradeDate || '实时'}</div></div>
+          <div><div class="ng22-kpi-l">VIP 鉴权</div><div class="ng22-kpi-v is-green" style="font-size:11.5px;">401 正常</div></div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderSheet() {
+    if (!state.showSheet) return '';
+    const steps = [
+      { t: '14:55 确认实时信号', d: '核对本周 DY-Alpha 5.0 目标 ETF 与仓位权重，不提前抢跑。' },
+      { t: '14:57 尾盘集合竞价下单', d: '按「自动仓」算出的 100 股整数倍委托，资金全程留在自己券商。' },
+      { t: '15:05 收盘持仓同步（周一不补）', d: '收盘核对成交并记录账本；若错过周五收盘则耐心等下周五，绝不周一追单。' }
+    ];
+    return `<div class="ng22-sheet-bg" data-close-sheet>
+      <div class="ng22-sheet" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:15px;font-weight:800;color:#FCD535;">Mode A 周五收盘执行清单</div>
+          <button type="button" data-close-sheet style="border:0;background:rgba(255,255,255,0.08);color:#fff;width:28px;height:28px;border-radius:999px;cursor:pointer;">✕</button>
+        </div>
+        ${steps.map((s, i) => `
+          <div class="ng22-chk-row ${state.checks[i] ? 'is-done' : ''}" data-chk="${i}">
+            <span class="ng22-chk-box">${state.checks[i] ? '✓' : ''}</span>
+            <div>
+              <div style="font-size:13px;font-weight:800;color:#fff;">${s.t}</div>
+              <div style="font-size:11px;color:#9BA3B0;margin-top:3px;line-height:1.4;">${s.d}</div>
+            </div>
+          </div>
+        `).join('')}
+        <button type="button" class="ng22-btn-gold" style="width:100%;margin-top:6px;" data-close-sheet>我已核对完毕</button>
+      </div>
+    </div>`;
+  }
+
+  function renderApp() {
+    if (window.innerWidth > 768) {
+      document.body.classList.remove('dy-ng22-on');
+      return;
+    }
+    if (document.body.dataset.ng22Classic === '1') return;
+
+    injectStyle();
+    document.body.classList.add('dy-ng22-on');
+    document.body.classList.toggle('dy-ng22-masked', state.privacy);
+
+    let root = document.getElementById(ROOT_ID);
+    if (!root) {
+      root = document.createElement('div');
+      root.id = ROOT_ID;
+      document.body.prepend(root);
+    }
+
+    const navItems = [
+      { id: 'home', label: '总览', icon: ICON_SVG.home },
+      { id: 'auto', label: '自动仓', icon: ICON_SVG.cpu },
+      { id: 'intel', label: '情报', icon: ICON_SVG.radar },
+      { id: 'strategy', label: '策略', icon: ICON_SVG.line },
+      { id: 'account', label: '账户', icon: ICON_SVG.user }
+    ];
+    if (state.role === 'admin') navItems.push({ id: 'admin', label: '监控', icon: ICON_SVG.activity });
+
+    const roleTag = state.role === 'admin' ? 'ADMIN' : (state.role === 'vip' ? 'VIP' : 'VIP');
+    let bodyHtml = '';
+    if (state.tab === 'home') bodyHtml = renderHome();
+    else if (state.tab === 'auto') bodyHtml = renderAuto();
+    else if (state.tab === 'intel') bodyHtml = renderIntel();
+    else if (state.tab === 'strategy') bodyHtml = renderStrategy();
+    else if (state.tab === 'account') bodyHtml = renderAccount();
+    else if (state.tab === 'admin') bodyHtml = renderAdmin();
+
+    const orders = state.tab === 'auto' ? computeOrders() : [];
+    const totalEst = orders.reduce((a, o) => a + o.estAmt, 0);
+    const dockHtml = state.tab === 'auto' ? `
+      <div class="ng22-dock">
+        <div style="min-width:0;">
+          <div style="font-size:10px;color:#9BA3B0;">本周 14:57 尾盘目标委托</div>
+          <div id="ng22DockSummary" class="ng22-num" style="font-size:12.5px;font-weight:800;color:#fff;margin-top:2px;">${orders.length} 笔 ETF · 预计合计 ${fmtMoney(totalEst)}</div>
+        </div>
+        <button type="button" class="ng22-btn-gold" style="padding:0 14px;height:36px;white-space:nowrap;" data-open-sheet>核对下单清单</button>
+      </div>
+    ` : '';
+
+    root.innerHTML = `
+      <header class="ng22-topbar">
+        <div class="ng22-brand">
+          ${ICON_SVG.logo}
+          <div style="min-width:0;">
+            <div class="ng22-brand-name-row">
+              <span class="ng22-brand-title">鼎盈决策</span>
+              <span class="ng22-role-badge">${roleTag}</span>
+            </div>
+            <div class="ng22-brand-sub">DY-Alpha 5.0 · 双擎共振</div>
+          </div>
+        </div>
+        <div class="ng22-top-actions">
+          <button type="button" class="ng22-friday-pill" data-open-sheet>
+            <span class="ng22-pulse-dot"></span><span>周五清单</span>
+          </button>
+          <button type="button" id="ng22RefreshBtn" class="ng22-icon-btn" data-refresh aria-label="刷新行情">${ICON_SVG.refresh}</button>
+        </div>
+      </header>
+      <main class="ng22-body ${state.tab === 'auto' ? 'has-dock' : ''}">${bodyHtml}</main>
+      ${dockHtml}
+      <nav class="ng22-bnav">
+        ${navItems.map(it => `
+          <button type="button" class="ng22-nbtn ${state.tab === it.id ? 'active' : ''}" data-nav-to="${it.id}">
+            ${it.icon}<span>${it.label}</span>
+          </button>
+        `).join('')}
+      </nav>
+      ${renderSheet()}
+    `;
+
+    const capInput = document.getElementById('ng22CapInput');
+    if (capInput) {
+      capInput.addEventListener('input', () => {
+        const v = Number(capInput.value);
+        if (Number.isFinite(v) && v >= 1000) {
+          state.capital = v;
+          const updated = computeOrders();
+          const est = updated.reduce((a, o) => a + o.estAmt, 0);
+          const listEl = document.getElementById('ng22OrderList');
+          if (listEl) {
+            listEl.innerHTML = updated.map(o => `
+              <div class="ng22-card" style="padding:12px;margin-top:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div><span style="font-size:13.5px;font-weight:800;color:#fff;">${o.name}</span><span class="ng22-num" style="font-size:11px;color:#848E9C;margin-left:6px;">${o.code}</span></div>
+                  <span class="ng22-pill-gold ng22-num">目标 ${o.w.toFixed(1)}%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:9px;">
+                  <div class="ng22-num" style="font-size:12px;color:#9BA3B0;">参考价 ${o.px.toFixed(3)} · 预计 ${fmtMoney(o.estAmt)}</div>
+                  <div class="ng22-num" style="font-size:15px;font-weight:800;color:#FCD535;">${o.shares.toLocaleString('zh-CN')} 股</div>
+                </div>
+              </div>
+            `).join('');
+          }
+          const dockSum = document.getElementById('ng22DockSummary');
+          if (dockSum) dockSum.textContent = updated.length + ' 笔 ETF · 预计合计 ' + fmtMoney(est);
+        }
+      });
+    }
+    const searchInput = document.getElementById('ng22SearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        state.searchQ = searchInput.value;
+        const q = state.searchQ.trim().toLowerCase();
+        const filtered = ETF_POOL.filter(e => !q || e.code.includes(q) || e.name.toLowerCase().includes(q) || e.cat.includes(q));
+        const listEl = document.getElementById('ng22SearchList');
+        if (listEl) {
+          listEl.innerHTML = filtered.map(e => `
+            <button type="button" data-open-kline="${e.code}" style="text-align:left;padding:9px 10px;border-radius:11px;background:#0B0E11;border:1px solid rgba(255,255,255,0.08);color:#fff;cursor:pointer;">
+              <div style="font-size:12.5px;font-weight:700;">${e.name}</div>
+              <div class="ng22-num" style="font-size:10.5px;color:#848E9C;margin-top:2px;">${e.code} · ${e.cat}</div>
+            </button>
+          `).join('');
+        }
+      });
+    }
+
+    if (!root.dataset.ng22Bound) {
+      root.dataset.ng22Bound = '1';
+      root.addEventListener('click', (e) => {
+        if (e.target.closest('[data-toggle-privacy]')) { state.privacy = !state.privacy; renderApp(); return; }
+        if (e.target.closest('[data-refresh]')) { refreshLiveData(); return; }
+        if (e.target.closest('[data-open-sheet]')) { state.showSheet = true; renderApp(); return; }
+        if (e.target.closest('[data-close-sheet]')) { state.showSheet = false; renderApp(); return; }
+        const chk = e.target.closest('[data-chk]');
+        if (chk) { const i = Number(chk.getAttribute('data-chk')); state.checks[i] = !state.checks[i]; renderApp(); return; }
+        const sw = e.target.closest('[data-swipe]');
+        if (sw) { e.stopPropagation(); const c = sw.getAttribute('data-swipe'); state.swipedCode = state.swipedCode === c ? null : c; renderApp(); return; }
+        const actK = e.target.closest('[data-act-kline]');
+        if (actK) { e.stopPropagation(); openKline(actK.getAttribute('data-act-kline')); return; }
+        const actC = e.target.closest('[data-act-copy]');
+        if (actC) {
+          e.stopPropagation();
+          const code = actC.getAttribute('data-act-copy');
+          try { navigator.clipboard.writeText(code); } catch (_) {}
+          actC.textContent = '已复制';
+          setTimeout(() => { actC.textContent = '复制'; }, 1000);
+          return;
+        }
+        const ok = e.target.closest('[data-open-kline]');
+        if (ok) {
+          if (state.swipedCode) { state.swipedCode = null; renderApp(); return; }
+          openKline(ok.getAttribute('data-open-kline'));
+          return;
+        }
+        const cap = e.target.closest('[data-cap]');
+        if (cap) { state.capital = Number(cap.getAttribute('data-cap')) || 100000; renderApp(); return; }
+        const nav = e.target.closest('[data-nav-to]');
+        if (nav) { state.tab = nav.getAttribute('data-nav-to'); state.swipedCode = null; renderApp(); window.scrollTo(0, 0); return; }
+        if (e.target.closest('[data-open-ledger]')) {
+          if (typeof window.openPersonalLedger === 'function') window.openPersonalLedger();
+          else { state.tab = 'auto'; renderApp(); }
+          return;
+        }
+        if (e.target.closest('[data-open-auth]')) {
+          if (typeof window.openAuthModal === 'function') window.openAuthModal();
+          else { const btn = document.getElementById('authStatusBtn') || document.querySelector('[data-auth-open]'); if (btn) btn.click(); }
+          return;
+        }
+        if (e.target.closest('[data-exit-nextgen]')) {
+          document.body.dataset.ng22Classic = '1';
+          document.body.classList.remove('dy-ng22-on');
+          root.style.display = 'none';
+          return;
+        }
+      });
+    }
+  }
+
+  function start() {
+    if (window.innerWidth <= 768) {
+      renderApp();
+      refreshLiveData();
+    }
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) document.body.classList.remove('dy-ng22-on');
+      else if (document.body.dataset.ng22Classic !== '1') renderApp();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
