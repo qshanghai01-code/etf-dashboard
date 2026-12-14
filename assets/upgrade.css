@@ -15612,3 +15612,31 @@ table tbody tr.is-total td {
     font-size: 11px !important;
   }
 }
+
+/* Mobile decision-first layout: identical first paint and hydrated shell. */
+@media (max-width:768px) {
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-decision .dy-a4-hero-top { margin-bottom:10px; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-regime-pill { font-size:13px; max-width:calc(100% - 48px); white-space:normal; line-height:1.4; overflow:visible; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-eye-btn { width:44px; height:44px; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-performance .dy-a4-hero-label { margin-top:0 !important; color:#b6c1d0; font-size:12px !important; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-hero-val { font-size:28px !important; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-cta { height:44px !important; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-sec-head { flex-wrap:wrap; gap:5px 8px; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-sec-date, html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-hold-code, html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-kpi span { color:#b4bfce; font-size:12px; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-hold-foot { color:#aeb9c9; font-size:11.5px; gap:6px 10px; flex-wrap:wrap; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-tile small { color:#b4bfce; font-size:12px !important; white-space:normal; line-height:1.35; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-hold-row { grid-template-columns:minmax(0,1fr) minmax(28px,22%) minmax(51px,auto); }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-hold-name { white-space:normal; overflow-wrap:anywhere; }
+  html.dy-app4-root body.dy-app4-on #dyApp4TopActions .dy-app4-top-btn { min-height:44px; padding:0 10px; }
+  html.dy-app4-root body.dy-app4-on #dyApp4SubBar button { min-height:44px; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Nav .dy-app4-tab { font-size:12px; }
+}
+@media (max-width:360px) {
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] .container { padding-left:10px !important; padding-right:10px !important; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-card { padding:10px !important; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-tile { display:grid; grid-template-columns:24px minmax(0,1fr); align-items:center; gap:4px 7px !important; padding:8px !important; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-tile-ico { grid-row:1 / span 2; width:24px !important; height:24px !important; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-tile small { grid-column:2; font-size:11px !important; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-hold-row { gap:6px; padding:7px 8px !important; }
+  html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-kpis { gap:4px; }
+}

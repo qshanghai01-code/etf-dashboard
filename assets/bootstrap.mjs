@@ -4823,7 +4823,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
             <div class="dy-a4-hold-name">正在同步本周目标持仓…</div>
             <div class="dy-a4-hold-code">DY-Alpha 5.0 活引擎</div>
           </div>
-          <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:65%"></div></div>
+          <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:0%"></div></div>
           <div class="dy-a4-w-badge">--</div>
         </div>
         <div class="dy-a4-hold-row" data-a4-go="trade">
@@ -4831,32 +4831,18 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
             <div class="dy-a4-hold-name">同步策略最新仓位权重</div>
             <div class="dy-a4-hold-code">周五收盘自动轮动</div>
           </div>
-          <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:35%"></div></div>
+          <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:0%"></div></div>
           <div class="dy-a4-w-badge">--</div>
         </div>`;
 
     home.innerHTML = `
-      <section class="dy-a4-card dy-a4-hero">
+      <section class="dy-a4-card dy-a4-hero dy-a4-decision">
         <div class="dy-a4-hero-top">
           <span class="dy-a4-regime-pill ${reg.tone}"><span class="dy-a4-regime-dot"></span>${reg.label}</span>
           <button type="button" class="dy-a4-eye-btn" data-a4-privacy="1" aria-label="${masked ? '显示数值' : '隐藏数值'}">
             <i class="fa-regular ${masked ? 'fa-eye-slash' : 'fa-eye'}" aria-hidden="true"></i>
           </button>
         </div>
-        <div class="dy-a4-hero-label">近 6 年全天候复利模拟 · DY-Alpha 5.0</div>
-        <div class="dy-a4-hero-val">${totalRet}</div>
-        ${personalHtml}
-        <div class="dy-a4-kpis">
-          <div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">${cagr}</strong></div>
-          <div class="dy-a4-kpi"><span>最大回撤</span><strong class="is-down">${mdd}</strong></div>
-          <div class="dy-a4-kpi"><span>卡玛比率</span><strong class="is-gold">${calmar}</strong></div>
-        </div>
-        <button type="button" class="dy-a4-cta" data-a4-go="trade">
-          <i class="fa-solid fa-bolt" aria-hidden="true"></i> 核对本周调仓
-        </button>
-      </section>
-
-      <section class="dy-a4-card">
         <div class="dy-a4-sec-head">
           <div class="dy-a4-sec-title"><span>本周目标持仓</span>${asOf ? `<span class="dy-a4-sec-date">${asOf}</span>` : ''}</div>
           <span class="dy-a4-fri-chip">${friText}</span>
@@ -4865,6 +4851,20 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         <div class="dy-a4-hold-foot">
           <span>点任意标的看 VIP K 线走势</span>
           <span>每周五收盘统一调仓</span>
+        </div>
+        <button type="button" class="dy-a4-cta" data-a4-go="trade">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i> 核对本周调仓
+        </button>
+      </section>
+
+      <section class="dy-a4-card dy-a4-performance">
+        <div class="dy-a4-hero-label">近 6 年历史模拟回测 · DY-Alpha 5.0</div>
+        <div class="dy-a4-hero-val">${totalRet}</div>
+        ${personalHtml}
+        <div class="dy-a4-kpis">
+          <div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">${cagr}</strong></div>
+          <div class="dy-a4-kpi"><span>最大回撤</span><strong class="is-down">${mdd}</strong></div>
+          <div class="dy-a4-kpi"><span>卡玛比率</span><strong class="is-gold">${calmar}</strong></div>
         </div>
       </section>
 
@@ -4877,7 +4877,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         <button type="button" class="dy-a4-tile" data-a4-go="sub-tdx">
           <span class="dy-a4-tile-ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
           <strong>策略与曲线</strong>
-          <small>6 年牛熊净值实证</small>
+          <small>6 年历史模拟曲线</small>
         </button>
         <button type="button" class="dy-a4-tile" data-a4-go="sub-sim">
           <span class="dy-a4-tile-ico is-red"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span>
