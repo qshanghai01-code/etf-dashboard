@@ -432,8 +432,17 @@
       if (allDates[i] >= targetStart) { fromIdx = i; break; }
     }
     if (fromIdx >= allDates.length - 2) fromIdx = Math.max(0, allDates.length - 5);
-    try { chart.timeScale().setVisibleRange({ from: allDates[fromIdx], to: last }); }
-    catch (_) { fitContentWithLeftMargin(chart); }
+    try {
+      var span = Math.max(10, (allDates.length - 1) - fromIdx);
+      chart.timeScale().setVisibleLogicalRange({
+        from: fromIdx - Math.max(2, span * 0.02),
+        to: allDates.length - 1 + 6
+      });
+    }
+    catch (_) {
+      try { chart.timeScale().setVisibleRange({ from: allDates[fromIdx], to: last }); }
+      catch (__) { fitContentWithLeftMargin(chart); }
+    }
     syncSubToMain(chart, subChart);
   }
 
@@ -577,9 +586,9 @@ function createBaseChart(stageEl, opts) {
             '<button type="button" class="dy-tv-btn" data-range="3M">3M</button>' +
             '<button type="button" class="dy-tv-btn" data-range="6M">6M</button>' +
             '<button type="button" class="dy-tv-btn" data-range="1Y">1Y</button>' +
-            '<button type="button" class="dy-tv-btn" data-range="3Y">3Y</button>' +
+            '<button type="button" class="dy-tv-btn is-active" data-range="3Y">3Y</button>' +
             '<button type="button" class="dy-tv-btn" data-range="YTD">YTD</button>' +
-            '<button type="button" class="dy-tv-btn is-active" data-range="ALL">全部</button>' +
+            '<button type="button" class="dy-tv-btn" data-range="ALL">全部</button>' +
           '</div>' +
         '</div>' +
         '<div class="dy-tv-group">' +
@@ -635,11 +644,21 @@ function createBaseChart(stageEl, opts) {
       if (!param || !param.time) { renderHud(dates[n - 1]); return; }
       if (typeof param.time === 'string') renderHud(param.time);
     });
-    stageEl.addEventListener('dblclick', function () { fitContentWithLeftMargin(chart); });
+    var DEFAULT_REF_RANGE = '3Y';
+    var activeRange = DEFAULT_REF_RANGE;
+    function syncRangeBtns(rk) {
+      host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-range') === rk); });
+    }
+    stageEl.addEventListener('dblclick', function () {
+      activeRange = DEFAULT_REF_RANGE;
+      syncRangeBtns(activeRange);
+      applyRange(chart, dates, activeRange);
+    });
     host.querySelectorAll('[data-range]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-        applyRange(chart, dates, btn.getAttribute('data-range'));
+        activeRange = btn.getAttribute('data-range') || DEFAULT_REF_RANGE;
+        syncRangeBtns(activeRange);
+        applyRange(chart, dates, activeRange);
       });
     });
     host.querySelectorAll('[data-scale]').forEach(function (btn) {
@@ -651,20 +670,26 @@ function createBaseChart(stageEl, opts) {
     });
     var resetBtn = host.querySelector('[data-reset]');
     if (resetBtn) resetBtn.addEventListener('click', function () {
-      fitContentWithLeftMargin(chart);
-      host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-range') === 'ALL'); });
+      activeRange = DEFAULT_REF_RANGE;
+      syncRangeBtns(activeRange);
+      applyRange(chart, dates, activeRange);
     });
     var kBtn = host.querySelector('[data-open-kline]');
     if (kBtn) kBtn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
-    fitContentWithLeftMargin(chart);
+    applyRange(chart, dates, activeRange);
+    var lastObservedW = stageEl.clientWidth || 0;
     var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
       for (var k = 0; k < entries.length; k++) {
         var cw = Math.floor(entries[k].contentRect.width);
-        if (cw > 120) chart.applyOptions({ width: cw });
+        if (cw > 120) {
+          chart.applyOptions({ width: cw });
+          if (lastObservedW <= 120) applyRange(chart, dates, activeRange);
+          lastObservedW = cw;
+        }
       }
     }) : null;
     if (ro) ro.observe(stageEl);
-    chartRegistry.set('refSvgChart', { chart: chart, ro: ro });
+    chartRegistry.set('refSvgChart', { chart: chart, ro: ro, dates: dates, activeRange: activeRange });
     return true;
   }
 
@@ -1875,7 +1900,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-14.6';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-14.7';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -1898,7 +1923,8 @@ if (subWrap) subWrap.style.display = 'none';
     var rec = chartRegistry.get('guestBacktestChart');
     if (stageEl && rec && rec.chart && stageEl.clientWidth > 120) {
       rec.chart.applyOptions({ width: stageEl.clientWidth });
-      fitContentWithLeftMargin(rec.chart);
+      if (rec.dates && rec.dates.length >= 2) applyRange(rec.chart, rec.dates, rec.activeRange || '3Y');
+      else fitContentWithLeftMargin(rec.chart);
     }
   }
 
@@ -1957,9 +1983,9 @@ try {
           '<div class="dy-tv-group">' +
             '<div class="dy-tv-seg">' +
               '<button type="button" class="dy-tv-btn" data-grange="1Y">1Y</button>' +
-              '<button type="button" class="dy-tv-btn" data-grange="3Y">3Y</button>' +
+              '<button type="button" class="dy-tv-btn is-active" data-grange="3Y">3Y</button>' +
               '<button type="button" class="dy-tv-btn" data-grange="YTD">YTD</button>' +
-              '<button type="button" class="dy-tv-btn is-active" data-grange="ALL">全部6年</button>' +
+              '<button type="button" class="dy-tv-btn" data-grange="ALL">全部6年</button>' +
             '</div>' +
           '</div>' +
           '<div class="dy-tv-group">' +
@@ -2054,11 +2080,22 @@ try {
       if (!param || !param.time) { renderGuestHud(dates[n - 1]); return; }
       if (typeof param.time === 'string') renderGuestHud(param.time);
     });
-    stageEl.addEventListener('dblclick', function () { fitContentWithLeftMargin(chart); });
+    var DEFAULT_GUEST_RANGE = '3Y';
+    var guestRec = { chart: chart, ro: null, dates: dates, activeRange: DEFAULT_GUEST_RANGE };
+    function syncGuestRangeBtns(rk) {
+      card.querySelectorAll('[data-grange]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-grange') === rk); });
+    }
+    stageEl.addEventListener('dblclick', function () {
+      guestRec.activeRange = DEFAULT_GUEST_RANGE;
+      syncGuestRangeBtns(DEFAULT_GUEST_RANGE);
+      applyRange(chart, dates, DEFAULT_GUEST_RANGE);
+    });
     card.querySelectorAll('[data-grange]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        card.querySelectorAll('[data-grange]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-        applyRange(chart, dates, btn.getAttribute('data-grange'));
+        var rk = btn.getAttribute('data-grange') || DEFAULT_GUEST_RANGE;
+        guestRec.activeRange = rk;
+        syncGuestRangeBtns(rk);
+        applyRange(chart, dates, rk);
       });
     });
     card.querySelectorAll('[data-gscale]').forEach(function (btn) {
@@ -2068,10 +2105,14 @@ try {
         chart.priceScale('right').applyOptions({ mode: mode });
       });
     });
-    card.querySelector('#dyGuestBtReset').addEventListener('click', function () { fitContentWithLeftMargin(chart); });
-    fitContentWithLeftMargin(chart);
-    var ro = attachResize(chart, stageEl);
-    chartRegistry.set('guestBacktestChart', { chart: chart, ro: ro });
+    card.querySelector('#dyGuestBtReset').addEventListener('click', function () {
+      guestRec.activeRange = DEFAULT_GUEST_RANGE;
+      syncGuestRangeBtns(DEFAULT_GUEST_RANGE);
+      applyRange(chart, dates, DEFAULT_GUEST_RANGE);
+    });
+    applyRange(chart, dates, DEFAULT_GUEST_RANGE);
+    guestRec.ro = attachResize(chart, stageEl);
+    chartRegistry.set('guestBacktestChart', guestRec);
     requestAnimationFrame(resizeGuestBacktestChartIfVisibleR114);
     setTimeout(resizeGuestBacktestChartIfVisibleR114, 120);
   }
@@ -2796,7 +2837,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-14.6',
+    version: '2026-12-14.7',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
