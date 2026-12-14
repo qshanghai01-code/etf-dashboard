@@ -4919,19 +4919,19 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
             <div class="dy-a4-sec-title"><span>云端公开示范账本</span></div>
             <span class="dy-a4-sec-date">真金白银口径</span>
           </div>
-          <p style="margin:0 0 12px;font-size:12.5px;color:#94A3B8;line-height:1.5;">想先看系统真实跟踪记录？点击查看云端公开示范账本净值曲线与历史调仓流水。</p>
+          <p style="margin:0 0 12px;font-size:12.5px;color:#94A3B8;line-height:1.5;">查看公开净值曲线与历史调仓流水。</p>
           <button type="button" class="dy-app4-top-btn" style="width:100%;height:38px;border-radius:11px;" data-a4-go="sub-public">查看公开示范账本与流水 ›</button>
         </section>`;
 
     gl.innerHTML = `
       <section class="dy-a4-guest-hero">
         <span class="dy-a4-regime-pill"><span class="dy-a4-regime-dot"></span>7×24 云端全自动复利记账</span>
-        <h2>3 秒开启您的个人自动账本</h2>
-        <p>只需输入打算投入的本金（无需绑定银行卡或券商密码），系统每周五自动按策略换仓，记录每一笔收益与月度复利曲线。</p>
+        <h2>我的个人自动账本</h2>
+        <p>输入本金即可按每周策略模拟跟踪持仓和复利净值，无需绑定银行卡或券商密码。</p>
         <ul class="dy-a4-guest-list">
-          <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 随时追加 / 转出资金，自动核算复利净值</li>
-          <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 调仓页一键带入账本持仓，自动算买卖差额股数</li>
-          <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 手机与电脑云端实时同步，一键生成收益战报</li>
+          <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 资金追加 / 转出与净值核算</li>
+          <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 调仓页带入持仓，计算买卖差额</li>
+          <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 多端云同步与收益战报</li>
         </ul>
         <button type="button" class="dy-a4-cta" style="margin-top:0;" data-a4-login="1">
           <i class="fa-solid fa-crown" aria-hidden="true"></i> 登录 / 开通 VIP 开启账本

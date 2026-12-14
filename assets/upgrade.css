@@ -15846,3 +15846,33 @@ table tbody tr.is-total td {
     grid-template-columns:repeat(4,minmax(0,1fr))!important;
   }
 }
+
+/* App4 account and ledger clarity: compact optional explanations, retain all actions. */
+.dy-a4-benefits-toggle {display:none;}
+@media (max-width:768px) {
+  html.dy-app4-root body.dy-app4-on #membershipInfo .dy-a4-benefits-toggle {
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    width:100%;min-height:44px;padding:8px 12px;margin:4px 0 10px;
+    background:#141820;border:1px solid #303844;border-radius:9px;color:#e3e8ef;
+    text-align:left;font-size:13px;font-weight:650;
+  }
+  html.dy-app4-root body.dy-app4-on #membershipInfo:not([data-benefits-open="true"]) .benefits-table {display:none!important;}
+  html.dy-app4-root body.dy-app4-on #membershipInfo .membership-next {
+    margin-top:12px!important;gap:10px!important;
+  }
+  html.dy-app4-root body.dy-app4-on #membershipInfo .membership-next p {font-size:12.5px;line-height:1.6;}
+  html.dy-app4-root body.dy-app4-on #membershipInfo .membership-buttons .btn,
+  html.dy-app4-root body.dy-app4-on #accountPanelBody .card .btn,
+  html.dy-app4-root body.dy-app4-on #dyApp4GuestLedger .dy-app4-top-btn,
+  html.dy-app4-root body.dy-app4-on #vipCalcGate .member-login {min-height:44px!important;}
+  html.dy-app4-root body.dy-app4-on #dyApp4GuestLedger .dy-a4-guest-hero {padding:14px!important;border-radius:14px;}
+  html.dy-app4-root body.dy-app4-on #dyApp4GuestLedger .dy-a4-guest-hero h2 {font-size:17px;line-height:1.4;margin:7px 0 5px;}
+  html.dy-app4-root body.dy-app4-on #dyApp4GuestLedger .dy-a4-guest-hero p {color:#b7c2d1;line-height:1.5;margin-bottom:10px;}
+  html.dy-app4-root body.dy-app4-on #dyApp4GuestLedger .dy-a4-guest-list {gap:6px;margin-bottom:12px;}
+  html.dy-app4-root body.dy-app4-on #dyApp4GuestLedger .dy-a4-guest-list li {align-items:flex-start;line-height:1.4;}
+  html.dy-app4-root body.dy-app4-on #dyApp4GuestLedger .dy-a4-guest-list i {flex:0 0 13px;margin-top:3px;}
+  html.dy-app4-root body.dy-app4-on #dyApp4GuestLedger [data-a4-go="sub-public"] {height:auto!important;padding:8px 10px;white-space:normal;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="trade"] #vipCalcGate .member-lead {font-size:13px;line-height:1.55;color:#b7c2d1;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="trade"] #vipCalcGate .member-actions {gap:8px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost #btnRefreshMarketNews {min-height:44px!important;}
+}
