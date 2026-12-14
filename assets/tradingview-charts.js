@@ -1032,6 +1032,7 @@ function createBaseChart(stageEl, opts) {
       bg.querySelector('#dyVipGateGoAccount').addEventListener('click', function () {
         bg.classList.remove('is-open');
         try {
+          if (document.body.classList.contains('dy-app4-on') && window.DingyingMobileApp4 && typeof window.DingyingMobileApp4.navigate === 'function') { window.DingyingMobileApp4.navigate('me'); return; }
           window.location.hash = '#account';
           var navBtns = document.querySelectorAll('button, a');
           for (var i = 0; i < navBtns.length; i++) {
@@ -2127,7 +2128,8 @@ try {
 
     card.querySelector('#dyGuestBtGoVip').addEventListener('click', function () {
       try {
-        window.location.hash = '#account';
+        if (document.body.classList.contains('dy-app4-on') && window.DingyingMobileApp4 && typeof window.DingyingMobileApp4.navigate === 'function') { window.DingyingMobileApp4.navigate('me'); return; }
+          window.location.hash = '#account';
         var navBtns = document.querySelectorAll('button, a');
         for (var i = 0; i < navBtns.length; i++) {
           if ((navBtns[i].textContent || '').trim() === '账号与会员') { navBtns[i].click(); break; }

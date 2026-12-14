@@ -4808,12 +4808,20 @@ function enhanceMobileTimelineAndGuides() {
       '<div class="mst-head">' +
         '<strong><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> 10 秒看懂鼎盈怎么帮您管仓</strong>' +
         '<span class="pill pill-top">极简原理</span>' +
+        '<button type="button" class="mst-toggle" aria-expanded="false" aria-controls="dyMstGuideList">展开</button>' +
       '</div>' +
-      '<div class="mst-list">' +
-        '<div class="mst-item"><b>1</b><div><strong>每周只看 1 次</strong><span>周五 14:45 出调仓信号，平时不用天天盯盘。</span></div></div>' +
+      '<div class="mst-list" id="dyMstGuideList">' +
+        '<div class="mst-item"><b>1</b><div><strong>每周只看 1 次</strong><span>每周最后交易日 14:45 提醒核对，14:55 信号定型。</span></div></div>' +
         '<div class="mst-item"><b>2</b><div><strong>顺风追强、逆风避险</strong><span>行情好买最强 ETF 龙头，走弱自动切黄金/豆粕/国债护本金。</span></div></div>' +
         '<div class="mst-item"><b>3</b><div><strong>资金留在自己券商</strong><span>不绑银行卡、不要券商密码，系统算好整百股数，复制代码下单即可。</span></div></div>' +
       '</div>';
+    const guideToggle = tldr.querySelector('.mst-toggle');
+    guideToggle.addEventListener('click', () => {
+      const expanded = guideToggle.getAttribute('aria-expanded') !== 'true';
+      guideToggle.setAttribute('aria-expanded', String(expanded));
+      tldr.dataset.guideOpen = String(expanded);
+      guideToggle.textContent = expanded ? '收起' : '展开';
+    });
     tdxTab.insertBefore(tldr, tdxTab.firstChild);
   }
 }

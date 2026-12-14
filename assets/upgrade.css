@@ -15675,3 +15675,49 @@ table tbody tr.is-total td {
   html.dy-app4-root body.dy-app4-on #dyApp4MeMenu .dy-a4-menu-row {padding:11px 10px;gap:6px;}
   html.dy-app4-root body.dy-app4-on #dyApp4MeMenu .dy-a4-menu-left {gap:6px;}
 }
+
+/* App4 strategy first screen and short-phone density */
+.mst-toggle {display:none;}
+@media (max-width:768px) {
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard {padding:8px 12px !important;margin-bottom:8px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard .mst-head {margin:0;gap:8px;min-width:0;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard .mst-head strong {min-width:0;font-size:13px;line-height:1.4;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard .mst-head > .pill {display:none;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard .mst-toggle {display:inline-flex;align-items:center;justify-content:center;min-height:44px;flex-shrink:0;padding:0 9px;border:1px solid rgba(240,185,11,.25);border-radius:8px;background:transparent;color:#FCD535;font-size:12px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard:not([data-guide-open="true"]) .mst-list {display:none !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard[data-guide-open="true"] .mst-list {margin-top:8px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #tab-tdx .dy-tv-bar {display:flex !important;flex-wrap:wrap !important;gap:4px 6px !important;padding:4px 6px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #tab-tdx .dy-tv-group {min-width:0;max-width:100%;flex-wrap:wrap;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #tab-tdx .dy-tv-seg {min-width:0;max-width:100%;flex-wrap:wrap;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #tab-tdx .dy-tv-btn, html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #tab-tdx .dy-tv-chip {min-height:44px;justify-content:center;font-size:12px !important;}
+}
+@media (max-width:360px) {
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home {gap:7px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-card {padding:8px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-decision .dy-a4-hero-top {margin-bottom:5px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-sec-head {margin-bottom:5px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-hold-list {min-height:98px !important;gap:4px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-hold-row {min-height:47px !important;padding:5px 8px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-hold-foot {margin-top:4px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-hold-foot > span:last-child {display:none;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-cta {margin-top:6px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-kpis {margin-top:6px !important;padding-top:6px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-grid2 {gap:6px !important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-tile {min-height:48px;padding:6px !important;gap:3px 5px !important;}
+}
+
+/* App4 K-line safe-area and mobile gate usability */
+@media (max-width:768px) {
+  html.dy-app4-root body.dy-app4-on #dyTvTerminalModal .dy-tv-term-head-actions {min-width:0;gap:8px!important;}
+  html.dy-app4-root body.dy-app4-on #dyTvTerminalModal #dyTvMobileEtfSelect,
+  html.dy-app4-root body.dy-app4-on #dyTvTerminalModal #dyTvTermClose {min-height:44px!important;height:44px!important;}
+  html.dy-app4-root body.dy-app4-on #dyTvTerminalModal #dyTvTermClose {padding:0 10px!important;}
+  html.dy-app4-root body.dy-app4-on #dyTvTerminalModal .dy-tv-term-sym-wrap,
+  html.dy-app4-root body.dy-app4-on #dyTvTerminalModal .dy-tv-term-px-wrap {min-width:0;max-width:100%;flex-wrap:wrap;}
+  html.dy-app4-root body.dy-app4-on #dyTvTerminalModal .dy-tv-terminal {box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);}
+  html.dy-app4-root body.dy-app4-on #dyTvTerminalModal .dy-tv-ind-btn {height:36px;min-width:40px;}
+  html.dy-app4-root body.dy-app4-on #dyVipKlineGateModal .dy-vip-gate-card {box-sizing:border-box;overscroll-behavior:contain;}
+  html.dy-app4-root body.dy-app4-on #dyVipKlineGateModal .dy-vip-gate-actions {flex-wrap:wrap;}
+  html.dy-app4-root body.dy-app4-on #dyVipKlineGateModal .dy-vip-gate-actions button,
+  html.dy-app4-root body.dy-app4-on #dyVipGateTopClose {min-height:44px!important;}
+}
