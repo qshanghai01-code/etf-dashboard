@@ -15876,3 +15876,21 @@ table tbody tr.is-total td {
   html.dy-app4-root body.dy-app4-on[data-app4-view="trade"] #vipCalcGate .member-actions {gap:8px;}
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost #btnRefreshMarketNews {min-height:44px!important;}
 }
+
+/* App4 chart readability: use phone-sized coordinate systems, not shrunken desktop plots. */
+@media (max-width:768px) {
+  html.dy-app4-root body.dy-app4-on #publicLiveSvg,
+  html.dy-app4-root body.dy-app4-on #myLiveSvg,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard svg.mr-svg {
+    display:block;width:100%!important;max-width:100%!important;height:auto!important;min-width:0!important;
+  }
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-tab,
+  html.dy-app4-root body.dy-app4-on #btnCopyPublicSnapshot {min-height:44px!important;}
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-tabs {gap:6px!important;}
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-tab {flex:0 0 auto!important;white-space:nowrap;}
+  html.dy-app4-root body.dy-app4-on #publicLiveKpis .kpi-val,
+  html.dy-app4-root body.dy-app4-on #overviewWealthSimCard .sim-result-val,
+  html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi-val,
+  html.dy-app4-root body.dy-app4-on #dyApp4GuestLedger .dy-a4-card {font-variant-numeric:tabular-nums lining-nums;}
+  html.dy-app4-root body.dy-app4-on #publicLiveKpis .kpi-label {line-height:1.35;}
+}

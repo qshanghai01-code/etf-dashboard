@@ -1749,11 +1749,12 @@ return;
 }
 if (wrap) wrap.style.display = '';
 
-const cssW = Math.max(svg.clientWidth || (wrap && wrap.clientWidth) || 960, 300);
-const k = Math.min(Math.max(960 / cssW, 1), 2.5);
-const W = 960, H = Math.round(270 + (k - 1) * 68);
+const mobilePlot = document.documentElement.classList.contains('dy-app4-root') && window.innerWidth <= 768;
+const cssW = Math.max(svg.clientWidth || (wrap && wrap.clientWidth) || (mobilePlot ? window.innerWidth - 66 : 960), mobilePlot ? 220 : 300);
+const k = mobilePlot ? 1 : Math.min(Math.max(960 / cssW, 1), 2.5);
+const W = mobilePlot ? Math.round(cssW) : 960, H = mobilePlot ? 220 : Math.round(270 + (k - 1) * 68);
 const F = (11 * k).toFixed(1);
-const padL = Math.round(66 * Math.min(k, 1.85)), padR = 22, padT = 18, padB = Math.round(30 + (k - 1) * 20);
+const padL = mobilePlot ? 52 : Math.round(66 * Math.min(k, 1.85)), padR = mobilePlot ? 14 : 22, padT = 18, padB = Math.round(30 + (k - 1) * 20);
 const plotW = W - padL - padR, plotH = H - padT - padB;
 svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 

@@ -396,8 +396,11 @@ function initRegimeMarkersR68() {
       const evMap = buildEventMap(svgId);
       const vb = parseVb(svg);
       const reg = window.__dyChartSeriesR67 && window.__dyChartSeriesR67[svgId];
-      const padL = reg?.padL || 66, padR = reg?.padR || 22, padT = 18;
-      const padB = Math.max(30, vb.h - 240);
+      const plotHit = document.getElementById(`${svgId}_hit`);
+      const padL = plotHit ? Number(plotHit.getAttribute('x')) : reg?.padL || 66;
+      const padR = plotHit ? vb.w - padL - Number(plotHit.getAttribute('width')) : reg?.padR || 22;
+      const padT = plotHit ? Number(plotHit.getAttribute('y')) : 18;
+      const padB = plotHit ? vb.h - padT - Number(plotHit.getAttribute('height')) : Math.max(30, vb.h - 240);
       const plotW = Math.max(100, vb.w - padL - padR);
       const plotH = Math.max(80, vb.h - padT - padB);
       const useLog = Boolean(svg.dataset && svg.dataset.dyLog === '1');

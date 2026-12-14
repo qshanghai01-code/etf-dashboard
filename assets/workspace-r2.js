@@ -242,7 +242,10 @@ function initWorkspaceR2() {
     if (pts.length < 2) {
       return '<div style="padding:26px 0;text-align:center;color:#7d8898;font-size:12px;">暂无足够历史数据</div>';
     }
-    const W = 880, H = 216, PL = 50, PR = 48, PT = 18, PB = 26;
+    const mobilePlot = document.documentElement.classList.contains('dy-app4-root') && window.innerWidth <= 768;
+    const W = mobilePlot ? Math.max(240, window.innerWidth - 76) : 880;
+    const H = mobilePlot ? 224 : 216, PL = 50, PR = 48, PT = 18, PB = 26;
+    const tickIndices = mobilePlot ? [0, Math.floor((pts.length - 1) / 2), pts.length - 1] : [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1];
     const cw = W - PL - PR, ch = H - PT - PB;
     const xAt = i => PL + (i / (pts.length - 1)) * cw;
 
@@ -288,7 +291,7 @@ function initWorkspaceR2() {
           <text x="${W - PR + 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" fill="#8b95a5" font-size="10">${rv}</text>`;
       }).join('');
 
-      const xLabels = [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1].map(idx =>
+      const xLabels = [...new Set(tickIndices)].map(idx =>
         `<text x="${xAt(idx).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#7d8898" font-size="10">${pts[idx].d.slice(2)}</text>`
       ).join('');
       const hitRects = pts.map((p, i) => {
@@ -357,7 +360,7 @@ function initWorkspaceR2() {
           <text x="${PL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#c9ae78" font-size="10">${(lv / 10000).toFixed(2)}万亿</text>
           <text x="${W - PR + 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" fill="#8b95a5" font-size="10">${rv}</text>`;
       }).join('');
-      const xLabels = [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1].map(idx =>
+      const xLabels = [...new Set(tickIndices)].map(idx =>
         `<text x="${xAt(idx).toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="#7d8898" font-size="10">${pts[idx].d.slice(2)}</text>`
       ).join('');
       const hitRects = pts.map((p, i) => {
@@ -405,7 +408,7 @@ function initWorkspaceR2() {
            <text x="${(xAt(iceIdx) + (xAt(iceIdx) > W - 150 ? -6 : 6)).toFixed(1)}" y="${(yS(iceVal) - 6).toFixed(1)}" text-anchor="${xAt(iceIdx) > W - 150 ? 'end' : 'start'}" fill="#6ee7b7" font-size="9.5" font-weight="600">${pts[iceIdx].d.slice(5)} 冰点 ${iceVal.toFixed(1)}</text>`
         : '';
 
-      const xLabels = [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1].map(idx =>
+      const xLabels = [...new Set(tickIndices)].map(idx =>
         `<text x="${xAt(idx).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#7d8898" font-size="10">${pts[idx].d.slice(2)}</text>`
       ).join('');
       const hitRects = pts.map((p, i) => {
@@ -452,7 +455,7 @@ function initWorkspaceR2() {
       return `<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W - PR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,4"/>
         <text x="${PL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10">${lv}%</text>`;
     }).join('');
-    const xLabels = [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1].map(idx =>
+    const xLabels = [...new Set(tickIndices)].map(idx =>
       `<text x="${xAt(idx).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#7d8898" font-size="10">${pts[idx].d.slice(2)}</text>`
     ).join('');
     const hitRects = pts.map((p, i) => {
@@ -540,7 +543,8 @@ function initWorkspaceR2() {
       const p = pts[idx];
       if (!p) return;
       if (cross) {
-        const x = 50 + (idx / Math.max(1, pts.length - 1)) * (880 - 98);
+        const chartWidth = svg.viewBox.baseVal.width || 880;
+        const x = 50 + (idx / Math.max(1, pts.length - 1)) * (chartWidth - 98);
         cross.setAttribute('x1', x.toFixed(1));
         cross.setAttribute('x2', x.toFixed(1));
         cross.style.display = '';
