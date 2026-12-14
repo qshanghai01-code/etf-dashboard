@@ -4699,12 +4699,15 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         const tog = document.createElement('button');
         tog.type = 'button';
         tog.id = 'dyApp4LotToggle';
+        tog.setAttribute('aria-expanded', String(state.lotOpen));
+        tog.setAttribute('aria-controls', 'dyLotCalcCardR61');
         tog.innerHTML = `
           <span>免费工具 · ETF 100股手数计算器<small>输入金额与现价，一键算整百股数与佣金</small></span>
           <i class="fa-solid fa-chevron-down" id="dyApp4LotChev" aria-hidden="true"></i>`;
         lotCard.parentNode.insertBefore(tog, lotCard);
         tog.addEventListener('click', () => {
           state.lotOpen = !state.lotOpen;
+          tog.setAttribute('aria-expanded', String(state.lotOpen));
           lotCard.classList.toggle('is-app4-open', state.lotOpen);
           const chev = document.getElementById('dyApp4LotChev');
           if (chev) chev.className = state.lotOpen ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
@@ -5362,7 +5365,10 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     if (subTitle && isSub) subTitle.textContent = SUB_TITLES[state.view] || '详情';
 
     document.querySelectorAll('#dyApp4Nav .dy-app4-tab').forEach((btn) => {
-      btn.classList.toggle('active', !isSub && btn.getAttribute('data-a4-tab') === state.view);
+      const selected = !isSub && btn.getAttribute('data-a4-tab') === state.view;
+      btn.classList.toggle('active', selected);
+      if(selected) btn.setAttribute('aria-current','page');
+      else btn.removeAttribute('aria-current');
     });
   }
 
