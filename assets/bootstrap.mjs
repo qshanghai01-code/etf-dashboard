@@ -1132,7 +1132,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator && window.location && window.location.protocol === 'https:') {
   window.addEventListener('load', () => {
     try {
-      navigator.serviceWorker.register('./sw.js', { scope: '/' }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
     } catch (_) {}
   });
 }

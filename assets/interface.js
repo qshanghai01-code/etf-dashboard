@@ -2,6 +2,8 @@
 let decisionController = null, marketRequestId = 0, publicWritePending = false;
 let publicSummaryFetchedAt = 0, lastAuthFocus = null, toastTimer = 0;
 const SUMMARY_TTL_MS = 5 * 60 * 1000;
+const SUMMARY_RETRY_MS = 30000;
+let publicSummaryFailure = null, publicSummaryFailedAt = 0;
 const byId = id => document.getElementById(id);
 const isNumber = value => typeof value === 'number' && Number.isFinite(value);
 const moneyText = value => isNumber(value) ? `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—';
@@ -1189,14 +1191,28 @@ function buildMemberGate(title) {
 }
 // Single public summary source for both mobile and desktop (never a trading decision).
 async function getPublicSummaryV2(force = false) {
+  if (publicBacktestSummaryPromise) return publicBacktestSummaryPromise;
   if (!force && publicBacktestSummaryCache && Date.now() - publicSummaryFetchedAt <= SUMMARY_TTL_MS) return publicBacktestSummaryCache;
+  if (navigator.onLine === false) {
+    publicSummaryFailure = new Error('网络暂不可用');
+    publicSummaryFailedAt = Date.now();
+    throw publicSummaryFailure;
+  }
+  if (!force && publicSummaryFailure && Date.now() - publicSummaryFailedAt < SUMMARY_RETRY_MS) throw publicSummaryFailure;
   if (!publicBacktestSummaryPromise) {
     publicBacktestSummaryPromise = apiRequest('/api/public-backtest-summary', { method: 'GET' }).then(result => {
       const s = result?.summary, best = s?.variants?.[s.bestKey];
       if (!result?.ok || !s?.endDate || !best || !Number.isFinite(best.totalReturnPct) || !Number.isFinite(best.maxDrawdownPct)) throw new Error('历史摘要暂不可用');
       publicBacktestSummaryCache = s;
       publicSummaryFetchedAt = Date.now();
+      publicSummaryFailure = null;
+      publicSummaryFailedAt = 0;
+      window.dispatchEvent(new CustomEvent('dy-public-summary-loaded', { detail:s }));
       return s;
+    }).catch(error => {
+      publicSummaryFailure = error;
+      publicSummaryFailedAt = Date.now();
+      throw error;
     }).finally(() => { publicBacktestSummaryPromise = null; });
   }
   return publicBacktestSummaryPromise;
@@ -1371,6 +1387,9 @@ function setupAccessibleUi() {
       if (typeof window.syncMyCloudLedger === 'function') window.syncMyCloudLedger(true);
       maybeAutoRefreshPrices(true);
     }
+  });
+  window.addEventListener('online', () => {
+    if (!document.hidden && !hasVipAccess() && publicSummaryFailure) loadPublicBacktestSummaryTeaser(true);
   });
   setInterval(expirePlanIfNeeded, 10000);
   startSmartAutoRefreshLoop();

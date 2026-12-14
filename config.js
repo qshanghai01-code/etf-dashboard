@@ -493,13 +493,10 @@ try {
     renderBanner(state);
   }
 
-  function syncChampionFromSummary() {
-    var base = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
-    if (typeof fetch !== 'function') return;
-    fetch(base + '/api/public-backtest-summary', { mode: 'cors', credentials: 'omit', cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        var s = d && d.ok && d.summary;
+  var lastPublishedSummary = null;
+  function applyPublishedSummary(s) {
+        if (s === lastPublishedSummary) return;
+        lastPublishedSummary = s;
         if (!s || !s.bestKey || !s.variants || !s.variants[s.bestKey]) return;
         try {
           localStorage.setItem('dy_public_bt_summary_swr_v1', JSON.stringify({ at: Date.now(), summary: s }));
@@ -520,9 +517,15 @@ try {
           if (typeof window.renderOverviewWealthSimulator === 'function') window.renderOverviewWealthSimulator();
           unifyCopy();
         } catch (_) {}
-      })
-      .catch(function () {});
   }
+
+  function syncChampionFromSummary() {
+    if (typeof window.getPublicSummaryV2 !== 'function') return;
+    window.getPublicSummaryV2().then(applyPublishedSummary).catch(function () {});
+  }
+  window.addEventListener('dy-public-summary-loaded', function (event) {
+    applyPublishedSummary(event.detail);
+  });
 
   function hydrateBriefIdle() {
     var briefUrl = window.DINGYING_CONFIG && window.DINGYING_CONFIG.alphaBriefApi;

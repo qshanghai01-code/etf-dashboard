@@ -15918,7 +15918,7 @@ table tbody tr.is-total td {
 }
 @media (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
  html.dy-app4-root body.dy-app4-on .container{padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important;}
- html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;}
+ html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;}
  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-grid2{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))!important;}
  html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-card{min-width:0;}
  html.dy-app4-root body.dy-app4-on #dyApp4Nav{padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))!important;}

@@ -1306,6 +1306,7 @@ let publicLedgerCache = null, publicLedgerUpdatedAt = null, publicLedgerLoaded =
 let publicLedgerError = "", publicLedgerFetchPromise = null, publicLedgerMigrationNote = "", publicLedgerSessionEpoch = 0;
 let currentUser = null;
 let decodedVipPayload = null;
+let authSessionEpoch = 0, vipPayloadRequest = null;
 
 function safeStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function safeStorageSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -1326,16 +1327,31 @@ function resetPublicLedgerSessionView() {
   publicLedgerFetchPromise = null;
   if (typeof window.setPublicLedgerValuationSeries === "function") window.setPublicLedgerValuationSeries(null);
 }
+function resetAuthSessionView() {
+  authSessionEpoch++;
+  decodedVipPayload = null;
+  vipPayloadRequest = null;
+  resetPublicLedgerSessionView();
+}
 function setCurrentUser(user) {
   const next = user || null;
-  if ((currentUser && currentUser.role) !== (next && next.role) || (currentUser && currentUser.username) !== (next && next.username)) resetPublicLedgerSessionView();
+  if (!next || !currentUser || currentUser.id !== next.id ||
+      currentUser.role !== next.role || currentUser.username !== next.username ||
+      currentUser.vipExpiresAt !== next.vipExpiresAt || currentUser.isVip !== next.isVip) {
+    resetAuthSessionView();
+  }
   currentUser = next;
   window.dispatchEvent(new Event('dy-auth-state-changed'));
 }
 function getSessionToken() { return safeStorageGet(AUTH_TOKEN_KEY); }
 function setSessionToken(token) {
+  const previous = getSessionToken();
   if (!token) { try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (e) {} }
   else safeStorageSet(AUTH_TOKEN_KEY, token);
+  if (previous !== getSessionToken()) {
+    currentUser = null;
+    resetAuthSessionView();
+  }
   window.dispatchEvent(new Event('dy-auth-state-changed'));
 }
 function hasVipAccess(user = getCurrentUser()) {
@@ -1361,30 +1377,44 @@ function getVipStatusInfo(user) {
 
 async function apiRequest(path, options = {}) {
   if (typeof AUTH_API_BASE !== 'string' || AUTH_API_BASE.includes("YOUR_SUBDOMAIN")) throw new Error("会员接口配置未加载，请确认 config.js 已部署或联系管理员。");
-  const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+  const headers = new Headers(options.headers || {});
+  if (typeof options.body === "string" && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const token = getSessionToken();
-  if (token && !headers.Authorization) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(`${AUTH_API_BASE.replace(/\/$/, "")}${path}`, Object.assign({ signal: AbortSignal.timeout(15000) }, options, { headers, cache: "no-store" }));
-  let data = {};
-  try { data = await response.json(); } catch (e) {}
-  if (!response.ok) {
-    const err = new Error(data.error || `请求失败 (${response.status})`);
-    err.status = response.status;
-    err.retryAfterSeconds = data.retryAfterSeconds || 0;
-    err.code = data.code || '';
-    throw err;
+  if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+  const controller = options.signal ? null : new AbortController();
+  const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
+  try {
+    const response = await fetch(`${AUTH_API_BASE.replace(/\/$/, "")}${path}`, { ...options, signal: options.signal || controller.signal, headers, cache: "no-store" });
+    let data = {};
+    try { data = await response.json(); } catch (e) {}
+    if (!response.ok) {
+      const err = new Error(data?.error || `请求失败 (${response.status})`);
+      err.status = response.status;
+      err.retryAfterSeconds = data?.retryAfterSeconds || 0;
+      err.code = data?.code || '';
+      throw err;
+    }
+    return data;
+  } finally {
+    if (timer !== null) clearTimeout(timer);
   }
-  return data;
 }
 
 async function loadVipPayloadFromApi() {
-  if (!hasVipAccess()) { decodedVipPayload = null; return null; }
+  const token = getSessionToken(), epoch = authSessionEpoch;
+  if (!token || !hasVipAccess()) { decodedVipPayload = null; return null; }
   if (decodedVipPayload) return decodedVipPayload;
-  const result = await apiRequest("/api/vip-data", { method: "GET" });
-  decodedVipPayload = result.payload || null;
-  return decodedVipPayload;
+  if (vipPayloadRequest?.token === token && vipPayloadRequest.epoch === epoch) return vipPayloadRequest.promise;
+  const pending = { token, epoch, promise: null };
+  pending.promise = apiRequest("/api/vip-data", { method: "GET" }).then(result => {
+    if (token !== getSessionToken() || epoch !== authSessionEpoch || !hasVipAccess()) return null;
+    decodedVipPayload = result.payload || null;
+    return decodedVipPayload;
+  }).finally(() => { if (vipPayloadRequest === pending) vipPayloadRequest = null; });
+  vipPayloadRequest = pending;
+  return pending.promise;
 }
-function decodeVipBundle() { return decodedVipPayload; }
+function decodeVipBundle() { return getSessionToken() && hasVipAccess() ? decodedVipPayload : null; }
 
 // =========================================================================
 // 4. REAL-TRADING LIVE PROFITABILITY ENGINE (ZERO HISTORICAL BACKTEST MIXED IN)
@@ -2509,27 +2539,29 @@ function refreshEntireApp() {
 }
 
 async function initializeAuthAndApp() {
-  const token = getSessionToken();
+  const token = getSessionToken(), bootEpoch = authSessionEpoch;
   if (token) {
-    // /api/me 与 /api/vip-data 并行请求；vip-data 已返回时直接写入，省去一次串行往返
-    const [meResult, vipResult] = await Promise.allSettled([
-      apiRequest("/api/me", { method: "GET" }),
-      apiRequest("/api/vip-data", { method: "GET" })
-    ]);
-    if (meResult.status === "fulfilled") {
-      setCurrentUser(meResult.value.user);
-    } else {
-      const e = meResult.reason;
+    let result;
+    try {
+      result = await apiRequest("/api/me", { method: "GET" });
+    } catch (e) {
+      if (token !== getSessionToken() || bootEpoch !== authSessionEpoch) return;
       if (e && e.status === 401) setSessionToken(null);
-      setCurrentUser(null); decodedVipPayload = null;
+      setCurrentUser(null);
       if (!e || e.status !== 401) showToast('暂时无法核验账号，请稍后刷新；登录凭据未删除。', true);
     }
-    if (hasVipAccess()) {
-      if (vipResult.status === "fulfilled") {
-        decodedVipPayload = vipResult.value.payload || null;
-      } else {
+    if (result) {
+      if (token !== getSessionToken() || bootEpoch !== authSessionEpoch) return;
+      setCurrentUser(result.ok === true ? result.user : null);
+      const verifiedEpoch = authSessionEpoch;
+      if (hasVipAccess()) {
         try { await loadVipPayloadFromApi(); }
-        catch (e) { decodedVipPayload = null; showToast('会员配置暂不可用，请稍后刷新。', true); }
+        catch (e) {
+          if (token !== getSessionToken() || verifiedEpoch !== authSessionEpoch) return;
+          decodedVipPayload = null;
+          showToast('会员配置暂不可用，请稍后刷新。', true);
+        }
+        if (token !== getSessionToken() || verifiedEpoch !== authSessionEpoch) return;
       }
     }
   }

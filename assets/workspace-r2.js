@@ -1190,179 +1190,52 @@ function initWorkspaceR2() {
     paintNow();
   }
 })();
-// === RELEASE 2026-12-09.50: Instant Shell SWR (Auth/VIP Session + Public Live Ledger) & Zero-Flash Boot ===
-(function patchInstantShellSwrR50() {
-  const SESSION_SWR_KEY = 'dy_session_swr_v1';
+// Public-only instant shell. Membership and ledger visibility are server-verified.
+(function initPublicInstantShell() {
   const PUB_SPOT_SWR_KEY = 'dy_public_spot_swr_v1';
-
-  function tokenSig() {
-    try {
-      const t = typeof getSessionToken === 'function' ? (getSessionToken() || '') : '';
-      return t ? t.slice(-16) : '';
-    } catch (_) { return ''; }
+  function clearLegacyPrivateShell() {
+    // Remove earlier account and ledger snapshots; never read or restore them.
+    for (const key of ['dy_session_swr_v1', 'dy_public_ledger_swr_v1']) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
   }
+  clearLegacyPrivateShell();
 
-  function clearSessionSwr() {
-    try { localStorage.removeItem(SESSION_SWR_KEY); } catch (_) {}
-  }
-
-  window.__hydrateInstantShellR50 = function hydrateInstantShellR50() {
-    // 1. Hydrate cached live spot prices for instant public ledger valuation
+  window.__hydrateInstantShellR50 = function hydratePublicInstantShell() {
+    clearLegacyPrivateShell();
     try {
       const sp = JSON.parse(localStorage.getItem(PUB_SPOT_SWR_KEY) || 'null');
       if (sp && sp.prices && (Date.now() - (sp.at || 0)) < 12 * 3600 * 1000 && typeof liveSpotPrices === 'object' && liveSpotPrices) {
         for (const [k, v] of Object.entries(sp.prices)) {
           if (!liveSpotPrices[k] && Number(v) > 0) liveSpotPrices[k] = Number(v);
         }
-        if (sp.stamp && typeof liveSpotStamp !== 'undefined' && !liveSpotStamp) {
-          liveSpotStamp = sp.stamp;
-        }
+        if (sp.stamp && typeof liveSpotStamp !== 'undefined' && !liveSpotStamp) liveSpotStamp = sp.stamp;
       }
     } catch (_) {}
-
-    // 2. Hydrate logged-in user & VIP payload from token-bound SWR cache so page renders in 0ms before /api/me returns
-    try {
-      const sig = tokenSig();
-      if (sig) {
-        const cached = JSON.parse(localStorage.getItem(SESSION_SWR_KEY) || 'null');
-        if (cached && cached.sig === sig && cached.user && (Date.now() - (cached.at || 0)) < 12 * 3600 * 1000) {
-          if (typeof setCurrentUser === 'function') setCurrentUser(cached.user);
-          if (cached.vipPayload && typeof decodedVipPayload !== 'undefined' && !decodedVipPayload) {
-            decodedVipPayload = cached.vipPayload;
-          }
-          if (typeof refreshEntireApp === 'function') refreshEntireApp();
-          if (typeof resolveSavedTab === 'function' && typeof switchTab === 'function') {
-            const savedTab = resolveSavedTab();
-            if (savedTab && savedTab !== 'overview') switchTab(savedTab, { preserveScroll: true });
-          }
-          return;
-        }
-      }
-    } catch (_) {}
-
-    // Guest fast paint of public ledger & hero
     try {
       if (typeof renderOverviewAutoMatrix === 'function') renderOverviewAutoMatrix();
       if (typeof renderPublicLiveOverview === 'function') renderPublicLiveOverview();
     } catch (_) {}
   };
 
-  // Persist fresh session + VIP payload after initializeAuthAndApp completes
-  if (typeof window.initializeAuthAndApp === 'function') {
-    const _prevInitR50 = window.initializeAuthAndApp;
-    initializeAuthAndApp = window.initializeAuthAndApp = async function r50SwrInitAuth() {
-      const res = await _prevInitR50.apply(this, arguments);
-      try {
-        const sig = tokenSig();
-        const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-        if (sig && u) {
-          const vp = typeof decodedVipPayload !== 'undefined' ? decodedVipPayload : null;
-          localStorage.setItem(SESSION_SWR_KEY, JSON.stringify({ at: Date.now(), sig, user: u, vipPayload: vp }));
-        } else {
-          clearSessionSwr();
-        }
-      } catch (_) {}
-      return res;
-    };
-  }
-
-  // Persist liveSpotPrices when public ledger valuation completes
+  // Only public spot prices are persisted, not account identity, VIP payload,
+  // or the role-dependent public-ledger response. Always fetch the ledger.
   if (typeof window.renderPublicLiveOverview === 'function') {
-    const _prevPubR50 = window.renderPublicLiveOverview;
-    renderPublicLiveOverview = window.renderPublicLiveOverview = function r50SwrPubLive() {
-      const res = _prevPubR50.apply(this, arguments);
+    const previous = window.renderPublicLiveOverview;
+    renderPublicLiveOverview = window.renderPublicLiveOverview = function persistPublicSpot() {
+      const result = previous.apply(this, arguments);
       try {
         if (typeof liveSpotPrices === 'object' && liveSpotPrices && Object.keys(liveSpotPrices).length >= 3) {
           localStorage.setItem(PUB_SPOT_SWR_KEY, JSON.stringify({
-            at: Date.now(),
-            prices: liveSpotPrices,
+            at: Date.now(), prices: liveSpotPrices,
             stamp: typeof liveSpotStamp === 'string' ? liveSpotStamp : ''
           }));
         }
       } catch (_) {}
-      return res;
-    };
-  }
-
-  // Always purge session SWR cache on logout
-  if (typeof window.handleLogout === 'function') {
-    const _prevLogoutR50 = window.handleLogout;
-    handleLogout = window.handleLogout = function r50PurgeLogout() {
-      clearSessionSwr();
-      return _prevLogoutR50.apply(this, arguments);
+      return result;
     };
   }
 })();
-
-
-// === RELEASE 2026-12-09.51: Public Live Ledger 0ms SWR Cache (Guest + VIP Isolated) ===
-(function patchPublicLedgerSwrR51() {
-  const PUB_LEDGER_SWR_KEY = 'dy_public_ledger_swr_v1';
-
-  function ledgerScopeSig() {
-    try {
-      const t = typeof getSessionToken === 'function' ? (getSessionToken() || '') : '';
-      return t ? ('u:' + t.slice(-16)) : 'guest';
-    } catch (_) { return 'guest'; }
-  }
-
-  function clearLedgerSwr() {
-    try { localStorage.removeItem(PUB_LEDGER_SWR_KEY); } catch (_) {}
-  }
-
-  // Hydrate public ledger globals before network /api/public-ledger returns
-  if (typeof window.__hydrateInstantShellR50 === 'function') {
-    const _prevHydrate = window.__hydrateInstantShellR50;
-    window.__hydrateInstantShellR50 = function hydrateInstantShellR51() {
-      try {
-        const scope = ledgerScopeSig();
-        const cached = JSON.parse(localStorage.getItem(PUB_LEDGER_SWR_KEY) || 'null');
-        if (cached && cached.scope === scope && cached.ledger && (Date.now() - (cached.at || 0)) < 12 * 3600 * 1000) {
-          if (typeof publicLedgerLoaded !== 'undefined' && !publicLedgerLoaded) {
-            if (typeof publicLedgerCache !== 'undefined') publicLedgerCache = cached.ledger;
-            if (typeof publicLedgerUpdatedAt !== 'undefined' && cached.updatedAt != null) publicLedgerUpdatedAt = cached.updatedAt;
-            if (typeof publicLedgerVisibility !== 'undefined' && cached.visibility) publicLedgerVisibility = cached.visibility;
-            if (typeof publicLedgerCutoffQuotes !== 'undefined' && cached.cutoffQuotes) publicLedgerCutoffQuotes = cached.cutoffQuotes;
-            if (typeof publicLedgerValuationSeries !== 'undefined' && Array.isArray(cached.valuationSeries)) publicLedgerValuationSeries = cached.valuationSeries;
-            publicLedgerLoaded = true;
-          }
-        }
-      } catch (_) {}
-      return _prevHydrate.apply(this, arguments);
-    };
-  }
-
-  // Persist fresh public ledger snapshot whenever renderPublicLiveOverview runs with loaded data
-  if (typeof window.renderPublicLiveOverview === 'function') {
-    const _prevRenderPubR51 = window.renderPublicLiveOverview;
-    renderPublicLiveOverview = window.renderPublicLiveOverview = function r51PersistPublicLedger() {
-      const res = _prevRenderPubR51.apply(this, arguments);
-      try {
-        if (typeof publicLedgerLoaded !== 'undefined' && publicLedgerLoaded && typeof publicLedgerCache === 'object' && publicLedgerCache) {
-          localStorage.setItem(PUB_LEDGER_SWR_KEY, JSON.stringify({
-            at: Date.now(),
-            scope: ledgerScopeSig(),
-            ledger: publicLedgerCache,
-            updatedAt: typeof publicLedgerUpdatedAt !== 'undefined' ? publicLedgerUpdatedAt : null,
-            visibility: typeof publicLedgerVisibility !== 'undefined' ? publicLedgerVisibility : null,
-            cutoffQuotes: typeof publicLedgerCutoffQuotes !== 'undefined' ? publicLedgerCutoffQuotes : null,
-            valuationSeries: typeof publicLedgerValuationSeries !== 'undefined' ? publicLedgerValuationSeries : []
-          }));
-        }
-      } catch (_) {}
-      return res;
-    };
-  }
-
-  if (typeof window.handleLogout === 'function') {
-    const _prevLogoutR51 = window.handleLogout;
-    handleLogout = window.handleLogout = function r51PurgeLedgerLogout() {
-      clearLedgerSwr();
-      return _prevLogoutR51.apply(this, arguments);
-    };
-  }
-})();
-
 
 // === RELEASE 2026-12-09.52: Decision Macro-Resonance Chip + Personal Ledger Execution Slippage Audit ===
 (function patchDecisionMacroAndSlippageR52() {
