@@ -446,6 +446,7 @@ function renderPublicOverviewV2() {
     list.innerHTML = ''; return;
   }
   const delayed = publicLedgerVisibility.mode !== 'full', asOf = publicLedgerVisibility.asOf;
+  kpis.dataset.publicDelayed = String(delayed);
   const cutoffQuoted = delayed && publicLedgerVisibility.valuationPolicy === 'cutoff-close' && !!publicLedgerCutoffQuotes;
   const ledger = loadPublicLiveLedger();
   const quoteSource = delayed ? (publicLedgerCutoffQuotes || {}) : liveSpotPrices;

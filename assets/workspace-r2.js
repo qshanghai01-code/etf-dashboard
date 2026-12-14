@@ -593,6 +593,30 @@ function initWorkspaceR2() {
     tip.addEventListener('click', hideTip);
   }
 
+  function positionApp4MacroRadar(host, card) {
+    const radar = host.querySelector('.intel-radar-card');
+    const timeline = host.querySelector('.intel-timeline-card');
+    const mobile = window.innerWidth <= 768 && document.documentElement.classList.contains('dy-app4-root');
+    const anchor = mobile && timeline ? timeline : radar;
+    if (anchor && anchor.nextElementSibling !== card) anchor.insertAdjacentElement('afterend', card);
+    else if (!card.parentElement) host.appendChild(card);
+    if (radar && !radar.querySelector('.dy-app4-macro-jump')) {
+      const jump = document.createElement('button');
+      jump.type = 'button';
+      jump.className = 'dy-app4-macro-jump';
+      jump.textContent = '查看机构资金与宏观雷达 →';
+      jump.addEventListener('click', () => {
+        document.getElementById('macroRadarCard')?.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+      radar.appendChild(jump);
+    }
+  }
+  window.addEventListener('resize', () => {
+    const host = document.getElementById('marketIntelHost');
+    const card = document.getElementById('macroRadarCard');
+    if (host && card) positionApp4MacroRadar(host,card);
+  });
+
   function renderMacroRadarCard() {
     const host = document.getElementById('marketIntelHost');
     if (!host || !radarData || radarData.empty || !radarData.latest) return;
@@ -604,12 +628,7 @@ function initWorkspaceR2() {
       card.className = 'mr-card';
       card.setAttribute('aria-label', '机构资金与宏观风向');
     }
-    const radarCard = host.querySelector('.intel-radar-card');
-    if (radarCard && radarCard.nextSibling !== card) {
-      radarCard.insertAdjacentElement('afterend', card);
-    } else if (!card.parentElement) {
-      host.appendChild(card);
-    }
+    positionApp4MacroRadar(host, card);
 
     const L = radarData.latest;
     const S = radarData.stats || {};

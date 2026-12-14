@@ -15752,3 +15752,51 @@ table tbody tr.is-total td {
 @media (max-width:360px) {
   html.dy-app4-root body.dy-app4-on #authModal .modal-card {padding-inline:12px!important;}
 }
+
+/* App4 information design: news priority, simulator grouping, compact ledger */
+.dy-app4-macro-jump,.dy-app4-sim-section {display:none;}
+@media (max-width:768px) {
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .dy-app4-macro-jump {display:flex;align-items:center;justify-content:space-between;min-height:44px;width:100%;margin-top:8px;padding:7px 10px;border:1px solid #333b47;border-radius:8px;background:#131820;color:#d6dce5;font-size:12px;text-align:left;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #macroRadarCard {scroll-margin-top:64px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-frosted-overlay {padding:10px 11px!important;gap:8px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .ifo-copy strong {font-size:14px;line-height:1.4;margin:5px 0 3px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .ifo-copy small {font-size:12px;line-height:1.45;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .ifo-actions {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .ifo-actions .btn {font-size:12px;padding:6px;line-height:1.3;min-height:44px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-strip {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:visible!important;gap:6px!important;scroll-snap-type:none!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-strip > .intel-heat-chip {width:100%!important;max-width:100%!important;min-width:0!important;min-height:52px!important;grid-column:auto!important;padding:7px 8px!important;box-sizing:border-box;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-chip strong {white-space:normal!important;overflow-wrap:anywhere;font-size:12px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-sent-pill,
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost #btnResetIntelFilters,
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost #btnToggleAllIntelRows {min-height:44px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-search-input {font-size:16px!important;min-height:44px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard {background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .wealth-sim-head,
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .wealth-sim-controls {background:#141820;border:1px solid #292f39;border-radius:12px;padding:12px;margin:0 0 8px;box-sizing:border-box;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .dy-app4-sim-section {display:block;color:#b6c1d0;font-weight:700;font-size:12px;letter-spacing:.02em;margin:12px 2px 7px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .wealth-sim-chips {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible!important;gap:5px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .wealth-sim-chips .wealth-sim-lbl {display:none;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .wealth-sim-chips .chip-btn {min-width:0!important;width:100%;padding:4px 1px!important;min-height:44px!important;white-space:nowrap;font-size:11px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .sim-seg-btn,
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #simCtaBtn {min-height:44px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewSimCapInput {min-height:44px;font-size:16px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .sim-result-box {min-width:0;box-sizing:border-box;padding:12px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .sim-result-top {flex-wrap:wrap;gap:5px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .sim-result-val {overflow-wrap:anywhere;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .sim-result-meta {color:#b7c2d1;font-size:12px!important;line-height:1.45;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard .card-head {gap:6px;margin-bottom:9px!important;padding-bottom:9px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard .card-head .btn {min-height:44px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis {gap:7px!important;margin-bottom:10px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis > .kpi {padding:10px!important;min-width:0;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis .kpi-sub {font-size:12px;line-height:1.4;color:#b7c2d1;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis[data-public-delayed="true"] > .kpi:nth-child(4) {display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis[data-public-delayed="true"] > .kpi:nth-child(4) .kpi-val {font-size:15px!important;margin:0!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis[data-public-delayed="true"] > .kpi:nth-child(4) .kpi-sub {grid-column:1/-1;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="me"] #accountPanelBody button[onclick*="orgot"],
+  html.dy-app4-root body.dy-app4-on[data-app4-view="me"] #accountPanelBody a[onclick*="orgot"] {min-height:44px;display:inline-flex;align-items:center;}
+}
+@media (max-width:360px) {
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-strip > .intel-heat-chip {padding:6px!important;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .wealth-sim-head,
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .wealth-sim-controls {padding:10px;}
+}

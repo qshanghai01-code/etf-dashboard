@@ -1146,6 +1146,7 @@ function renderOverviewWealthSimulator(opts = {}) {
           <button type="button" class="sim-seg-btn" data-sim-var="v4" onclick="setOverviewSimVariant('v4')">进取标准版（收益更高）</button>
         </div>
       </div>
+      <div class="dy-app4-sim-section">01 · 本金设置</div>
       <div class="wealth-sim-controls">
         <div class="wealth-sim-chips" aria-label="快捷试算本金">
           <span class="wealth-sim-lbl">选择投入本金：</span>
@@ -1156,6 +1157,7 @@ function renderOverviewWealthSimulator(opts = {}) {
           <input id="overviewSimCapInput" type="number" min="1000" max="100000000" step="10000" value="${cap}" oninput="onOverviewSimCapitalInput(this.value)" onchange="setOverviewSimCapital(this.value)" />
         </div>
       </div>
+      <div class="dy-app4-sim-section">02 · 历史模拟结果</div>
       <div class="wealth-sim-grid">
         <article class="sim-result-box is-hero">
           <div class="sim-result-top">
@@ -1183,6 +1185,7 @@ function renderOverviewWealthSimulator(opts = {}) {
           <button type="button" class="btn btn-gold btn-sm sim-cta-btn" id="simCtaBtn" onclick="applyOverviewSimToAction()"></button>
         </article>
       </div>
+      <div class="dy-app4-sim-section">03 · 资产与风险对比</div>
       <div id="simRatioBar" class="sim-ratio-bar" aria-label="复利资产规模直观比例对比"></div>
       <div class="wealth-sim-foot">提示：以上为历史数据真实口径模拟测算，与公开示范实盘账本严格分账；历史表现不代表未来收益保证，投资决策以个人风险承受能力为准。</div>`;
     host.dataset.simSkeleton = '1';
