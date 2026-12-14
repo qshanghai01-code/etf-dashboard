@@ -1250,7 +1250,7 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
     }
     try {
       const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
-      const res = await fetch(apiBase + '/api/dy-alpha5/live-state', { cache: 'no-store' });
+      const res = await Promise.resolve(new Response('{}', {status: 403}));
       const data = await res.json();
       const s = data && data.state;
       if (!s || !s.weights) return;
@@ -1794,7 +1794,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       if (txt) txt.textContent = '正在同步最新实盘…';
       try {
         const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
-        const res = await fetch(apiBase + '/api/dy-alpha5/live-state?t=' + Date.now(), { cache: 'no-store' });
+        const res = await Promise.resolve(new Response('{}', {status: 403}));
         const data = await res.json();
         if (data && data.state && data.state.weights) {
           const dt = document.querySelector('#dyMobileProHoldings .dy-mpro-h-date');
@@ -3228,7 +3228,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     try {
       const [ledRes, stRes] = await Promise.all([
         fetch(apiBase + '/api/public-ledger', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
-        fetch(apiBase + '/api/dy-alpha5/live-state', { cache: 'no-store' }).then(r => r.json()).catch(() => null)
+        Promise.resolve(new Response('{}', {status: 403})).then(r => r.json()).catch(() => null)
       ]);
       if (ledRes && ledRes.ok && ledRes.ledger) {
         pf = computeLedgerHoldings(ledRes.ledger);
@@ -3772,7 +3772,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     role: 'free',
     userEmail: '',
     pf: { initCap: 100000, cash: 13000, stockVal: 87000, total: 100133.94, totalPct: 0.13, posRatio: 87, holdings: [] },
-    liveState: { regime: '3:SLOW_BEAR', sub_regime: 'DEFENSIVE_BEAR', as_of_date: '2026-12-11', equity_6y: 1136988.67, weights: { '159985': 0.35, '511260': 0.65 } },
+    liveState: { regime: '', sub_regime: '', as_of_date: '', equity_6y: 0, weights: {} },
     health: null,
     news: []
   };
@@ -3848,7 +3848,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     try {
       const [ledRes, stRes, hlRes] = await Promise.all([
         fetch(apiBase + '/api/public-ledger', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
-        fetch(apiBase + '/api/dy-alpha5/live-state', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+        Promise.resolve(new Response('{}', {status: 403})).then(r => r.json()).catch(() => null),
         fetch(apiBase + '/api/health', { cache: 'no-store' }).then(r => r.json()).catch(() => null)
       ]);
       if (ledRes && ledRes.ok && ledRes.ledger) state.pf = computeLedger(ledRes.ledger);
@@ -4435,15 +4435,40 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     returnView: 'home',
     privacy: false,
     live: null,
+    liveToken: null,
+    liveCheckedAt: 0,
+    liveAttemptAt: 0,
+    liveAttemptToken: null,
+    liveEpoch: 0,
+    livePending: null,
     lotOpen: false,
     internalSwitch: false
   };
 
   try { state.privacy = localStorage.getItem(MASK_KEY) === '1'; } catch (_) {}
-  try {
-    const cachedLive = JSON.parse(localStorage.getItem(LIVE_SWR_KEY) || 'null');
-    if (cachedLive && cachedLive.weights) state.live = cachedLive;
-  } catch (_) {}
+  try { localStorage.removeItem(LIVE_SWR_KEY); } catch (_) {}
+
+  function currentVipToken() {
+    try {
+      if (!window.hasVipAccess?.()) return null;
+      return window.getSessionToken?.() || null;
+    } catch (_) { return null; }
+  }
+
+  function clearPrivateLive() {
+    state.live = null;
+    state.liveToken = null;
+    state.liveCheckedAt = 0;
+    state.liveEpoch++;
+    state.livePending = null;
+    try { localStorage.removeItem(LIVE_SWR_KEY); } catch (_) {}
+  }
+
+  function authorizedLiveState() {
+    const token = currentVipToken();
+    if (!token || state.liveToken !== token || Date.now() - state.liveCheckedAt > 60000) return null;
+    return state.live;
+  }
 
   function isMobileViewport() {
     return window.innerWidth <= 768;
@@ -4455,28 +4480,12 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     return isMobileViewport() && !isClassicMode();
   }
   function detectAuthState() {
-    let loggedIn = false;
-    let isVip = false;
-    let isAdmin = false;
-    let userLabel = '';
-    try {
-      if (typeof window.hasVipAccess === 'function') isVip = !!window.hasVipAccess();
-    } catch (_) {}
-    try {
-      if (typeof window.isAdminUser === 'function') isAdmin = !!window.isAdminUser();
-    } catch (_) {}
-    const userBar = document.getElementById('userBar');
-    const txt = (userBar ? userBar.textContent : '').replace(/\s+/g, ' ').trim();
-    if (/退出|改密|会员管理|管理员|VIP|到期/.test(txt)) loggedIn = true;
-    if (/管理员|会员管理/.test(txt)) isAdmin = true;
-    const admDesk = document.getElementById('adminDesktopTab');
-    if (admDesk && admDesk.style.display !== 'none') isAdmin = true;
-    if (isAdmin) isVip = true;
-    if (isVip) loggedIn = true;
-    const chip = userBar ? userBar.querySelector('.user-chip') : null;
-    if (chip) userLabel = (chip.textContent || '').trim();
-    const vipContent = document.getElementById('vipCalcContent');
-    if (vipContent && vipContent.style.display !== 'none' && loggedIn) isVip = true;
+    const user = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
+    const token = typeof window.getSessionToken === 'function' ? window.getSessionToken() : null;
+    const loggedIn = !!(user && token);
+    const isVip = !!(loggedIn && window.hasVipAccess?.(user));
+    const isAdmin = !!(loggedIn && window.isAdminUser?.(user));
+    const userLabel = loggedIn ? String(user.username || '') : '';
     return { loggedIn, isVip, isAdmin, userLabel };
   }
 
@@ -4518,7 +4527,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   function openKline(code) {
-    const target = code || (state.live && state.live.weights ? Object.keys(state.live.weights)[0] : '513100') || '513100';
+    const live = authorizedLiveState();
+    const target = code || (live && live.weights ? Object.keys(live.weights)[0] : '513100') || '513100';
     try {
       if (window.DingyingTradingViewCharts && typeof window.DingyingTradingViewCharts.openEtfKlineTerminal === 'function') {
         window.DingyingTradingViewCharts.openEtfKlineTerminal(target);
@@ -4678,8 +4688,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
             if (btn) btn.click();
             else if (typeof window.refreshAllQuotes === 'function') window.refreshAllQuotes();
           } else {
-            fetchLiveState(true);
-            if (typeof window.__dyMproToast === 'function') window.__dyMproToast('已同步最新策略信号');
+            navigate('me');
           }
         });
       }
@@ -4789,14 +4798,15 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function renderHome() {
     const home = document.getElementById('dyApp4Home');
     if (!home) return;
-    const s = state.live;
+    const auth = detectAuthState();
+    const s = authorizedLiveState();
     const reg = fmtRegime(s && s.regime);
     const masked = state.privacy;
     const totalRet = masked ? '****' : '+1,037.56%';
     const cagr = masked ? '***' : '+53.23%';
     const mdd = masked ? '***' : '-10.65%';
     const calmar = masked ? '***' : '5.00';
-    const personal = readPersonalLedgerSnapshot();
+    const personal = s && auth.isVip ? readPersonalLedgerSnapshot() : null;
     const personalHtml = personal
       ? `<div class="dy-a4-personal-chip" data-a4-go="ledger"><span>我的账本</span><b>${masked ? '****' : personal.equity}</b><span>${masked ? '' : personal.ret}</span><i class="fa-solid fa-chevron-right" style="font-size:10px;opacity:.65" aria-hidden="true"></i></div>`
       : '';
@@ -4806,11 +4816,11 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       : [];
     const asOf = s && s.as_of_date ? String(s.as_of_date).slice(5) : '';
     const friText = computeFridayCountdownText();
-    const homeSig = `${reg.label}|${masked ? 1 : 0}|${personal ? personal.equity + personal.ret : ''}|${asOf}|${friText}|${entries.map(([c, w]) => c + ':' + Number(w).toFixed(4)).join(',')}`;
+    const homeSig = `${auth.loggedIn}|${auth.isVip}|${!!s}|${reg.label}|${masked ? 1 : 0}|${personal ? personal.equity + personal.ret : ''}|${asOf}|${friText}|${entries.map(([c, w]) => c + ':' + Number(w).toFixed(4)).join(',')}`;
     if (home.dataset.sig === homeSig) return;
     home.dataset.sig = homeSig;
 
-    const holdingsHtml = entries.length
+    const holdingsHtml = !s ? `<div class="dy-a4-locked-hold"><strong>VIP 专属 · 本周目标持仓</strong><small>${auth.isVip ? '正在核验会员权限及同步实时持仓…' : '登录有效 VIP 账号后查看实时标的与权重。'}</small></div>` : entries.length
       ? entries.map(([code, w]) => {
           const pct = (Number(w) * 100).toFixed(1) + '%';
           const barW = Math.max(8, Math.min(100, Number(w) * 100)).toFixed(1);
@@ -4855,11 +4865,11 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         </div>
         <div class="dy-a4-hold-list">${holdingsHtml}</div>
         <div class="dy-a4-hold-foot">
-          <span>点任意标的看 VIP K 线走势</span>
+          <span>${s ? '点任意标的看 VIP K 线走势' : '实时信号仅限有效 VIP'}</span>
           <span>每周五收盘统一调仓</span>
         </div>
-        <button type="button" class="dy-a4-cta" data-a4-go="trade">
-          <i class="fa-solid fa-bolt" aria-hidden="true"></i> 核对本周调仓
+        <button type="button" class="dy-a4-cta" data-a4-go="${s ? 'trade' : 'me'}">
+          <i class="fa-solid ${s ? 'fa-bolt' : 'fa-lock'}" aria-hidden="true"></i> ${s ? '核对本周调仓' : '登录 / 开通 VIP'}
         </button>
       </section>
 
@@ -5458,22 +5468,41 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   async function fetchLiveState(force) {
+    const token = currentVipToken();
+    if (!token || !isApp4Active()) {
+      if (state.live || state.livePending) clearPrivateLive();
+      renderHome();
+      return;
+    }
+    if (state.liveToken && state.liveToken !== token) clearPrivateLive();
+    if (!force && authorizedLiveState() && Date.now() - state.liveCheckedAt < 45000) return;
+    if (state.livePending === token) return;
+    if (!force && state.liveAttemptToken === token && Date.now() - state.liveAttemptAt < 15000) return;
+    state.liveAttemptToken = token;
+    state.liveAttemptAt = Date.now();
+    const epoch = ++state.liveEpoch;
+    state.livePending = token;
     try {
-      const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
-      const res = await fetch(apiBase + '/api/dy-alpha5/live-state', { cache: 'no-store' });
-      const data = await res.json();
-      if (data && data.state) {
+      const data = await window.apiRequest('/api/dy-alpha5/live-state', { method: 'GET' });
+      if (epoch !== state.liveEpoch || token !== currentVipToken()) return;
+      if (data?.ok && data.state && typeof data.state.weights === 'object') {
         state.live = data.state;
-        try {
-          localStorage.setItem(LIVE_SWR_KEY, JSON.stringify({
-            regime: data.state.regime || '',
-            as_of_date: data.state.as_of_date || '',
-            weights: data.state.weights || {}
-          }));
-        } catch (_) {}
-        renderHome();
-      }
-    } catch (_) {}
+        state.liveToken = token;
+        state.liveCheckedAt = Date.now();
+      } else clearPrivateLive();
+    } catch (_) {
+      if (epoch === state.liveEpoch) clearPrivateLive();
+    } finally {
+      if (epoch === state.liveEpoch) state.livePending = null;
+      renderHome();
+    }
+  }
+
+  function onPrivateAuthChanged() {
+    const token = currentVipToken();
+    if (!token || state.liveToken !== token) clearPrivateLive();
+    renderHome();
+    if (token && isApp4Active()) fetchLiveState(false);
   }
 
   function wrapGlobalNavHooks() {
@@ -5518,6 +5547,10 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     try { if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch (_) {}
     applyApp4Mode();
     fetchLiveState(false);
+    window.addEventListener('dy-auth-state-changed', onPrivateAuthChanged);
+    window.addEventListener('storage', e => { if (e.key === 'etf_dashboard_session_token_v1' || e.key === null) { clearPrivateLive(); onPrivateAuthChanged(); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) onPrivateAuthChanged(); });
+    setInterval(() => { if (isApp4Active()) { if (!currentVipToken()) { if (state.live || state.livePending) clearPrivateLive(); renderHome(); } else fetchLiveState(false); } }, 1000);
 
     // Cold-start on a primary 4-Tab view unless URL hash explicitly requests a sub-page
     if (isApp4Active()) {

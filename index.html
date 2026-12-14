@@ -1215,36 +1215,10 @@
     if (ov && !document.getElementById('dyApp4Home')) {
       var ETF_NAMES = {'511260':'十年国债ETF','511010':'国债ETF','159985':'豆粕ETF','518880':'黄金ETF','510300':'沪深300ETF','159915':'创业板ETF','588000':'科创50ETF','510880':'红利ETF','513100':'纳指ETF','513180':'恒生科技ETF','159981':'能源化工ETF','512010':'医药ETF','512880':'证券ETF','515000':'科技ETF'};
       var masked = localStorage.getItem('dy_mpro_privacy_mask') === '1';
-      var cached = null;
-      try { cached = JSON.parse(localStorage.getItem('dy_app4_live_swr_v1') || 'null'); } catch (_) {}
-      var rRaw = String((cached && cached.regime) || '').toUpperCase();
-      var regLabel = 'DY-Alpha 5.0 巡航中', regTone = '';
-      if (rRaw.indexOf('CRASH') >= 0) { regLabel = '极端避险 · 危机护盾'; regTone = 'is-danger'; }
-      else if (rRaw.indexOf('SLOW_BEAR') >= 0 || rRaw.indexOf('BEAR') >= 0) { regLabel = '慢熊防御 · 三宝护盾'; regTone = 'is-warn'; }
-      else if (rRaw.indexOf('CHOP') >= 0 || rRaw.indexOf('FAN') >= 0) { regLabel = '震荡洗盘 · 分散趋势'; regTone = 'is-warn'; }
-      else if (rRaw.indexOf('BULL') >= 0) { regLabel = '主升趋势 · 龙头进攻'; }
-      else if (rRaw.indexOf('CROSS') >= 0) { regLabel = '跨市场轮动 · 活引擎'; }
-
-      var entries = [];
-      if (cached && cached.weights) {
-        var keys = Object.keys(cached.weights);
-        for (var k = 0; k < keys.length; k++) {
-          var w = Number(cached.weights[keys[k]]);
-          if (w > 0.001) entries.push([keys[k], w]);
-        }
-        entries.sort(function(a, b){ return b[1] - a[1]; });
-      }
-      var asOf = cached && cached.as_of_date ? String(cached.as_of_date).slice(5) : '';
-      var holdHtml = entries.length ? entries.map(function(pair){
-        var c = pair[0], w = pair[1];
-        var pct = (w * 100).toFixed(1) + '%';
-        var bw = Math.max(8, Math.min(100, w * 100)).toFixed(1);
-        return '<div class="dy-a4-hold-row" data-a4-kline="' + c + '"><div><div class="dy-a4-hold-name">' + (ETF_NAMES[c] || ('ETF ' + c)) + '</div><div class="dy-a4-hold-code">' + c + '</div></div><div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:' + bw + '%"></div></div><div class="dy-a4-w-badge">' + (masked ? '**%' : pct) + '</div></div>';
-      }).join('') : (
-        '<div class="dy-a4-hold-row" data-a4-go="trade"><div><div class="dy-a4-hold-name">正在同步本周目标持仓…</div><div class="dy-a4-hold-code">DY-Alpha 5.0 活引擎</div></div><div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:0%"></div></div><div class="dy-a4-w-badge">--</div></div>' +
-        '<div class="dy-a4-hold-row" data-a4-go="trade"><div><div class="dy-a4-hold-name">同步策略最新仓位权重</div><div class="dy-a4-hold-code">周五收盘自动轮动</div></div><div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:0%"></div></div><div class="dy-a4-w-badge">--</div></div>'
-      );
-
+      // Never prepaint VIP holdings from persistent storage or cached account hints.
+      try { localStorage.removeItem('dy_app4_live_swr_v1'); } catch (_) {}
+      var regLabel = 'DY-Alpha 5.0', regTone = '', asOf = '';
+      var holdHtml = '<div class="dy-a4-locked-hold"><strong>VIP 专属 · 本周目标持仓</strong><small>登录有效 VIP 账号后查看实时标的与权重。</small></div>';
       var now = new Date();
       var bj = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
       var day = bj.getDay(), mins = bj.getHours() * 60 + bj.getMinutes();
@@ -1265,8 +1239,8 @@
           '<div class="dy-a4-hero-top"><span class="dy-a4-regime-pill ' + regTone + '"><span class="dy-a4-regime-dot"></span>' + regLabel + '</span><button type="button" class="dy-a4-eye-btn" data-a4-privacy="1" aria-label="' + (masked ? '显示数值' : '隐藏数值') + '"><i class="fa-regular ' + (masked ? 'fa-eye-slash' : 'fa-eye') + '" aria-hidden="true"></i></button></div>' +
           '<div class="dy-a4-sec-head"><div class="dy-a4-sec-title"><span>本周目标持仓</span>' + (asOf ? '<span class="dy-a4-sec-date">' + asOf + '</span>' : '') + '</div><span class="dy-a4-fri-chip">' + friText + '</span></div>' +
           '<div class="dy-a4-hold-list">' + holdHtml + '</div>' +
-          '<div class="dy-a4-hold-foot"><span>点任意标的看 VIP K 线走势</span><span>每周五收盘统一调仓</span></div>' +
-          '<button type="button" class="dy-a4-cta" data-a4-go="trade"><i class="fa-solid fa-bolt" aria-hidden="true"></i> 核对本周调仓</button>' +
+          '<div class="dy-a4-hold-foot"><span>实时信号仅限有效 VIP</span><span>每周五收盘统一调仓</span></div>' +
+          '<button type="button" class="dy-a4-cta" data-a4-go="me"><i class="fa-solid fa-lock" aria-hidden="true"></i> 登录 / 开通 VIP</button>' +
         '</section>' +
         '<section class="dy-a4-card dy-a4-performance">' +
           '<div class="dy-a4-hero-label">近 6 年历史模拟回测 · DY-Alpha 5.0</div>' +
@@ -1350,11 +1324,13 @@ function setCurrentUser(user) {
   const next = user || null;
   if ((currentUser && currentUser.role) !== (next && next.role) || (currentUser && currentUser.username) !== (next && next.username)) resetPublicLedgerSessionView();
   currentUser = next;
+  window.dispatchEvent(new Event('dy-auth-state-changed'));
 }
 function getSessionToken() { return safeStorageGet(AUTH_TOKEN_KEY); }
 function setSessionToken(token) {
   if (!token) { try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (e) {} }
   else safeStorageSet(AUTH_TOKEN_KEY, token);
+  window.dispatchEvent(new Event('dy-auth-state-changed'));
 }
 function hasVipAccess(user = getCurrentUser()) {
   return !!(user && (user.role === "admin" || Number(user.vipExpiresAt || 0) > Date.now()));

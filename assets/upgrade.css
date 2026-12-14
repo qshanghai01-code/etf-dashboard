@@ -15894,3 +15894,9 @@ table tbody tr.is-total td {
   html.dy-app4-root body.dy-app4-on #dyApp4GuestLedger .dy-a4-card {font-variant-numeric:tabular-nums lining-nums;}
   html.dy-app4-root body.dy-app4-on #publicLiveKpis .kpi-label {line-height:1.35;}
 }
+
+/* VIP target holding lock — no private content in guest DOM. */
+@media (max-width:768px) {
+ html.dy-app4-root body.dy-app4-on .dy-a4-locked-hold {display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:86px;padding:12px;background:#11151c;border:1px solid #303741;border-radius:10px;color:#eaecef;}
+ html.dy-app4-root body.dy-app4-on .dy-a4-locked-hold small {color:#b6c1d0;font-size:12px;line-height:1.5;}
+}

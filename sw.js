@@ -3,7 +3,7 @@
  * Release: 2026-12-13.9
  */
 const CACHE_PREFIX = 'dingying-shell-';
-const CACHE_NAME = CACHE_PREFIX + '2026-12-13.9';
+const CACHE_NAME = CACHE_PREFIX + '2026-12-13.10';
 const PRECACHE_URLS = [
   '/',
   '/config.js',
