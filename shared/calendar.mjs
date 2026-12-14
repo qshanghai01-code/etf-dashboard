@@ -91,6 +91,23 @@ export function getBeijingMinutes(nowDate = new Date()) {
   return part('hour') * 60 + part('minute');
 }
 
+// The mobile reminder follows the Friday schedule, in Beijing time even abroad.
+export function fridayCountdownText(now = new Date()) {
+  const today = beijingDate(now);
+  const mins = getBeijingMinutes(now);
+  let days = (5 - isoWeekday(today) + 7) % 7;
+  if (!days && mins > 14 * 60 + 56) days = 7;
+  const friday = shiftIsoDate(today, days);
+  if (!hasVerifiedCalendar(friday)) return '请核对交易日历';
+  if (!isTradingDay(friday)) return '周五休市 · 请核对安排';
+  if (!days && mins >= 14 * 60 + 55) return '调仓窗口进行中';
+  const left = days * 1440 + 14 * 60 + 55 - mins;
+  const hours = Math.floor(left / 60);
+  if (hours >= 24) return `周五 14:55 · ${Math.floor(hours / 24)}天${hours % 24}时`;
+  const label = days ? '明日' : '今日';
+  return `${label} 14:55 · ${hours ? hours + '时' : ''}${left % 60}分`;
+}
+
 export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
   const date = beijingDate(nowDate);
   const wd = isoWeekday(date);

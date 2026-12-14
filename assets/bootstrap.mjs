@@ -4499,34 +4499,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     if (r.includes('CHOP') || r.includes('FAN')) return { label: '震荡洗盘 · 分散趋势', tone: 'is-warn' };
     if (r.includes('BULL')) return { label: '主升趋势 · 龙头进攻', tone: '' };
     if (r.includes('CROSS')) return { label: '跨市场轮动 · 活引擎', tone: '' };
-    return { label: 'DY-Alpha 6.2 巡航中', tone: '' };
-  }
-
-  function computeFridayCountdownText() {
-    try {
-      const now = new Date();
-      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-      const bj = new Date(utcMs + 8 * 3600000);
-      const day = bj.getDay();
-      const mins = bj.getHours() * 60 + bj.getMinutes();
-      if (day === 5 && mins >= 14 * 60 + 30 && mins <= 15 * 60) {
-        return '调仓窗口进行中';
-      }
-      let daysUntil = (5 - day + 7) % 7;
-      if (daysUntil === 0 && mins > 15 * 60) daysUntil = 7;
-      const target = new Date(bj.getTime());
-      target.setDate(bj.getDate() + daysUntil);
-      target.setHours(14, 55, 0, 0);
-      const diffMs = Math.max(0, target.getTime() - bj.getTime());
-      const d = Math.floor(diffMs / 86400000);
-      const h = Math.floor((diffMs % 86400000) / 3600000);
-      const m = Math.floor((diffMs % 3600000) / 60000);
-      if (d > 0) return `周五14:55 · ${d}天${h}时`;
-      if (h > 0) return `今日14:55 · ${h}时${m}分`;
-      return `今日14:55 · ${m}分`;
-    } catch (_) {
-      return '周五 14:55 调仓';
-    }
+    return { label: 'DY-Alpha 6.2', tone: '' };
   }
 
   function openKline(code) {
@@ -4852,7 +4825,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   function updateHomeCountdown() {
-    const text = computeFridayCountdownText(), chip = document.querySelector('#dyApp4Home .dy-a4-fri-chip');
+    const text = Calendar.fridayCountdownText(), chip = document.querySelector('#dyApp4Home .dy-a4-fri-chip');
     if (chip && chip.textContent !== text) chip.textContent = text;
     return text;
   }
@@ -4884,7 +4857,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     if (home.dataset.sig === homeSig) return;
     home.dataset.sig = homeSig;
 
-    const holdingsHtml = !s ? `<div class="dy-a4-locked-hold"><small>${auth.isVip ? (state.liveError ? '实时信号暂不可用，请重试。' : '正在核验会员权限及同步实时持仓…') : 'VIP 专属 · 登录有效会员账号后查看标的与权重。'}</small></div>` : entries.length
+    const holdingsHtml = !s ? `<div class="dy-a4-locked-hold"><small>${auth.isVip ? (state.liveError ? '实时信号暂不可用，请重试。' : '正在核验会员权限及同步实时持仓…') : 'VIP 会员可查看本周标的与持仓权重'}</small></div>` : entries.length
       ? entries.map(([code, w]) => {
           const pct = (Number(w) * 100).toFixed(1) + '%';
           const barW = Math.max(8, Math.min(100, Number(w) * 100)).toFixed(1);
@@ -4949,7 +4922,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         <button type="button" class="dy-a4-tile" data-a4-go="sub-news">
           <span class="dy-a4-tile-ico is-blue"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></span>
           <strong>盘面情报</strong>
-          <small>宏观与 ETF 实时雷达</small>
+          <small>宏观与 ETF 雷达</small>
         </button>
         <button type="button" class="dy-a4-tile" data-a4-go="sub-tdx">
           <span class="dy-a4-tile-ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
@@ -4959,12 +4932,12 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         <button type="button" class="dy-a4-tile" data-a4-go="sub-sim">
           <span class="dy-a4-tile-ico is-red"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span>
           <strong>收益试算</strong>
-          <small>输入本金测复利曲线</small>
+          <small>本金与复利模拟</small>
         </button>
         <button type="button" class="dy-a4-tile" data-a4-go="sub-public">
           <span class="dy-a4-tile-ico is-green"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span>
           <strong>公开实盘</strong>
-          <small>云端示范账本与流水</small>
+          <small>示范账本与流水</small>
         </button>
       </section>`);
   }

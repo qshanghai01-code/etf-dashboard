@@ -1231,19 +1231,8 @@
       // Never prepaint VIP holdings from persistent storage or cached account hints.
       try { localStorage.removeItem('dy_app4_live_swr_v1'); } catch (_) {}
       var regLabel = 'DY-Alpha 6.2', regTone = '', asOf = '';
-      var holdHtml = '<div class="dy-a4-locked-hold"><small>VIP 专属 · 登录有效会员账号后查看标的与权重。</small></div>';
-      var now = new Date();
-      var bj = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
-      var day = bj.getDay(), mins = bj.getHours() * 60 + bj.getMinutes();
-      var friText = '周五 14:55 调仓';
-      if (day === 5 && mins >= 870 && mins <= 900) friText = '调仓窗口进行中';
-      else {
-        var du = (5 - day + 7) % 7; if (du === 0 && mins > 900) du = 7;
-        var tgt = new Date(bj.getTime()); tgt.setDate(bj.getDate() + du); tgt.setHours(14, 55, 0, 0);
-        var dm = Math.max(0, tgt.getTime() - bj.getTime());
-        var dd = Math.floor(dm / 86400000), hh = Math.floor((dm % 86400000) / 3600000), mm = Math.floor((dm % 3600000) / 60000);
-        friText = dd > 0 ? ('周五14:55 · ' + dd + '天' + hh + '时') : (hh > 0 ? ('今日14:55 · ' + hh + '时' + mm + '分') : ('今日14:55 · ' + mm + '分'));
-      }
+      var holdHtml = '<div class="dy-a4-locked-hold"><small>VIP 会员可查看本周标的与持仓权重</small></div>';
+      var friText = '正在核对交易日';
 
       var home = document.createElement('div');
       home.id = 'dyApp4Home';
@@ -1258,13 +1247,14 @@
         '<section class="dy-a4-card dy-a4-performance">' +
           '<div class="dy-a4-hero-label">近 6 年历史模拟回测 · 正在加载</div>' +
           '<div class="dy-a4-hero-val">' + (masked ? '****' : '—') + '</div>' +
+          '<div class="dy-a4-summary-note">历史模拟最优方案，仅作回顾，不代表未来收益</div>' +
           '<div class="dy-a4-kpis"><div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">' + (masked ? '***' : '—') + '</strong></div><div class="dy-a4-kpi"><span>最大回撤</span><strong class="is-down">' + (masked ? '***' : '—') + '</strong></div><div class="dy-a4-kpi"><span>卡玛比率</span><strong class="is-gold">' + (masked ? '***' : '—') + '</strong></div></div>' +
         '</section>' +
         '<section class="dy-a4-grid2" aria-label="深度功能入口">' +
-          '<button type="button" class="dy-a4-tile" data-a4-go="sub-news"><span class="dy-a4-tile-ico is-blue"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></span><strong>盘面情报</strong><small>宏观与 ETF 实时雷达</small></button>' +
+          '<button type="button" class="dy-a4-tile" data-a4-go="sub-news"><span class="dy-a4-tile-ico is-blue"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></span><strong>盘面情报</strong><small>宏观与 ETF 雷达</small></button>' +
           '<button type="button" class="dy-a4-tile" data-a4-go="sub-tdx"><span class="dy-a4-tile-ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><strong>策略与曲线</strong><small>6 年历史模拟曲线</small></button>' +
-          '<button type="button" class="dy-a4-tile" data-a4-go="sub-sim"><span class="dy-a4-tile-ico is-red"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span><strong>收益试算</strong><small>输入本金测复利曲线</small></button>' +
-          '<button type="button" class="dy-a4-tile" data-a4-go="sub-public"><span class="dy-a4-tile-ico is-green"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span><strong>公开实盘</strong><small>云端示范账本与流水</small></button>' +
+          '<button type="button" class="dy-a4-tile" data-a4-go="sub-sim"><span class="dy-a4-tile-ico is-red"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span><strong>收益试算</strong><small>本金与复利模拟</small></button>' +
+          '<button type="button" class="dy-a4-tile" data-a4-go="sub-public"><span class="dy-a4-tile-ico is-green"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span><strong>公开实盘</strong><small>示范账本与流水</small></button>' +
         '</section>';
       ov.prepend(home);
     }
