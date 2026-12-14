@@ -2276,7 +2276,7 @@ function setCalcSubView(mode = 'all') {
   }
 }
 function ensureCalcSubViewVisible(needed) {
-  const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
+  const isMobile = typeof window !== 'undefined' && (window.DingyingIsPhoneViewport?.() ?? window.innerWidth <= 768);
   if (needed === 'ledger' && currentCalcSubView !== 'ledger') {
     setCalcSubView(isMobile ? 'ledger' : 'all');
   } else if (needed === 'workbench' && currentCalcSubView !== 'workbench') {
@@ -2287,7 +2287,7 @@ window.setCalcSubView = setCalcSubView;
 window.ensureCalcSubViewVisible = ensureCalcSubViewVisible;
 if (typeof window !== 'undefined') {
   try {
-    const isMob = window.innerWidth <= 768;
+    const isMob = window.DingyingIsPhoneViewport?.() ?? window.innerWidth <= 768;
     const savedView = sessionStorage.getItem('dingying_calc_subview');
     const initialView = isMob
       ? (savedView === 'workbench' ? 'workbench' : 'ledger')

@@ -5461,10 +5461,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     }
   }
 
-  const APP4_HASHES = {home:'overview',trade:'calc',ledger:'ledger',me:'account','sub-news':'news','sub-tdx':'tdx','sub-sim':'sim','sub-public':'public','sub-admin':'admin'};
+  const APP4_HASHES = Object.fromEntries(Object.entries(window.DingyingRoutes).map(([key,route]) => [route.mobile,key]));
   function viewFromHash() {
-    const hash = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
-    return Object.keys(APP4_HASHES).find(v => APP4_HASHES[v] === hash) || 'home';
+    return window.DingyingRoutes[window.DingyingRouteKey(window.location.hash) || 'overview'].mobile;
   }
 
   function navigate(targetView, opts) {
@@ -5597,12 +5596,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         if (!isApp4Active() || state.internalSwitch) {
           return window.__dyApp4OrigSwitchTab.apply(this, arguments);
         }
-        if (id === 'overview') navigate('home');
-        else if (id === 'calc') navigate(state.view === 'ledger' ? 'ledger' : 'trade');
-        else if (id === 'news') navigate('sub-news');
-        else if (id === 'tdx') navigate('sub-tdx');
-        else if (id === 'account') navigate('me');
-        else if (id === 'admin') navigate('sub-admin');
+        const key = window.DingyingRouteKey(id);
+        if (key) navigate(window.DingyingRoutes[key].mobile);
         else return window.__dyApp4OrigSwitchTab.apply(this, arguments);
       };
     }
@@ -5677,8 +5672,10 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       const wasOn = document.body.classList.contains('dy-app4-on');
       const shouldOn = isApp4Active();
       if (wasOn !== shouldOn) {
+        const route = window.DingyingRouteKey(window.location.hash) || 'overview';
         applyApp4Mode();
-        if (shouldOn) navigate(state.view || 'home');
+        if (shouldOn) navigate(window.DingyingRoutes[route].mobile, {fromPop:true});
+        else window.__dyApp4OrigSwitchTab?.(route, {preserveScroll:true});
       }
     });
 

@@ -644,6 +644,22 @@
   <link rel="manifest" href="./manifest.json">
 <script id="dyApp4PreloadGate">
 (function(){
+  // Canonical route registry: installed shortcuts, desktop and App4 share these destinations.
+  window.DingyingRoutes = Object.freeze({
+    overview:{tab:'overview',mobile:'home'},
+    calc:{tab:'calc',mobile:'trade'},
+    ledger:{tab:'calc',mobile:'ledger',subview:'ledger',anchor:'myPersonalLedger',vip:true},
+    account:{tab:'account',mobile:'me'},
+    news:{tab:'news',mobile:'sub-news'},
+    tdx:{tab:'tdx',mobile:'sub-tdx'},
+    sim:{tab:'overview',mobile:'sub-sim',anchor:'overviewWealthSimCard'},
+    public:{tab:'overview',mobile:'sub-public',anchor:'publicLedgerCard'},
+    admin:{tab:'admin',mobile:'sub-admin',admin:true}
+  });
+  window.DingyingRouteKey = function(value) {
+    const key = String(value || '').replace(/^#\/?/, '').trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(window.DingyingRoutes,key) ? key : null;
+  };
   try {
     window.DingyingIsPhoneViewport = function() {
       return window.innerWidth <= 768 || (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)').matches);
@@ -1168,17 +1184,8 @@
 (function(){
   try {
     if (!document.documentElement.classList.contains('dy-app4-root') || !window.DingyingIsPhoneViewport?.()) return;
-    var hash = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
-    var initView = 'home';
-    var initPanel = 'overview';
-    if (hash === 'calc') { initView = 'trade'; initPanel = 'calc'; }
-    else if (hash === 'account') { initView = 'me'; initPanel = 'account'; }
-    else if (hash === 'news') { initView = 'sub-news'; initPanel = 'news'; }
-    else if (hash === 'tdx') { initView = 'sub-tdx'; initPanel = 'tdx'; }
-    else if (hash === 'admin') { initView = 'sub-admin'; initPanel = 'admin'; }
-    else if (hash === 'ledger') { initView = 'ledger'; initPanel = 'calc'; }
-    else if (hash === 'sim') { initView = 'sub-sim'; }
-    else if (hash === 'public') { initView = 'sub-public'; }
+    var route = window.DingyingRoutes[window.DingyingRouteKey(window.location.hash) || 'overview'];
+    var initView = route.mobile, initPanel = route.tab;
 
     var isSub = initView.indexOf('sub-') === 0;
     document.body.classList.add('dy-app4-on');
@@ -2430,34 +2437,24 @@ function jumpToCalcStep(event, step) {
 }
 
 function openPersonalLedger() {
-  switchTab("calc");
-  if (!hasVipAccess()) return; // VIP gate explains the permission state.
-  if (typeof window.ensureCalcSubViewVisible === "function") window.ensureCalcSubViewVisible("ledger");
-  setTimeout(() => {
-    const ledger = document.getElementById("myPersonalLedger");
-    if (ledger) ledger.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, 120);
+  switchTab("ledger");
 }
 
 const VALID_TABS = ["overview", "calc", "news", "tdx", "account", "admin"];
+let currentRoute = "overview";
 
+function resolveSavedRoute() {
+  const direct = window.DingyingRouteKey(window.location.hash);
+  if (direct) return direct;
+  if (document.documentElement.classList.contains("dy-app4-root")) return "overview";
+  try {
+    const saved = window.DingyingRouteKey(sessionStorage.getItem("dingying_last_tab"));
+    if (saved) return saved;
+  } catch (e) {}
+  return window.DingyingRouteKey(safeStorageGet("dingying_last_tab")) || "overview";
+}
 function resolveSavedTab() {
-  try {
-    const hashTab = String(window.location.hash || "").replace(/^#\/?/, "").trim().toLowerCase();
-    if (VALID_TABS.includes(hashTab)) return hashTab;
-    if (document.documentElement.classList.contains("dy-app4-root")) {
-      if (hashTab === "ledger") return "calc";
-      if (hashTab === "sim" || hashTab === "public") return "overview";
-      if (!hashTab) return "overview";
-    }
-  } catch (e) {}
-  try {
-    const sessTab = sessionStorage.getItem("dingying_last_tab");
-    if (VALID_TABS.includes(sessTab)) return sessTab;
-  } catch (e) {}
-  const storedTab = safeStorageGet("dingying_last_tab");
-  if (VALID_TABS.includes(storedTab)) return storedTab;
-  return "overview";
+  return window.DingyingRoutes[resolveSavedRoute()].tab;
 }
 
 function persistActiveTab(id) {
@@ -2488,41 +2485,54 @@ function applyTabDomState(id) {
 }
 
 function switchTab(id, opts) {
-  if (!VALID_TABS.includes(id)) id = "overview";
-  if (id === "admin" && !isAdminUser()) id = "overview";
+  let target = window.DingyingRouteKey(id) || "overview";
+  if (window.DingyingRoutes[target].admin && !isAdminUser()) target = "overview";
+  const route = window.DingyingRoutes[target], previousRoute = currentRoute;
+  id = route.tab;
+  currentRoute = target;
   const sameTab = currentTab === id;
   const silentScroll = Boolean(opts && opts.preserveScroll);
+  const app4 = document.body.classList.contains("dy-app4-on");
   applyTabDomState(id);
-  persistActiveTab(id); // 记住当前标签页（URL Hash + sessionStorage + localStorage），刷新后停留在当前页
+  persistActiveTab(target);
+  if (!app4 && id === "calc" && typeof window.setCalcSubView === "function") {
+    if (route.subview) window.setCalcSubView(route.subview);
+    else if (previousRoute === "ledger") window.setCalcSubView("all");
+  }
   if (typeof setMobileNavHidden === "function") setMobileNavHidden(false);
-  if (!silentScroll) {
+  if (!silentScroll && (!route.anchor || app4)) {
     if (sameTab) window.scrollTo({ top: 0, behavior: "smooth" });
     else window.scrollTo(0, 0);
   }
   requestAnimationFrame(() => {
+    if (currentRoute !== target) return;
     if (id === "overview") renderPublicLiveOverview();
     if (id === "tdx") { renderBacktestRefChart(); syncLatestBacktestFromServer(false); }
     if (id === "account") renderAccountPanel();
     if (id === "admin") renderAdminPanel();
     if (id === "news" && typeof loadMarketNewsIntel === "function") loadMarketNewsIntel(false);
+    if (!app4 && route.anchor && (!route.vip || hasVipAccess())) {
+      if (target === "sim" && typeof window.renderOverviewWealthSimulator === "function") window.renderOverviewWealthSimulator();
+      const anchor = document.getElementById(route.anchor);
+      if (anchor && anchor.getClientRects().length) anchor.scrollIntoView({block:"start",behavior:"instant"});
+    }
   });
 }
 
-// 首屏同步恢复当前标签页外壳，避免刷新时先闪回「总览」再跳转
+// First paint resolves the same canonical route as the hydrated application.
 (function applyInitialTabShell() {
+  currentRoute = resolveSavedRoute();
   const initialTab = resolveSavedTab();
   if (initialTab !== "overview") {
-    if (initialTab === "admin" && !getSessionToken()) return;
+    if (initialTab === "admin" && !getSessionToken()) { currentRoute="overview"; return; }
     applyTabDomState(initialTab);
   }
 })();
 
 window.addEventListener("hashchange", () => {
   if (document.body.classList.contains("dy-app4-on") && window.DingyingMobileApp4) return;
-  const hashTab = String(window.location.hash || "").replace(/^#\/?/, "").trim().toLowerCase();
-  if (VALID_TABS.includes(hashTab) && hashTab !== currentTab) {
-    switchTab(hashTab);
-  }
+  const target = window.DingyingRouteKey(window.location.hash);
+  if (target && target !== currentRoute) switchTab(target);
 });
 
 function refreshEntireApp() {
@@ -2570,9 +2580,9 @@ async function initializeAuthAndApp() {
   const isApp4NoHash = document.documentElement.classList.contains("dy-app4-root") && !String(window.location.hash || "").replace(/^#\/?/, "").trim();
   if (!isApp4NoHash) {
     // 刷新/重新打开页面后，完整恢复到当前停留的 6 个标签页之一，不强制跳回总览
-    const savedTab = resolveSavedTab();
-    if (savedTab !== "overview" || currentTab !== "overview") {
-      switchTab(savedTab, { preserveScroll: true });
+    const savedRoute = resolveSavedRoute();
+    if (savedRoute !== "overview" || currentTab !== "overview") {
+      switchTab(savedRoute, { preserveScroll: true });
     }
   }
 }
