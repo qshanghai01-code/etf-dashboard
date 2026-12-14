@@ -4441,6 +4441,11 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     liveAttemptToken: null,
     liveEpoch: 0,
     livePending: null,
+    liveError: false,
+    summary: null,
+    summaryStatus: 'loading',
+    summaryCheckedAt: 0,
+    summaryPending: false,
     lotOpen: false,
     internalSwitch: false
   };
@@ -4459,6 +4464,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     state.live = null;
     state.liveToken = null;
     state.liveCheckedAt = 0;
+    state.liveError = false;
     state.liveEpoch++;
     state.livePending = null;
     try { localStorage.removeItem(LIVE_SWR_KEY); } catch (_) {}
@@ -4649,6 +4655,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       if (!home.dataset.a4Bound) {
         home.dataset.a4Bound = '1';
         home.addEventListener('click', (e) => {
+          if (e.target.closest('[data-a4-summary-retry]')) { refreshHomeSummary(true); return; }
+          if (e.target.closest('[data-a4-live-retry]')) { fetchLiveState(true); return; }
           if (e.target.closest('[data-a4-privacy]')) {
             togglePrivacy();
             return;
@@ -4795,6 +4803,37 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     box.innerHTML = `<button type="button" class="dy-app4-top-btn" data-a4-top="kline"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> K线</button>${rightBtn}`;
   }
 
+  // Public backtest display only; the historical winner is NOT a forward signal.
+  function homeSummaryMetrics(summary) {
+    const metric = summary?.variants?.[summary.bestKey];
+    if (!metric || !Number.isFinite(metric.totalReturnPct) || !Number.isFinite(metric.maxDrawdownPct)) return null;
+    const signedPct = n => Number.isFinite(n) ? (n > 0 ? '+' : '') + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '%' : '—';
+    const dd = Math.abs(metric.maxDrawdownPct);
+    return {total: signedPct(metric.totalReturnPct), cagr: signedPct(metric.cagrPct), mdd: signedPct(-dd),
+      calmar: dd > 0 && Number.isFinite(metric.cagrPct) ? (metric.cagrPct / dd).toFixed(2) : '—',
+      endDate: String(summary.endDate || '').replace(/[^0-9-]/g,''), key: String(summary.bestKey || '').replace(/[^a-z0-9_]/gi,'')};
+  }
+
+  async function refreshHomeSummary(force = false) {
+    if (state.summaryPending || (!force && Date.now() - state.summaryCheckedAt < 300000)) return;
+    state.summaryPending = true;
+    state.summaryStatus = 'loading';
+    if (state.view === 'home') renderHome();
+    try {
+      const summary = await window.getPublicSummaryV2(force);
+      if (!homeSummaryMetrics(summary)) throw Error('invalid public summary');
+      state.summary = summary;
+      state.summaryStatus = 'ready';
+    } catch (_) {
+      state.summary = null;
+      state.summaryStatus = 'error';
+    } finally {
+      state.summaryPending = false;
+      state.summaryCheckedAt = Date.now();
+      if (state.view === 'home') renderHome();
+    }
+  }
+
   function renderHome() {
     const home = document.getElementById('dyApp4Home');
     if (!home) return;
@@ -4802,10 +4841,12 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const s = authorizedLiveState();
     const reg = fmtRegime(s && s.regime);
     const masked = state.privacy;
-    const totalRet = masked ? '****' : '+1,037.56%';
-    const cagr = masked ? '***' : '+53.23%';
-    const mdd = masked ? '***' : '-10.65%';
-    const calmar = masked ? '***' : '5.00';
+    const metrics = homeSummaryMetrics(state.summary);
+    const totalRet = masked ? '****' : (metrics?.total || '—');
+    const cagr = masked ? '***' : (metrics?.cagr || '—');
+    const mdd = masked ? '***' : (metrics?.mdd || '—');
+    const calmar = masked ? '***' : (metrics?.calmar || '—');
+    const summaryLabel = metrics ? '截至 ' + metrics.endDate : state.summaryStatus === 'error' ? '暂不可用' : '正在加载';
     const personal = s && auth.isVip ? readPersonalLedgerSnapshot() : null;
     const personalHtml = personal
       ? `<div class="dy-a4-personal-chip" data-a4-go="ledger"><span>我的账本</span><b>${masked ? '****' : personal.equity}</b><span>${masked ? '' : personal.ret}</span><i class="fa-solid fa-chevron-right" style="font-size:10px;opacity:.65" aria-hidden="true"></i></div>`
@@ -4816,11 +4857,11 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       : [];
     const asOf = s && s.as_of_date ? String(s.as_of_date).slice(5) : '';
     const friText = computeFridayCountdownText();
-    const homeSig = `${auth.loggedIn}|${auth.isVip}|${!!s}|${reg.label}|${masked ? 1 : 0}|${personal ? personal.equity + personal.ret : ''}|${asOf}|${friText}|${entries.map(([c, w]) => c + ':' + Number(w).toFixed(4)).join(',')}`;
+    const homeSig = `${state.summaryStatus}|${JSON.stringify(metrics)}|${state.liveError}|${auth.loggedIn}|${auth.isVip}|${!!s}|${reg.label}|${masked ? 1 : 0}|${personal ? personal.equity + personal.ret : ''}|${asOf}|${friText}|${entries.map(([c, w]) => c + ':' + Number(w).toFixed(4)).join(',')}`;
     if (home.dataset.sig === homeSig) return;
     home.dataset.sig = homeSig;
 
-    const holdingsHtml = !s ? `<div class="dy-a4-locked-hold"><strong>VIP 专属 · 本周目标持仓</strong><small>${auth.isVip ? '正在核验会员权限及同步实时持仓…' : '登录有效 VIP 账号后查看实时标的与权重。'}</small></div>` : entries.length
+    const holdingsHtml = !s ? `<div class="dy-a4-locked-hold"><small>${auth.isVip ? (state.liveError ? '实时信号暂不可用，请重试。' : '正在核验会员权限及同步实时持仓…') : 'VIP 专属 · 登录有效会员账号后查看标的与权重。'}</small></div>` : entries.length
       ? entries.map(([code, w]) => {
           const pct = (Number(w) * 100).toFixed(1) + '%';
           const barW = Math.max(8, Math.min(100, Number(w) * 100)).toFixed(1);
@@ -4864,18 +4905,15 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           <span class="dy-a4-fri-chip">${friText}</span>
         </div>
         <div class="dy-a4-hold-list">${holdingsHtml}</div>
-        <div class="dy-a4-hold-foot">
-          <span>${s ? '点任意标的看 VIP K 线走势' : '实时信号仅限有效 VIP'}</span>
-          <span>每周五收盘统一调仓</span>
-        </div>
-        <button type="button" class="dy-a4-cta" data-a4-go="${s ? 'trade' : 'me'}">
-          <i class="fa-solid ${s ? 'fa-bolt' : 'fa-lock'}" aria-hidden="true"></i> ${s ? '核对本周调仓' : '登录 / 开通 VIP'}
-        </button>
+        ${s ? '<div class="dy-a4-hold-foot"><span>点任意标的看 VIP K 线走势</span><span>每周五收盘统一调仓</span></div>' : ''}
+        ${auth.isVip && !s ? '<button type="button" class="dy-a4-cta" data-a4-live-retry="1">重新核验 / 同步</button>' : `<button type="button" class="dy-a4-cta" data-a4-go="${s ? 'trade' : 'me'}"><i class="fa-solid ${s ? 'fa-bolt' : 'fa-lock'}" aria-hidden="true"></i> ${s ? '核对本周调仓' : '登录 / 开通 VIP'}</button>`}
       </section>
 
       <section class="dy-a4-card dy-a4-performance">
-        <div class="dy-a4-hero-label">近 6 年历史模拟回测 · DY-Alpha 5.0</div>
+        <div class="dy-a4-hero-label">近 6 年历史模拟回测 · ${summaryLabel}</div>
         <div class="dy-a4-hero-val">${totalRet}</div>
+        ${state.summaryStatus === 'error' ? '<button type="button" class="dy-app4-top-btn" data-a4-summary-retry="1">重试历史摘要</button>' : ''}
+        <div class="dy-a4-summary-note">历史模拟最优方案，仅作回顾，不代表未来收益</div>
         ${personalHtml}
         <div class="dy-a4-kpis">
           <div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">${cagr}</strong></div>
@@ -5395,17 +5433,34 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     }
   }
 
+  const APP4_HASHES = {home:'overview',trade:'calc',ledger:'ledger',me:'account','sub-news':'news','sub-tdx':'tdx','sub-sim':'sim','sub-public':'public','sub-admin':'admin'};
+  function viewFromHash() {
+    const hash = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+    return Object.keys(APP4_HASHES).find(v => APP4_HASHES[v] === hash) || 'home';
+  }
+
   function navigate(targetView, opts) {
     if (!isApp4Active()) return;
     ensureFinalApp4Styles();
     ensureShellDom();
+    if (!APP4_HASHES[targetView]) targetView = 'home';
+    if (targetView === 'sub-admin' && !detectAuthState().isAdmin) targetView = 'home';
     const isSub = targetView.startsWith('sub-');
-    if (isSub && !state.view.startsWith('sub-')) {
-      state.returnView = state.view;
-      if (!(opts && opts.fromPop)) {
-        try { window.history.pushState({ dyApp4Sub: targetView }, '', window.location.hash || '#overview'); } catch (_) {}
+    const wasSub = state.view.startsWith('sub-');
+    if (isSub && !wasSub) state.returnView = state.view;
+    try {
+      const hash = '#' + APP4_HASHES[targetView];
+      const prior = window.history.state || {};
+      if (opts?.fromPop) {
+        if (prior.dyApp4Return && isSub) state.returnView = prior.dyApp4Return;
+        if (!prior.dyTvModal && window.location.hash !== hash) window.history.replaceState({dyApp4View:targetView},'',hash);
+      } else if (isSub && !wasSub) {
+        window.history.replaceState({dyApp4View:state.view},'', '#' + APP4_HASHES[state.view]);
+        window.history.pushState({dyApp4View:targetView,dyApp4Return:state.returnView},'',hash);
+      } else if (window.location.hash !== hash) {
+        window.history.replaceState({dyApp4View:targetView,...(isSub && prior.dyApp4Return ? {dyApp4Return:prior.dyApp4Return} : {})},'',hash);
       }
-    }
+    } catch (_) {}
     state.view = targetView;
 
     if (targetView === 'home' || targetView === 'sub-sim' || targetView === 'sub-public') {
@@ -5432,7 +5487,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
     syncBodyClasses();
     renderTopActions();
-    if (targetView === 'home') renderHome();
+    if (targetView === 'home') { renderHome(); refreshHomeSummary(false); fetchLiveState(false); }
     if (targetView === 'ledger') renderGuestLedger();
     if (targetView === 'me') {
       renderMeMenu();
@@ -5464,6 +5519,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   function goBackFromSub() {
     const dest = state.returnView && !state.returnView.startsWith('sub-') ? state.returnView : 'home';
+    if (state.view.startsWith('sub-') && window.history.state?.dyApp4Return) { window.history.back(); return; }
     navigate(dest, { fromPop: true });
   }
 
@@ -5489,9 +5545,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         state.live = data.state;
         state.liveToken = token;
         state.liveCheckedAt = Date.now();
-      } else clearPrivateLive();
+      } else { clearPrivateLive(); state.liveError = true; }
     } catch (_) {
-      if (epoch === state.liveEpoch) clearPrivateLive();
+      if (epoch === state.liveEpoch) { clearPrivateLive(); state.liveError = true; }
     } finally {
       if (epoch === state.liveEpoch) state.livePending = null;
       renderHome();
@@ -5500,7 +5556,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   function onPrivateAuthChanged() {
     const token = currentVipToken();
-    if (!token || state.liveToken !== token) clearPrivateLive();
+    if (!token || (state.liveToken && state.liveToken !== token) || (state.livePending && state.livePending !== token)) clearPrivateLive();
     renderHome();
     if (token && isApp4Active()) fetchLiveState(false);
   }
@@ -5546,21 +5602,23 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function boot() {
     try { if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch (_) {}
     applyApp4Mode();
+    if (isApp4Active()) refreshHomeSummary(false);
     fetchLiveState(false);
     window.addEventListener('dy-auth-state-changed', onPrivateAuthChanged);
     window.addEventListener('storage', e => { if (e.key === 'etf_dashboard_session_token_v1' || e.key === null) { clearPrivateLive(); onPrivateAuthChanged(); } });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) onPrivateAuthChanged(); });
-    setInterval(() => { if (isApp4Active()) { if (!currentVipToken()) { if (state.live || state.livePending) clearPrivateLive(); renderHome(); } else fetchLiveState(false); } }, 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && isApp4Active()) { onPrivateAuthChanged(); refreshHomeSummary(false); } });
+    setInterval(() => {
+      if (!isApp4Active() || document.hidden) return;
+      if (!currentVipToken()) {
+        if (state.live || state.livePending) clearPrivateLive();
+        if (state.view === 'home') renderHome();
+      } else if (state.view === 'home') { renderHome(); fetchLiveState(false); }
+      if (state.view === 'home') refreshHomeSummary(false);
+    }, 1000);
 
     // Cold-start on a primary 4-Tab view unless URL hash explicitly requests a sub-page
     if (isApp4Active()) {
-      const explicitHash = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
-      let desired = 'home';
-      if (explicitHash === 'news') desired = 'sub-news';
-      else if (explicitHash === 'tdx') desired = 'sub-tdx';
-      else if (explicitHash === 'admin') desired = 'sub-admin';
-      else if (explicitHash === 'calc') desired = 'trade';
-      else if (explicitHash === 'account') desired = 'me';
+      const desired = viewFromHash();
 
       const prePaintedView = document.body.getAttribute('data-app4-view');
       if (prePaintedView === desired && desired === 'home') {
@@ -5570,15 +5628,17 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         renderHome();
         resetScrollTop();
       } else {
-        navigate(desired);
+        navigate(desired, {fromPop:true});
       }
     }
 
-    window.addEventListener('popstate', () => {
-      if (isApp4Active() && state.view.startsWith('sub-')) {
-        goBackFromSub();
-      }
-    });
+    const syncHistoryView = () => {
+      if (!isApp4Active()) return;
+      const next = viewFromHash();
+      if (next !== state.view) navigate(next, {fromPop:true});
+    };
+    window.addEventListener('popstate', syncHistoryView);
+    window.addEventListener('hashchange', syncHistoryView);
     window.addEventListener('resize', () => {
       const wasOn = document.body.classList.contains('dy-app4-on');
       const shouldOn = isApp4Active();

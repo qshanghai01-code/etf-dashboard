@@ -15900,3 +15900,10 @@ table tbody tr.is-total td {
  html.dy-app4-root body.dy-app4-on .dy-a4-locked-hold {display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:86px;padding:12px;background:#11151c;border:1px solid #303741;border-radius:10px;color:#eaecef;}
  html.dy-app4-root body.dy-app4-on .dy-a4-locked-hold small {color:#b6c1d0;font-size:12px;line-height:1.5;}
 }
+
+/* App4 verified guest summary and lock density: no changes to VIP holding rows */
+@media(max-width:768px){
+ html.dy-app4-root body.dy-app4-on .dy-a4-locked-hold{min-height:44px;padding:8px 10px;border-radius:8px;}
+ html.dy-app4-root body.dy-app4-on .dy-a4-summary-note{font-size:11px;color:#aeb8c8;line-height:1.5;margin:3px 0 8px;}
+ html.dy-app4-root body.dy-app4-on [data-a4-summary-retry]{min-height:44px;}
+}

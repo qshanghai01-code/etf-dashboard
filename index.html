@@ -1173,6 +1173,9 @@
     else if (hash === 'news') { initView = 'sub-news'; initPanel = 'news'; }
     else if (hash === 'tdx') { initView = 'sub-tdx'; initPanel = 'tdx'; }
     else if (hash === 'admin') { initView = 'sub-admin'; initPanel = 'admin'; }
+    else if (hash === 'ledger') { initView = 'ledger'; initPanel = 'calc'; }
+    else if (hash === 'sim') { initView = 'sub-sim'; }
+    else if (hash === 'public') { initView = 'sub-public'; }
 
     var isSub = initView.indexOf('sub-') === 0;
     document.body.classList.add('dy-app4-on');
@@ -1218,7 +1221,7 @@
       // Never prepaint VIP holdings from persistent storage or cached account hints.
       try { localStorage.removeItem('dy_app4_live_swr_v1'); } catch (_) {}
       var regLabel = 'DY-Alpha 5.0', regTone = '', asOf = '';
-      var holdHtml = '<div class="dy-a4-locked-hold"><strong>VIP 专属 · 本周目标持仓</strong><small>登录有效 VIP 账号后查看实时标的与权重。</small></div>';
+      var holdHtml = '<div class="dy-a4-locked-hold"><small>VIP 专属 · 登录有效会员账号后查看标的与权重。</small></div>';
       var now = new Date();
       var bj = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
       var day = bj.getDay(), mins = bj.getHours() * 60 + bj.getMinutes();
@@ -1239,13 +1242,13 @@
           '<div class="dy-a4-hero-top"><span class="dy-a4-regime-pill ' + regTone + '"><span class="dy-a4-regime-dot"></span>' + regLabel + '</span><button type="button" class="dy-a4-eye-btn" data-a4-privacy="1" aria-label="' + (masked ? '显示数值' : '隐藏数值') + '"><i class="fa-regular ' + (masked ? 'fa-eye-slash' : 'fa-eye') + '" aria-hidden="true"></i></button></div>' +
           '<div class="dy-a4-sec-head"><div class="dy-a4-sec-title"><span>本周目标持仓</span>' + (asOf ? '<span class="dy-a4-sec-date">' + asOf + '</span>' : '') + '</div><span class="dy-a4-fri-chip">' + friText + '</span></div>' +
           '<div class="dy-a4-hold-list">' + holdHtml + '</div>' +
-          '<div class="dy-a4-hold-foot"><span>实时信号仅限有效 VIP</span><span>每周五收盘统一调仓</span></div>' +
+          '' +
           '<button type="button" class="dy-a4-cta" data-a4-go="me"><i class="fa-solid fa-lock" aria-hidden="true"></i> 登录 / 开通 VIP</button>' +
         '</section>' +
         '<section class="dy-a4-card dy-a4-performance">' +
-          '<div class="dy-a4-hero-label">近 6 年历史模拟回测 · DY-Alpha 5.0</div>' +
-          '<div class="dy-a4-hero-val">' + (masked ? '****' : '+1,037.56%') + '</div>' +
-          '<div class="dy-a4-kpis"><div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">' + (masked ? '***' : '+53.23%') + '</strong></div><div class="dy-a4-kpi"><span>最大回撤</span><strong class="is-down">' + (masked ? '***' : '-10.65%') + '</strong></div><div class="dy-a4-kpi"><span>卡玛比率</span><strong class="is-gold">' + (masked ? '***' : '5.00') + '</strong></div></div>' +
+          '<div class="dy-a4-hero-label">近 6 年历史模拟回测 · 正在加载</div>' +
+          '<div class="dy-a4-hero-val">' + (masked ? '****' : '—') + '</div>' +
+          '<div class="dy-a4-kpis"><div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">' + (masked ? '***' : '—') + '</strong></div><div class="dy-a4-kpi"><span>最大回撤</span><strong class="is-down">' + (masked ? '***' : '—') + '</strong></div><div class="dy-a4-kpi"><span>卡玛比率</span><strong class="is-gold">' + (masked ? '***' : '—') + '</strong></div></div>' +
         '</section>' +
         '<section class="dy-a4-grid2" aria-label="深度功能入口">' +
           '<button type="button" class="dy-a4-tile" data-a4-go="sub-news"><span class="dy-a4-tile-ico is-blue"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></span><strong>盘面情报</strong><small>宏观与 ETF 实时雷达</small></button>' +
@@ -2409,6 +2412,10 @@ function resolveSavedTab() {
   try {
     const hashTab = String(window.location.hash || "").replace(/^#\/?/, "").trim().toLowerCase();
     if (VALID_TABS.includes(hashTab)) return hashTab;
+    if (document.documentElement.classList.contains("dy-app4-root")) {
+      if (hashTab === "ledger") return "calc";
+      if (hashTab === "sim" || hashTab === "public") return "overview";
+    }
   } catch (e) {}
   try {
     const sessTab = sessionStorage.getItem("dingying_last_tab");
@@ -2420,7 +2427,7 @@ function resolveSavedTab() {
 }
 
 function persistActiveTab(id) {
-  if (document.documentElement.classList.contains("dy-app4-root") && (id === "tdx" || id === "news" || id === "admin")) {
+  if (document.documentElement.classList.contains("dy-app4-root") && document.body.classList.contains("dy-app4-on")) {
     return;
   }
   safeStorageSet("dingying_last_tab", id);
@@ -2477,6 +2484,7 @@ function switchTab(id, opts) {
 })();
 
 window.addEventListener("hashchange", () => {
+  if (document.body.classList.contains("dy-app4-on") && window.DingyingMobileApp4) return;
   const hashTab = String(window.location.hash || "").replace(/^#\/?/, "").trim().toLowerCase();
   if (VALID_TABS.includes(hashTab) && hashTab !== currentTab) {
     switchTab(hashTab);

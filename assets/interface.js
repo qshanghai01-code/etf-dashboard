@@ -1184,18 +1184,26 @@ function buildMemberGate(title) {
   const user = getCurrentUser();
   return `<section class="vip-gate-card"><div class="vip-gate-bento"><div class="vip-gate-main"><div class="member-eyebrow"><span class="vip-tag active">VIP 专享权益</span><span>${user ? `${escapeHtml(user.username)} · 尚未开通 VIP` : '先看清全部功能，再决定开通'}</span></div><h2>${escapeHtml(title)}</h2><p class="member-lead">告别天天盯盘、看新闻一头雾水和追涨杀跌：AI 盘面情报 + 盘中安全灯 + 全自动复利账本 + 先卖后买算股，一站式替你守住纪律。</p><div class="member-benefits is-4col"><div><b>01</b><strong>盘面情报 · AI 持仓体检与因果图</strong><span>AI 过滤 95% 杂音，每日三栏定调 + 3 格因果地铁图，30 秒看懂涨跌</span></div><div><b>02</b><strong>全自动复利账本 &amp; 攻守仪表盘</strong><span>填一次本金即托管，周五自动换仓、5 天节奏轨，支持 Excel 账单与战报</span></div><div><b>03</b><strong>盘中安全灯 &amp; 先卖后买算股</strong><span>绿/黄/红突发大跌预警，周五 14:45 一键复制 6 位代码整百股跟单</span></div><div><b>04</b><strong>零延迟底牌 &amp; 6 年牛熊曲线</strong><span>告别 7 天公开延迟，实时同步示范账户持仓与多区间回撤对照</span></div></div><div class="member-actions"><button class="btn btn-gold" onclick="switchTab('account'); document.getElementById('membershipInfo')?.scrollIntoView({behavior:'smooth'})">${user ? '查看开通方式 · 秒开 VIP' : '了解全部 VIP 权益'} →</button>${user ? '<button class="btn btn-ghost" onclick="copyMyUsername()">复制我的用户名</button>' : '<button class="btn btn-ghost" onclick="openAuthModal(\'register\')">10 秒免费注册账号</button><button class="member-login" onclick="openAuthModal(\'login\')">已有账号？登录</button>'}<button class="member-retry" onclick="loadPublicBacktestSummaryTeaser(true)">重试加载</button></div><div class="gate-trust-pills"><span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 不绑银行卡</span><span><i class="fa-solid fa-lock" aria-hidden="true"></i> 不要券商密码</span><span><i class="fa-solid fa-bolt" aria-hidden="true"></i> 不收手机号</span></div></div><div class="vip-gate-side"><div class="vip-gate-grid vip-teaser-dynamic"><div class="vip-blur-box"><div class="vip-teaser-win-label">近 6 年历史模拟总收益</div><div class="vip-teaser-win-pct">读取中</div><div class="vip-teaser-hs300-pct">正在读取真实复权成绩单…</div></div><div class="vip-blur-box"><div class="teaser-risk-title">跨越牛熊 · 攻守兼备</div><div class="teaser-risk-values">年化与回撤底线加载中</div><div class="teaser-risk-note">历史模拟不代表实盘收益，不保证未来表现。</div></div></div><p class="member-disclaimer">开通 VIP 后即刻解锁全站自动化工具与盘面情报 AI 解读；页面绝不索要券商密码，不承诺保本收益。</p></div></div></section>`;
 }
+// Single public summary source for both mobile and desktop (never a trading decision).
+async function getPublicSummaryV2(force = false) {
+  if (!force && publicBacktestSummaryCache && Date.now() - publicSummaryFetchedAt <= SUMMARY_TTL_MS) return publicBacktestSummaryCache;
+  if (!publicBacktestSummaryPromise) {
+    publicBacktestSummaryPromise = apiRequest('/api/public-backtest-summary', { method: 'GET' }).then(result => {
+      const s = result?.summary, best = s?.variants?.[s.bestKey];
+      if (!result?.ok || !s?.endDate || !best || !Number.isFinite(best.totalReturnPct) || !Number.isFinite(best.maxDrawdownPct)) throw new Error('历史摘要暂不可用');
+      publicBacktestSummaryCache = s;
+      publicSummaryFetchedAt = Date.now();
+      return s;
+    }).finally(() => { publicBacktestSummaryPromise = null; });
+  }
+  return publicBacktestSummaryPromise;
+}
+
 async function loadSummaryV2(force = false) {
   if (hasVipAccess()) { updateActiveEngineNotice(); return; }
   if (!document.querySelector('.vip-teaser-dynamic')) return;
   try {
-    if (force || !publicBacktestSummaryCache || Date.now() - publicSummaryFetchedAt > SUMMARY_TTL_MS) {
-      if (!publicBacktestSummaryPromise) publicBacktestSummaryPromise = apiRequest('/api/public-backtest-summary', { method: 'GET' }).then(result => {
-        if (!result?.ok || !result.summary || !result.summary.variants?.v4v || !isNumber(result.summary.variants.v4v.totalReturnPct)) throw new Error('历史摘要暂不可用');
-        publicBacktestSummaryCache = result.summary; publicSummaryFetchedAt = Date.now(); return result.summary;
-      }).finally(() => { publicBacktestSummaryPromise = null; });
-      await publicBacktestSummaryPromise;
-    }
-    const s = publicBacktestSummaryCache;
+    const s = await getPublicSummaryV2(force);
     // Automatically highlight whichever strategy has the highest live cumulative return (s.bestKey)
     const key = (s.bestKey && s.variants[s.bestKey]) ? s.bestKey : (s.variants.v4v ? 'v4v' : 'v4m');
     const label = window.DingyingCatalog?.VARIANT_LABELS?.[key] || '风控版';
@@ -1365,7 +1373,17 @@ function setupAccessibleUi() {
   startSmartAutoRefreshLoop();
   window.addEventListener('storage', event => {
     if (event.key === getMyLedgerKey() && hasVipAccess()) { renderMyLiveDashboard(); setLedgerFeedback('此账本已在另一标签页更新，请核对最新记录。', true); }
-    if (event.key === AUTH_TOKEN_KEY) { invalidateDecision('登录状态已变化，请刷新页面核对。', 'warn'); showToast('另一标签页修改了登录状态，请刷新。', true); }
+    if (event.key === AUTH_TOKEN_KEY || event.key === null) {
+      // A different tab changed the session. Revoke this tab's old identity immediately.
+      setCurrentUser(null); decodedVipPayload = null;
+      marketRequestId++; setMarketBusy(false);
+      latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
+      invalidateDecision('登录状态已变化，重新核验账号。', 'warn');
+      renderVipProtectedAreas();
+      window.DingyingTradingViewCharts?.closeEtfKlineTerminal?.(true);
+      // A fresh document eliminates all account-bound in-flight UI state.
+      window.location.reload();
+    }
   });
 }
 function expirePlanIfNeeded() {
