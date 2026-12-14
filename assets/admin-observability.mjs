@@ -525,6 +525,7 @@ export async function mountAccountSessionsCard(hostEl) {
 export function initAdminObservability() {
   if (typeof window === 'undefined' || window.__DY_ADMIN_OBS_INIT__) return;
   window.__DY_ADMIN_OBS_INIT__ = true;
+  initDuelArena();
   const maybeMount = () => {
     const tab = document.getElementById('tab-admin');
     if (tab && (tab.classList.contains('active') || window.location.hash === '#admin')) {
@@ -537,6 +538,7 @@ export function initAdminObservability() {
   };
   window.addEventListener('hashchange', () => setTimeout(maybeMount, 120));
   document.addEventListener('click', (ev) => {
+    if (ev.composedPath().some(el => el.id === 'dyDuelArena')) return;
     if (ev.target && ev.target.closest && ev.target.closest('[data-tab="admin"], [onclick*="admin"], button, a')) {
       setTimeout(maybeMount, 180);
     }
@@ -546,4 +548,153 @@ export function initAdminObservability() {
   } else {
     setTimeout(maybeMount, 300);
   }
+}
+
+// Private, read-only experiment. The session API supplies the snapshot, never browser storage.
+const duelNames = { DY62: 'DY-Alpha 6.2', R1: 'R1 挑战者' };
+const duelKeys = Object.keys(duelNames);
+const gateNames = ['五日平均年化','最差回撤','平均卡玛','次日开盘年化','双周期年化','删单资产卡玛','高摩擦卡玛'];
+const duelPct = v => (v>0?'+':'') + Number(v).toFixed(2) + '%';
+const amount = n => Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function duelGraph(points) {
+  const values=points.flatMap(p=>p.slice(1));
+  const lo=Math.min(...values), hi=Math.max(...values);
+  const span=Math.max(hi-lo,1000);
+  const bottom=(hi+lo)/2-span*0.55;
+  const lines=duelKeys.map((k,i)=>{
+    const coords=points.map((p,j)=>{
+      const x=j*600/(points.length-1);
+      const y=162-156*(p[i+1]-bottom)/(span*1.1);
+      return x.toFixed(1)+','+y.toFixed(1);
+    });
+    return `<polyline class="du-${k}" points="${coords.join(' ')}" fill="none" stroke="currentColor" stroke-width="2.3" vector-effect="non-scaling-stroke"/>`;
+  });
+  return `<div class="du-plot">
+    <div class="du-scale">${[1,0.5,0].map(t=>'<span>'+((bottom+span*1.1*t)/10000).toFixed(2)+'万</span>').join('')}</div>
+    <svg viewBox="0 0 600 168" role="img" aria-label="两账户净值走势，单位元" preserveAspectRatio="none">
+      <path d="M0 6H600 M0 84H600 M0 162H600" stroke="#354050" stroke-dasharray="4 5"/>
+      ${lines.join('')}
+    </svg>
+    <div class="du-dates"><span>${esc(points[0][0])}</span><span>${esc(points.at(-1)[0])}</span></div>
+  </div>`;
+}
+
+function duelWeights(weights) {
+  const codes=[...new Set(duelKeys.flatMap(k=>Object.keys(weights[k])))].sort();
+  const rows=codes.map(c=>[c,...duelKeys.map(k=>weights[k][c]||0)]);
+  rows.push(['现金',...duelKeys.map(k=>Math.max(0,1-Object.values(weights[k]).reduce((a,b)=>a+b,0)))]);
+  return `<div class="du-row"><span>标的</span><span>6.2</span><span>R1</span><span>差值¹</span></div>` +
+    rows.map(([code,a,b])=>`<div class="du-row"><b>${esc(code)}</b><span>${(a*100).toFixed(1)}%</span><span>${(b*100).toFixed(1)}%</span><span>${((b-a)*100).toFixed(1)}</span></div>`).join('')+
+    '<small>¹ R1 减去 6.2，单位为百分点</small>';
+}
+
+function duelWeeks(weeks) {
+  if(!weeks.length) return '<p>首次模拟成交后开始统计周胜负。</p>';
+  const tally=[0,0,0];
+  const rows=weeks.map(({end,closed,returns:[a,b]})=>{
+    const winner=a===b?2:a>b?0:1;
+    if(closed) tally[winner]++;
+    return `<div class="du-row"><span>${esc(end)}</span><span>${duelPct(a)}</span><span>${duelPct(b)}</span><b>${closed?['6.2','R1','平'][winner]:'进行中'}</b></div>`;
+  });
+  return `<p>6.2 胜 ${tally[0]} 周 · R1 胜 ${tally[1]} 周 · 平 ${tally[2]} 周</p>
+    <div class="du-row"><span>周末净值日</span><span>6.2</span><span>R1</span><span>胜方</span></div>
+    <div class="du-weeks">${rows.join('')}</div><small>按自然周收益率比较，未结束的周不计胜负。</small>`;
+}
+
+function renderDuel(root,data,mode) {
+  const {snapshot:{asOf,forward,history},syncedAt}=data;
+  const live=mode==='forward', view=live?forward:history;
+  const gates=history.gates, n=forward.executed;
+  const synced=new Date(syncedAt+8*3600000).toISOString().slice(0,16).replace('T',' ');
+  const late=Date.now()-Date.parse(asOf+'T15:00:00+08:00')>4*86400000;
+  root.innerHTML=`
+    <div class="du-head"><div><h2>双引擎竞技场</h2>
+      <small>独立模拟账户 · 无真实下单</small></div>
+      <button type="button" data-refresh>刷新</button></div>
+    <div class="du-switch">${['forward','history'].map((id,i)=>`<button type="button" data-view="${id}" aria-pressed="${id===mode}">${i?'历史回测':'前向模拟'}</button>`).join('')}</div>
+    <div class="du-cards">${duelKeys.map(k=>{
+      const a=view.accounts[k];
+      return `<div class="du-card"><b class="du-${k}">● ${duelNames[k]}</b>
+        <strong>¥${amount(a.value)}</strong>
+        <div>净收益 <b>${duelPct(a.ret)}</b></div>
+        <div>最大回撤 <b>${a.dd.toFixed(2)}%</b></div>
+        <div>双向换手 <b>${a.turnover.toFixed(2)} 倍</b></div></div>`;
+    }).join('')}</div>
+    ${live && !n ? '<p class="du-empty">等待首笔模拟成交。净值曲线将在成交后显示，可切换至历史回测查看过往表现。</p>':duelGraph(view.points)}
+    <small>${live?'日线截至 '+esc(asOf)+(late?' · 数据可能滞后':'')+' · 同步于 '+synced+'（北京）':'历史曲线按周五抽样，回撤按日计算。回测不代表未来收益。'}</small>
+    <p>各 10 万元起步 · 周五收盘记录信号 · 下一交易日开盘模拟成交 · 单边万五</p>
+    ${live?`<div class="du-columns">
+      <div><h3>当前持仓</h3>${duelWeights({DY62:forward.accounts.DY62.w,R1:forward.accounts.R1.w})}
+      ${forward.pending?`<details><summary>待执行目标 · 尚未成交</summary>${duelWeights(forward.pending)}</details>`:''}</div>
+      <div><h3>每周对抗</h3>${duelWeeks(forward.weeks)}</div>
+    </div>`:''}
+    <div class="du-progress"><h3>R1 晋级观察</h3>
+      <div>已执行 ${n} / 52 个周信号 · 漏记 ${forward.missed} 次</div>
+      <progress value="${Math.min(n,52)}" max="52" aria-label="前向模拟进度"></progress>
+      <details><summary>历史门槛通过 ${gates.filter(Boolean).length} / 7 项</summary>
+        ${gates.map((ok,i)=>`<div class="du-check"><span>${gateNames[i]}</span><b>${ok?'达标':'未达标'}</b></div>`).join('')}
+      </details><small>${n<52?'前向样本不足，暂不判胜。':'已进入人工复核期。'}不会自动更换生产引擎。</small>
+    </div>`;
+}
+
+function initDuelArena() {
+  const host=document.getElementById('tab-admin');
+  if(!host) return;
+  let root=null, session=null, revision=0, data=null, mode='forward';
+  const allowed=()=>host.classList.contains('active') && window.isAdminUser?.() && window.getSessionToken?.();
+  function clear() {
+    revision++;
+    root?.remove();
+    root=null;
+    session=null;
+    data=null;
+    mode='forward';
+  }
+  async function refresh() {
+    const id=++revision;
+    data=null;
+    root.innerHTML='<h2>双引擎竞技场</h2><p role="status">正在读取模拟账本…</p>';
+    try {
+      const response=await window.apiRequest('/api/admin/duel');
+      if(id!==revision) return;
+      if(allowed()!==session) return clear();
+      if(!response.ok || response.snapshot?.version!==1) throw Error();
+      data=response;
+      renderDuel(root,data,mode);
+    } catch(err) {
+      if(id!==revision) return;
+      if(allowed()!==session || [401,403].includes(err.status)) return clear();
+      root.innerHTML='<h2>双引擎竞技场</h2><p role="status">暂时无法读取模拟账本。</p><button type="button" data-refresh>重新加载</button>';
+    }
+  }
+  function sync() {
+    const token=allowed();
+    if(!token) return clear();
+    if(root && session===token) return;
+    clear();
+    session=token;
+    root=document.createElement('section');
+    root.id='dyDuelArena';
+    root.setAttribute('aria-label','双引擎竞技场');
+    host.prepend(root);
+    root.addEventListener('click',event=>{
+      const btn=event.target.closest('button');
+      if(!btn) return;
+      if(session!==allowed()) return clear();
+      if(btn.hasAttribute('data-refresh')) return refresh();
+      if(data && btn.dataset.view && mode!==btn.dataset.view) {
+        mode=btn.dataset.view;
+        renderDuel(root,data,mode);
+        root.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      }
+    });
+    refresh();
+  }
+  new MutationObserver(sync).observe(host,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('dy-auth-state-changed',sync);
+  window.addEventListener('storage',sync);
+  window.addEventListener('pagehide',clear);
+  window.addEventListener('pageshow',sync);
+  sync();
 }
