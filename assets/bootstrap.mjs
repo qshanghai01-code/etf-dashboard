@@ -1000,10 +1000,7 @@ const pTxt = pNode.textContent.replace(/\s+/g, ' ').trim().replace(/^今日为�
       window.switchTab = function r69SwitchTab() {
         const res = prevSwitch.apply(this, arguments);
         if (document.documentElement && document.documentElement.classList.contains('dy-app4-root')) return res;
-        setTimeout(() => {
-          syncMobileAppShell();
-          try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (_) {}
-        }, 40);
+        requestAnimationFrame(syncMobileAppShell); // Route controller owns scroll positioning.
         return res;
       };
     }
@@ -4858,7 +4855,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const summaryLabel = metrics ? '截至 ' + metrics.endDate : state.summaryStatus === 'error' ? '暂不可用' : '正在加载';
     const personal = s && auth.isVip ? readPersonalLedgerSnapshot() : null;
     const personalHtml = personal
-      ? `<div class="dy-a4-personal-chip" data-a4-go="ledger"><span>我的账本</span><b>${masked ? '****' : personal.equity}</b><span>${masked ? '' : personal.ret}</span><i class="fa-solid fa-chevron-right" style="font-size:10px;opacity:.65" aria-hidden="true"></i></div>`
+      ? `<button type="button" class="dy-a4-personal-chip" data-a4-go="ledger"><span>我的账本</span><b>${masked ? '****' : personal.equity}</b><span>${masked ? '' : personal.ret}</span><i class="fa-solid fa-chevron-right" style="font-size:10px;opacity:.65" aria-hidden="true"></i></button>`
       : '';
 
     const entries = s && s.weights
@@ -4866,7 +4863,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       : [];
     const asOf = s && s.as_of_date ? String(s.as_of_date).slice(5) : '';
     const friText = computeFridayCountdownText();
-    const homeSig = `${state.summaryStatus}|${JSON.stringify(metrics)}|${state.liveError}|${auth.loggedIn}|${auth.isVip}|${!!s}|${reg.label}|${masked ? 1 : 0}|${personal ? personal.equity + personal.ret : ''}|${asOf}|${friText}|${entries.map(([c, w]) => c + ':' + Number(w).toFixed(4)).join(',')}`;
+    const countdown = home.querySelector('.dy-a4-fri-chip');
+    if (countdown && countdown.textContent !== friText) countdown.textContent = friText;
+    const homeSig = `${state.summaryStatus}|${JSON.stringify(metrics)}|${state.liveError}|${auth.loggedIn}|${auth.isVip}|${!!s}|${reg.label}|${masked ? 1 : 0}|${personal ? personal.equity + personal.ret : ''}|${asOf}|${entries.map(([c, w]) => c + ':' + Number(w).toFixed(4)).join(',')}`;
     if (home.dataset.sig === homeSig) return;
     home.dataset.sig = homeSig;
 
@@ -4875,31 +4874,31 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           const pct = (Number(w) * 100).toFixed(1) + '%';
           const barW = Math.max(8, Math.min(100, Number(w) * 100)).toFixed(1);
           const name = ETF_NAMES[code] || ('ETF ' + code);
-          return `<div class="dy-a4-hold-row" data-a4-kline="${code}">
-            <div>
-              <div class="dy-a4-hold-name">${name}</div>
-              <div class="dy-a4-hold-code">${code}</div>
-            </div>
-            <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:${barW}%"></div></div>
-            <div class="dy-a4-w-badge">${masked ? '**%' : pct}</div>
-          </div>`;
+          return `<button type="button" class="dy-a4-hold-row" data-a4-kline="${code}">
+            <span>
+              <span class="dy-a4-hold-name">${name}</span>
+              <span class="dy-a4-hold-code">${code}</span>
+            </span>
+            <span class="dy-a4-bar-track"><span class="dy-a4-bar-fill" style="width:${barW}%"></span></span>
+            <span class="dy-a4-w-badge">${masked ? '**%' : pct}</span>
+          </button>`;
         }).join('')
-      : `<div class="dy-a4-hold-row" data-a4-go="trade">
-          <div>
-            <div class="dy-a4-hold-name">正在同步本周目标持仓…</div>
-            <div class="dy-a4-hold-code">DY-Alpha 6.2 通用活引擎</div>
-          </div>
-          <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:0%"></div></div>
-          <div class="dy-a4-w-badge">--</div>
-        </div>
-        <div class="dy-a4-hold-row" data-a4-go="trade">
-          <div>
-            <div class="dy-a4-hold-name">同步策略最新仓位权重</div>
-            <div class="dy-a4-hold-code">周五收盘自动轮动</div>
-          </div>
-          <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:0%"></div></div>
-          <div class="dy-a4-w-badge">--</div>
-        </div>`;
+      : `<button type="button" class="dy-a4-hold-row" data-a4-go="trade">
+          <span>
+            <span class="dy-a4-hold-name">正在同步本周目标持仓…</span>
+            <span class="dy-a4-hold-code">DY-Alpha 6.2 通用活引擎</span>
+          </span>
+          <span class="dy-a4-bar-track"><span class="dy-a4-bar-fill" style="width:0%"></span></span>
+          <span class="dy-a4-w-badge">--</span>
+        </button>
+        <button type="button" class="dy-a4-hold-row" data-a4-go="trade">
+          <span>
+            <span class="dy-a4-hold-name">同步策略最新仓位权重</span>
+            <span class="dy-a4-hold-code">周五收盘自动轮动</span>
+          </span>
+          <span class="dy-a4-bar-track"><span class="dy-a4-bar-fill" style="width:0%"></span></span>
+          <span class="dy-a4-w-badge">--</span>
+        </button>`;
 
     home.innerHTML = `
       <section class="dy-a4-card dy-a4-hero dy-a4-decision">

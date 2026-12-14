@@ -1374,10 +1374,16 @@ function setupAccessibleUi() {
   byId('authModal').addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.preventDefault(); closeAuthModal(); return; }
     if (event.key !== 'Tab') return;
-    const focusable = [...byId('authModal').querySelectorAll('button, input, [tabindex="0"]')].filter(el => !el.disabled && el.getClientRects().length);
+    const modal = byId('authModal');
+    if (!modal.classList.contains('open')) return;
+    const focusable = [...modal.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
+      .filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
     const first = focusable[0], last = focusable.at(-1);
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    if (!first) { event.preventDefault(); return; }
+    const active = document.activeElement;
+    if (!focusable.includes(active)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+    else if (event.shiftKey && active === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { lastHiddenAt = Date.now(); return; }
