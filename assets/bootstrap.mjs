@@ -4785,6 +4785,17 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     if (typeof window.switchTab === 'function') window.switchTab('overview');
   }
 
+  // Keep focus on the same semantic control when new data replaces its markup.
+  function replaceShellMarkup(host, markup) {
+    const active = document.activeElement;
+    const key = host.contains(active) ? Array.from(active.attributes).filter(a=>a.name.startsWith('data-a4-')).map(a=>[a.name,a.value]) : [];
+    host.innerHTML = markup;
+    if (key.length) {
+      const replacement = Array.from(host.querySelectorAll('button')).find(e=>key.every(([name,value])=>e.getAttribute(name)===value));
+      if (replacement?.getClientRects().length) replacement.focus({preventScroll:true});
+    }
+  }
+
   function renderTopActions() {
     const box = document.getElementById('dyApp4TopActions');
     if (!box) return;
@@ -4797,7 +4808,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       const lbl = auth.isAdmin ? '管理员' : (auth.isVip ? 'VIP' : (auth.userLabel.slice(0, 6) || '我的'));
       rightBtn = `<button type="button" class="dy-app4-top-btn ${auth.isVip ? 'is-vip' : ''}" data-a4-top="me"><i class="fa-solid fa-crown" aria-hidden="true"></i> ${lbl}</button>`;
     }
-    box.innerHTML = `<button type="button" class="dy-app4-top-btn" data-a4-top="kline"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> K线</button>${rightBtn}`;
+    replaceShellMarkup(box, `<button type="button" class="dy-app4-top-btn" data-a4-top="kline"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> K线</button>${rightBtn}`);
   }
 
   // Public backtest display only; the historical winner is NOT a forward signal.
@@ -4840,6 +4851,12 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     }
   }
 
+  function updateHomeCountdown() {
+    const text = computeFridayCountdownText(), chip = document.querySelector('#dyApp4Home .dy-a4-fri-chip');
+    if (chip && chip.textContent !== text) chip.textContent = text;
+    return text;
+  }
+
   function renderHome() {
     const home = document.getElementById('dyApp4Home');
     if (!home) return;
@@ -4862,9 +4879,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       ? Object.entries(s.weights).filter(([, w]) => Number(w) > 0.001).sort((a, b) => Number(b[1]) - Number(a[1]))
       : [];
     const asOf = s && s.as_of_date ? String(s.as_of_date).slice(5) : '';
-    const friText = computeFridayCountdownText();
-    const countdown = home.querySelector('.dy-a4-fri-chip');
-    if (countdown && countdown.textContent !== friText) countdown.textContent = friText;
+    const friText = updateHomeCountdown();
     const homeSig = `${state.summaryStatus}|${JSON.stringify(metrics)}|${state.liveError}|${auth.loggedIn}|${auth.isVip}|${!!s}|${reg.label}|${masked ? 1 : 0}|${personal ? personal.equity + personal.ret : ''}|${asOf}|${entries.map(([c, w]) => c + ':' + Number(w).toFixed(4)).join(',')}`;
     if (home.dataset.sig === homeSig) return;
     home.dataset.sig = homeSig;
@@ -4900,7 +4915,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           <span class="dy-a4-w-badge">--</span>
         </button>`;
 
-    home.innerHTML = `
+    replaceShellMarkup(home, `
       <section class="dy-a4-card dy-a4-hero dy-a4-decision">
         <div class="dy-a4-hero-top">
           <span class="dy-a4-regime-pill ${reg.tone}"><span class="dy-a4-regime-dot"></span>${reg.label}</span>
@@ -4951,7 +4966,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           <strong>公开实盘</strong>
           <small>云端示范账本与流水</small>
         </button>
-      </section>`;
+      </section>`);
   }
 
   function renderGuestLedger() {
@@ -4982,7 +4997,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           <button type="button" class="dy-app4-top-btn" style="width:100%;height:38px;border-radius:11px;" data-a4-go="sub-public">查看公开示范账本与流水 ›</button>
         </section>`;
 
-    gl.innerHTML = `
+    replaceShellMarkup(gl, `
       <section class="dy-a4-guest-hero">
         <span class="dy-a4-regime-pill"><span class="dy-a4-regime-dot"></span>7×24 云端全自动复利记账</span>
         <h2>我的个人自动账本</h2>
@@ -4996,7 +5011,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           <i class="fa-solid fa-crown" aria-hidden="true"></i> 登录 / 开通 VIP 开启账本
         </button>
       </section>
-      ${pubCard}`;
+      ${pubCard}`);
   }
 
   function renderMeMenu() {
@@ -5012,7 +5027,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           <span class="dy-a4-menu-right">运维与巡航 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
         </button>`
       : '';
-    menu.innerHTML = `
+    replaceShellMarkup(menu, `
       <div class="dy-a4-menu-group">
         <div class="dy-a4-menu-title">数据与深度工具</div>
         <button type="button" class="dy-a4-menu-row" data-a4-menu="kline">
@@ -5047,7 +5062,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           <span class="dy-a4-menu-left"><i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>切换为经典网页版</span></span>
           <span class="dy-a4-menu-right">传统多栏 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
         </button>
-      </div>`;
+      </div>`);
   }
 
   function ensureFinalApp4Styles() {
@@ -5085,7 +5100,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   html.dy-app4-root body.dy-app4-on .container {
     width: 100% !important;
     max-width: 100% !important;
-    padding: 10px 14px 10px !important;
+    padding: 10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left)) !important;
     box-sizing: border-box !important;
   }
   html.dy-app4-root body.dy-app4-on #mobileNav,
@@ -5139,7 +5154,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   html.dy-app4-root body.dy-app4-on #authModal .modal-card,
   html.dy-app4-root body.dy-app4-on .modal-backdrop .modal-card {
     padding-bottom: calc(26px + env(safe-area-inset-bottom)) !important;
-    max-height: 90dvh !important;
+    max-height: min(90dvh, calc(var(--dy-auth-visible-height, 100dvh) - 8px)) !important;
   }
   html.dy-app4-root body.dy-app4-on .dy-app4-tab:focus:not(:focus-visible),
   html.dy-app4-root body.dy-app4-on .dy-app4-top-btn:focus:not(:focus-visible),
@@ -5356,16 +5371,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   function resetScrollTop() {
-    try { window.scrollTo(0, 0); } catch (_) {}
-    try { document.documentElement.scrollTop = 0; } catch (_) {}
-    try { document.body.scrollTop = 0; } catch (_) {}
-    try {
-      requestAnimationFrame(() => {
-        window.scrollTo(0, 0);
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
-      });
-    } catch (_) {}
+    window.scrollTo({top:0,left:0,behavior:'instant'});
   }
 
   function enforceSingleGuestAuthCard(paneOverride) {
@@ -5437,26 +5443,29 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     document.body.classList.toggle('dy-app4-vip', auth.isVip);
     const isSub = state.view.startsWith('sub-');
     document.body.classList.toggle('dy-app4-sub', isSub);
-    document.body.setAttribute('data-app4-view', state.view);
+    if (document.body.getAttribute('data-app4-view') !== state.view) document.body.setAttribute('data-app4-view', state.view);
 
     const subTitle = document.getElementById('dyApp4SubTitle');
-    if (subTitle && isSub) subTitle.textContent = SUB_TITLES[state.view] || '详情';
+    if (subTitle && isSub) {
+      const title = SUB_TITLES[state.view] || '详情';
+      if (subTitle.textContent !== title) subTitle.textContent = title;
+    }
 
     document.querySelectorAll('#dyApp4Nav .dy-app4-tab').forEach((btn) => {
       const selected = !isSub && btn.getAttribute('data-a4-tab') === state.view;
       btn.classList.toggle('active', selected);
-      if(selected) btn.setAttribute('aria-current','page');
-      else btn.removeAttribute('aria-current');
+      if (selected && btn.getAttribute('aria-current') !== 'page') btn.setAttribute('aria-current','page');
+      else if (!selected && btn.hasAttribute('aria-current')) btn.removeAttribute('aria-current');
     });
   }
 
   function callOriginalSwitchTab(tabId) {
     if (typeof window.__dyApp4OrigSwitchTab === 'function') {
       state.internalSwitch = true;
-      try { window.__dyApp4OrigSwitchTab(tabId); } finally { state.internalSwitch = false; }
+      try { window.__dyApp4OrigSwitchTab(tabId, {preserveScroll:true}); } finally { state.internalSwitch = false; }
     } else if (typeof window.switchTab === 'function') {
       state.internalSwitch = true;
-      try { window.switchTab(tabId); } finally { state.internalSwitch = false; }
+      try { window.switchTab(tabId, {preserveScroll:true}); } finally { state.internalSwitch = false; }
     }
   }
 
@@ -5522,7 +5531,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
     resetScrollTop();
 
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       try {
         if (!isApp4Active() || state.view !== targetView) return;
         if (targetView === 'sub-tdx') {
@@ -5538,9 +5547,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           enforceSingleGuestAuthCard();
         }
         window.dispatchEvent(new Event('resize'));
-        resetScrollTop();
       } catch (_) {}
-    }, 80);
+    });
   }
 
   function goBackFromSub() {
@@ -5572,6 +5580,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         state.live = data.state;
         state.liveToken = token;
         state.liveCheckedAt = Date.now();
+        state.liveError = false;
       } else { clearPrivateLive(); state.liveError = true; }
     } catch (_) {
       if (epoch === state.liveEpoch) { clearPrivateLive(); state.liveError = true; }
@@ -5637,11 +5646,15 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     });
     setInterval(() => {
       if (!isApp4Active() || document.hidden) return;
-      if (!currentVipToken()) {
-        if (state.live || state.livePending) clearPrivateLive();
-        if (state.view === 'home') renderHome();
-      } else if (state.view === 'home') { renderHome(); fetchLiveState(false); }
-      if (state.view === 'home') refreshHomeSummary(false);
+      const token = currentVipToken();
+      if (!token && (state.live || state.livePending)) { clearPrivateLive(); renderHome(); }
+      if (state.view !== 'home') return;
+      updateHomeCountdown();
+      if (token) {
+        if (state.live && !authorizedLiveState()) renderHome();
+        fetchLiveState(false);
+      }
+      refreshHomeSummary(false);
     }, 1000);
 
     // Cold-start on a primary 4-Tab view unless URL hash explicitly requests a sub-page
@@ -5678,48 +5691,34 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       }
     });
 
-    // Periodically keep auth/VIP/ledger snapshot badges synced with zero layout thrash
-    let syncRuns = 0;
-    const syncTimer = setInterval(() => {
-      syncRuns++;
-      if (isApp4Active()) {
-        ensureFinalApp4Styles();
+    // Coalesce actual host changes rather than repeatedly remounting the shell for 21 seconds.
+    let shellFrame = 0;
+    const scheduleShellSync = () => {
+      if (shellFrame || !isApp4Active()) return;
+      shellFrame = requestAnimationFrame(() => {
+        shellFrame = 0;
+        if (!isApp4Active()) return;
         ensureShellDom();
-        wrapGlobalNavHooks();
         syncBodyClasses();
         renderTopActions();
         if (state.view === 'home') renderHome();
-        else if (state.view === 'ledger') renderGuestLedger();
-        else if (state.view === 'me') {
-          renderMeMenu();
-          enforceSingleGuestAuthCard();
-        }
+        if (state.view === 'ledger') renderGuestLedger();
+        if (state.view === 'me') { renderMeMenu(); enforceSingleGuestAuthCard(); }
+      });
+    };
+    window.addEventListener('dy-auth-state-changed', scheduleShellSync);
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(scheduleShellSync);
+      for (const id of ['userBar','accountPanelBody','publicLiveKpis','myLiveKpis']) {
+        const host = document.getElementById(id);
+        if (host) observer.observe(host,{childList:true,subtree:true,characterData:true});
       }
-      if (syncRuns > 20) clearInterval(syncTimer);
-    }, 1000);
-
-    const userBar = document.getElementById('userBar');
-    if (userBar && typeof MutationObserver === 'function') {
-      new MutationObserver(() => {
-        if (!isApp4Active()) return;
-        syncBodyClasses();
-        renderTopActions();
-        renderHome();
-        renderGuestLedger();
-        renderMeMenu();
-        enforceSingleGuestAuthCard();
-      }).observe(userBar, { childList: true, subtree: true, characterData: true });
+      const calc = document.getElementById('tab-calc');
+      if (calc) new MutationObserver(() => {
+        if (document.getElementById('dyLotCalcCardR61') && !document.getElementById('dyApp4LotToggle')) scheduleShellSync();
+      }).observe(calc,{childList:true,subtree:true});
     }
 
-    const accHost = document.getElementById('accountPanelBody');
-    if (accHost && typeof MutationObserver === 'function') {
-      new MutationObserver(() => {
-        if (!isApp4Active()) return;
-        ensureShellDom();
-        renderMeMenu();
-        enforceSingleGuestAuthCard();
-      }).observe(accHost, { childList: true });
-    }
   }
 
   window.DingyingMobileApp4 = {

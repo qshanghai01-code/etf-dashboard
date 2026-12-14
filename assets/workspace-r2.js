@@ -898,7 +898,7 @@ function initWorkspaceR2() {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn-secondary';
-        btn.style.cssText = 'padding:5px 12px;font-size:12px;';
+        btn.style.cssText = 'min-height:var(--dy-touch-target);min-width:var(--dy-touch-target);padding:5px 12px;font-size:12px;';
         btn.textContent = '重新连接';
         btn.addEventListener('click', () => patched(true));
         stillErr.appendChild(btn);

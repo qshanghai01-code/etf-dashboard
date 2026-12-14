@@ -793,7 +793,7 @@ function initLedgerWorkbenchUi() {}
             <div style="font-size:13px;font-weight:700;color:#e2e8f0;"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true" style="margin-right:6px;color:#f5d996;"></i>添加到手机主屏幕（全屏秒开）</div>
             <div style="font-size:12px;color:#94a3b8;margin-top:2px;">${isIos ? 'Safari 点击底部「分享」图标 → 选择「添加到主屏幕」，即可像独立 App 一样全屏使用鼎盈。' : '点击右侧按钮或在浏览器菜单选择「添加到主屏幕」，即可全屏秒开鼎盈终端。'}</div>
           </div>
-          ${deferredInstallPrompt ? '<button type="button" data-dy-pwa-install style="padding:7px 13px;border-radius:9px;border:1px solid rgba(212,175,55,0.45);background:rgba(212,175,55,0.12);color:#f5d996;font-size:12px;font-weight:600;cursor:pointer;">一键安装</button>' : '<button type="button" data-dy-pwa-guide17 onclick="window.showToast && window.showToast(\'在浏览器地址栏右侧点击安装图标，或在菜单选择「添加到主屏幕」即可全屏秒开\')" style="padding:7px 13px;border-radius:9px;border:1px solid rgba(245,158,11,0.42);background:rgba(245,158,11,0.12);color:#fbbf24;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">安装指引</button>'}`;
+          ${deferredInstallPrompt ? '<button type="button" data-dy-pwa-install style="min-height:var(--dy-touch-target);min-width:var(--dy-touch-target);padding:7px 13px;border-radius:9px;border:1px solid rgba(212,175,55,0.45);background:rgba(212,175,55,0.12);color:#f5d996;font-size:12px;font-weight:600;cursor:pointer;">一键安装</button>' : '<button type="button" data-dy-pwa-guide17 onclick="window.showToast && window.showToast(\'在浏览器地址栏右侧点击安装图标，或在菜单选择「添加到主屏幕」即可全屏秒开\')" style="min-height:var(--dy-touch-target);min-width:var(--dy-touch-target);padding:7px 13px;border-radius:9px;border:1px solid rgba(245,158,11,0.42);background:rgba(245,158,11,0.12);color:#fbbf24;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">安装指引</button>'}`;
         pwa.querySelector('[data-dy-pwa-install]')?.addEventListener('click', async () => {
           if (!deferredInstallPrompt) return;
           deferredInstallPrompt.prompt();
@@ -1086,18 +1086,7 @@ function initLedgerWorkbenchUi() {}
     } catch (_) {}
   }
 
-  // Desktop keyboard shortcuts: 1-5 to switch primary tabs when not typing
-  document.addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-    const tag = String(document.activeElement?.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
-    const map = { '1': 'overview', '2': 'calc', '3': 'news', '4': 'tdx', '5': 'account' };
-    const target = map[e.key];
-    if (target && typeof window.switchTab === 'function') {
-      window.switchTab(target);
-    }
-  });
-
+  // Primary keyboard navigation is owned by the shared dual-end shortcut controller.
 
   // Zero-delay MutationObserver: re-mount Admin, Account & Ledger enhancement cards immediately (<1ms) when panels re-render
   function installInstantMountObserversR60() {

@@ -5424,12 +5424,14 @@ if (typeof window !== 'undefined') {
       window.__dyPhase94KeydownBound = true;
       const tabOrder = ['overview', 'calc', 'news', 'tdx', 'account', 'admin'];
       document.addEventListener('keydown', (ev) => {
+        if (ev.defaultPrevented || ev.repeat) return;
         if (ev.key === 'Escape') {
           if (closeAnyOpenModal()) ev.preventDefault();
           return;
         }
         if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
         if (isEditableTarget(ev.target)) return;
+        if (Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]')).some(el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden')) return;
 
         if (ev.key === '?' || (ev.key === '/' && ev.shiftKey)) {
           ev.preventDefault();
