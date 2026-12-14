@@ -274,7 +274,7 @@
         if (t.length <= 28 && ETF_CODE_RE.test(t)) {
           c.__dyJumpMarked = true;
           c.classList.add('dy-etf-jumpable');
-          if (!c.title) c.title = '点击查看该 ETF 日/周 K 线、DY-Alpha 买卖点与实盘成本线';
+          if (!c.title) c.title = '点击查看该 ETF 日/周 K 线、示范账本成交与示范账本成本线';
         }
       }
     } catch (_) {}
@@ -789,7 +789,7 @@ function createBaseChart(stageEl, opts) {
   var klineCache = new Map();
   var klineInFlight = new Map();
   var DY_KLINE_SWR_PREFIX = 'dy_kline_swr_v1_';
-  var DY_KLINE_SWR_MAX_AGE_MS = 12 * 3600 * 1000;
+
 
   function isCnTradingHoursClient() {
     try {
@@ -801,22 +801,13 @@ function createBaseChart(stageEl, opts) {
     } catch (_) { return false; }
   }
 
-  function readKlineSwrCache(code) {
+  function purgeLegacyKlineStorage() {
     try {
-      var raw = window.localStorage && window.localStorage.getItem(DY_KLINE_SWR_PREFIX + code);
-      if (!raw) return null;
-      var obj = JSON.parse(raw);
-      if (!obj || !Array.isArray(obj.bars) || obj.bars.length < 20) return null;
-      var age = Date.now() - Number(obj.ts || 0);
-      if (age < 0 || age > DY_KLINE_SWR_MAX_AGE_MS) return null;
-      return { ts: Number(obj.ts || 0), bars: obj.bars, age: age };
-    } catch (_) { return null; }
-  }
-
-  function writeKlineSwrCache(code, bars) {
-    try {
-      if (!window.localStorage || !Array.isArray(bars) || bars.length < 20) return;
-      window.localStorage.setItem(DY_KLINE_SWR_PREFIX + code, JSON.stringify({ ts: Date.now(), bars: bars }));
+      var st = window.localStorage;
+      for (var i = st.length - 1; i >= 0; i--) {
+        var key = st.key(i);
+        if (key && key.indexOf(DY_KLINE_SWR_PREFIX) === 0) st.removeItem(key);
+      }
     } catch (_) {}
   }
 
@@ -828,7 +819,7 @@ function createBaseChart(stageEl, opts) {
     var merged = Object.assign({}, opts || {}, { signal: ctrl.signal });
     return fetch(url, merged).finally(function () { clearTimeout(timer); });
   }
-  var publicLedgerEventsCache = { ts: 0, events: [], promise: null };
+  var publicLedgerEventsCache = { ts: 0, events: [], promise: null, token: null };
   var prefetchRunning = false;
 
   var terminalState = {
@@ -846,36 +837,25 @@ function createBaseChart(stageEl, opts) {
   };
 
   async function fetchPublicLedgerEvents() {
-    var existing = [];
-    try {
-      if (window.publicLedgerCache && Array.isArray(window.publicLedgerCache.events)) {
-        existing = existing.concat(window.publicLedgerCache.events);
-      }
-      if (window.personalLedgerCache && Array.isArray(window.personalLedgerCache.events)) {
-        existing = existing.concat(window.personalLedgerCache.events);
-      }
-    } catch (_) {}
-    if (existing.length > 0) return existing;
-    if (Date.now() - publicLedgerEventsCache.ts < 300000 && publicLedgerEventsCache.events.length > 0) {
-      return publicLedgerEventsCache.events;
-    }
-    if (!publicLedgerEventsCache.promise) {
-      var apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
-      publicLedgerEventsCache.promise = fetch(apiBase + '/api/public-ledger', { mode: 'cors' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          var evs = (j && j.ledger && Array.isArray(j.ledger.events)) ? j.ledger.events : [];
-          publicLedgerEventsCache.events = evs;
-          publicLedgerEventsCache.ts = Date.now();
-          publicLedgerEventsCache.promise = null;
-          return evs;
-        })
-        .catch(function () {
-          publicLedgerEventsCache.promise = null;
-          return [];
-        });
-    }
-    return publicLedgerEventsCache.promise;
+    // Do not mix personal trades, delayed guest records and the demonstration ledger.
+    var acc = await resolveVipAccess(false);
+    if (!accessStillValid(acc)) return [];
+    if (publicLedgerEventsCache.token === acc.token && Date.now() - publicLedgerEventsCache.ts < 60000) return publicLedgerEventsCache.events;
+    if (publicLedgerEventsCache.token === acc.token && publicLedgerEventsCache.promise) return publicLedgerEventsCache.promise;
+    var record = {token:acc.token,ts:0,events:[],promise:null};
+    publicLedgerEventsCache = record;
+    record.promise = fetchWithTimeoutR18(getApiBaseR109() + '/api/public-ledger', {cache:'no-store',headers:{Authorization:'Bearer '+acc.token}}, 4500)
+      .then(function(r) {
+        if (r.status === 401 || r.status === 403) { if (accessStillValid(acc)) invalidateKlineSession(); return null; }
+        return r.ok ? r.json() : null;
+      }).then(function(j) {
+        if (!accessStillValid(acc) || publicLedgerEventsCache !== record) return [];
+        if (!j || j.visibility?.mode !== 'full' || !Array.isArray(j.ledger?.events)) return [];
+        record.events = j.ledger.events;
+        record.ts = Date.now();
+        return record.events;
+      }).catch(function(){ return []; }).finally(function(){ record.promise = null; });
+    return record.promise;
   }
 
   /* 计算当前标的是否有在持实盘仓位及其平均持仓成本价 */
@@ -912,6 +892,8 @@ function createBaseChart(stageEl, opts) {
   /* === Release 2026-12-10.10: VIP 专属 K 线门禁 + 边缘行情网关 + 实时 IOPV 折溢价 === */
   var quoteSpotCache = new Map();
   var vipAccessCache = { token: null, allowed: false, reason: 'AUTH_REQUIRED', at: 0, promise: null };
+  var klineSessionEpoch = 0;
+  var KLINE_AUTH_TTL_MS = 30000;
 
   function getApiBaseR109() {
     var cfg = window.DINGYING_CONFIG || {};
@@ -920,77 +902,69 @@ function createBaseChart(stageEl, opts) {
   }
 
   function getSessionTokenR109() {
-    var hexRe = /^[a-f0-9]{64}$/i;
-    var stores = [];
-    try { stores.push(window.localStorage); } catch (_) {}
-    try { stores.push(window.sessionStorage); } catch (_) {}
-    var preferredKeys = ['etf_auth_token', 'dingying_token', 'dy_auth_token', 'auth_token', 'token', 'session_token'];
-    for (var s = 0; s < stores.length; s++) {
-      var st = stores[s];
-      if (!st) continue;
-      for (var k = 0; k < preferredKeys.length; k++) {
-        try {
-          var v = st.getItem(preferredKeys[k]);
-          if (v && hexRe.test(v.trim())) return v.trim();
-        } catch (_) {}
-      }
+    try {
+      var token = typeof window.getSessionToken === 'function' ? window.getSessionToken() : window.localStorage.getItem('etf_dashboard_session_token_v1');
+      return typeof token === 'string' && /^[a-f0-9]{64}$/i.test(token) ? token : null;
+    } catch (_) { return null; }
+  }
+
+  function accessStillValid(acc) {
+    return Boolean(acc && acc.allowed && acc.token && acc.epoch === klineSessionEpoch &&
+      acc.token === getSessionTokenR109() &&
+      (acc.user?.role === 'admin' || Number(acc.user?.vipExpiresAt || 0) > Date.now()));
+  }
+
+  function invalidateKlineSession() {
+    klineSessionEpoch++;
+    vipAccessCache = {token:null,allowed:false,reason:'AUTH_REQUIRED',at:0,promise:null};
+    klineCache.clear(); klineInFlight.clear(); quoteSpotCache.clear();
+    if (typeof intradayCache !== 'undefined') intradayCache.clear();
+    publicLedgerEventsCache = {ts:0,events:[],promise:null,token:null};
+    terminalState.__dyLoadSeq16 = (terminalState.__dyLoadSeq16 || 0) + 1;
+    terminalState.measureA = null; terminalState.measureB = null;
+    purgeLegacyKlineStorage();
+    if (terminalState.open) {
+      closeEtfKlineTerminal(true);
       try {
-        for (var i = 0; i < st.length; i++) {
-          var key = st.key(i);
-          var raw = st.getItem(key);
-          if (!raw) continue;
-          var trimmed = raw.trim();
-          if (hexRe.test(trimmed)) return trimmed;
-          if (trimmed.charAt(0) === '{' && trimmed.length < 4096 && trimmed.indexOf('token') !== -1) {
-            try {
-              var obj = JSON.parse(trimmed);
-              if (obj && typeof obj.token === 'string' && hexRe.test(obj.token.trim())) return obj.token.trim();
-            } catch (_) {}
-          }
+        if (window.history.state?.dyTvModal === 'kline') {
+          var state = Object.assign({},window.history.state); delete state.dyTvModal;
+          window.history.replaceState(state,'');
         }
       } catch (_) {}
     }
-    return null;
+    destroyChartFor('klineTerminal');
+    document.getElementById('dyTvTerminalModal')?.remove();
+    document.getElementById('dyTvBottomSheetBg')?.remove();
   }
 
   async function resolveVipAccess(forceRefresh) {
     var token = getSessionTokenR109();
     if (!token) {
-      vipAccessCache = { token: null, allowed: false, reason: 'AUTH_REQUIRED', at: Date.now(), promise: null };
-      return vipAccessCache;
+      if (vipAccessCache.token || terminalState.open) invalidateKlineSession();
+      return {token:null,allowed:false,reason:'AUTH_REQUIRED',epoch:klineSessionEpoch};
     }
-    var now = Date.now();
-    if (!forceRefresh && vipAccessCache.token === token && now - vipAccessCache.at < 300000) {
-      return vipAccessCache;
-    }
-    if (vipAccessCache.promise && vipAccessCache.token === token) {
-      return vipAccessCache.promise;
-    }
-    var p = (async function () {
+    if (vipAccessCache.token && vipAccessCache.token !== token) invalidateKlineSession();
+    var now = Date.now(), epoch = klineSessionEpoch;
+    if (vipAccessCache.promise && vipAccessCache.token === token) return vipAccessCache.promise;
+    if (!forceRefresh && vipAccessCache.token === token && now - vipAccessCache.at < KLINE_AUTH_TTL_MS && accessStillValid(vipAccessCache)) return vipAccessCache;
+    var p = (async function() {
+      var result = {token:token,allowed:false,reason:'AUTH_REQUIRED',at:Date.now(),promise:null,epoch:epoch};
       try {
-        var res = await fetch(getApiBaseR109() + '/api/me', {
-          headers: { Authorization: 'Bearer ' + token }
-        });
-        if (res.status === 401) {
-          vipAccessCache = { token: token, allowed: false, reason: 'AUTH_REQUIRED', at: Date.now(), promise: null };
-          return vipAccessCache;
-        }
+        var res = await fetchWithTimeoutR18(getApiBaseR109() + '/api/me',{cache:'no-store',headers:{Authorization:'Bearer '+token}},4500);
         if (res.ok) {
           var j = await res.json();
-          var isVip = Boolean(j && j.ok && j.user && j.user.isVip);
-          vipAccessCache = {
-            token: token,
-            allowed: isVip,
-            reason: isVip ? 'OK' : 'VIP_REQUIRED',
-            user: j && j.user,
-            at: Date.now(),
-            promise: null
-          };
-          return vipAccessCache;
-        }
-      } catch (_) {}
-      vipAccessCache = { token: token, allowed: false, reason: 'VIP_REQUIRED', at: Date.now(), promise: null };
-      return vipAccessCache;
+          result.user = j?.user;
+          result.allowed = Boolean(j?.ok && j.user?.isVip && (j.user.role === 'admin' || Number(j.user.vipExpiresAt || 0) > Date.now()));
+          result.reason = result.allowed ? 'OK' : 'VIP_REQUIRED';
+        } else result.reason = res.status === 403 ? 'VIP_REQUIRED' : 'AUTH_REQUIRED';
+      } catch (_) { result.reason = 'AUTH_UNAVAILABLE'; }
+      if (epoch !== klineSessionEpoch || token !== getSessionTokenR109()) return {allowed:false,reason:'AUTH_REQUIRED'};
+      if (!result.allowed) {
+        invalidateKlineSession();
+        return result;
+      }
+      vipAccessCache = result;
+      return result;
     })();
     vipAccessCache.token = token;
     vipAccessCache.promise = p;
@@ -1061,19 +1035,19 @@ function createBaseChart(stageEl, opts) {
 
   async function fetchBatchQuotesFromGateway() {
     var acc = await resolveVipAccess(false);
-    if (!acc || !acc.allowed || !acc.token) return null;
+    if (!accessStillValid(acc)) return null;
     try {
       var codes = WATCHLIST_ETFS.map(function (x) { return x.code; }).join(',');
       var res = await fetch(getApiBaseR109() + '/api/quotes/batch?codes=' + encodeURIComponent(codes), {
         headers: { Authorization: 'Bearer ' + acc.token }
       });
       if (res.status === 401 || res.status === 403) {
-        vipAccessCache.allowed = false;
+        if (accessStillValid(acc)) invalidateKlineSession();
         return null;
       }
       if (!res.ok) return null;
       var j = await res.json();
-      if (j && j.ok && j.quotes) {
+      if (accessStillValid(acc) && j && j.ok && j.quotes) {
         Object.keys(j.quotes).forEach(function (c) {
           quoteSpotCache.set(c, j.quotes[c]);
         });
@@ -1084,27 +1058,29 @@ function createBaseChart(stageEl, opts) {
   }
 
   async function _fetchEtfOhlcvNetwork(code, meta, vipAcc) {
-    if (klineInFlight.has(code)) return klineInFlight.get(code);
+    if (!accessStillValid(vipAcc)) return [];
+    var requestKey = vipAcc.epoch + '|' + code;
+    if (klineInFlight.has(requestKey)) return klineInFlight.get(requestKey);
     var p = (async function () {
       try {
         var gwRes = await fetchWithTimeoutR18(getApiBaseR109() + '/api/kline/' + encodeURIComponent(code) + '?limit=480', {
           headers: { Authorization: 'Bearer ' + vipAcc.token }
         }, 3800);
         if (gwRes.status === 401 || gwRes.status === 403) {
-          vipAccessCache.allowed = false;
+          if (accessStillValid(vipAcc)) invalidateKlineSession();
           return [];
         }
         if (gwRes.ok) {
           var gwJson = await gwRes.json();
-          if (gwJson && gwJson.ok && Array.isArray(gwJson.bars) && gwJson.bars.length >= 2) {
+          if (accessStillValid(vipAcc) && gwJson && gwJson.ok && Array.isArray(gwJson.bars) && gwJson.bars.length >= 2) {
             klineCache.set(code, { ts: Date.now(), bars: gwJson.bars });
-            writeKlineSwrCache(code, gwJson.bars);
             return gwJson.bars;
           }
         }
       } catch (_) {}
 
-      /* Gateway failed/timed out: race Tencent & Eastmoney in parallel */
+      if (!accessStillValid(vipAcc)) return [];
+      /* Authorized session only: gateway timeout fallback to public market data. */
       var raceQq = (async function () {
         var qqUrl = 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=' + meta.qq + ',day,,,500,qfq';
         var r = await fetchWithTimeoutR18(qqUrl, { mode: 'cors' }, 3500);
@@ -1158,15 +1134,13 @@ function createBaseChart(stageEl, opts) {
       for (var m = 0; m < bars.length; m++) {
         if (!seen.has(bars[m].time)) { seen.add(bars[m].time); dedup.push(bars[m]); }
       }
-      if (dedup.length >= 20) {
-        klineCache.set(code, { ts: Date.now(), bars: dedup });
-        writeKlineSwrCache(code, dedup);
-      }
+      if (!accessStillValid(vipAcc)) return [];
+      if (dedup.length >= 20) klineCache.set(code, { ts: Date.now(), bars: dedup });
       return dedup;
     })().finally(function () {
-      klineInFlight.delete(code);
+      klineInFlight.delete(requestKey);
     });
-    klineInFlight.set(code, p);
+    klineInFlight.set(requestKey, p);
     return p;
   }
 
@@ -1174,29 +1148,19 @@ function createBaseChart(stageEl, opts) {
     var meta = ETF_BY_CODE[code];
     if (!meta) return [];
     var vipAcc = await resolveVipAccess(false);
-    if (!vipAcc || !vipAcc.allowed || !vipAcc.token) return [];
+    if (!accessStillValid(vipAcc)) return [];
 
     var freshTtl = isCnTradingHoursClient() ? 120000 : 1800000;
     var cachedEntry28 = klineCache.get(code);
     var cachedBars28 = Array.isArray(cachedEntry28) ? cachedEntry28 : (cachedEntry28 && Array.isArray(cachedEntry28.bars) && (!cachedEntry28.ts || Date.now() - cachedEntry28.ts < freshTtl) ? cachedEntry28.bars : null);
     if (cachedBars28 && cachedBars28.length >= 20) return cachedBars28;
 
-    /* VIP-gated localStorage SWR hit: render immediately (<10ms) & revalidate silently if stale */
-    var swr = readKlineSwrCache(code);
-    if (swr && swr.bars.length >= 20) {
-      klineCache.set(code, { ts: swr.ts, bars: swr.bars });
-      if (swr.age > freshTtl) {
-        _fetchEtfOhlcvNetwork(code, meta, vipAcc).catch(function () {});
-      }
-      return swr.bars;
-    }
-
     return _fetchEtfOhlcvNetwork(code, meta, vipAcc);
   }
 
   /* 4 路并发预加载 14 只 ETF 自选池行情 */
   function prefetchWatchlistQuotes() {
-    if (!vipAccessCache.allowed) return;
+    if (!terminalState.open || !accessStillValid(vipAccessCache)) return;
     if (prefetchRunning) return;
     var queue = WATCHLIST_ETFS.map(function (x) { return x.code; }).filter(function (c) { return !klineCache.has(c); });
     if (!queue.length) return;
@@ -1358,139 +1322,34 @@ function createBaseChart(stageEl, opts) {
   }
 
   function computeDyAlphaTradeMarkers(dailyBars, displayBars, timeframe, liveEvents, code) {
-    var modelSignals = [];
-    if (dailyBars && dailyBars.length >= 35) {
-      var holding = false;
-      var entryPrice = 0;
-      for (var i = 30; i < dailyBars.length; i++) {
-        var cur = dailyBars[i];
-        var next = dailyBars[i + 1];
-        var isWeekEnd = !next || isoWeekKey(cur.time) !== isoWeekKey(next.time);
-        if (!isWeekEnd) continue;
-
-        var ma30Sum = 0;
-        for (var j = i - 29; j <= i; j++) ma30Sum += dailyBars[j].close;
-        var ma30 = ma30Sum / 30;
-        var ma10Sum = 0;
-        for (var k = i - 9; k <= i; k++) ma10Sum += dailyBars[k].close;
-        var ma10 = ma10Sum / 10;
-        var base20 = dailyBars[i - 20].close;
-        var ret20Pct = base20 > 0 ? (cur.close / base20 - 1) * 100 : 0;
-
-        if (!holding) {
-          if (cur.close >= ma30 && ret20Pct >= 1.5 && ma10 >= ma30 * 0.985) {
-            holding = true;
-            entryPrice = cur.close;
-            modelSignals.push({
-              date: cur.time,
-              weekKey: isoWeekKey(cur.time),
-              type: 'BUY',
-              source: 'model',
-              price: cur.close,
-              reason: '周五站上MA30 · 20日动量' + fmtPct(ret20Pct)
-            });
-          }
-        } else {
-          if (cur.close < ma30 || ret20Pct < -1.5) {
-            holding = false;
-            var tradeRet = entryPrice > 0 ? (cur.close / entryPrice - 1) * 100 : 0;
-            modelSignals.push({
-              date: cur.time,
-              weekKey: isoWeekKey(cur.time),
-              type: 'SELL',
-              source: 'model',
-              price: cur.close,
-              tradeRetPct: tradeRet,
-              reason: (cur.close < ma30 ? '周五跌破MA30' : '20日动量转弱(' + fmtPct(ret20Pct) + ')') + ' · 波段' + fmtPct(tradeRet)
-            });
-          }
-        }
-      }
-    }
-
-    var displayTimeByWeek = new Map();
-    var displayTimeSet = new Set();
-    displayBars.forEach(function (b) {
+    // Recorded demonstration ledger executions only; never reconstruct DY-Alpha decisions from future bars.
+    var displayTimeByWeek = new Map(), displayTimeSet = new Set();
+    var lastObservedDate = dailyBars?.length ? dailyBars[dailyBars.length-1].time : '';
+    (displayBars || []).forEach(function(b) {
       displayTimeSet.add(b.time);
-      displayTimeByWeek.set(isoWeekKey(b.time), b.time);
+      displayTimeByWeek.set(isoWeekKey(b.time),b.time);
     });
-
-    function mapToDisplayTime(isoDate) {
-      if (timeframe === '1W') return displayTimeByWeek.get(isoWeekKey(isoDate)) || null;
-      if (displayTimeSet.has(isoDate)) return isoDate;
-      for (var m = 0; m < displayBars.length; m++) {
-        if (displayBars[m].time >= isoDate) return displayBars[m].time;
-      }
-      return null;
-    }
-
-    var markers = [];
-    var signalByDate = new Map();
-
-    modelSignals.forEach(function (sig) {
-      var t = mapToDisplayTime(sig.date);
+    var markers=[], signalByDate=new Map(), buyCount=0, sellCount=0;
+    (Array.isArray(liveEvents) ? liveEvents : []).forEach(function(ev) {
+      if (!ev || ev.code !== code || (ev.type !== 'BUY' && ev.type !== 'SELL')) return;
+      var date=String(ev.date || '').slice(0,10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !lastObservedDate || date > lastObservedDate) return;
+      var t = timeframe === '1W' ? displayTimeByWeek.get(isoWeekKey(date)) : (displayTimeSet.has(date) ? date : null);
       if (!t) return;
-      var isBuy = sig.type === 'BUY';
-      markers.push({
-        time: t,
-        position: isBuy ? 'belowBar' : 'aboveBar',
-        color: isBuy ? '#f87171' : '#34d399',
-        shape: isBuy ? 'arrowUp' : 'arrowDown',
-        text: isBuy ? 'DY买' : 'DY卖'
-      });
-      signalByDate.set(t, sig);
+      var isBuy=ev.type === 'BUY', px=Number(ev.price);
+      if(isBuy)buyCount++;else sellCount++;
+      markers.push({time:t,position:isBuy?'belowBar':'aboveBar',color:isBuy?'#fbbf24':'#38bdf8',
+        shape:isBuy?'arrowUp':'arrowDown',text:(isBuy?'示范买':'示范卖')+(Number.isFinite(px)?' '+px.toFixed(3):'')});
+      signalByDate.set(t,{date:date,type:ev.type,source:'live',price:px,shares:ev.shares,
+        reason:'示范账本记录 · '+date+(Number.isFinite(px)?' @ '+px.toFixed(3):'')+(ev.shares?' ('+Number(ev.shares)+'份)':'')});
     });
-
-    var liveCount = 0;
-    if (Array.isArray(liveEvents)) {
-      liveEvents.forEach(function (ev) {
-        if (!ev || ev.code !== code) return;
-        if (ev.type !== 'BUY' && ev.type !== 'SELL') return;
-        var t = mapToDisplayTime(String(ev.date || '').slice(0, 10));
-        if (!t) return;
-        liveCount++;
-        var isBuy = ev.type === 'BUY';
-        var px = Number(ev.price);
-        markers.push({
-          time: t,
-          position: isBuy ? 'belowBar' : 'aboveBar',
-          color: isBuy ? '#fbbf24' : '#38bdf8',
-          shape: isBuy ? 'arrowUp' : 'arrowDown',
-          text: (isBuy ? '★实盘买' : '★实盘卖') + (Number.isFinite(px) ? ' ' + px.toFixed(3) : '')
-        });
-        signalByDate.set(t, {
-          date: ev.date,
-          type: ev.type,
-          source: 'live',
-          price: px,
-          shares: ev.shares,
-          reason: '鼎盈实盘账本真实成交' + (Number.isFinite(px) ? ' @ ' + px.toFixed(3) : '') + (ev.shares ? ' (' + ev.shares + '份)' : '')
-        });
-      });
-    }
-
-    markers.sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
-
-    var buyCount = modelSignals.filter(function (s) { return s.type === 'BUY'; }).length;
-    var sellCount = modelSignals.filter(function (s) { return s.type === 'SELL'; }).length;
-    var closed = modelSignals.filter(function (s) { return s.type === 'SELL' && Number.isFinite(s.tradeRetPct); });
-    var winCount = closed.filter(function (s) { return s.tradeRetPct > 0; }).length;
-    var winRatePct = closed.length > 0 ? (winCount / closed.length) * 100 : null;
-
-    return {
-      markers: markers,
-      signalByDate: signalByDate,
-      stats: {
-        buyCount: buyCount,
-        sellCount: sellCount,
-        liveCount: liveCount,
-        winRatePct: winRatePct
-      }
-    };
+    markers.sort(function(a,b){return String(a.time).localeCompare(String(b.time));});
+    return {markers:markers,signalByDate:signalByDate,stats:{buyCount:buyCount,sellCount:sellCount,liveCount:buyCount+sellCount,winRatePct:null}};
   }
 
   /* 一键导出黑曜石黑金高清快照 PNG */
   function exportKlineSnapshot() {
+    if (!terminalState.open || !accessStillValid(vipAccessCache)) return;
     var rec = chartRegistry.get('klineTerminal');
     if (!rec || !rec.chart || typeof rec.chart.takeScreenshot !== 'function') return;
     try {
@@ -1533,7 +1392,7 @@ function createBaseChart(stageEl, opts) {
     bg.id = 'dyTvTerminalModal';
     bg.className = 'dy-tv-modal-bg';
     bg.innerHTML =
-      '<div class="dy-tv-terminal" role="dialog" aria-modal="true" aria-label="鼎盈 ETF 行情与 DY-Alpha 买卖点终端">' +
+      '<div class="dy-tv-terminal" role="dialog" aria-modal="true" aria-label="鼎盈 ETF 行情与 示范账本成交终端">' +
         '<div class="dy-tv-term-head">' +
           '<div class="dy-tv-term-title">' +
             '<div class="dy-tv-term-sym-wrap">' +
@@ -1572,7 +1431,7 @@ function createBaseChart(stageEl, opts) {
                 '</div>' +
               '</div>' +
               '<div class="dy-tv-group">' +
-                '<button type="button" class="dy-tv-chip is-gold is-active" id="dyTvBtnSignals"><span class="dy-tv-chip-dot" style="background:#fbbf24"></span>DY-Alpha 买卖点</button>' +
+                '<button type="button" class="dy-tv-chip is-gold is-active" id="dyTvBtnSignals"><span class="dy-tv-chip-dot" style="background:#fbbf24"></span>示范账本成交</button>' +
                 '<button type="button" class="dy-tv-chip is-active" id="dyTvBtnMa30"><span class="dy-tv-chip-dot" style="background:#fbbf24"></span>MA30 生命线</button>' +
                 '<button type="button" class="dy-tv-chip is-active" id="dyTvBtnMa10"><span class="dy-tv-chip-dot" style="background:#38bdf8"></span>MA10</button>' +
                 '<span class="dy-tv-sep"></span>' +
@@ -1816,7 +1675,7 @@ function createBaseChart(stageEl, opts) {
 
   async function fetchEtfIntraday(code) {
     var vipAcc = await resolveVipAccess(false);
-    if (!vipAcc || !vipAcc.allowed || !vipAcc.token) return null;
+    if (!accessStillValid(vipAcc)) return null;
     var cached = intradayCache.get(code);
     if (cached && Date.now() - cached.at < 15000) return cached.data;
     try {
@@ -1824,12 +1683,12 @@ function createBaseChart(stageEl, opts) {
         headers: { Authorization: 'Bearer ' + vipAcc.token }
       }, 4500);
       if (res.status === 401 || res.status === 403) {
-        vipAccessCache.allowed = false;
+        if (accessStillValid(vipAcc)) invalidateKlineSession();
         return null;
       }
       if (!res.ok) return null;
       var j = await res.json();
-      if (j && j.ok && Array.isArray(j.points) && j.points.length >= 2) {
+      if (accessStillValid(vipAcc) && j && j.ok && Array.isArray(j.points) && j.points.length >= 2) {
         intradayCache.set(code, { at: Date.now(), data: j });
         return j;
       }
@@ -1856,7 +1715,7 @@ if (subWrap) subWrap.style.display = 'none';
     ]);
     var data = results[0];
     var liveEvents = results[1];
-    if (terminalState.code !== code || terminalState.timeframe !== '1M' || (typeof els.seq === 'number' && terminalState.__dyLoadSeq16 !== els.seq)) return;
+    if (!terminalState.open || !accessStillValid(vipAccessCache) || terminalState.code !== code || terminalState.timeframe !== '1M' || (typeof els.seq === 'number' && terminalState.__dyLoadSeq16 !== els.seq)) return;
     if (!data || !Array.isArray(data.points) || data.points.length < 2 || !window.LightweightCharts) {
       loadingEl.textContent = '当前暂无 ' + meta.code + ' 盘中分时数据，可先切换回日K/周K查看。';
       return;
@@ -1877,7 +1736,7 @@ if (subWrap) subWrap.style.display = 'none';
     var costPill = '';
     if (costBasis && costBasis.avgCost > 0) {
       var pnlPct = (lastPt.price / costBasis.avgCost - 1) * 100;
-      costPill = '<span class="dy-tv-sig-pill ' + (pnlPct >= 0 ? 'no' : 'ok') + '">实盘成本 ' + costBasis.avgCost.toFixed(3) + ' (' + fmtPct(pnlPct) + ')</span>';
+      costPill = '<span class="dy-tv-sig-pill ' + (pnlPct >= 0 ? 'no' : 'ok') + '">示范成本 ' + costBasis.avgCost.toFixed(3) + ' (' + fmtPct(pnlPct) + ')</span>';
     }
     var iopvPill = (function () {
       var q = quoteSpotCache.get(code);
@@ -2225,6 +2084,7 @@ try {
   }
 
   async function loadEtfIntoTerminal(code) {
+    if (!terminalState.open || !accessStillValid(vipAccessCache)) return;
     if (!ETF_BY_CODE[code]) code = '513100';
     terminalState.code = code;
     terminalState.measureA = null;
@@ -2284,7 +2144,7 @@ var isWeekly = terminalState.timeframe === '1W';
     ]);
     var dailyBars = results[0];
     var liveEvents = results[1];
-    if (terminalState.code !== code || terminalState.timeframe === '1M' || (typeof mySeq16 === 'number' && terminalState.__dyLoadSeq16 !== mySeq16)) return;
+    if (!terminalState.open || !accessStillValid(vipAccessCache) || terminalState.code !== code || terminalState.timeframe === '1M' || (typeof mySeq16 === 'number' && terminalState.__dyLoadSeq16 !== mySeq16)) return;
 
     if (!Array.isArray(dailyBars) || dailyBars.length < 20 || !window.LightweightCharts) {
       loadingEl.textContent = '暂未获取到 ' + meta.code + ' K 线数据，请稍后重试。';
@@ -2305,13 +2165,11 @@ var isWeekly = terminalState.timeframe === '1W';
       chgEl.textContent = fmtPct(sig.dayChgPct);
       chgEl.className = 'dy-tv-term-chg ' + (sig.dayChgPct >= 0 ? 'up' : 'dn');
       var st = tradeData.stats;
-      var dyPill = '<span class="dy-tv-sig-pill gold">DY-Alpha 买' + st.buyCount + '/卖' + st.sellCount +
-        (st.winRatePct !== null ? ' · 胜率' + st.winRatePct.toFixed(0) + '%' : '') +
-        (st.liveCount > 0 ? ' · 实盘' + st.liveCount + '笔' : '') + '</span>';
+      var dyPill = '<span class="dy-tv-sig-pill gold">示范账本成交 ' + st.liveCount + '笔 · 非预测信号</span>';
       var costPill = '';
       if (costBasis && costBasis.avgCost > 0) {
         var pnlPct = (sig.price / costBasis.avgCost - 1) * 100;
-        costPill = '<span class="dy-tv-sig-pill ' + (pnlPct >= 0 ? 'no' : 'ok') + '">实盘成本 ' + costBasis.avgCost.toFixed(3) + ' (' + fmtPct(pnlPct) + ')</span>';
+        costPill = '<span class="dy-tv-sig-pill ' + (pnlPct >= 0 ? 'no' : 'ok') + '">示范成本 ' + costBasis.avgCost.toFixed(3) + ' (' + fmtPct(pnlPct) + ')</span>';
       }
       sigEl.innerHTML =
         '<span class="dy-tv-sig-pill ' + (sig.aboveMa30 ? 'ok' : 'no') + '">' + (sig.aboveMa30 ? 'MA30上方' : 'MA30下方') + ' ' + fmtPct(sig.ma30DistPct) + '</span>' +
@@ -2496,10 +2354,8 @@ var isWeekly = terminalState.timeframe === '1W';
       var sigHit = terminalState.showSignals ? tradeData.signalByDate.get(b.time) : null;
       var sigHtml = '';
       if (sigHit) {
-        var sCls = sigHit.source === 'live' ? 'live' : (sigHit.type === 'BUY' ? 'buy' : 'sell');
-        var sTag = sigHit.source === 'live'
-          ? (sigHit.type === 'BUY' ? '★ 实盘买入' : '★ 实盘卖出')
-          : (sigHit.type === 'BUY' ? '▲ DY-Alpha 周五买点' : '▼ DY-Alpha 周五卖点');
+        var sCls = 'live';
+        var sTag = sigHit.type === 'BUY' ? '示范账本买入' : '示范账本卖出';
         sigHtml = '<div class="dy-tv-hud-signal ' + sCls + '"><span>' + sTag + '</span><span style="font-weight:500;opacity:0.92">' + sigHit.reason + '</span></div>';
       }
       hudEl.innerHTML =
@@ -2575,8 +2431,8 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   function openEtfKlineTerminal(code) {
-    resolveVipAccess(false).then(function (acc) {
-      if (!acc || !acc.allowed) {
+    resolveVipAccess(true).then(function (acc) {
+      if (!accessStillValid(acc)) {
         showVipKlineGateModal(acc && acc.reason, code);
         return;
       }
@@ -2589,7 +2445,7 @@ var isWeekly = terminalState.timeframe === '1W';
 
   var __dyKlineHistPushed19 = false;
   function _openEtfKlineTerminalVip(code) {
-    if (!window.LightweightCharts) return;
+    if (!window.LightweightCharts || !accessStillValid(vipAccessCache)) return;
     var bg = ensureTerminalModal();
     terminalState.open = true;
     bg.classList.add('is-open');
@@ -2609,6 +2465,7 @@ var isWeekly = terminalState.timeframe === '1W';
     if (bs) bs.classList.remove('is-open');
     try { document.body.classList.remove('dy-tv-immersive'); } catch (_) {}
     terminalState.open = false;
+    terminalState.__dyLoadSeq16 = (terminalState.__dyLoadSeq16 || 0) + 1;
     terminalState.measureA = null;
     terminalState.measureB = null;
     if (!fromPopstate && __dyKlineHistPushed19) {
@@ -2638,7 +2495,7 @@ var isWeekly = terminalState.timeframe === '1W';
     { id: 'c2', text: '打开 VIP K 线终端核对目标 ETF 实时 IOPV 折溢价率（回避 >0.5% 高溢价）' },
     { id: 'c3', text: '14:55–14:56 窗口内「先卖后买」下单打入 14:57 收盘集合竞价' },
     { id: 'c4', text: '严格遵循周五交易、周一不补：若错过周五 14:56，坚决不于周一早盘补仓' },
-    { id: 'c5', text: '收盘后同步登记个人实盘账本，保持实盘成本线与持仓一致' }
+    { id: 'c5', text: '收盘后同步登记个人实盘账本，保持示范账本成本线与持仓一致' }
   ];
 
   function getBjTimePartsR110(nowMs) {
@@ -2861,7 +2718,7 @@ var isWeekly = terminalState.timeframe === '1W';
     btn.id = 'dyTvTopbarLaunchBtn';
     btn.type = 'button';
     btn.className = 'dy-tv-launch-btn';
-    btn.title = '打开 14 只 ETF 日/周 K 线与 DY-Alpha 买卖点终端 (快捷键 K)';
+    btn.title = '打开 14 只 ETF 日/周 K 线与 示范账本成交终端 (快捷键 K)';
     btn.innerHTML = '<i class="fa-solid fa-chart-line" aria-hidden="true"></i> K线行情';
     btn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
     rightGroup.insertBefore(btn, userBar);
@@ -3398,40 +3255,19 @@ var isWeekly = terminalState.timeframe === '1W';
     if (!document.fullscreenElement) resetImmersiveIfClosed();
   });
 
-  /* === Release 2026-12-12.19: VIP K-Line Idle Pre-Warmer (Zero Cold-Tap Wait) === */
-  function dyIdlePrewarmKline_2026121218() {
-    try {
-      if (!getSessionTokenR109()) return;
-      resolveVipAccess(false).then(function (acc) {
-        if (!acc || !acc.allowed) return;
-        fetchPublicLedgerEvents().catch(function () {});
-        var targets = [];
-        try {
-          var rows = document.querySelectorAll('#dyMobileProHoldings [data-kline-code], .exec-card [data-kline-code]');
-          for (var i = 0; i < rows.length && targets.length < 2; i++) {
-            var c = rows[i].getAttribute('data-kline-code');
-            if (c && ETF_BY_CODE[c] && targets.indexOf(c) === -1) targets.push(c);
-          }
-        } catch (_) {}
-        if (!targets.length) targets = ['511260', '159985'];
-        targets.forEach(function (c, idx) {
-          setTimeout(function () { fetchEtfOhlcv(c).catch(function () {}); }, idx * 350);
-        });
-      }).catch(function () {});
-    } catch (_) {}
+  // No idle prewarm or fixed holding fallback. Revalidate the open VIP terminal only.
+  purgeLegacyKlineStorage();
+  window.addEventListener('dy-auth-state-changed', invalidateKlineSession);
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'etf_dashboard_session_token_v1' || e.key === null) invalidateKlineSession();
+  });
+  function revalidateOpenTerminal(force) {
+    if (!terminalState.open) return;
+    if (!accessStillValid(vipAccessCache)) { invalidateKlineSession(); return; }
+    if (document.hidden) return;
+    if (force || Date.now() - vipAccessCache.at >= KLINE_AUTH_TTL_MS) resolveVipAccess(true).catch(invalidateKlineSession);
   }
-  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-    var schedulePrewarm18 = function () {
-      setTimeout(function () {
-        if (typeof window.requestIdleCallback === 'function') {
-          window.requestIdleCallback(dyIdlePrewarmKline_2026121218, { timeout: 2500 });
-        } else {
-          dyIdlePrewarmKline_2026121218();
-        }
-      }, 1800);
-    };
-    if (document.readyState === 'complete') schedulePrewarm18();
-    else window.addEventListener('load', schedulePrewarm18, { once: true });
-  }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) revalidateOpenTerminal(true); });
+  setInterval(function(){ revalidateOpenTerminal(false); },5000);
 
 })();
