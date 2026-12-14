@@ -4477,7 +4477,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   function isMobileViewport() {
-    return window.innerWidth <= 768;
+    return typeof window.DingyingIsPhoneViewport === 'function' ? window.DingyingIsPhoneViewport() : window.innerWidth <= 768;
   }
   function isClassicMode() {
     try { return localStorage.getItem(MODE_KEY) === 'classic'; } catch (_) { return false; }
@@ -4815,7 +4815,16 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   async function refreshHomeSummary(force = false) {
-    if (state.summaryPending || (!force && Date.now() - state.summaryCheckedAt < 300000)) return;
+    const retryMs = state.summaryStatus === 'error' ? 30000 : 300000;
+    if (state.summaryPending) return;
+    if (navigator.onLine === false) {
+      if (!state.summary && state.summaryStatus !== 'error') {
+        state.summaryStatus = 'error';
+        if (state.view === 'home') renderHome();
+      }
+      return;
+    }
+    if (!force && Date.now() - state.summaryCheckedAt < retryMs) return;
     state.summaryPending = true;
     state.summaryStatus = 'loading';
     if (state.view === 'home') renderHome();
@@ -5048,7 +5057,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = `
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   /* 1. Kill 164px black bottom void (legacy html 68px + body 78px double padding) & 0.4px subpixel overflow */
   html.dy-app4-root {
     padding: 0 !important;
@@ -5531,6 +5540,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       return;
     }
     if (state.liveToken && state.liveToken !== token) clearPrivateLive();
+    if (!force && navigator.onLine === false) return;
     if (!force && authorizedLiveState() && Date.now() - state.liveCheckedAt < 45000) return;
     if (state.livePending === token) return;
     if (!force && state.liveAttemptToken === token && Date.now() - state.liveAttemptAt < 15000) return;
@@ -5607,6 +5617,11 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     window.addEventListener('dy-auth-state-changed', onPrivateAuthChanged);
     window.addEventListener('storage', e => { if (e.key === 'etf_dashboard_session_token_v1' || e.key === null) { clearPrivateLive(); onPrivateAuthChanged(); } });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && isApp4Active()) { onPrivateAuthChanged(); refreshHomeSummary(false); } });
+    window.addEventListener('online', () => {
+      if (!isApp4Active() || document.hidden || state.view !== 'home') return;
+      if (state.summaryStatus === 'error' || !state.summary) refreshHomeSummary(true);
+      if (currentVipToken() && (state.liveError || !authorizedLiveState())) fetchLiveState(true);
+    });
     setInterval(() => {
       if (!isApp4Active() || document.hidden) return;
       if (!currentVipToken()) {

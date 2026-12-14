@@ -14677,7 +14677,7 @@ table tbody tr.is-total td {
   display: none !important;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   /* Fix lot calculator hint truncation & 3-pill ratio row on narrow screens */
   #dyLotCodeHintR61 {
     grid-column: 1 / -1 !important;
@@ -15614,7 +15614,7 @@ table tbody tr.is-total td {
 }
 
 /* Mobile decision-first layout: identical first paint and hydrated shell. */
-@media (max-width:768px) {
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-decision .dy-a4-hero-top { margin-bottom:10px; }
   html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-regime-pill { font-size:13px; max-width:calc(100% - 48px); white-space:normal; line-height:1.4; overflow:visible; }
   html.dy-app4-root body.dy-app4-on #dyApp4Home .dy-a4-eye-btn { width:44px; height:44px; }
@@ -15642,7 +15642,7 @@ table tbody tr.is-total td {
 }
  
 /* App4 mobile subpage readability and narrow controls */
-@media (max-width:768px) {
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   html.dy-app4-root body.dy-app4-on[data-app4-view] #dyApp4Home .dy-a4-cta {height:44px !important;}
   html.dy-app4-root body.dy-app4-on[data-app4-view] #dyApp4Home .dy-a4-hero-val {font-size:28px !important;}
   html.dy-app4-root body.dy-app4-on[data-app4-view] #dyApp4Home .dy-a4-tile small {font-size:12px !important;}
@@ -15678,7 +15678,7 @@ table tbody tr.is-total td {
 
 /* App4 strategy first screen and short-phone density */
 .mst-toggle {display:none;}
-@media (max-width:768px) {
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard {padding:8px 12px !important;margin-bottom:8px !important;}
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard .mst-head {margin:0;gap:8px;min-width:0;}
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard .mst-head strong {min-width:0;font-size:13px;line-height:1.4;}
@@ -15707,7 +15707,7 @@ table tbody tr.is-total td {
 }
 
 /* App4 K-line safe-area and mobile gate usability */
-@media (max-width:768px) {
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   html.dy-app4-root body.dy-app4-on #dyTvTerminalModal .dy-tv-term-head-actions {min-width:0;gap:8px!important;}
   html.dy-app4-root body.dy-app4-on #dyTvTerminalModal #dyTvMobileEtfSelect,
   html.dy-app4-root body.dy-app4-on #dyTvTerminalModal #dyTvTermClose {min-height:44px!important;height:44px!important;}
@@ -15723,7 +15723,7 @@ table tbody tr.is-total td {
 }
 
 /* App4 auth sheet: keyboard-aware viewport, reachable header and controls */
-@media (max-width:768px) {
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   html.dy-app4-root body.dy-app4-on #authModal.open {
     top:var(--dy-auth-visible-top,0px)!important;
     bottom:auto!important;
@@ -15755,7 +15755,7 @@ table tbody tr.is-total td {
 
 /* App4 information design: news priority, simulator grouping, compact ledger */
 .dy-app4-macro-jump,.dy-app4-sim-section {display:none;}
-@media (max-width:768px) {
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .dy-app4-macro-jump {display:flex;align-items:center;justify-content:space-between;min-height:44px;width:100%;margin-top:8px;padding:7px 10px;border:1px solid #333b47;border-radius:8px;background:#131820;color:#d6dce5;font-size:12px;text-align:left;}
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #macroRadarCard {scroll-margin-top:64px;}
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-frosted-overlay {padding:10px 11px!important;gap:8px!important;}
@@ -15802,7 +15802,7 @@ table tbody tr.is-total td {
 }
 
 /* App4 density polish — remove carousel artifacts from the new fixed ETF grid. */
-@media (max-width:768px) {
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-strip {
     -webkit-mask-image:none!important;mask-image:none!important;
     padding:0!important;box-sizing:border-box;align-items:stretch;
@@ -15841,7 +15841,7 @@ table tbody tr.is-total td {
     display:inline-block!important;vertical-align:baseline;margin-right:4px;
   }
 }
-@media (min-width:390px) and (max-width:768px) {
+@media (min-width:390px) and (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-strip.is-zone-7 {
     grid-template-columns:repeat(4,minmax(0,1fr))!important;
   }
@@ -15849,7 +15849,7 @@ table tbody tr.is-total td {
 
 /* App4 account and ledger clarity: compact optional explanations, retain all actions. */
 .dy-a4-benefits-toggle {display:none;}
-@media (max-width:768px) {
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   html.dy-app4-root body.dy-app4-on #membershipInfo .dy-a4-benefits-toggle {
     display:flex;align-items:center;justify-content:space-between;gap:8px;
     width:100%;min-height:44px;padding:8px 12px;margin:4px 0 10px;
@@ -15878,7 +15878,7 @@ table tbody tr.is-total td {
 }
 
 /* App4 chart readability: use phone-sized coordinate systems, not shrunken desktop plots. */
-@media (max-width:768px) {
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   html.dy-app4-root body.dy-app4-on #publicLiveSvg,
   html.dy-app4-root body.dy-app4-on #myLiveSvg,
   html.dy-app4-root body.dy-app4-on #macroRadarCard svg.mr-svg {
@@ -15896,14 +15896,35 @@ table tbody tr.is-total td {
 }
 
 /* VIP target holding lock — no private content in guest DOM. */
-@media (max-width:768px) {
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
  html.dy-app4-root body.dy-app4-on .dy-a4-locked-hold {display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:86px;padding:12px;background:#11151c;border:1px solid #303741;border-radius:10px;color:#eaecef;}
  html.dy-app4-root body.dy-app4-on .dy-a4-locked-hold small {color:#b6c1d0;font-size:12px;line-height:1.5;}
 }
 
 /* App4 verified guest summary and lock density: no changes to VIP holding rows */
-@media(max-width:768px){
+@media(max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
  html.dy-app4-root body.dy-app4-on .dy-a4-locked-hold{min-height:44px;padding:8px 10px;border-radius:8px;}
  html.dy-app4-root body.dy-app4-on .dy-a4-summary-note{font-size:11px;color:#aeb8c8;line-height:1.5;margin:3px 0 8px;}
  html.dy-app4-root body.dy-app4-on [data-a4-summary-retry]{min-height:44px;}
+}
+
+/* App4 touch parity and short-height landscape layout; desktop pointer devices unchanged. */
+@media (max-width:768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+ html.dy-app4-root body.dy-app4-on .dy-a4-eye-btn{width:44px!important;height:44px!important;min-width:44px;min-height:44px;}
+ html.dy-app4-root body.dy-app4-on #publicLiveKpis .plain-help-btn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px;}
+ html.dy-app4-root body.dy-app4-on #btnPublicLiveSpot,
+ html.dy-app4-root body.dy-app4-on #btnCopyPublicSnapshot,
+ html.dy-app4-root body.dy-app4-on #simCtaBtn{min-height:44px!important;}
+}
+@media (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+ html.dy-app4-root body.dy-app4-on .container{padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important;}
+ html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;}
+ html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-grid2{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+ html.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-card{min-width:0;}
+ html.dy-app4-root body.dy-app4-on #dyApp4Nav{padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right))!important;}
+ html.dy-app4-root body.dy-app4-on .topbar,
+ html.dy-app4-root body.dy-app4-on #dyApp4SubBar,
+ html.dy-app4-root body.dy-app4-on #dyApp4Nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0b0e11!important;}
+ html.dy-app4-root body.dy-app4-on #authModal .modal-card{width:min(520px,100%)!important;}
+ html.dy-app4-root body.dy-app4-on #dyVipKlineGateModal .dy-vip-gate-card{max-height:90dvh!important;overflow-y:auto!important;}
 }

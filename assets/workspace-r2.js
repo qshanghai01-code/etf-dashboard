@@ -242,7 +242,7 @@ function initWorkspaceR2() {
     if (pts.length < 2) {
       return '<div style="padding:26px 0;text-align:center;color:#7d8898;font-size:12px;">暂无足够历史数据</div>';
     }
-    const mobilePlot = document.documentElement.classList.contains('dy-app4-root') && window.innerWidth <= 768;
+    const mobilePlot = document.documentElement.classList.contains('dy-app4-root') && window.DingyingIsPhoneViewport?.();
     const W = mobilePlot ? Math.max(240, window.innerWidth - 76) : 880;
     const H = mobilePlot ? 224 : 216, PL = 50, PR = 48, PT = 18, PB = 26;
     const tickIndices = mobilePlot ? [0, Math.floor((pts.length - 1) / 2), pts.length - 1] : [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1];
@@ -600,7 +600,7 @@ function initWorkspaceR2() {
   function positionApp4MacroRadar(host, card) {
     const radar = host.querySelector('.intel-radar-card');
     const timeline = host.querySelector('.intel-timeline-card');
-    const mobile = window.innerWidth <= 768 && document.documentElement.classList.contains('dy-app4-root');
+    const mobile = window.DingyingIsPhoneViewport?.() && document.documentElement.classList.contains('dy-app4-root');
     const anchor = mobile && timeline ? timeline : radar;
     if (anchor && anchor.nextElementSibling !== card) anchor.insertAdjacentElement('afterend', card);
     else if (!card.parentElement) host.appendChild(card);

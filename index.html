@@ -597,7 +597,7 @@
   #publicLiveKpis .kpi:first-child .kpi-val.kpi-empty { color: #cbd5e1 !important; }
   #publicLiveKpis .kpi:first-child .kpi-sub { color: #94a3b8; }
   #publicLiveKpis .kpi:first-child .pill.pill-ok { background: rgba(255,255,255,0.14); color: #a7f3d0; }
-  @media (max-width: 768px) {
+  @media (max-width: 768px), (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
     #publicLiveKpis .kpi:first-child, #publicLiveKpis .kpi:nth-child(4) { grid-column: 1 / -1; }
     #publicLiveKpis .kpi:first-child .kpi-val { font-size: 34px; }
     /* dyApp4BootCritical: 0ms zero-flicker mobile preload gate (<=768px only) */
@@ -645,7 +645,10 @@
 <script id="dyApp4PreloadGate">
 (function(){
   try {
-    if (window.innerWidth <= 768 && localStorage.getItem('dy_mobile_ui_mode') !== 'classic') {
+    window.DingyingIsPhoneViewport = function() {
+      return window.innerWidth <= 768 || (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)').matches);
+    };
+    if (window.DingyingIsPhoneViewport() && localStorage.getItem('dy_mobile_ui_mode') !== 'classic') {
       document.documentElement.classList.add('dy-app4-root');
       if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
     }
@@ -1164,7 +1167,7 @@
 <script id="dyApp4FirstPaint">
 (function(){
   try {
-    if (!document.documentElement.classList.contains('dy-app4-root') || window.innerWidth > 768) return;
+    if (!document.documentElement.classList.contains('dy-app4-root') || !window.DingyingIsPhoneViewport?.()) return;
     var hash = String(window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
     var initView = 'home';
     var initPanel = 'overview';

@@ -1767,7 +1767,7 @@ return;
 }
 if (wrap) wrap.style.display = '';
 
-const mobilePlot = document.documentElement.classList.contains('dy-app4-root') && window.innerWidth <= 768;
+const mobilePlot = document.documentElement.classList.contains('dy-app4-root') && window.DingyingIsPhoneViewport?.();
 const cssW = Math.max(svg.clientWidth || (wrap && wrap.clientWidth) || (mobilePlot ? window.innerWidth - 66 : 960), mobilePlot ? 220 : 300);
 const k = mobilePlot ? 1 : Math.min(Math.max(960 / cssW, 1), 2.5);
 const W = mobilePlot ? Math.round(cssW) : 960, H = mobilePlot ? 220 : Math.round(270 + (k - 1) * 68);
