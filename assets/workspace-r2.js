@@ -1069,8 +1069,8 @@ function initWorkspaceR2() {
     const variantKey = (typeof overviewWealthSimState === 'object' && ['v4a', 'v4', 'v4v'].includes(overviewWealthSimState?.variant))
       ? overviewWealthSimState.variant
       : 'v4a';
-    const labelMap = { v4a: 'DY-Alpha 5.0', v4: '进取标准版', v4v: '稳健风控版' };
-    const correctLabel = '鼎盈 · ' + (labelMap[variantKey] || 'DY-Alpha 5.0');
+    const labelMap = { v4a: 'DY-Alpha 6.2', v4: '进取标准版', v4v: '稳健风控版' };
+    const correctLabel = '鼎盈 · ' + (labelMap[variantKey] || 'DY-Alpha 6.2');
     const lbls = duet.querySelectorAll('.dy-pillar-stage .dy-pillar-lbl');
     if (lbls.length >= 2) {
       lbls[1].textContent = correctLabel;

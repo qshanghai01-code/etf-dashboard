@@ -72,6 +72,12 @@ export function normalizeBacktestRef(input, { format = 'stored', verifyYearly = 
   if (input.dyAlpha5State && typeof input.dyAlpha5State === 'object') {
     normalizedRef.dyAlpha5State = input.dyAlpha5State;
   }
+  if (input.dyAlpha6Holdings && typeof input.dyAlpha6Holdings === 'object') {
+    normalizedRef.dyAlpha6Holdings = input.dyAlpha6Holdings;
+  }
+  if (input.dyAlpha6State && typeof input.dyAlpha6State === 'object') {
+    normalizedRef.dyAlpha6State = input.dyAlpha6State;
+  }
   return { ok: true, issues: [], ref: normalizedRef };
 }
 

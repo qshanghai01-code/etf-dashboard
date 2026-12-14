@@ -32,7 +32,7 @@ function initRegimeMarkersR68() {
   }
   if (!document.querySelector('link[rel="manifest"]')) {
     const manifestObj = {
-      name: '鼎盈决策系统 · DY-Alpha 5.0',
+      name: '鼎盈决策系统 · DY-Alpha 6.2',
       short_name: '鼎盈决策',
       start_url: '/',
       display: 'standalone',
@@ -720,7 +720,7 @@ function initRegimeMarkersR68() {
               <span class="dy-mapp-status-pill"><span class="dy-mapp-hero-dot"></span><span data-mh-status>云端托管运行中</span></span>
               <span class="dy-mapp-next-date" data-mh-next>周五 15:05 收盘同步</span>
             </div>
-            <div class="dy-mapp-big-label">DY-Alpha 5.0 近 6 年历史模拟累计收益</div>
+            <div class="dy-mapp-big-label">DY-Alpha 6.2 近 6 年历史模拟累计收益</div>
             <div class="dy-mapp-big-val" data-mh-ret>—</div>
             <div class="dy-mapp-submetrics">
               <div>
@@ -1264,7 +1264,7 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
         if (r.includes('CHOP') || r.includes('FAN')) return '震荡洗盘 · 分散趋势';
         if (r.includes('BULL')) return '主升趋势 · 龙头进攻';
         if (r.includes('CROSS')) return '跨市场轮动 · 活引擎';
-        return 'DY-Alpha 5.0 运行中';
+        return 'DY-Alpha 6.2 运行中';
       };
       const regimeLabel = fmtRegimeZh(s.regime);
       const rowsHtml = entries.map(([code, w]) => {
@@ -1278,7 +1278,7 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
           </div>
           <div class="dy-mpro-bar-wrap">
             <div class="dy-mpro-bar-track"><div class="dy-mpro-bar-fill" style="width:${barW}%"></div></div>
-            <span class="dy-mpro-bar-sub">DY-Alpha 5.0 目标仓位</span>
+            <span class="dy-mpro-bar-sub">DY-Alpha 6.2 目标仓位</span>
           </div>
           <span class="dy-mpro-w-pill">${pct}</span>
         </div>`;
@@ -3194,7 +3194,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     if (copy && !copy.querySelector('.dy-ng21-sub')) {
       const sub = document.createElement('span');
       sub.className = 'dy-ng21-sub';
-      sub.textContent = 'DY-Alpha 5.0 · 双擎共振';
+      sub.textContent = 'DY-Alpha 6.2 · 通用活引擎';
       copy.appendChild(sub);
     }
   }
@@ -3221,9 +3221,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
     let pf = { total: 100000, totalPct: 0, posRatio: 87, holdings: [] };
     let regimeBadge = '稳健防御 · 仓位 87%';
-    let ret6y = '+1037.56%';
-    let cagr6y = '+53.23%';
-    let dd6y = '10.65%';
+    let ret6y = '+730.48%';
+    let cagr6y = '+45.00%';
+    let dd6y = '10.49%';
 
     try {
       const [ledRes, stRes] = await Promise.all([
@@ -3891,7 +3891,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function getRet6y() {
     const eq = Number(state.liveState && state.liveState.equity_6y);
     if (Number.isFinite(eq) && eq > 100000) return '+' + (((eq - 100000) / 100000) * 100).toFixed(2) + '%';
-    return '+1037.56%';
+    return '+730.48%';
   }
 
   function renderHome() {
@@ -3943,8 +3943,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         </div>
         <div class="ng22-kpis">
           <div><div class="ng22-kpi-l">6年累计收益</div><div class="ng22-kpi-v is-gold ng22-num">${getRet6y()}</div></div>
-          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+53.23%</div></div>
-          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.65%</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+45.00%</div></div>
+          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.49%</div></div>
         </div>
         <div class="ng22-spark">${buildSparkSvg()}</div>
         <div class="ng22-ctas">
@@ -4017,7 +4017,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       <section class="ng22-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <div>
-            <div style="font-size:13.5px;font-weight:800;color:#fff;">DY-Alpha 5.0 极速算股下单台</div>
+            <div style="font-size:13.5px;font-weight:800;color:#fff;">DY-Alpha 6.2 极速算股下单台</div>
             <div style="font-size:10.5px;color:#9BA3B0;margin-top:2px;">按 100 股整数倍自动拆分 · 资金留在自己券商</div>
           </div>
           <span class="ng22-pill-gold">本周目标</span>
@@ -4041,7 +4041,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const regUpI = String(state.liveState.regime || '').toUpperCase();
     const rName = regUpI.includes('CRASH') ? '极端避险 · 危机护盾' : (regUpI.includes('BEAR') ? '慢熊防御 · 三宝护盾' : (regUpI.includes('BULL') ? '主升趋势 · 龙头进攻' : '活引擎轮动'));
     const newsHtml = (state.news.length ? state.news : [
-      'DY-Alpha 5.0 实时风控雷达在线：当前状态 ' + rName + '，严格执行周五 14:55 信号与 14:57 尾盘集合竞价。',
+      'DY-Alpha 6.2 实时风控雷达在线：当前状态 ' + rName + '，严格执行周五 14:55 信号与 14:57 尾盘集合竞价。',
       '弱市防线已自动切换至高流动性避险资产（豆粕 / 国债 / 黄金），过滤盘中杂波与周一追高风险。'
     ]).map((t, i) => `
       <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12px;line-height:1.5;color:#D5DCE6;">
@@ -4085,12 +4085,12 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     ];
     return `
       <section class="ng22-hero" style="padding:15px;">
-        <div style="font-size:14px;font-weight:800;color:#fff;">DY-Alpha 5.0 · 双擎共振体系</div>
+        <div style="font-size:14px;font-weight:800;color:#fff;">DY-Alpha 6.2 · 全球通用活引擎体系</div>
         <div style="font-size:11px;color:#9BA3B0;margin-top:3px;">14 只高流动性场内 ETF · 周频换仓 · 弱市自动切避险三宝</div>
         <div class="ng22-kpis">
           <div><div class="ng22-kpi-l">6年累计收益</div><div class="ng22-kpi-v is-gold ng22-num">${getRet6y()}</div></div>
-          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+53.23%</div></div>
-          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.65%</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+45.00%</div></div>
+          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.49%</div></div>
         </div>
       </section>
 
@@ -4168,7 +4168,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function renderSheet() {
     if (!state.showSheet) return '';
     const steps = [
-      { t: '14:55 确认实时信号', d: '核对本周 DY-Alpha 5.0 目标 ETF 与仓位权重，不提前抢跑。' },
+      { t: '14:55 确认实时信号', d: '核对本周 DY-Alpha 6.2 目标 ETF 与仓位权重，不提前抢跑。' },
       { t: '14:57 尾盘集合竞价下单', d: '按「自动仓」算出的 100 股整数倍委托，资金全程留在自己券商。' },
       { t: '15:05 收盘持仓同步（周一不补）', d: '收盘核对成交并记录账本；若错过周五收盘则耐心等下周五，绝不周一追单。' }
     ];
@@ -4249,7 +4249,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
               <span class="ng22-brand-title">鼎盈决策</span>
               <span class="ng22-role-badge">${roleTag}</span>
             </div>
-            <div class="ng22-brand-sub">DY-Alpha 5.0 · 双擎共振</div>
+            <div class="ng22-brand-sub">DY-Alpha 6.2 · 通用活引擎</div>
           </div>
         </div>
         <div class="ng22-top-actions">
@@ -4502,7 +4502,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     if (r.includes('CHOP') || r.includes('FAN')) return { label: '震荡洗盘 · 分散趋势', tone: 'is-warn' };
     if (r.includes('BULL')) return { label: '主升趋势 · 龙头进攻', tone: '' };
     if (r.includes('CROSS')) return { label: '跨市场轮动 · 活引擎', tone: '' };
-    return { label: 'DY-Alpha 5.0 巡航中', tone: '' };
+    return { label: 'DY-Alpha 6.2 巡航中', tone: '' };
   }
 
   function computeFridayCountdownText() {
@@ -4878,7 +4878,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       : `<div class="dy-a4-hold-row" data-a4-go="trade">
           <div>
             <div class="dy-a4-hold-name">正在同步本周目标持仓…</div>
-            <div class="dy-a4-hold-code">DY-Alpha 5.0 活引擎</div>
+            <div class="dy-a4-hold-code">DY-Alpha 6.2 通用活引擎</div>
           </div>
           <div class="dy-a4-bar-track"><div class="dy-a4-bar-fill" style="width:0%"></div></div>
           <div class="dy-a4-w-badge">--</div>
