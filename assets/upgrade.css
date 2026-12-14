@@ -15800,3 +15800,49 @@ table tbody tr.is-total td {
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .wealth-sim-head,
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #overviewWealthSimCard .wealth-sim-controls {padding:10px;}
 }
+
+/* App4 density polish — remove carousel artifacts from the new fixed ETF grid. */
+@media (max-width:768px) {
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-strip {
+    -webkit-mask-image:none!important;mask-image:none!important;
+    padding:0!important;box-sizing:border-box;align-items:stretch;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-strip > .intel-heat-chip {
+    padding:6px!important;gap:2px!important;min-height:58px!important;
+    justify-content:center;align-items:flex-start;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-chip strong {
+    font-size:12px!important;line-height:1.25!important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-chip span {
+    line-height:1.25!important;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-zone {
+    min-width:0;box-sizing:border-box;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-clear-filter {min-height:44px!important;}
+  html.dy-app4-root body.dy-app4-on #accountPanelBody [data-dy-fp-toggle],
+  html.dy-app4-root body.dy-app4-on #authModal [data-dy-fp-toggle],
+  html.dy-app4-root body.dy-app4-on [data-dy-fp-toggle] {
+    min-height:44px!important;min-width:44px!important;
+    vertical-align:middle;touch-action:manipulation;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis .plain-help-btn {
+    width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+    flex:0 0 32px;box-sizing:border-box;vertical-align:middle;touch-action:manipulation;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis .kpi-top {
+    flex-wrap:wrap;gap:4px 6px;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #simTitleText {
+    display:block!important;line-height:1.4!important;overflow-wrap:anywhere;
+  }
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-sim"] #simTitleText > i {
+    display:inline-block!important;vertical-align:baseline;margin-right:4px;
+  }
+}
+@media (min-width:390px) and (max-width:768px) {
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-strip.is-zone-7 {
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+}
