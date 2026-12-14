@@ -1534,17 +1534,17 @@ function initLedgerWorkbenchUi() {}
   if (typeof window === 'undefined') return;
 
   var ADMIN_TABS = [
-    { id: 'ops', label: '运维巡检' },
-    { id: 'members', label: '会员与风控' },
-    { id: 'codes', label: '卡密管理' },
-    { id: 'all', label: '全部平铺' }
+    { id: 'ops', label: '运维巡检', short: '运维' },
+    { id: 'members', label: '会员与风控', short: '会员' },
+    { id: 'codes', label: '卡密管理', short: '卡密' },
+    { id: 'duel', label: '双引擎竞技场', short: '竞技场' },
+    { id: 'all', label: '全部平铺', short: '全部' }
   ];
   var activeAdminTab = (function () {
     try { return sessionStorage.getItem('dy_admin_subtab_16') || 'ops'; } catch (_) { return 'ops'; }
   })();
 
   function classifyAdminCard(el) {
-    if (!el || el.id === 'dyAdminSubNav16') return 'nav';
     var id = el.id || '';
     var txt = (el.textContent || '').slice(0, 120);
     if (id.indexOf('Redeem') >= 0 || txt.indexOf('兑换码') >= 0 || txt.indexOf('卡密') >= 0) return 'codes';
@@ -1554,29 +1554,49 @@ function initLedgerWorkbenchUi() {}
 
   function applyAdminSubTab() {
     var host = document.getElementById('adminPanelBody');
-    if (!host || !host.children.length) return;
+    var panel = document.getElementById('tab-admin');
+    if (!host || !panel) return;
     var nav = document.getElementById('dyAdminSubNav16');
+    if (!window.isAdminUser?.()) {
+      if (nav) {
+        nav.remove();
+        activeAdminTab = 'ops';
+      }
+      delete panel.dataset.adminView;
+      return;
+    }
+    if (!panel.classList.contains('active')) {
+      if (activeAdminTab === 'duel') activeAdminTab = 'ops';
+      delete panel.dataset.adminView;
+      return;
+    }
     if (!nav) {
       nav = document.createElement('div');
       nav.id = 'dyAdminSubNav16';
       nav.className = 'dy-admin-subnav-16';
+      nav.setAttribute('role', 'group');
+      nav.setAttribute('aria-label', '管理后台分区');
       nav.innerHTML = ADMIN_TABS.map(function (t) {
-        return '<button type="button" class="dy-admin-subbtn-16" data-admin-sub="' + t.id + '">' + t.label + '</button>';
+        return '<button type="button" class="dy-admin-subbtn-16" data-admin-sub="' + t.id + '" aria-label="' + t.label + '"><span>' + t.label + '</span><span>' + t.short + '</span></button>';
       }).join('');
       nav.addEventListener('click', function (ev) {
         var btn = ev.target.closest('[data-admin-sub]');
         if (!btn) return;
         activeAdminTab = btn.getAttribute('data-admin-sub') || 'ops';
-        try { sessionStorage.setItem('dy_admin_subtab_16', activeAdminTab); } catch (_) {}
+        try { sessionStorage.setItem('dy_admin_subtab_16', activeAdminTab === 'duel' ? 'ops' : activeAdminTab); } catch (_) {}
         applyAdminSubTab();
       });
-      host.insertBefore(nav, host.firstChild);
+      // Keep navigation outside the member list, which is rebuilt on refresh.
+      panel.insertBefore(nav, host);
     }
+    if (panel.dataset.adminView !== activeAdminTab) panel.dataset.adminView = activeAdminTab;
     nav.querySelectorAll('[data-admin-sub]').forEach(function (b) {
-      b.classList.toggle('is-active', b.getAttribute('data-admin-sub') === activeAdminTab);
+      var selected = b.getAttribute('data-admin-sub') === activeAdminTab;
+      b.classList.toggle('is-active', selected);
+      b.setAttribute('aria-pressed', String(selected));
     });
+    if (activeAdminTab === 'duel') return;
     Array.prototype.forEach.call(host.children, function (child) {
-      if (child.id === 'dyAdminSubNav16') return;
       var grp = classifyAdminCard(child);
       child.style.display = (activeAdminTab === 'all' || grp === activeAdminTab) ? '' : 'none';
     });
@@ -1651,6 +1671,10 @@ function initLedgerWorkbenchUi() {}
       }
     });
   }
+
+  var adminPanel = document.getElementById('tab-admin');
+  if (adminPanel) new MutationObserver(applyAdminSubTab).observe(adminPanel, {attributes:true, attributeFilter:['class']});
+  window.addEventListener('dy-auth-state-changed', applyAdminSubTab);
 
   function tick16() {
     applyAdminSubTab();

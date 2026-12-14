@@ -13136,6 +13136,15 @@ textarea:focus {
   background: transparent; color: #94a3b8; font-size: 13px; font-weight: 600;
   cursor: pointer; transition: all .15s ease;
 }
+.dy-admin-subbtn-16 > span:last-child { display: none; }
+#tab-admin[data-admin-view="duel"] > :not(#dyAdminSubNav16):not(#dyDuelArena),
+#tab-admin:not([data-admin-view="duel"]) > #dyDuelArena { display: none !important; }
+@media (max-width: 680px) {
+  #dyAdminSubNav16 { display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr 1fr; gap: 2px; padding: 3px; }
+  #dyAdminSubNav16 button { min-width: 44px; min-height: 44px; padding: 0; font-size: 13px; }
+  .dy-admin-subbtn-16 > span:first-child { display: none; }
+  .dy-admin-subbtn-16 > span:last-child { display: inline; }
+}
 .dy-admin-subbtn-16:hover { color: #e2e8f0; background: rgba(255,255,255,0.04); }
 .dy-admin-subbtn-16.is-active {
   background: rgba(245,158,11,0.16); color: #fbbf24;

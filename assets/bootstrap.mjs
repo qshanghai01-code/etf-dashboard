@@ -1120,7 +1120,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     if (shouldLoadAdminObs()) loadAdminObservabilityLazy2026121119();
   });
   document.addEventListener('click', (e) => {
-    const btn = e.target && e.target.closest && e.target.closest('[data-tab="admin"],[data-tab="account"],[data-a4-menu="sub-admin"],.admin-tab');
+    const btn = e.target && e.target.closest && e.target.closest('[data-tab="admin"],[data-tab="account"],[data-a4-menu="sub-admin"],[data-admin-sub="duel"],.admin-tab');
     if (btn) setTimeout(loadAdminObservabilityLazy2026121119, 30);
   });
 }

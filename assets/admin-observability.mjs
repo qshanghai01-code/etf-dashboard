@@ -528,7 +528,7 @@ export function initAdminObservability() {
   initDuelArena();
   const maybeMount = () => {
     const tab = document.getElementById('tab-admin');
-    if (tab && (tab.classList.contains('active') || window.location.hash === '#admin')) {
+    if (tab && tab.dataset.adminView !== 'duel' && (tab.classList.contains('active') || window.location.hash === '#admin')) {
       mountAdminObservability(tab);
     }
     const accTab = document.getElementById('tab-account');
@@ -642,7 +642,7 @@ function initDuelArena() {
   const host=document.getElementById('tab-admin');
   if(!host) return;
   let root=null, session=null, revision=0, data=null, mode='forward';
-  const allowed=()=>host.classList.contains('active') && window.isAdminUser?.() && window.getSessionToken?.();
+  const allowed=()=>host.dataset.adminView==='duel' && host.classList.contains('active') && window.isAdminUser?.() && window.getSessionToken?.();
   function clear() {
     revision++;
     root?.remove();
@@ -677,7 +677,7 @@ function initDuelArena() {
     root=document.createElement('section');
     root.id='dyDuelArena';
     root.setAttribute('aria-label','双引擎竞技场');
-    host.prepend(root);
+    host.querySelector('#dyAdminSubNav16').after(root);
     root.addEventListener('click',event=>{
       const btn=event.target.closest('button');
       if(!btn) return;
@@ -691,7 +691,7 @@ function initDuelArena() {
     });
     refresh();
   }
-  new MutationObserver(sync).observe(host,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(sync).observe(host,{attributes:true,attributeFilter:['class','data-admin-view']});
   window.addEventListener('dy-auth-state-changed',sync);
   window.addEventListener('storage',sync);
   window.addEventListener('pagehide',clear);
