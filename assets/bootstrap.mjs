@@ -5110,6 +5110,25 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
   html.dy-app4-root body.dy-app4-on.dy-app4-sub #dyApp4SubBar {
     z-index: 910 !important;
+    background: #0B0E11 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html.dy-app4-root body.dy-app4-on .intel-filter-toolbar {
+    position: sticky !important;
+    top: calc(50px + env(safe-area-inset-top)) !important;
+    z-index: 85 !important;
+    background: #0B0E11 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.72) !important;
+  }
+  html.dy-app4-root body.dy-app4-on .dy-lot-pill-r61,
+  html.dy-app4-root body.dy-app4-on #dyLotCopyBtnR61 {
+    min-height: 40px !important;
+    padding: 6px 12px !important;
+    font-size: 12.5px !important;
   }
   html.dy-app4-root body.dy-app4-on .modal-backdrop,
   html.dy-app4-root body.dy-app4-on #authModal,
@@ -5708,7 +5727,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-13.9',
+    version: '2026-12-14.3',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode

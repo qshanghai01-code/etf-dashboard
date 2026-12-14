@@ -127,7 +127,7 @@ function computeLiveBreadthSnapshot() {
     const isVip = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
     return {
       ready: false,
-      gear: 'balanced',
+      gear: 'standby',
       badge: isVip ? 'AI 感知同步中' : 'VIP 解锁实时雷达',
       topLeader: null,
       eligible: 0,
@@ -237,22 +237,25 @@ function renderOverviewAdaptiveRegimeBar() {
   const ratio = Math.max(0, Math.min(1, snap.total > 0 ? snap.eligible / snap.total : 0));
   const arcLen = 56.55;
   const dashOffset = (arcLen * (1 - ratio)).toFixed(2);
-  const gaugeColor = snap.gear === 'bull' ? '#34d399' : (snap.gear === 'defense' ? '#38bdf8' : '#fbbf24');
+  const gaugeColor = !snap.ready ? 'rgba(148,163,184,0.35)' : (snap.gear === 'bull' ? '#34d399' : (snap.gear === 'defense' ? '#38bdf8' : '#fbbf24'));
   const leaderCode = snap.topLeader?.code || '';
 
   const cellHtml = snap.cells.map(c => {
     const tag = shortMap[c.code] || c.code.slice(-2);
     const isTop = Boolean(leaderCode && c.code === leaderCode);
     const retTxt = Number.isFinite(c.ret20) ? `${c.ret20 >= 0 ? '+' : ''}${c.ret20.toFixed(1)}%` : '—';
-    return `<div class="regime-sig ${c.ok ? 'is-on' : ''} ${isTop ? 'is-top' : ''}" title="${escapeHtml(c.name)} · 近20日 ${retTxt}（${isTop ? 'AI领涨#1' : (c.ok ? '趋势走强' : '观望待机')}）">
+    return `<div class="regime-sig ${c.ok ? 'is-on' : ''} ${isTop ? 'is-top' : ''}" title="${escapeHtml(c.name)} · 近20日 ${retTxt}（${!snap.ready ? '登录后查看' : (isTop ? 'AI领涨#1' : (c.ok ? '趋势走强' : '观望待机'))}）">
       <div class="regime-bar-wrap"><span class="regime-cell ${c.ok ? 'is-on' : ''} ${isTop ? 'is-top' : ''}" style="height:${c.barPx}px"></span></div>
       <em>${escapeHtml(tag)}</em>
     </div>`;
   }).join('');
 
-  const leaderPill = snap.topLeader
-    ? `<span class="regime-leader-pill" title="当前 8 大核心资产 AI 动量评分第 1"><i class="fa-solid fa-bolt" aria-hidden="true"></i>#1 ${escapeHtml(snap.topLeader.name)}</span>`
-    : `<span class="regime-leader-pill is-shield" title="弱市自动切入避险三宝护盾"><i class="fa-solid fa-shield" aria-hidden="true"></i>避险护盾</span>`;
+  const isVipNow = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
+  const leaderPill = !snap.ready
+    ? `<span class="regime-leader-pill is-standby" title="登录有效 VIP 后自动实时更新"><i class="fa-solid fa-lock" aria-hidden="true"></i>${isVipNow ? '行情同步中' : '登录后可见'}</span>`
+    : (snap.topLeader
+      ? `<span class="regime-leader-pill" title="当前 8 大核心资产 AI 动量评分第 1"><i class="fa-solid fa-bolt" aria-hidden="true"></i>#1 ${escapeHtml(snap.topLeader.name)}</span>`
+      : `<span class="regime-leader-pill is-shield" title="弱市自动切入避险三宝护盾"><i class="fa-solid fa-shield" aria-hidden="true"></i>避险护盾</span>`);
 
   const nextHtml = `
     <div class="regime-left">
@@ -261,7 +264,7 @@ function renderOverviewAdaptiveRegimeBar() {
           <path d="M 4 22 A 18 18 0 0 1 40 22" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="4" stroke-linecap="round"/>
           <path d="M 4 22 A 18 18 0 0 1 40 22" fill="none" stroke="${gaugeColor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${arcLen}" stroke-dashoffset="${dashOffset}"/>
         </svg>
-        <span class="regime-gauge-num">${snap.eligible}/${snap.total}</span>
+        <span class="regime-gauge-num">${snap.ready ? `${snap.eligible}/${snap.total}` : `—/${snap.total}`}</span>
       </div>
       <div class="regime-title-stack">
         <span class="regime-kicker"><span class="regime-dot is-${snap.gear}" aria-hidden="true"></span>AI 环境雷达</span>

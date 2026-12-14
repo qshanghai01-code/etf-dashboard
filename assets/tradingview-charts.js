@@ -213,10 +213,11 @@
           b.style.setProperty('box-shadow', '0 4px 14px rgba(245, 158, 11, 0.22)', 'important');
           b.style.setProperty('font-weight', '800', 'important');
         } else if (/刷新最新净值/.test(txt)) {
-          b.style.setProperty('background', 'rgba(255, 255, 255, 0.06)', 'important');
+          b.style.setProperty('background', 'rgba(251, 191, 36, 0.14)', 'important');
           b.style.setProperty('background-image', 'none', 'important');
-          b.style.setProperty('color', '#e5e7eb', 'important');
-          b.style.setProperty('border', '1px solid rgba(255, 255, 255, 0.16)', 'important');
+          b.style.setProperty('color', '#FCD535', 'important');
+          b.style.setProperty('border', '1px solid rgba(251, 191, 36, 0.42)', 'important');
+          b.style.setProperty('font-weight', '700', 'important');
           b.style.setProperty('box-shadow', 'none', 'important');
         }
       }
@@ -344,32 +345,23 @@
         }
       }
 
-      var spans = document.querySelectorAll('span, div, strong, b');
-      for (var j = 0; j < spans.length; j++) {
-        var badge = spans[j];
-        if (!badge || badge.children.length > 2) continue;
-        var btxt = (badge.textContent || '').trim();
-        if (btxt === '盘面情报') {
-          var parent = badge.parentElement;
-          if (parent) {
-            var pStyle = window.getComputedStyle(parent);
-            if (pStyle.display === 'flex' || pStyle.display === 'inline-flex') {
-              badge.style.position = 'relative';
-              badge.style.zIndex = '2';
-              badge.style.flexShrink = '0';
-              var sib = badge.nextElementSibling;
-              if (sib) {
-                sib.style.marginLeft = '10px';
-                sib.style.paddingLeft = '6px';
-                sib.style.overflow = 'hidden';
-                sib.style.flex = '1';
-                sib.style.minWidth = '0';
-                sib.style.maskImage = 'linear-gradient(90deg, transparent 0px, #000 18px, #000 calc(100% - 18px), transparent 100%)';
-                sib.style.webkitMaskImage = 'linear-gradient(90deg, transparent 0px, #000 18px, #000 calc(100% - 18px), transparent 100%)';
-              }
-            }
-          }
-          break;
+      var briefingStrip = document.getElementById('overviewBriefingStrip');
+      if (briefingStrip) {
+        var kicker = briefingStrip.querySelector('.obs-kicker');
+        var headline = document.getElementById('overviewBriefingHeadline');
+        if (kicker) {
+          kicker.style.position = 'relative';
+          kicker.style.zIndex = '2';
+          kicker.style.flexShrink = '0';
+        }
+        if (headline && !headline.closest('#dyApp4Home')) {
+          headline.style.marginLeft = '12px';
+          headline.style.paddingLeft = '14px';
+          headline.style.overflow = 'hidden';
+          headline.style.flex = '1';
+          headline.style.minWidth = '0';
+          headline.style.maskImage = 'linear-gradient(90deg, transparent 0px, #000 22px, #000 calc(100% - 22px), transparent 100%)';
+          headline.style.webkitMaskImage = 'linear-gradient(90deg, transparent 0px, #000 22px, #000 calc(100% - 22px), transparent 100%)';
         }
       }
 

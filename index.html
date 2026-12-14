@@ -2418,6 +2418,7 @@ function resolveSavedTab() {
     if (document.documentElement.classList.contains("dy-app4-root")) {
       if (hashTab === "ledger") return "calc";
       if (hashTab === "sim" || hashTab === "public") return "overview";
+      if (!hashTab) return "overview";
     }
   } catch (e) {}
   try {

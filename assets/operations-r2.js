@@ -1115,7 +1115,7 @@ function renderOverviewWealthSimulator(opts = {}) {
   const ddSaved = (hasBench && isNumber(bench.maxDrawdownPct) && isNumber(strat.maxDrawdownPct))
     ? Math.max(0, bench.maxDrawdownPct - strat.maxDrawdownPct)
     : null;
-  const variantTitle = variantKey === 'v4a' ? '鼎盈 DY-Alpha 6.2' : (variantKey === 'v4' ? '鼎盈进取标准版' : '鼎盈稳健风控版');
+  const variantTitle = variantKey === 'v4a' ? '鼎盈 DY-Alpha 6.2' : (variantKey === 'v4' ? '经典动量版' : '波动均衡版');
   const vip = hasVipAccess();
   const user = getCurrentUser();
   const ctaText = vip
@@ -1142,8 +1142,8 @@ function renderOverviewWealthSimulator(opts = {}) {
         </div>
         <div class="wealth-sim-toggle" role="tablist" aria-label="试算方案切换">
           <button type="button" class="sim-seg-btn" data-sim-var="v4a" onclick="setOverviewSimVariant('v4a')">DY-Alpha 6.2（收益最高）</button>
-          <button type="button" class="sim-seg-btn" data-sim-var="v4v" onclick="setOverviewSimVariant('v4v')">稳健风控版（回撤更小）</button>
-          <button type="button" class="sim-seg-btn" data-sim-var="v4" onclick="setOverviewSimVariant('v4')">进取标准版（收益更高）</button>
+          <button type="button" class="sim-seg-btn" data-sim-var="v4" onclick="setOverviewSimVariant('v4')">经典动量版（单龙头进攻）</button>
+          <button type="button" class="sim-seg-btn" data-sim-var="v4v" onclick="setOverviewSimVariant('v4v')">波动均衡版（动态控仓）</button>
         </div>
       </div>
       <div class="dy-app4-sim-section">01 · 本金设置</div>
@@ -3996,7 +3996,7 @@ function renderOverviewSimVisualDuet() {
   const hasBench = Boolean(bench && isNumber(bench.totalReturnPct));
   const benchEnd = hasBench ? cap * (1 + bench.totalReturnPct / 100) : cap;
   const stratMult = stratEnd / cap;
-  const variantLabel = variantKey === 'v4a' ? 'DY-Alpha 6.2' : (variantKey === 'v4' ? '进取标准版' : '稳健风控版');
+  const variantLabel = variantKey === 'v4a' ? 'DY-Alpha 6.2' : (variantKey === 'v4' ? '经典动量版' : '波动均衡版');
 
   let duet = byId('simVisualDuet');
   if (!duet) {
@@ -4321,6 +4321,7 @@ function buildStrategyPipelineHtml({ isPublic = false } = {}) {
         '</div>' +
       '</div>' +
       '<div class="dy-pipe-branches">' +
+        '<div class="dy-node-kicker" style="margin-bottom:4px;">STEP 02 · 智能切档</div>' +
         '<div class="dy-branch is-bull">' +
           '<div class="dy-branch-head">' +
             '<span class="dy-branch-dot" aria-hidden="true"></span>' +
