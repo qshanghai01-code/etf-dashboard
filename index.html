@@ -2133,16 +2133,58 @@ function renderBacktestRefChart() {
 function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
+function syncApp4AuthViewport() {
+  const modal = document.getElementById("authModal");
+  if (!modal || !modal.classList.contains("open") || !document.body.classList.contains("dy-app4-on")) return;
+  const vv = window.visualViewport;
+  modal.style.setProperty("--dy-auth-visible-height", Math.round(vv ? vv.height : window.innerHeight) + "px");
+  modal.style.setProperty("--dy-auth-visible-top", Math.round(vv ? vv.offsetTop : 0) + "px");
+}
+function bindApp4AuthViewport() {
+  const modal = document.getElementById("authModal");
+  if (!modal || modal.dataset.app4ViewportBound) return;
+  modal.dataset.app4ViewportBound = "1";
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncApp4AuthViewport);
+    window.visualViewport.addEventListener("scroll", syncApp4AuthViewport);
+  }
+  window.addEventListener("resize", syncApp4AuthViewport);
+  modal.addEventListener("focusin", (event) => {
+    if (!document.body.classList.contains("dy-app4-on") || !event.target.matches("input")) return;
+    setTimeout(() => {
+      if (!modal.classList.contains("open") || document.activeElement !== event.target) return;
+      syncApp4AuthViewport();
+      const card = modal.querySelector(".modal-card");
+      const a = event.target.getBoundingClientRect(), b = card.getBoundingClientRect();
+      if (a.bottom > b.bottom - 24) card.scrollTop += a.bottom - b.bottom + 24;
+      else if (a.top < b.top + 60) card.scrollTop -= b.top + 60 - a.top;
+    }, 350);
+  });
+}
 function openAuthModal(mode = "login") {
   lastAuthFocus = document.activeElement;
   setAuthModalMode(mode); document.getElementById("modalFeedback").innerHTML = "";
   document.getElementById("authModal").classList.add("open");
   document.body.classList.add('modal-open');
-  setTimeout(() => document.getElementById(mode === 'register' ? 'regUser' : 'loginUser').focus(), 0);
+  const modal = document.getElementById("authModal");
+  if (document.body.classList.contains("dy-app4-on")) {
+    bindApp4AuthViewport();
+    syncApp4AuthViewport();
+    modal.querySelector(".modal-card").scrollTop = 0;
+    modal.querySelector(".modal-card").focus({preventScroll:true});
+  } else {
+    setTimeout(() => {
+      if (modal.classList.contains("open")) document.getElementById(mode === 'register' ? 'regUser' : 'loginUser').focus();
+    }, 0);
+  }
 }
 function closeAuthModal() {
   document.getElementById("authModal").classList.remove("open"); document.body.classList.remove('modal-open');
-  if (lastAuthFocus && document.contains(lastAuthFocus)) lastAuthFocus.focus();
+  const modal = document.getElementById("authModal");
+  modal.style.removeProperty("--dy-auth-visible-height");
+  modal.style.removeProperty("--dy-auth-visible-top");
+  if (modal.contains(document.activeElement)) document.activeElement.blur();
+  if (lastAuthFocus && document.contains(lastAuthFocus)) lastAuthFocus.focus({preventScroll:true});
 }
 function setAuthModalMode(mode) {
   mode = mode === "register" ? "register" : "login";

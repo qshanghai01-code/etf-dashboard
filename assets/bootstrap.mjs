@@ -5430,6 +5430,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
     setTimeout(() => {
       try {
+        if (!isApp4Active() || state.view !== targetView) return;
         if (targetView === 'sub-tdx') {
           if (typeof window.renderBacktestRefChart === 'function') window.renderBacktestRefChart();
           if (window.DingyingTradingViewCharts && typeof window.DingyingTradingViewCharts.renderRefBacktestTv === 'function') {

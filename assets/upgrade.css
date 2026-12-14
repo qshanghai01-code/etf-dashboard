@@ -15721,3 +15721,34 @@ table tbody tr.is-total td {
   html.dy-app4-root body.dy-app4-on #dyVipKlineGateModal .dy-vip-gate-actions button,
   html.dy-app4-root body.dy-app4-on #dyVipGateTopClose {min-height:44px!important;}
 }
+
+/* App4 auth sheet: keyboard-aware viewport, reachable header and controls */
+@media (max-width:768px) {
+  html.dy-app4-root body.dy-app4-on #authModal.open {
+    top:var(--dy-auth-visible-top,0px)!important;
+    bottom:auto!important;
+    height:var(--dy-auth-visible-height,100dvh)!important;
+    align-items:flex-end!important;
+    overflow:hidden!important;
+  }
+  html.dy-app4-root body.dy-app4-on #authModal .modal-card {
+    box-sizing:border-box!important;
+    max-height:calc(var(--dy-auth-visible-height,100dvh) - 8px)!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain;
+    scroll-padding-block:60px 24px;
+    padding:12px 16px calc(18px + env(safe-area-inset-bottom,0px))!important;
+  }
+  html.dy-app4-root body.dy-app4-on #authModal .modal-card > div:first-child {
+    position:sticky;top:0;z-index:3;background:#14181f;gap:8px;
+  }
+  html.dy-app4-root body.dy-app4-on #authModal .modal-card > div:first-child .chip-btn {
+    min-height:44px;flex-shrink:0;
+  }
+  html.dy-app4-root body.dy-app4-on #authModal .auth-sw-btn,
+  html.dy-app4-root body.dy-app4-on #authModal [data-auth-action] {min-height:44px!important;}
+  html.dy-app4-root body.dy-app4-on #authModal input {font-size:16px!important;min-height:46px;box-sizing:border-box;max-width:100%;}
+}
+@media (max-width:360px) {
+  html.dy-app4-root body.dy-app4-on #authModal .modal-card {padding-inline:12px!important;}
+}
