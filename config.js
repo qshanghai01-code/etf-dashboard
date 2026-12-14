@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-14.1'
+  release: '2026-12-14.2'
 };
 // 2026-12-14.1: Evict any pre-DY-Alpha-6.2 cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -39,14 +39,14 @@ window.__DY_ALPHA_STATE__ = {
   shortName: 'DY-Alpha',
   activeVersion: 'DY-Alpha 6.2',
   activeStrategyKey: 'v4a',
-  regimeLabel: '系统性慢熊防御 · 快攻活引擎档 · 三宝护盾主导',
+  regimeLabel: 'DY-Alpha 6.2 全球通用活引擎 · 在线巡航',
   totalRet: 730.48,
   cagr: 45.0,
   maxDd: -10.49,
   effectiveCapPct: 100,
   statusLight: 'green',
-  statusLabel: '状态良好 · 护盾守盘',
-  plainSummaryZh: 'DY-Alpha 6.2 通用活引擎当前运行在快攻档并识别为慢熊防御态，已自动切入滞胀三宝护盾（豆粕 35% + 十年国债 65%），按周五 14:55 信号窗口稳健执行即可。',
+  statusLabel: '状态良好 · 在线巡航',
+  plainSummaryZh: 'DY-Alpha 6.2 全球通用活引擎在线巡航中：自动识别市场状态与波动水平，按周五 14:55 收盘窗口稳健执行，实时标的与权重请登录有效 VIP 账号查看。',
   epochNo: 9,
   lastTrainedAt: '2026-12-14',
   corpusDays: 1383,
@@ -609,7 +609,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-13.9',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-14.2',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,

@@ -2871,6 +2871,21 @@ var isWeekly = terminalState.timeframe === '1W';
     setTimeout(fixHostLayoutOverlaps, 1200);
     setTimeout(fixHostLayoutOverlaps, 3000);
   }
+
+  // No idle prewarm or fixed holding fallback. Revalidate the open VIP terminal only.
+  purgeLegacyKlineStorage();
+  window.addEventListener('dy-auth-state-changed', invalidateKlineSession);
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'etf_dashboard_session_token_v1' || e.key === null) invalidateKlineSession();
+  });
+  function revalidateOpenTerminal(force) {
+    if (!terminalState.open) return;
+    if (!accessStillValid(vipAccessCache)) { invalidateKlineSession(); return; }
+    if (document.hidden) return;
+    if (force || Date.now() - vipAccessCache.at >= KLINE_AUTH_TTL_MS) resolveVipAccess(true).catch(invalidateKlineSession);
+  }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) revalidateOpenTerminal(true); });
+  setInterval(function(){ revalidateOpenTerminal(false); },5000);
 })();
 
 
@@ -3254,20 +3269,4 @@ var isWeekly = terminalState.timeframe === '1W';
   document.addEventListener('fullscreenchange', function () {
     if (!document.fullscreenElement) resetImmersiveIfClosed();
   });
-
-  // No idle prewarm or fixed holding fallback. Revalidate the open VIP terminal only.
-  purgeLegacyKlineStorage();
-  window.addEventListener('dy-auth-state-changed', invalidateKlineSession);
-  window.addEventListener('storage', function(e) {
-    if (e.key === 'etf_dashboard_session_token_v1' || e.key === null) invalidateKlineSession();
-  });
-  function revalidateOpenTerminal(force) {
-    if (!terminalState.open) return;
-    if (!accessStillValid(vipAccessCache)) { invalidateKlineSession(); return; }
-    if (document.hidden) return;
-    if (force || Date.now() - vipAccessCache.at >= KLINE_AUTH_TTL_MS) resolveVipAccess(true).catch(invalidateKlineSession);
-  }
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) revalidateOpenTerminal(true); });
-  setInterval(function(){ revalidateOpenTerminal(false); },5000);
-
 })();

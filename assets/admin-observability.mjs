@@ -4,7 +4,7 @@
  * Design: Single responsive layout powered by assets/tokens.css (zero mobile-shell double wrapping)
  */
 
-export const ADMIN_OBS_MODULE_VERSION = '2026-12-14.1';
+export const ADMIN_OBS_MODULE_VERSION = '2026-12-14.2';
 
 const CHANNEL_TYPE_LABELS = {
   wecom: '企业微信',
