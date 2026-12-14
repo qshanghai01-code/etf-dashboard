@@ -1474,13 +1474,13 @@ function checkRebalWindowReminder() {
 function classifyCockpitRegime(m) {
   const positions = Array.isArray(m?.openPositions) ? m.openPositions : [];
   const totalEq = isNumber(m?.totalEquity) && m.totalEquity > 0 ? m.totalEquity : 1;
-  const attackPos = positions.filter(p => p.code !== '511010' && p.code !== '511260' && p.code !== '518880' && p.code !== '159985');
+  const attackPos = positions.filter(p => p.code !== '511010' && p.code !== '511260' && p.code !== '511360' && p.code !== '518880' && p.code !== '159985');
   const goldPos = positions.find(p => p.code === '518880');
   const mealPos = positions.find(p => p.code === '159985');
-  const bondPos = positions.find(p => p.code === '511010' || p.code === '511260');
+  const bondPos = positions.find(p => p.code === '511010' || p.code === '511260' || p.code === '511360');
   const attackVal = attackPos.reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
   const havenVal = positions.filter(p => p.code === '518880' || p.code === '159985').reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
-  const bondVal = positions.filter(p => p.code === '511010' || p.code === '511260').reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
+  const bondVal = positions.filter(p => p.code === '511010' || p.code === '511260' || p.code === '511360').reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
   const safeRatio = (havenVal + bondVal) / totalEq;
   const names = attackPos.map(p => (p.name || p.code).replace(/ETF$/i, '')).join(' + ');
   const havenParts = [goldPos ? '黄金' : '', mealPos ? '豆粕' : ''].filter(Boolean);
@@ -2215,7 +2215,7 @@ if (typeof window !== 'undefined') {
 // INVESTOR_PHASE9_POSITION_BARS_AND_LAST_REBAL_V1: Position Allocation Bars + Last Auto-Rebalance One-Liner
 // =========================================================================
 function positionToneClass(code) {
-  if (code === '511010' || code === '511260') return 'is-bond';
+  if (code === '511010' || code === '511260' || code === '511360') return 'is-bond';
   if (code === '518880' || code === '159985') return 'is-gold';
   return 'is-attack';
 }
@@ -3680,7 +3680,7 @@ window.buildCausalMetroHtml = buildCausalMetroHtml;
 function buildCockpitPostureGaugeSvg(m, info) {
   const positions = Array.isArray(m?.openPositions) ? m.openPositions : [];
   const totalEq = isNumber(m?.totalEquity) && m.totalEquity > 0 ? m.totalEquity : 1;
-  const defenseSet = new Set(['511010', '511260', '518880', '159985']);
+  const defenseSet = new Set(['511010', '511260', '511360', '518880', '159985']);
   const attackVal = positions.filter(p => !defenseSet.has(p.code)).reduce((s, p) => s + (Number(p.marketValue) || 0), 0);
   const attackRatio = Math.max(0, Math.min(1, attackVal / totalEq));
 

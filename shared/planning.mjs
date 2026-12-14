@@ -96,6 +96,7 @@ const INTRADAY_CORE_WATCHLIST = Object.freeze([
   { code: '159981', shortName: '能源化工', group: 'equity' },
   { code: '518880', shortName: '黄金', group: 'defense' },
   { code: '159985', shortName: '豆粕', group: 'defense' },
+  { code: '511360', shortName: '短融', group: 'defense' },
   { code: '511260', shortName: '十年国债', group: 'defense' }
 ]);
 
@@ -110,7 +111,7 @@ export function evaluateIntradayRiskGuard({
   today = beijingDate()
 } = {}) {
   const heldSet = new Set(Array.isArray(heldCodes) ? heldCodes.filter(Boolean) : []);
-  const defenseCodes = new Set(['511260', '511010', '518880', '159985']);
+  const defenseCodes = new Set(['511260', '511010', '511360', '518880', '159985']);
   const items = [];
 
   for (const meta of INTRADAY_CORE_WATCHLIST) {

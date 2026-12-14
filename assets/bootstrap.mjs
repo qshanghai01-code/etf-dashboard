@@ -21,7 +21,7 @@ function initRegimeMarkersR68() {
   window.__dyRegimeMarkersR68Init = true;
   window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.17';
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const HEDGE_CODES = new Set(['511260', '511010', '518880', '159985']);
+  const HEDGE_CODES = new Set(['511260', '511360', '511010', '518880', '159985']);
 
   // Inject PWA standalone manifest & theme-color for true fullscreen mobile App launch
   if (!document.querySelector('meta[name="theme-color"]')) {
@@ -1226,7 +1226,7 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
   }
 
   const ETF_NAMES = {
-    '511260': '十年国债ETF', '511010': '国债ETF', '159985': '豆粕ETF', '518880': '黄金ETF',
+    '511260': '十年国债ETF', '511360': '短融ETF', '511010': '国债ETF', '159985': '豆粕ETF', '518880': '黄金ETF',
     '510300': '沪深300ETF', '159915': '创业板ETF', '588000': '科创50ETF', '510880': '红利ETF',
     '513100': '纳指ETF', '513180': '恒生科技ETF', '159981': '能源化工ETF', '512010': '医药ETF',
     '512880': '证券ETF', '515000': '科技ETF'
@@ -2402,7 +2402,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   const NEWS_ETF_MAP = {
-    '511260': '十年国债ETF', '511010': '国债ETF', '518880': '黄金ETF',
+    '511260': '十年国债ETF', '511360': '短融ETF', '511010': '国债ETF', '518880': '黄金ETF',
     '159985': '豆粕ETF', '513100': '纳指ETF', '513180': '恒生科技ETF',
     '159981': '能源化工ETF', '510300': '沪深300ETF', '159915': '创业板ETF',
     '588000': '科创50ETF', '510880': '红利ETF', '512880': '证券ETF',
@@ -3116,7 +3116,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   const ETF_MAP = {
-    '511260': '十年国债ETF', '511010': '国债ETF', '159985': '豆粕ETF', '518880': '黄金ETF',
+    '511260': '十年国债ETF', '511360': '短融ETF', '511010': '国债ETF', '159985': '豆粕ETF', '518880': '黄金ETF',
     '510300': '沪深300ETF', '159915': '创业板ETF', '588000': '科创50ETF', '510880': '红利ETF',
     '513100': '纳指ETF', '513180': '恒生科技ETF', '159981': '能源化工ETF', '512010': '医药ETF',
     '512880': '证券ETF', '515000': '科技ETF'
@@ -3218,7 +3218,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
     let pf = { total: 100000, totalPct: 0, posRatio: 87, holdings: [] };
     let regimeBadge = '稳健防御 · 仓位 87%';
-    let ret6y = '+730.48%';
+    let ret6y = '+730.45%';
     let cagr6y = '+45.00%';
     let dd6y = '10.49%';
 
@@ -3452,6 +3452,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     { code: '159985', name: '豆粕ETF', cat: '商品避险' },
     { code: '511260', name: '十年国债ETF', cat: '利率债避险' },
     { code: '518880', name: '黄金ETF', cat: '贵金属避险' },
+    { code: '511360', name: '短融ETF', cat: '现金避险' },
     { code: '511010', name: '国债ETF', cat: '利率债' },
     { code: '513100', name: '纳指ETF', cat: '海外成长' },
     { code: '513180', name: '恒生科技ETF', cat: '港股科技' },
@@ -3888,7 +3889,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function getRet6y() {
     const eq = Number(state.liveState && state.liveState.equity_6y);
     if (Number.isFinite(eq) && eq > 100000) return '+' + (((eq - 100000) / 100000) * 100).toFixed(2) + '%';
-    return '+730.48%';
+    return '+730.45%';
   }
 
   function renderHome() {
@@ -4414,7 +4415,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   const MASK_KEY = 'dy_mpro_privacy_mask';
   const LIVE_SWR_KEY = 'dy_app4_live_swr_v1';
   const ETF_NAMES = {
-    '511260': '十年国债ETF', '511010': '国债ETF', '159985': '豆粕ETF', '518880': '黄金ETF',
+    '511260': '十年国债ETF', '511360': '短融ETF', '511010': '国债ETF', '159985': '豆粕ETF', '518880': '黄金ETF',
     '510300': '沪深300ETF', '159915': '创业板ETF', '588000': '科创50ETF', '510880': '红利ETF',
     '513100': '纳指ETF', '513180': '恒生科技ETF', '159981': '能源化工ETF', '512010': '医药ETF',
     '512880': '证券ETF', '515000': '科技ETF'
@@ -5695,7 +5696,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-14.5',
+    version: '2026-12-14.6',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode

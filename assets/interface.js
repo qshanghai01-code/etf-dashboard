@@ -589,7 +589,7 @@ function renderWealthCompoundingPulse(ledger, m) {
   let hasGoldAsset = false, hasMealAsset = false;
   for (const p of (m.openPositions || [])) {
     const mv = isNumber(p.marketValue) ? p.marketValue : 0;
-    if ((p.code === '511010' || p.code === '511260')) bondVal += mv;
+    if ((p.code === '511010' || p.code === '511260' || p.code === '511360')) bondVal += mv;
     else if (p.code === '518880') { goldVal += mv; hasGoldAsset = true; }
     else if (p.code === '159985') { goldVal += mv; hasMealAsset = true; }
     else attackVal += mv;
@@ -853,7 +853,7 @@ function getMarketCodes() {
   const posDetails = typeof getActiveLedgerPositionDetails === 'function' ? getActiveLedgerPositionDetails() : null;
   const heldCodes = posDetails ? posDetails.positions.map(p => p.code) : (byId('curHold').value === 'NONE' ? [] : [byId('curHold').value]);
   const extraChamp = (byId('poolType')?.value === 'AUTO' || byId('poolType')?.value === 'G8A') ? ['159981'] : [];
-  return [...new Set([...pool.filter(c => !(byId('skipQdii').checked && c === '513100')), ...extraChamp, '511260', '159985', '511010', ...heldCodes])];
+  return [...new Set([...pool.filter(c => !(byId('skipQdii').checked && c === '513100')), ...extraChamp, '511260', '511360', '159985', '511010', ...heldCodes])];
 }
 function planInputs() {
   const posDetails = typeof getActiveLedgerPositionDetails === 'function' ? getActiveLedgerPositionDetails() : null;
@@ -2004,7 +2004,7 @@ function computeAutoReportHighlights(data) {
   });
 
   const positions = Array.isArray(m.openPositions) ? m.openPositions : [];
-  const defenseSet = new Set(['511260', '511010', '518880', '159985']);
+  const defenseSet = new Set(['511260', '511360', '511010', '518880', '159985']);
   const defPos = positions.filter(p => defenseSet.has(p.code));
   const atkPos = positions.filter(p => !defenseSet.has(p.code));
   let defenseStatus = '现金待命';

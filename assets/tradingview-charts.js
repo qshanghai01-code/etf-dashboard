@@ -21,6 +21,7 @@
     { code: '513180', name: '恒生科技ETF', group: 'G8A', qq: 'sh513180', em: '1.513180' },
     { code: '159981', name: '能源化工ETF', group: 'G8A', qq: 'sz159981', em: '0.159981' },
     { code: '511260', name: '十年国债ETF', group: '避险', qq: 'sh511260', em: '1.511260' },
+    { code: '511360', name: '短融ETF', group: '避险', qq: 'sh511360', em: '1.511360' },
     { code: '159985', name: '豆粕ETF', group: '避险', qq: 'sz159985', em: '0.159985' },
     { code: '511010', name: '国债ETF', group: '避险', qq: 'sh511010', em: '1.511010' },
     { code: '512010', name: '医药ETF', group: '扩展', qq: 'sh512010', em: '1.512010' },
@@ -29,7 +30,7 @@
   ];
   var ETF_BY_CODE = {};
   WATCHLIST_ETFS.forEach(function (item) { ETF_BY_CODE[item.code] = item; });
-  var ETF_CODE_RE = /\b(510300|159915|588000|510880|518880|513100|513180|159981|511260|159985|511010|512010|510500|512480)\b/;
+  var ETF_CODE_RE = /\b(510300|159915|588000|510880|518880|513100|513180|159981|511260|511360|159985|511010|512010|510500|512480)\b/;
 
   function injectTvStyles() {
     if (document.getElementById('dyTvChartStyles')) return;
@@ -1874,7 +1875,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-14.5';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-14.6';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2795,7 +2796,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-14.5',
+    version: '2026-12-14.6',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,
@@ -3047,7 +3048,7 @@ var isWeekly = terminalState.timeframe === '1W';
     all: function () { return true; },
     hold: function (code) { return Array.isArray(window.__dyMproActiveCodes) && window.__dyMproActiveCodes.indexOf(code) !== -1; },
     broad: function (code) { return ['510300', '159915', '588000', '510880', '512880', '515000', '512010'].indexOf(code) !== -1; },
-    safe: function (code) { return ['511260', '511010', '518880'].indexOf(code) !== -1; },
+    safe: function (code) { return ['511260', '511360', '511010', '518880', '159985'].indexOf(code) !== -1; },
     global: function (code) { return ['513100', '513180', '159985', '159981'].indexOf(code) !== -1; }
   };
 

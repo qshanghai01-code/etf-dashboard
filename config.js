@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-14.5'
+  release: '2026-12-14.6'
 };
 // 2026-12-14.1: Evict any pre-DY-Alpha-6.2 cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -40,7 +40,7 @@ window.__DY_ALPHA_STATE__ = {
   activeVersion: 'DY-Alpha 6.2',
   activeStrategyKey: 'v4a',
   regimeLabel: 'DY-Alpha 6.2 全球通用活引擎 · 在线巡航',
-  totalRet: 730.48,
+  totalRet: 730.45,
   cagr: 45.0,
   maxDd: -10.49,
   effectiveCapPct: 100,
@@ -55,7 +55,7 @@ window.__DY_ALPHA_STATE__ = {
   oosRange: ['2025-03-31', '2026-12-11'],
   candidatesTested: 248,
   decision: 'PROMOTE_DY62_UNIVERSAL_V1',
-  fullMetrics: { totalRet: 730.48, cagr: 45.0, maxDd: -10.49, calmar: 4.29, sharpe: 1.96 },
+  fullMetrics: { totalRet: 730.45, cagr: 45.0, maxDd: -10.49, calmar: 4.29, sharpe: 1.96 },
   oosMetrics: { totalRet: 138.61, cagr: 66.92, maxDd: -10.49, calmar: 6.38, sharpe: 2.17 },
   metrics21Y: { multiple: 136.0, totalRet: 13500.0, cagr: 26.45, maxDd: -24.96, calmar: 1.06, sharpe: 1.51 },
   shadowLeaderboard: [
@@ -64,7 +64,7 @@ window.__DY_ALPHA_STATE__ = {
     { id: 'C148', name: 'DY-Alpha 5.0 Legacy (C148_SM06_20)', oosRet: 126.51, oosCagr: 61.88, oosMaxDd: -10.49, oosCalmar: 5.90, oosSharpe: 2.06, fullCalmar: 4.53, status: 'ARCHIVED' },
     { id: 'G06', name: 'DY-Alpha-M06 (70/30/0)', oosRet: 116.38, oosCagr: 57.14, oosMaxDd: -10.87, oosCalmar: 5.26, oosSharpe: 1.90, fullCalmar: 3.62, status: 'REJECTED_FULL_CALMAR' }
   ],
-  evolutionLog: 'Epoch #9 (2026-12-14) · DY-Alpha 6.2 全球通用活引擎 (DY62_UNIVERSAL_V1 · 双范式因果自适应换挡 + 波动率自动控仓 + 滞胀三宝护盾) 实盘全栈接管上线：通过全球 31 国 11 大战区 + 1996–2005 未知十年盲考 (3.01x / -17.8% / Sharpe 1.08) + 30.5 年超级周期验证；A 股近 6 年 +730.48% (年化 45.00% / 回撤 -10.49% / Cal 4.29 / Sharpe 1.96)，样本外 +138.61% (Cal 6.38)，75 节点前缀截断零未来函数 MaxDiff=0.00000000 全通关。'
+  evolutionLog: 'Epoch #9 (2026-12-14) · DY-Alpha 6.2 全球通用活引擎 (DY62_UNIVERSAL_V1 · 双范式因果自适应换挡 + 波动率自动控仓 + 滞胀三宝护盾) 实盘全栈接管上线：通过全球 31 国 11 大战区 + 1996–2005 未知十年盲考 (3.01x / -17.8% / Sharpe 1.08) + 30.5 年超级周期验证；A 股近 6 年 +730.45% (年化 45.00% / 回撤 -10.49% / Cal 4.29 / Sharpe 1.96)，样本外 +138.61% (Cal 6.38)，75 节点前缀截断零未来函数 MaxDiff=0.00000000 全通关。'
 };
 try {
   if (typeof __dySeedSummaryR111 === 'object' && __dySeedSummaryR111) {
@@ -467,7 +467,7 @@ try {
         '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
         '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85' + dotCls + '"></span>' + esc(state.statusLabel || (VER + ' 运行中')) + '</span>' +
         '</div>' +
-        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 730.48).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 45.0).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -10.49).toFixed(2) + '%</div>' +
+        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 730.45).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 45.0).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -10.49).toFixed(2) + '%</div>' +
         '</div>' +
         '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按周五 14:55 信号窗口稳健执行即可。') + '</div>';
     }
@@ -612,7 +612,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-14.5',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-14.6',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,
