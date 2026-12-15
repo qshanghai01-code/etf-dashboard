@@ -545,20 +545,26 @@ body {
 @keyframes dyFadeInR61 { from { opacity: 0; } to { opacity: 1; } }
 
 .dy-net-banner-r61 {
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 99998;
+  width: 100%;
+  max-width: none;
+  transform: none;
+  border-radius: 0;
+  z-index: 1150;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 9px 16px;
   background: rgba(38, 25, 10, 0.96);
   border-bottom: 1px solid rgba(245, 158, 11, 0.45);
   color: #fde68a;
   font-size: 13px;
+  box-sizing: border-box;
   backdrop-filter: blur(8px);
 }
 .dy-net-banner-r61 button {

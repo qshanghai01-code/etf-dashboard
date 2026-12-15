@@ -92,25 +92,19 @@
   mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
 }
 
-/* Global Layout Invariant 3: Floating network banner prevents topbar CLS jump */
+/* Global Layout Invariant 3: Full-width sticky offline banner (SSOT aligned with workspace-r2.css & tradingview-charts.js, no !important) */
 #dyNetBannerR61 {
-  position: fixed !important;
-  bottom: 18px !important;
-  top: auto !important;
-  left: 50% !important;
-  right: auto !important;
-  transform: translateX(-50%) !important;
-  z-index: var(--dy-z-banner) !important;
-  width: max-content !important;
-  max-width: min(92vw, 520px) !important;
-  flex-wrap: wrap;
-  border-radius: var(--dy-radius-md);
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: none;
+  transform: none;
+  border-radius: 0;
+  z-index: 1150;
+  box-sizing: border-box;
   box-shadow: var(--dy-shadow-elevated);
-}
-@media (max-width: 768px) {
-  #dyNetBannerR61 {
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
-  }
 }
 
 /* Global Layout Invariant 4: Mobile #calc hint single-line & active ratio button highlight */
