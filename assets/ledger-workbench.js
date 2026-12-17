@@ -363,8 +363,8 @@ function initLedgerWorkbenchUi() {}
         </div>`;
       bodyEl.querySelectorAll('[data-dy-revoke-uid]').forEach(btn => {
         btn.addEventListener('click', async () => {
-          const uid = Number(btn.getAttribute('data-dy-revoke-uid'));
-          const uname = btn.getAttribute('data-dy-revoke-name') || String(uid);
+          const uid = String(btn.getAttribute('data-dy-revoke-uid') || '').trim();
+          const uname = btn.getAttribute('data-dy-revoke-name') || uid;
           if (!uid) return;
           const okRevoke = typeof window.dyConfirm === 'function'
             ? await window.dyConfirm({
@@ -434,7 +434,7 @@ function initLedgerWorkbenchUi() {}
 
   window.__dyMountAdminMonitorR56 = maybeMountAdminMonitor;
   setTimeout(() => { syncVipWatermarks(); maybeMountAdminMonitor(); }, 120);
-  setInterval(() => { syncVipWatermarks(); maybeMountAdminMonitor(); }, 6000);
+  setInterval(() => { if (document.hidden) return; syncVipWatermarks(); maybeMountAdminMonitor(); }, 6000);
 })();
 
 // RELEASE 2026-12-09.57: Self-Service Change Password UI (Desktop #userBar + Desktop/Mobile #accountPanelBody)
@@ -581,7 +581,7 @@ function initLedgerWorkbenchUi() {}
 
   window.__dySyncChangePwdR57 = syncChangePasswordEntries;
   setTimeout(syncChangePasswordEntries, 120);
-  setInterval(syncChangePasswordEntries, 6000);
+  setInterval(() => { if (!document.hidden) syncChangePasswordEntries(); }, 6000);
 })();
 
 
@@ -621,7 +621,11 @@ function initLedgerWorkbenchUi() {}
         if (typeof window.showToast === 'function') window.showToast('当前暂无可导出的交易流水。');
         return;
       }
-      const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csvCell = (v) => {
+        let s = String(v ?? '');
+        if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
       const header = ['日期', '类型', '代码', '名称', '价格', '股数', '手续费', '金额', '执行方式', '备注'];
       const rows = events.map(ev => {
         const typeMap = { BUY: '买入', SELL: '卖出', DEPOSIT: '追加本金', WITHDRAW: '转出资金' };
@@ -939,7 +943,7 @@ function initLedgerWorkbenchUi() {}
 
   window.__dyRunPolishSyncR58 = runPolishSync;
   setTimeout(runPolishSync, 120);
-  setInterval(runPolishSync, 6000);
+  setInterval(() => { if (!document.hidden) runPolishSync(); }, 6000);
 })();
 
 

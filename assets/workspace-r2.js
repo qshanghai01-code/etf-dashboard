@@ -803,7 +803,8 @@ function initWorkspaceR2() {
     try { localStorage.setItem(RADAR_LS_KEY, JSON.stringify({ at: Date.now(), data })); } catch (_) {}
   }
 
-  let radarFetchedFresh = false;
+  let radarFetchedAt = 0;
+  const RADAR_MEM_TTL_MS = 10 * 60 * 1000;
   async function loadMacroRadarData(forceNet = false) {
     if (!radarData) {
       const cached = readRadarCache();
@@ -814,17 +815,24 @@ function initWorkspaceR2() {
     } else {
       renderMacroRadarCard();
     }
-    if (radarFetching || (radarFetchedFresh && !forceNet)) return;
+    const freshEnough = radarFetchedAt > 0 && (Date.now() - radarFetchedAt) < RADAR_MEM_TTL_MS;
+    if (radarFetching || (freshEnough && !forceNet)) return;
     radarFetching = true;
     try {
+      const url = `${getApiBase()}/api/macro-radar${forceNet ? '?refresh=1' : ''}`;
       for (let attempt = 0; attempt < 2; attempt++) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : 0;
         try {
-          const res = await fetch(`${getApiBase()}/api/macro-radar`, { cache: 'default' });
+          const res = await fetch(url, {
+            cache: forceNet ? 'no-store' : 'default',
+            ...(ctrl ? { signal: ctrl.signal } : {})
+          });
           if (res.ok) {
             const j = await res.json();
             if (j && j.ok && !j.empty) {
               radarData = j;
-              radarFetchedFresh = true;
+              radarFetchedAt = Date.now();
               writeRadarCache(j);
               renderMacroRadarCard();
               break;
@@ -832,6 +840,8 @@ function initWorkspaceR2() {
           }
         } catch (_) {
           if (attempt === 0) await new Promise(r => setTimeout(r, 500));
+        } finally {
+          if (timer) clearTimeout(timer);
         }
       }
     } finally {
@@ -856,7 +866,10 @@ function initWorkspaceR2() {
   } else {
     observeMarketIntelHost();
   }
-  window.addEventListener('hashchange', () => setTimeout(loadMacroRadarData, 250));
+  window.addEventListener('hashchange', () => setTimeout(() => loadMacroRadarData(false), 250));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') loadMacroRadarData(false);
+  });
 })();
 
 // === RELEASE 2026-12-09.48: Market-News Instant-Paint SWR Cache + Auto-Retry + Retry Button ===

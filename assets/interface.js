@@ -910,19 +910,25 @@ function queueDecisionV2(opts = {}) {
   catch (e) { invalidateDecision(e.message, 'warn'); return; }
   decisionRefreshTimer = setTimeout(async () => {
     if (id !== decisionRequestId) return;
-    decisionController = new AbortController();
+    const ctrl = new AbortController();
+    decisionController = ctrl;
+    let timedOut = false;
+    const timeoutId = setTimeout(() => { timedOut = true; ctrl.abort(); }, 15000);
     try {
-      const result = await apiRequest('/api/decision', { method: 'POST', signal: AbortSignal.any([decisionController.signal, AbortSignal.timeout(15000)]), body: JSON.stringify({ ...values, schemaVersion: 2, date: todayIsoBj(), marketBars: latestMarketBars, marketMeta: latestMarketMeta }) });
+      const result = await apiRequest('/api/decision', { method: 'POST', signal: ctrl.signal, body: JSON.stringify({ ...values, schemaVersion: 2, date: todayIsoBj(), marketBars: latestMarketBars, marketMeta: latestMarketMeta }) });
       if (id !== decisionRequestId || identity !== getUserStateKey() || !hasVipAccess()) return;
       renderServerDecision(result.decision);
-      latestDecisionSummary.inputSignature = signature;
+      if (latestDecisionSummary) latestDecisionSummary.inputSignature = signature;
     } catch (e) {
       if (id !== decisionRequestId) return;
       const authFailed = e.status === 401 || e.status === 403;
       // 静默刷新失败且旧参考仍有效时不清空，继续展示旧参考
       if (!authFailed && preserveExisting && latestDecisionSummary && latestDecisionSummary.expiresAt > Date.now()) return;
-      invalidateDecision(e.name === 'TimeoutError' ? '服务器响应超时，请重试。' : `暂不能生成参考：${e.message}`, 'warn');
+      invalidateDecision((timedOut || e.name === 'TimeoutError') ? '服务器响应超时，请重试。' : `暂不能生成参考：${e.message}`, 'warn');
       if (authFailed) { setCurrentUser(null); decodedVipPayload = null; if (e.status === 401) setSessionToken(null); refreshEntireApp(); switchTab('account'); }
+    } finally {
+      clearTimeout(timeoutId);
+      if (decisionController === ctrl) decisionController = null;
     }
   }, silent ? 30 : 120);
 }
@@ -974,10 +980,12 @@ async function fetchMarketDataV2(silent = false) {
     let nextBars = {}, nextMeta = {}, spots = {}, sources = new Set();
     let usedServerFeed = false;
     if (!window.DINGYING_CONFIG?.preview) {
+      const snapCtrl = new AbortController();
+      const snapTimer = setTimeout(() => snapCtrl.abort(), 7500);
       try {
         const srv = await apiRequest(`/api/market-snapshot?codes=${encodeURIComponent(allCatalogCodes.join(','))}`, {
           method: 'GET',
-          signal: AbortSignal.timeout(7500)
+          signal: snapCtrl.signal
         });
         if (srv?.ok && srv.snapshot?.marketBars && srv.snapshot?.marketMeta) {
           nextBars = srv.snapshot.marketBars;
@@ -988,6 +996,8 @@ async function fetchMarketDataV2(silent = false) {
         }
       } catch {
         // Fallback seamlessly to browser-direct Tencent/Eastmoney feed
+      } finally {
+        clearTimeout(snapTimer);
       }
     }
 

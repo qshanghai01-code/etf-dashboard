@@ -2716,13 +2716,19 @@ var isWeekly = terminalState.timeframe === '1W';
       pill.addEventListener('click', openFridayChecklistModal);
       group.insertBefore(pill, group.firstChild);
     }
+    var lastPillHtml = '';
     function refreshPill() {
+      if (document.hidden) return;
       var st = computeFridayWindowState();
       pill.classList.toggle('is-window', st.isWindow);
-      pill.innerHTML =
+      var nextHtml =
         '<span class="dy-fri-dot"></span>' +
         '<span class="dy-fri-long">' + st.pillPrefix + '</span>' +
         '<span>' + st.pillTime + '</span>';
+      if (nextHtml !== lastPillHtml) {
+        lastPillHtml = nextHtml;
+        pill.innerHTML = nextHtml;
+      }
       var modal = document.getElementById('dyFridayChecklistModal');
       if (modal && modal.classList.contains('is-open')) {
         var clk = modal.querySelector('#dyFriClock');

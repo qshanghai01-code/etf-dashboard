@@ -372,39 +372,60 @@ export async function mountAdminObservability(hostEl) {
   const dispatchBtn = root.querySelector('[data-alert-dispatch-friday]');
   if (dispatchBtn) {
     dispatchBtn.addEventListener('click', async () => {
+      dispatchBtn.disabled = true;
       setMsg('正在校验北京时间周五 14:45–14:56 窗口...');
-      const r = await apiJson('/api/admin/alerts/dispatch', {
-        method: 'POST',
-        body: JSON.stringify({ mode: 'friday_window', force: false })
-      });
-      if (r.skipped) setMsg('当前非周五 14:45–14:56 窗口，已按铁律跳过推送（周一不补）。');
-      else if (r.ok) { setMsg('推送完成，成功通道数：' + (r.sentCount || 0)); mountAdminObservability(host); }
-      else setMsg(r.error || '推送失败');
+      try {
+        const r = await apiJson('/api/admin/alerts/dispatch', {
+          method: 'POST',
+          body: JSON.stringify({ mode: 'friday_window', force: false })
+        });
+        if (r.skipped) setMsg('当前非周五 14:45–14:56 窗口，已按铁律跳过推送（周一不补）。');
+        else if (r.ok) { setMsg('推送完成，成功通道数：' + (r.sentCount || 0)); mountAdminObservability(host); }
+        else setMsg(r.error || '推送失败');
+      } catch (err) {
+        setMsg((err && err.message) || '推送请求失败，请检查网络');
+      } finally {
+        dispatchBtn.disabled = false;
+      }
     });
   }
 
   root.querySelectorAll('[data-alert-test]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const id = Number(btn.getAttribute('data-alert-test'));
+      btn.disabled = true;
       setMsg('正在发送连通性测试...');
-      const r = await apiJson('/api/admin/alerts/dispatch', {
-        method: 'POST',
-        body: JSON.stringify({ mode: 'test', channelId: id })
-      });
-      setMsg(r.ok ? ('测试完成，成功：' + (r.sentCount || 0)) : (r.error || '测试失败'));
-      if (r.ok) mountAdminObservability(host);
+      try {
+        const r = await apiJson('/api/admin/alerts/dispatch', {
+          method: 'POST',
+          body: JSON.stringify({ mode: 'test', channelId: id })
+        });
+        setMsg(r.ok ? ('测试完成，成功：' + (r.sentCount || 0)) : (r.error || '测试失败'));
+        if (r.ok) mountAdminObservability(host);
+      } catch (err) {
+        setMsg((err && err.message) || '测试请求失败');
+      } finally {
+        btn.disabled = false;
+      }
     });
   });
 
   root.querySelectorAll('[data-alert-del]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const id = Number(btn.getAttribute('data-alert-del'));
-      const r = await apiJson('/api/admin/alerts/channels', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'delete', id })
-      });
-      if (r.ok) mountAdminObservability(host);
-      else setMsg(r.error || '删除失败');
+      btn.disabled = true;
+      try {
+        const r = await apiJson('/api/admin/alerts/channels', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'delete', id })
+        });
+        if (r.ok) mountAdminObservability(host);
+        else setMsg(r.error || '删除失败');
+      } catch (err) {
+        setMsg((err && err.message) || '删除请求失败');
+      } finally {
+        btn.disabled = false;
+      }
     });
   });
 
@@ -412,20 +433,28 @@ export async function mountAdminObservability(hostEl) {
   if (form) {
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
       const fd = new FormData(form);
       setMsg('正在保存通知通道...');
-      const r = await apiJson('/api/admin/alerts/channels', {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'upsert',
-          name: String(fd.get('name') || '').trim(),
-          channelType: String(fd.get('channelType') || 'webhook'),
-          webhookUrl: String(fd.get('webhookUrl') || '').trim(),
-          enabled: true
-        })
-      });
-      if (r.ok) mountAdminObservability(host);
-      else setMsg(r.error || '保存失败');
+      try {
+        const r = await apiJson('/api/admin/alerts/channels', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'upsert',
+            name: String(fd.get('name') || '').trim(),
+            channelType: String(fd.get('channelType') || 'webhook'),
+            webhookUrl: String(fd.get('webhookUrl') || '').trim(),
+            enabled: true
+          })
+        });
+        if (r.ok) mountAdminObservability(host);
+        else setMsg(r.error || '保存失败');
+      } catch (err) {
+        setMsg((err && err.message) || '保存请求失败');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
   }
 
@@ -497,25 +526,39 @@ export async function mountAccountSessionsCard(hostEl) {
   const revokeAllBtn = card.querySelector('[data-sess-revoke-others]');
   if (revokeAllBtn) {
     revokeAllBtn.addEventListener('click', async () => {
+      revokeAllBtn.disabled = true;
       setMsg('正在退出其它所有设备...');
-      const r = await apiJson('/api/account/sessions/revoke', {
-        method: 'POST',
-        body: JSON.stringify({ mode: 'others' })
-      });
-      if (r.ok) { setMsg('已下线 ' + (r.revoked || 0) + ' 个其它设备。'); mountAccountSessionsCard(host); }
-      else setMsg(r.error || '操作失败');
+      try {
+        const r = await apiJson('/api/account/sessions/revoke', {
+          method: 'POST',
+          body: JSON.stringify({ mode: 'others' })
+        });
+        if (r.ok) { setMsg('已下线 ' + (r.revoked || 0) + ' 个其它设备。'); mountAccountSessionsCard(host); }
+        else setMsg(r.error || '操作失败');
+      } catch (err) {
+        setMsg((err && err.message) || '请求失败');
+      } finally {
+        revokeAllBtn.disabled = false;
+      }
     });
   }
 
   card.querySelectorAll('[data-sess-revoke-one]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const prefix = btn.getAttribute('data-sess-revoke-one');
-      const r = await apiJson('/api/account/sessions/revoke', {
-        method: 'POST',
-        body: JSON.stringify({ mode: 'single', sessionPrefix: prefix })
-      });
-      if (r.ok) mountAccountSessionsCard(host);
-      else setMsg(r.error || '操作失败');
+      btn.disabled = true;
+      try {
+        const r = await apiJson('/api/account/sessions/revoke', {
+          method: 'POST',
+          body: JSON.stringify({ mode: 'single', sessionPrefix: prefix })
+        });
+        if (r.ok) mountAccountSessionsCard(host);
+        else setMsg(r.error || '操作失败');
+      } catch (err) {
+        setMsg((err && err.message) || '请求失败');
+      } finally {
+        btn.disabled = false;
+      }
     });
   });
 
@@ -526,27 +569,37 @@ export function initAdminObservability() {
   if (typeof window === 'undefined' || window.__DY_ADMIN_OBS_INIT__) return;
   window.__DY_ADMIN_OBS_INIT__ = true;
   initDuelArena();
-  const maybeMount = () => {
+  let lastAdminMountAt = 0;
+  let lastSessionsMountAt = 0;
+  const MOUNT_COOLDOWN_MS = 15000;
+  const maybeMount = (force = false) => {
+    const now = Date.now();
     const tab = document.getElementById('tab-admin');
     if (tab && tab.dataset.adminView !== 'duel' && (tab.classList.contains('active') || window.location.hash === '#admin')) {
-      mountAdminObservability(tab);
+      if (force || now - lastAdminMountAt >= MOUNT_COOLDOWN_MS) {
+        lastAdminMountAt = now;
+        mountAdminObservability(tab);
+      }
     }
     const accTab = document.getElementById('tab-account');
     if (accTab && (accTab.classList.contains('active') || window.location.hash === '#account')) {
-      mountAccountSessionsCard(accTab);
+      if (force || now - lastSessionsMountAt >= MOUNT_COOLDOWN_MS) {
+        lastSessionsMountAt = now;
+        mountAccountSessionsCard(accTab);
+      }
     }
   };
-  window.addEventListener('hashchange', () => setTimeout(maybeMount, 120));
+  window.addEventListener('hashchange', () => setTimeout(() => maybeMount(false), 120));
   document.addEventListener('click', (ev) => {
-    if (ev.composedPath().some(el => el.id === 'dyDuelArena')) return;
-    if (ev.target && ev.target.closest && ev.target.closest('[data-tab="admin"], [onclick*="admin"], button, a')) {
-      setTimeout(maybeMount, 180);
+    if (ev.composedPath().some(el => el && (el.id === 'dyDuelArena' || el.id === 'dyAdminObsModule' || el.id === 'dyAccountSessionsCard'))) return;
+    if (ev.target && ev.target.closest && ev.target.closest('[data-tab="admin"], [data-tab="account"], [onclick*="admin"], [onclick*="account"], .nav-tab, .mnav-btn, a[href^="#"]')) {
+      setTimeout(() => maybeMount(false), 180);
     }
   }, { passive: true });
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(maybeMount, 300), { once: true });
+    document.addEventListener('DOMContentLoaded', () => setTimeout(() => maybeMount(true), 300), { once: true });
   } else {
-    setTimeout(maybeMount, 300);
+    setTimeout(() => maybeMount(true), 300);
   }
 }
 
@@ -558,6 +611,9 @@ const duelPct = v => (v>0?'+':'') + Number(v).toFixed(2) + '%';
 const amount = n => Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 function duelGraph(points) {
+  if (!Array.isArray(points) || points.length < 2) {
+    return '<p class="du-empty">累计满 2 个净值采样点后展示净值曲线。</p>';
+  }
   const values=points.flatMap(p=>p.slice(1));
   const lo=Math.min(...values), hi=Math.max(...values);
   const span=Math.max(hi-lo,1000);

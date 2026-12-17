@@ -166,6 +166,7 @@ async function pushMyCloudLedger(ledgerToPush = null, silent = true) {
     if (!silent) showToast('个人账本已同步至云端。');
   } catch (e) {
     if (e.status === 409) {
+      showToast('云端账本刚有更新，已自动拉取最新版本，请核对后再操作。', true);
       await syncMyCloudLedger(true);
     } else {
       updateCloudLedgerBadge('本机已保存（待联网上云）');

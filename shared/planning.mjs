@@ -24,7 +24,7 @@ export function computePlanExpiresAt(now, today, minutes, tradingToday, activeSe
     return Math.max(minExpiry, Date.parse(today + 'T05:02:00Z'));
   }
   const nextDay = nextTradingDayAfter(today);
-  return Math.min(Date.parse(nextDay + 'T01:32:00Z'), now + 7 * 86400000);
+  return Math.max(minExpiry, Math.min(Date.parse(nextDay + 'T01:32:00Z'), now + 7 * 86400000));
 }
 
 export function affordableOrder(budget, limitPrice, commissionRate, minCommission, lotSize = 100) {
@@ -161,7 +161,7 @@ export function evaluateIntradayRiskGuard({
     return {
       level: 'idle',
       badge: '等待行情',
-      headline: '正在同步 9 只核心 ETF 最新价格…',
+      headline: `正在同步 ${INTRADAY_CORE_WATCHLIST.length} 只核心 ETF 最新价格…`,
       detail: '价格就绪后会自动亮起绿/黄/红安全灯，告诉你今天盘面稳不稳。',
       actionHint: '稍候自动刷新',
       holdingDefenseShielded: false,
@@ -202,7 +202,7 @@ export function evaluateIntradayRiskGuard({
       actionHint = '保持冷静观察尾盘企稳情况';
     } else if (isSystemicPanic && holdingDefenseShielded) {
       headline = '股市大面积急跌 · 避险仓正在稳稳护盘';
-      detail = '6 只股市宽基中有 ' + equityDrop25.length + ' 只跌超 2.5%，但您当前持有的避险仓（' + (heldSummary || '避险三宝') + '）未受重创。';
+      detail = `${equityItems.length} 只股市宽基中有 ${equityDrop25.length} 只跌超 2.5%，但您当前持有的避险仓（${heldSummary || '避险三宝'}）未受重创。`;
       actionHint = '防守生效中，安心持有不用乱动';
     } else if (isHeldCrash) {
       headline = '在持品种急跌预警 · ' + worstHeld.shortName + ' ' + fmtChg(worstHeld.chgPct);
@@ -258,7 +258,7 @@ export function evaluateIntradayRiskGuard({
     level: 'green',
     badge: '盘面平稳',
     headline: '今天盘面平稳，安心工作不用操作',
-    detail: '9 只核心 ETF 整体温和（均值 ' + fmtChg(avgChgPct) + '）' + (heldSummary ? '，当前持仓 ' + heldSummary + ' 运行稳健。' : '，无极端下跌或异常异动。'),
+    detail: `${items.length} 只核心 ETF 整体温和（均值 ${fmtChg(avgChgPct)}）${heldSummary ? '，当前持仓 ' + heldSummary + ' 运行稳健。' : '，无极端下跌或异常异动。'}`,
     actionHint: '平时不用盯盘，周五尾盘自动复核',
     holdingDefenseShielded,
     avgChgPct,

@@ -1820,7 +1820,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runP3);
   else runP3();
   setTimeout(runP3, 1200);
-  setInterval(updateFridayTicker, 30000);
+  setInterval(() => { if (!document.hidden) updateFridayTicker(); }, 30000);
   const holdingsObserver = new MutationObserver(() => enhanceHoldingsSwipe());
   const tryObs = () => {
     const box = document.getElementById('dyMobileProHoldings');
@@ -3224,7 +3224,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
     try {
       const [ledRes, stRes] = await Promise.all([
-        fetch(apiBase + '/api/public-ledger', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+        fetch(apiBase + '/api/public-ledger', { cache: 'default' }).then(r => r.json()).catch(() => null),
         Promise.resolve(new Response('{}', {status: 403})).then(r => r.json()).catch(() => null)
       ]);
       if (ledRes && ledRes.ok && ledRes.ledger) {
@@ -3845,7 +3845,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
     try {
       const [ledRes, stRes, hlRes] = await Promise.all([
-        fetch(apiBase + '/api/public-ledger', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+        fetch(apiBase + '/api/public-ledger', { cache: 'default' }).then(r => r.json()).catch(() => null),
         Promise.resolve(new Response('{}', {status: 403})).then(r => r.json()).catch(() => null),
         fetch(apiBase + '/api/health', { cache: 'no-store' }).then(r => r.json()).catch(() => null)
       ]);

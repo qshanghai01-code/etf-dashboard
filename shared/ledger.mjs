@@ -111,7 +111,7 @@ function lookupPriceOnOrBefore(series, targetDate, maxGapDays = 25) {
   return gapDays >= 0 && gapDays <= maxGapDays ? arr[found].close : null;
 }
 
-function buildMonthlyReturns(points, events) {
+function buildMonthlyReturns(points, events, initialCapital = null) {
   if (!Array.isArray(points) || points.length < 2) return [];
   const tradesByYm = new Map();
   for (const ev of (events || [])) {
@@ -129,7 +129,7 @@ function buildMonthlyReturns(points, events) {
     if (!bucket) {
       bucket = {
         ym,
-        startNav: prevPt ? prevPt.nav : pt.nav,
+        startNav: prevPt ? prevPt.nav : 1,
         endNav: pt.nav,
         startBenchNav: prevPt && finite(prevPt.benchNav) ? prevPt.benchNav : (finite(pt.benchNav) ? pt.benchNav : null),
         endBenchNav: finite(pt.benchNav) ? pt.benchNav : null,
@@ -139,6 +139,8 @@ function buildMonthlyReturns(points, events) {
     }
     if (prevPt && prevPt.nav > 0 && finite(prevPt.equity)) {
       bucket.pnlYuan += prevPt.equity * (pt.nav / prevPt.nav - 1);
+    } else if (!prevPt && finite(initialCapital) && initialCapital > 0) {
+      bucket.pnlYuan += initialCapital * (pt.nav - 1);
     }
     bucket.endNav = pt.nav;
     if (finite(pt.benchNav)) {
@@ -366,7 +368,7 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
       curPrice: hideDelayedDetail ? null : price,
       marketValue: hideDelayedDetail ? null : market,
       unrealizedPnl: hideDelayedDetail ? null : market - cost,
-      unrealizedPct: hideDelayedDetail ? null : (market / cost - 1) * 100,
+      unrealizedPct: hideDelayedDetail ? null : (cost > 0 ? (market / cost - 1) * 100 : 0),
       estimated: !quoted,
       pricedByClose: !liveQuoted && histClose !== null
     });
@@ -394,7 +396,7 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
     }
   }
 
-  let peak = 0, maxDD = 0;
+  let peak = 1, maxDD = 0;
   if (returnAvailable) {
     for (const p of points) {
       peak = Math.max(peak, p.nav);
@@ -416,7 +418,7 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
       excessPnlYuan = round2((netInvested / 100) * (excessReturnPct / 100));
     }
   }
-  const monthlyReturns = returnAvailable ? buildMonthlyReturns(points, events) : [];
+  const monthlyReturns = returnAvailable ? buildMonthlyReturns(points, events, ledger.initialCapital) : [];
 
   const returnUnavailableReason = valuationBlocked
     ? '公开流水延迟七天，缺少同一截止日的持仓估值，不计算当前收益。'
