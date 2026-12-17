@@ -92,22 +92,7 @@
   mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
 }
 
-/* Global Layout Invariant 3: Full-width sticky offline banner (SSOT aligned with workspace-r2.css & tradingview-charts.js, no !important) */
-#dyNetBannerR61 {
-  position: sticky;
-  top: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  max-width: none;
-  transform: none;
-  border-radius: 0;
-  z-index: 1150;
-  box-sizing: border-box;
-  box-shadow: var(--dy-shadow-elevated);
-}
-
-/* Global Layout Invariant 4: Mobile #calc hint single-line & active ratio button highlight */
+/* Global Layout Invariant 3: Mobile #calc hint single-line & active ratio button highlight */
 #dyLotCodeHintR61 {
   white-space: nowrap;
   overflow: hidden;
@@ -119,4 +104,18 @@
   background: var(--dy-accent-gold-soft);
   border-color: var(--dy-accent-gold);
   color: var(--dy-accent-gold-bright);
+}
+
+/* Global Layout Invariant 4: Offline network banner full-width sticky alignment (zero !important) */
+#dyNetBannerR61 {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: none;
+  transform: none;
+  border-radius: 0;
+  z-index: 1150;
+  box-sizing: border-box;
 }
