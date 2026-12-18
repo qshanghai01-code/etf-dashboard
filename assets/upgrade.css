@@ -3956,9 +3956,9 @@ body {
   color: #7dd3fc;
 }
 .ibc-tone-pill {
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 800;
 }
 .ibc-tone-pill.is-bull { background: rgba(239, 68, 68, 0.18); color: #fecaca; }
@@ -5628,10 +5628,16 @@ body {
     padding: 14px;
   }
   .ifo-actions,
+  .vs-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
   .ifo-actions .btn,
-  .vs-actions,
   .vs-actions .btn {
     width: 100%;
+    min-height: 42px;
     justify-content: center;
   }
 }
@@ -8467,9 +8473,9 @@ body {
 .regime-gauge-num {
   position: absolute;
   bottom: 0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  color: #e2e8f0;
+  color: #f1f5f9;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.2px;
 }
@@ -9042,9 +9048,10 @@ body {
   position: relative;
   width: 100%;
   overflow: hidden;
-  padding-left: 10px;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
+  box-sizing: border-box;
+  padding-inline: 22px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
 }
 .obs-ticker-track {
   display: flex;
@@ -13107,15 +13114,15 @@ textarea:focus {
 .intel-heat-chip.is-quiet strong { color: #cbd5e1 !important; }
 .intel-heat-chip.is-quiet span { color: #94a3b8 !important; }
 
-.obs-ticker-track, .obs-ticker-viewport {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%);
+.obs-ticker-viewport {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
 }
 
 #tab-tdx .chart-wrap:has(.dy-tv-bar) .chart-toolbar,
 #tab-tdx .chart-wrap:has(.dy-tv-bar) .dy-chart-tools-r65,
 #tab-tdx .chart-wrap:has(.dy-tv-bar) [data-legacy-log-toggle] { display: none !important; }
-#tab-tdx .dy-tv-stage { padding-left: 6px !important; box-sizing: border-box; }
+#tab-tdx .dy-tv-stage { padding-left: 0 !important; box-sizing: border-box; }
 
 .is-preset-active-16 {
   border-color: rgba(245,158,11,0.75) !important;
@@ -15785,7 +15792,7 @@ table tbody tr.is-total td {
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-frosted-overlay {padding:10px 11px!important;gap:8px!important;}
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .ifo-copy strong {font-size:14px;line-height:1.4;margin:5px 0 3px;}
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .ifo-copy small {font-size:12px;line-height:1.45;}
-  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .ifo-actions {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px;}
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .ifo-actions {grid-template-columns:minmax(0,1fr);gap:8px;}
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .ifo-actions .btn {font-size:12px;padding:6px;line-height:1.3;min-height:44px!important;}
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-strip {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:visible!important;gap:6px!important;scroll-snap-type:none!important;}
   html.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-heat-strip > .intel-heat-chip {width:100%!important;max-width:100%!important;min-width:0!important;min-height:52px!important;grid-column:auto!important;padding:7px 8px!important;box-sizing:border-box;}

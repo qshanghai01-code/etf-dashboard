@@ -168,9 +168,11 @@ function initRegimeMarkersR68() {
   .chart-wrap{width:100% !important;max-width:100% !important;overflow:visible !important}
   .chart-wrap svg.chart-svg,.chart-wrap > svg{min-width:0 !important;width:100% !important;max-width:100% !important;height:auto !important;display:block !important}
   .legend-row{display:flex !important;flex-wrap:wrap !important;gap:6px 10px !important;align-items:center !important}
-  .dy-tv-bar-r65{padding:6px 8px !important;gap:6px !important;flex-wrap:wrap !important}
-  .dy-tv-btns{display:flex !important;flex-wrap:wrap !important;gap:4px !important}
-  .dy-tv-btn-r65{width:auto !important;padding:4px 8px !important;font-size:11px !important;white-space:nowrap !important}
+  .dy-tv-bar-r65{padding:6px 8px !important;gap:6px !important;flex-wrap:wrap !important;align-items:center !important}
+  .dy-tv-bar-r65 .dy-tv-left{width:100% !important}
+  .dy-tv-btns{display:flex !important;flex-wrap:nowrap !important;align-items:center !important;gap:6px !important;width:100% !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch !important;scrollbar-width:none !important;padding:1px 2px 2px !important}
+  .dy-tv-btns::-webkit-scrollbar{display:none !important}
+  .dy-tv-btn-r65{display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;width:auto !important;height:32px !important;min-height:32px !important;padding:0 11px !important;border-radius:999px !important;font-size:12px !important;line-height:1 !important;white-space:nowrap !important;margin-left:0 !important}
   .dy-tv-hint{display:none !important}
   .dy-dd-svg-r69{height:74px}
 

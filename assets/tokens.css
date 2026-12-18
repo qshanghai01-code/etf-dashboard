@@ -86,10 +86,10 @@
   box-shadow: none !important;
 }
 
-/* Global Layout Invariant 2: Stationary ticker edge fade mask */
+/* Global Layout Invariant 2: Stationary ticker edge fade mask (18px safe fade) */
 .obs-ticker-viewport {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
 }
 
 /* Global Layout Invariant 3: Mobile #calc hint single-line & active ratio button highlight */
