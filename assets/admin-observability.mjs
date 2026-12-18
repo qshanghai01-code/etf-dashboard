@@ -177,6 +177,66 @@ function injectModuleStyles() {
       color: var(--dy-accent-gold-bright, #fbbf24);
       border: 1px solid var(--dy-border-gold, rgba(245,158,11,0.38));
     }
+    .dy-obs-pill.is-err {
+      background: rgba(248,113,113,0.14);
+      color: #fca5a5;
+      border-color: rgba(248,113,113,0.36);
+    }
+    .dy-obs-pill.is-warn {
+      background: rgba(245,158,11,0.16);
+      color: #fbbf24;
+      border-color: rgba(245,158,11,0.42);
+    }
+    .dy-obs-pill.is-ok {
+      background: rgba(52,211,153,0.12);
+      color: #6ee7b7;
+      border-color: rgba(52,211,153,0.32);
+    }
+    .dy-obs-pill.is-muted {
+      background: rgba(148,163,184,0.12);
+      color: var(--dy-text-secondary, #9ca3af);
+      border-color: rgba(148,163,184,0.24);
+    }
+    .dy-obs-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--dy-text-secondary, #9ca3af);
+    }
+    .dy-obs-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+    .dy-obs-filter-btn {
+      border: 1px solid var(--dy-border-default, rgba(255,255,255,0.12));
+      background: var(--dy-bg-elevated, #171a21);
+      color: var(--dy-text-secondary, #9ca3af);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .dy-obs-filter-btn[aria-pressed="true"] {
+      background: rgba(245,158,11,0.16);
+      color: var(--dy-accent-gold-bright, #fbbf24);
+      border-color: rgba(245,158,11,0.45);
+    }
+    .dy-obs-skel {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(251,191,36,0.22) 50%, rgba(255,255,255,0.06) 75%);
+      background-size: 200% 100%;
+      animation: duSkelPulse 1.4s ease-in-out infinite;
+    }
     .dy-obs-msg {
       margin-top: 8px;
       font-size: 12px;
@@ -769,6 +829,10 @@ export async function mountAdminObservability(hostEl) {
     return root;
   }
 
+  if (!root.innerHTML.trim()) {
+    root.innerHTML = `<div class="dy-obs-card"><div class="dy-obs-head"><div><h3 class="dy-obs-title">前端可观测性大盘（近 24 小时）</h3><div class="dy-obs-sub">正在同步探活状态、客户端遥测与安全审计…</div></div></div><div class="dy-obs-skel" aria-hidden="true"></div></div>`;
+  }
+
   const mountId = ++adminMountSeq;
   const [telRes, chRes, healthRes, auditRes] = await Promise.all([
     apiJson('/api/admin/telemetry?hours=24').catch(() => ({ ok: false })),
@@ -801,11 +865,11 @@ export async function mountAdminObservability(hostEl) {
         </div>
         <button type="button" class="dy-obs-btn" data-obs-refresh>刷新数据</button>
       </div>
-      <div class="dy-obs-sub" style="margin-bottom:12px;">
-        深度探活：<span class="dy-obs-pill">${healthRes && healthRes.status === 'healthy' ? '健康' : '需关注'}</span>
-        · D1 延迟 <strong>${healthRes && healthRes.db && healthRes.db.latencyMs != null ? esc(healthRes.db.latencyMs + 'ms') : '—'}</strong>
-        · 最新交易日 <strong>${esc((healthRes && healthRes.dataFreshness && healthRes.dataFreshness.latestTradeDate) || '—')}</strong>
-        · Worker 版本 <strong>${esc((healthRes && healthRes.appRelease) || '—')}</strong>
+      <div class="dy-obs-status-row">
+        <span class="dy-obs-pill ${healthRes && healthRes.status === 'healthy' ? 'is-ok' : 'is-warn'}">深度探活：${healthRes && healthRes.status === 'healthy' ? '健康' : '需关注'}</span>
+        <span>D1 延迟 <strong>${healthRes && healthRes.db && healthRes.db.latencyMs != null ? esc(healthRes.db.latencyMs + 'ms') : '—'}</strong></span>
+        <span>· 最新交易日 <strong>${esc((healthRes && healthRes.dataFreshness && healthRes.dataFreshness.latestTradeDate) || '—')}</strong></span>
+        <span>· Worker 版本 <strong>${esc((healthRes && healthRes.appRelease) || '—')}</strong></span>
       </div>
       <div class="dy-obs-kpis">
         <div class="dy-obs-kpi"><div class="dy-obs-kpi-k">JS 报错</div><div class="dy-obs-kpi-v ${counts.js_error ? 'is-up' : 'is-down'}">${counts.js_error}</div></div>
@@ -814,19 +878,27 @@ export async function mountAdminObservability(hostEl) {
         <div class="dy-obs-kpi"><div class="dy-obs-kpi-k">接口 5xx / 断网</div><div class="dy-obs-kpi-v ${counts.api_error ? 'is-up' : 'is-down'}">${counts.api_error}</div></div>
       </div>
       ${recentRows.length ? `
+        <div class="dy-obs-filters" role="group" aria-label="按遥测类型筛选">
+          <button type="button" class="dy-obs-filter-btn" data-obs-kind="all" aria-pressed="true">全部 (${recentRows.length})</button>
+          <button type="button" class="dy-obs-filter-btn" data-obs-kind="api_slow" aria-pressed="false">慢接口 (${recentRows.filter(r => r.kind === 'api_slow').length})</button>
+          <button type="button" class="dy-obs-filter-btn" data-obs-kind="api_error" aria-pressed="false">接口错误 (${recentRows.filter(r => r.kind === 'api_error').length})</button>
+          <button type="button" class="dy-obs-filter-btn" data-obs-kind="js" aria-pressed="false">JS 异常 (${recentRows.filter(r => r.kind === 'js_error' || r.kind === 'unhandled_rejection').length})</button>
+        </div>
         <div class="dy-obs-table-wrap">
           <table class="dy-obs-table">
             <thead><tr><th>北京时间</th><th>类型</th><th>接口 / 页面</th><th>耗时 / 状态</th><th>摘要</th></tr></thead>
-            <tbody>
-              ${recentRows.map((r) => `
-                <tr>
+            <tbody data-obs-tel-body>
+              ${recentRows.map((r) => {
+                const kCls = r.kind === 'api_slow' ? 'is-warn' : 'is-err';
+                return `
+                <tr data-row-kind="${esc(r.kind)}">
                   <td>${esc(fmtTime(r.created_at))}</td>
-                  <td><span class="dy-obs-pill">${esc(r.kind)}</span></td>
+                  <td><span class="dy-obs-pill ${kCls}">${esc(r.kind)}</span></td>
                   <td>${esc(r.endpoint || r.page || '—')}</td>
                   <td>${r.duration_ms != null ? esc(r.duration_ms + 'ms') : '—'} ${r.status_code ? '(' + esc(r.status_code) + ')' : ''}</td>
                   <td>${esc((r.message || '').slice(0, 64))}</td>
-                </tr>
-              `).join('')}
+                </tr>`;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -837,7 +909,7 @@ export async function mountAdminObservability(hostEl) {
       <div class="dy-obs-head">
         <div>
           <h3 class="dy-obs-title">周五 14:45 收盘窗口主动提醒通道</h3>
-          <div class="dy-obs-sub">北京时间 ${esc(win.bjDate)} ${esc(win.bjTime)} · ${win.inWindow ? '当前处于 14:45–14:56 窗口内' : '当前非窗口期'} · ${esc(win.rule)}</div>
+          <div class="dy-obs-sub"><span class="dy-obs-pill ${win.inWindow ? 'is-ok' : 'is-muted'}" style="margin-right:6px;">${win.inWindow ? '当前处于 14:45–14:56 窗口内' : '当前非窗口期'}</span>北京时间 ${esc(win.bjDate)} ${esc(win.bjTime)} · ${esc(win.rule)}</div>
         </div>
         <button type="button" class="dy-obs-btn dy-obs-btn-gold" data-alert-dispatch-friday>执行周五窗口校验推送</button>
       </div>
@@ -913,7 +985,24 @@ export async function mountAdminObservability(hostEl) {
   if (refreshBtn) {
     refreshBtn.addEventListener('click', async () => {
       refreshBtn.disabled = true;
-      try { await mountAdminObservability(host); } finally { refreshBtn.disabled = false; }
+      refreshBtn.textContent = '刷新中…';
+      try { await mountAdminObservability(host); } finally { refreshBtn.disabled = false; refreshBtn.textContent = '刷新数据'; }
+    });
+  }
+
+  const filterBtns = root.querySelectorAll('[data-obs-kind]');
+  const telBody = root.querySelector('[data-obs-tel-body]');
+  if (filterBtns.length && telBody) {
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-obs-kind') || 'all';
+        filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        telBody.querySelectorAll('tr[data-row-kind]').forEach((tr) => {
+          const rk = tr.getAttribute('data-row-kind') || '';
+          const show = target === 'all' || (target === 'js' ? (rk === 'js_error' || rk === 'unhandled_rejection') : rk === target);
+          tr.style.display = show ? '' : 'none';
+        });
+      });
     });
   }
 
@@ -1125,8 +1214,13 @@ export function initAdminObservability() {
   const maybeMount = (force = false) => {
     const now = Date.now();
     const tab = document.getElementById('tab-admin');
+    const obsRoot = document.getElementById('dyAdminObsModule');
+    if (tab && tab.dataset.adminView === 'duel' && obsRoot) {
+      obsRoot.style.display = 'none';
+    }
     if (tab && tab.dataset.adminView !== 'duel' && (tab.classList.contains('active') || window.location.hash === '#admin')) {
-      if (force || now - lastAdminMountAt >= MOUNT_COOLDOWN_MS) {
+      if (obsRoot) obsRoot.style.display = '';
+      if (force || !obsRoot || now - lastAdminMountAt >= MOUNT_COOLDOWN_MS) {
         lastAdminMountAt = now;
         mountAdminObservability(tab);
       }
@@ -1139,6 +1233,10 @@ export function initAdminObservability() {
       }
     }
   };
+  const adminTabEl = document.getElementById('tab-admin');
+  if (adminTabEl && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => maybeMount(false)).observe(adminTabEl, { attributes: true, attributeFilter: ['class', 'data-admin-view'] });
+  }
   window.addEventListener('hashchange', () => setTimeout(() => maybeMount(false), 120));
   document.addEventListener('click', (ev) => {
     if (ev.composedPath().some(el => el && (el.id === 'dyDuelArena' || el.id === 'dyAdminObsModule' || el.id === 'dyAccountSessionsCard'))) return;
