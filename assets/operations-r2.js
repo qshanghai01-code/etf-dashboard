@@ -1090,7 +1090,8 @@ function renderOverviewWealthSimulator(opts = {}) {
 
   const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
   const catalog = window.DingyingCatalog;
-  const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a', name: 'DY-Alpha 6.2', label: 'AI 广度自适应版' };
+  const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a', label: 'AI 广度自适应版' };
+  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
   const resolvedFlagshipKey = catalog?.resolveFlagshipKey
     ? catalog.resolveFlagshipKey(s)
     : (s?.variants?.v4a ? 'v4a' : (s?.bestKey || flagshipEngine.key));
@@ -1129,7 +1130,7 @@ function renderOverviewWealthSimulator(opts = {}) {
   const ddSaved = (hasBench && isNumber(bench.maxDrawdownPct) && isNumber(strat.maxDrawdownPct))
     ? Math.max(0, bench.maxDrawdownPct - strat.maxDrawdownPct)
     : null;
-  const variantTitle = variantKey === flagshipEngine.key ? `鼎盈 ${flagshipEngine.name}` : (variantKey === 'v4' ? '经典动量版' : '波动均衡版');
+  const variantTitle = variantKey === flagshipEngine.key ? `鼎盈 ${flagshipName}` : (variantKey === 'v4' ? '经典动量版' : '波动均衡版');
   const vip = hasVipAccess();
   const user = getCurrentUser();
   const ctaText = vip
@@ -1155,7 +1156,7 @@ function renderOverviewWealthSimulator(opts = {}) {
           <div class="card-sub" id="simSubText"></div>
         </div>
         <div class="wealth-sim-toggle" role="tablist" aria-label="试算方案切换">
-          <button type="button" class="sim-seg-btn" data-sim-var="${flagshipEngine.key}" onclick="setOverviewSimVariant('${flagshipEngine.key}')">${flagshipEngine.name}（收益最高）</button>
+          <button type="button" class="sim-seg-btn" data-sim-var="${flagshipEngine.key}" onclick="setOverviewSimVariant('${flagshipEngine.key}')">${flagshipName}（收益最高）</button>
           <button type="button" class="sim-seg-btn" data-sim-var="v4" onclick="setOverviewSimVariant('v4')">经典动量版（单龙头进攻）</button>
           <button type="button" class="sim-seg-btn" data-sim-var="v4v" onclick="setOverviewSimVariant('v4v')">波动均衡版（动态控仓）</button>
         </div>
@@ -1842,7 +1843,8 @@ function computeInvestorPlanRecommendation() {
   if (riskPref === 'growth') {
     const liveSum = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
     const catalog = window.DingyingCatalog;
-    const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a', name: 'DY-Alpha 6.2' };
+    const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
+    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
     const resolvedFlagshipKey = catalog?.resolveFlagshipKey
       ? catalog.resolveFlagshipKey(liveSum)
       : (liveSum?.variants?.v4a ? 'v4a' : (liveSum?.bestKey || flagshipEngine.key));
@@ -1851,7 +1853,7 @@ function computeInvestorPlanRecommendation() {
       return {
         presetId: flagshipEngine.key,
         badge: '实时第 1 冠军推荐',
-        title: `推荐方案：${flagshipEngine.name}（AI 广度自适应 · 强牛满仓 / 弱市自动控仓）`,
+        title: `推荐方案：${flagshipName}（AI 广度自适应 · 强牛满仓 / 弱市自动控仓）`,
         reason: '实时扫描 8 大跨市场与能源化工宽基广度自动换挡：强牛共振满仓吃足主升浪，结构分化与弱市自动降仓并切入黄金/豆粕/十年国债避险三宝，实现收益与回撤双料领跑。',
         tags: ['实时赛马第 1', '8 大跨市场+能源化工', '自动换挡控回撤']
       };
@@ -1996,12 +1998,13 @@ function renderYearlyWinbarStrip() {
   const fullRef = window.__refChartFullBacktestRef || ref;
   const summary = (fullRef && window.DingyingBacktest?.summarizeBacktest) ? window.DingyingBacktest.summarizeBacktest(fullRef) : (typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null);
   const catalog = window.DingyingCatalog;
-  const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a', name: 'DY-Alpha 6.2' };
+  const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
+  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
   const leadKey = summary?.variants
     ? (catalog?.resolveFlagshipKey ? catalog.resolveFlagshipKey(summary) : ((summary?.bestKey && ['v4', 'v4a', 'v4v', 'v4m'].includes(summary.bestKey)) ? summary.bestKey : 'v4'))
     : 'v4';
   const leadLabel = leadKey === flagshipEngine.key
-    ? flagshipEngine.name
+    ? flagshipName
     : (catalog?.VARIANT_LABELS?.[leadKey] || (leadKey === 'v4' ? '标准版' : (leadKey === 'v4v' ? '风控版' : '医药增强版')));
 
   let host = byId('yearlyWinbarStrip');
@@ -4009,7 +4012,9 @@ function renderOverviewSimVisualDuet() {
   if (!host || host.dataset.simSkeleton !== '1') return;
   const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
   if (!s?.variants) return;
-  const flagshipEngine = window.DingyingCatalog?.FLAGSHIP_ENGINE || { key: 'v4a', name: 'DY-Alpha 6.2' };
+  const catalog = window.DingyingCatalog;
+  const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
+  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
   const simVariantKeys = [...new Set([flagshipEngine.key, 'v4', 'v4v'])];
   const variantKey = (typeof overviewWealthSimState === 'object' && simVariantKeys.includes(overviewWealthSimState?.variant)) ? overviewWealthSimState.variant : flagshipEngine.key;
   const strat = s.variants[variantKey] || s.variants.v4v || s.variants.v4;
@@ -4023,7 +4028,7 @@ function renderOverviewSimVisualDuet() {
   const hasBench = Boolean(bench && isNumber(bench.totalReturnPct));
   const benchEnd = hasBench ? cap * (1 + bench.totalReturnPct / 100) : cap;
   const stratMult = stratEnd / cap;
-  const variantLabel = variantKey === flagshipEngine.key ? flagshipEngine.name : (variantKey === 'v4' ? '经典动量版' : '波动均衡版');
+  const variantLabel = variantKey === flagshipEngine.key ? flagshipName : (variantKey === 'v4' ? '经典动量版' : '波动均衡版');
 
   let duet = byId('simVisualDuet');
   if (!duet) {

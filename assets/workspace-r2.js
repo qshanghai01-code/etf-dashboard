@@ -997,7 +997,8 @@ function initWorkspaceR2() {
     if (!y22 || !y24 || !y25 || !yLatest) return;
 
     const catalog = window.DingyingCatalog;
-    const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a', name: 'DY-Alpha 6.2' };
+    const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
+    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
     const labels = catalog?.VARIANT_LABELS || { v4a: 'AI 广度自适应版', v4: '标准版', v4v: '风控版', v4m: '医药增强版' };
     const fallbackTop = [...new Set([flagshipEngine.key, 'v4', 'v4v'])];
     const top3 = (Array.isArray(summary.topKeys) && summary.topKeys.length ? summary.topKeys : fallbackTop).filter(k => summary.variants[k]);
@@ -1005,7 +1006,7 @@ function initWorkspaceR2() {
       ? catalog.resolveFlagshipKey(summary)
       : ((summary.bestKey && summary.variants[summary.bestKey]) ? summary.bestKey : (top3[0] || flagshipEngine.key));
     const runnerKey = top3.find(k => k !== leadKey) || (leadKey === flagshipEngine.key ? 'v4' : 'v4v');
-    const leadLabel = leadKey === flagshipEngine.key ? flagshipEngine.name : (labels[leadKey] || '领跑策略');
+    const leadLabel = leadKey === flagshipEngine.key ? flagshipName : (labels[leadKey] || '领跑策略');
     const runnerLabel = labels[runnerKey] || '对照策略';
 
     const valOf = (row, k) => Number(row?.[k] ?? row?.v4a ?? row?.v4v);
@@ -1084,12 +1085,13 @@ function initWorkspaceR2() {
   function reconcileOverviewSimPillarLabel() {
     const duet = document.getElementById('simVisualDuet');
     if (!duet) return;
-    const flagshipEngine = window.DingyingCatalog?.FLAGSHIP_ENGINE || { key: 'v4a', name: 'DY-Alpha 6.2' };
+    const flagshipEngine = window.DingyingCatalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
     const variantKey = (typeof overviewWealthSimState === 'object' && [flagshipEngine.key, 'v4', 'v4v'].includes(overviewWealthSimState?.variant))
       ? overviewWealthSimState.variant
       : flagshipEngine.key;
-    const labelMap = { v4: '经典动量版', v4v: '波动均衡版' };
-    const correctLabel = '鼎盈 · ' + (variantKey === flagshipEngine.key ? flagshipEngine.name : (labelMap[variantKey] || flagshipEngine.name));
+    const labelMap = { v4a: (window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2'), v4: '经典动量版', v4v: '波动均衡版' };
+    const flagshipName = window.DingyingCatalog?.getFlagshipName?.() || labelMap.v4a;
+    const correctLabel = '鼎盈 · ' + (variantKey === flagshipEngine.key ? flagshipName : (labelMap[variantKey] || flagshipName));
     const lbls = duet.querySelectorAll('.dy-pillar-stage .dy-pillar-lbl');
     if (lbls.length >= 2) {
       lbls[1].textContent = correctLabel;

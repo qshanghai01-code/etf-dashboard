@@ -36,6 +36,13 @@ export function resolveFlagshipKey(summary) {
     ? summary.bestKey
     : FLAGSHIP_ENGINE.key;
 }
+export function getFlagshipName() {
+  return FLAGSHIP_ENGINE.name;
+}
+export function getVariantDisplayName(key) {
+  if (key === FLAGSHIP_ENGINE.key) return FLAGSHIP_ENGINE.name;
+  return VARIANT_LABELS[key] || key || FLAGSHIP_ENGINE.name;
+}
 export function resolvePreset(mode, pool) {
   return Object.values(STRATEGY_PRESETS).find(p => p.mode === mode && p.pool === pool) || {
     id: 'custom',

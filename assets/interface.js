@@ -14,12 +14,10 @@ function resolveFlagshipKeySafe(summary) {
 function flagshipEngineKey() {
   return window.DingyingCatalog?.FLAGSHIP_ENGINE?.key || 'v4a';
 }
-function flagshipEngineName() {
-  return window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
-}
 function strategyDisplayName(key) {
-  if (key === flagshipEngineKey()) return flagshipEngineName();
-  return window.DingyingCatalog?.VARIANT_LABELS?.[key] || '标准版';
+  const catalog = window.DingyingCatalog;
+  if (catalog?.getVariantDisplayName) return catalog.getVariantDisplayName(key);
+  return catalog?.VARIANT_LABELS?.[key] || '标准版';
 }
 const moneyText = value => isNumber(value) ? `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—';
 const signedMoneyText = value => isNumber(value) ? `${value < 0 ? '−' : '+'}${moneyText(Math.abs(value))}` : '—';
@@ -409,7 +407,9 @@ function renderOverviewAutoMatrix() {
   const s = currentBacktestSummary();
   const catalog = window.DingyingCatalog;
   const bestKey = resolveFlagshipKeySafe(s);
-  const bestLabel = bestKey === flagshipEngineKey() ? flagshipEngineName() : (catalog?.VARIANT_LABELS?.[bestKey] || '标准版');
+  const bestLabel = catalog?.getVariantDisplayName
+    ? catalog.getVariantDisplayName(bestKey)
+    : (catalog?.VARIANT_LABELS?.[bestKey] || '标准版');
   const bestVar = s?.variants?.[bestKey];
   const volVar = s?.variants?.v4v;
 
