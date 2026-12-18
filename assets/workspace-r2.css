@@ -750,3 +750,129 @@ body {
     scroll-snap-align: start;
   }
 }
+
+/* === Release 2026-12-18.23: Cross-Page Visual Hierarchy, Table Polish & Mobile Rhythm === */
+
+/* 1. Account VIP benefits comparison table: spacing, subtle zebra, hover & champagne-gold header */
+.benefits-table > div {
+  padding: 13px 16px;
+  transition: background 0.16s ease;
+}
+.benefits-table > div:first-child {
+  background: linear-gradient(180deg, rgba(229, 193, 88, 0.12), rgba(229, 193, 88, 0.05));
+  border-bottom: 1px solid rgba(229, 193, 88, 0.24);
+  color: #f3e4bc;
+  font-weight: 700;
+}
+.benefits-table > div:not(:first-child):nth-child(even) {
+  background: rgba(255, 255, 255, 0.018);
+}
+.benefits-table > div:not(:first-child):hover {
+  background: rgba(229, 193, 88, 0.05);
+}
+
+/* 2. News Intel: lift remaining 10.5px labels to 11.5px, polish row hover & search focus ring */
+.intel-causal-row span,
+.intel-heat-chip span,
+.summary-footnote {
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.intel-causal-row span {
+  padding: 2px 8px;
+}
+#marketIntelHost .intel-row:hover,
+#marketIntelHost .intel-row:focus-within {
+  border-color: rgba(229, 193, 88, 0.3) !important;
+  background: rgba(13, 21, 38, 0.84) !important;
+}
+.intel-search-input:focus-visible {
+  outline: none !important;
+  border-color: rgba(229, 193, 88, 0.68) !important;
+  box-shadow: 0 0 0 3px rgba(229, 193, 88, 0.14) !important;
+}
+
+/* 3. Macro Radar KPI cards: flex column vertical rhythm & clean bottom alignment */
+.mr-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#macroRadarCard .mr-kpi > .mr-kpi-val,
+#macroRadarCard .mr-kpi > .mr-kpi-meta,
+#macroRadarCard .mr-kpi > .mr-chip-row {
+  margin-top: 0;
+}
+#macroRadarCard .mr-kpi-val {
+  line-height: 1.25;
+}
+
+/* 4. Overview 6Y simulator & public ledger table: unify champagne-gold active state & row scannability */
+.sim-seg-btn.active,
+#overviewWealthSimCard .sim-seg-btn.active {
+  background: linear-gradient(135deg, rgba(229, 193, 88, 0.22) 0%, rgba(229, 193, 88, 0.09) 100%) !important;
+  border-color: rgba(229, 193, 88, 0.48) !important;
+  color: #f9e4a6 !important;
+}
+.sim-result-box {
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.desktop-table-wrap table,
+#publicLedgerCard table,
+#publicLiveLedgerView table {
+  font-variant-numeric: tabular-nums;
+}
+.desktop-table-wrap tbody tr,
+#publicLedgerCard tbody tr,
+#publicLiveLedgerView tbody tr {
+  transition: background 0.14s ease;
+}
+.desktop-table-wrap tbody tr:hover,
+.desktop-table-wrap tbody tr:focus-within,
+#publicLedgerCard tbody tr:hover,
+#publicLedgerCard tbody tr:focus-within,
+#publicLiveLedgerView tbody tr:hover,
+#publicLiveLedgerView tbody tr:focus-within {
+  background: rgba(229, 193, 88, 0.045);
+}
+.desktop-table-wrap tbody tr:hover td,
+.desktop-table-wrap tbody tr:focus-within td,
+#publicLedgerCard tbody tr:hover td,
+#publicLedgerCard tbody tr:focus-within td,
+#publicLiveLedgerView tbody tr:hover td,
+#publicLiveLedgerView tbody tr:focus-within td {
+  background: rgba(229, 193, 88, 0.045) !important;
+}
+
+/* 5. Consistent champagne-gold keyboard focus rings across interactive tabs & controls */
+.mr-tab:focus-visible,
+.sim-seg-btn:focus-visible,
+.dy-tv-btn-r65:focus-visible {
+  outline: 2px solid rgba(229, 193, 88, 0.72) !important;
+  outline-offset: 2px !important;
+}
+
+/* 6. Mobile (<=768px): full-width intel search, balanced benefits table columns & tighter KPI rhythm */
+@media (max-width: 768px) {
+  .benefits-table > div {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.9fr) minmax(0, 1.05fr);
+    gap: 10px;
+    padding: 11px 10px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .intel-filter-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .intel-search-wrap {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+  }
+  #macroRadarCard .mr-kpi {
+    padding: 11px;
+    gap: 5px;
+  }
+}

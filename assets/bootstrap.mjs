@@ -2378,7 +2378,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   #macroRadarCard .mr-tab{flex:0 0 auto !important;border:0 !important;border-bottom:2px solid transparent !important;border-radius:0 !important;background:transparent !important;color:#848E9C !important;font-size:12px !important;font-weight:600 !important;padding:7px 8px !important;white-space:nowrap !important}
   #macroRadarCard .mr-tab.is-active,#macroRadarCard .mr-tab.active{color:#EAECEF !important;border-bottom-color:#F0B90B !important;background:transparent !important;font-weight:700 !important}
   #macroRadarCard .mr-kpi-grid,#macroRadarCard .mr-sent-strip{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important}
-  #macroRadarCard .mr-kpi,#macroRadarCard .mr-sent-tile{background:#0B0E11 !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:10px !important;min-width:0 !important}
+  #macroRadarCard .mr-kpi{background:#0B0E11 !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:11px !important;min-width:0 !important}
+  #macroRadarCard .mr-sent-tile{background:#0B0E11 !important;border:1px solid #1E2329 !important;border-radius:8px !important;padding:10px !important;min-width:0 !important}
   #macroRadarCard .mr-kpi.is-accent{border-color:rgba(240,185,11,0.35) !important}
   #macroRadarCard .mr-kpi-val{font-size:16px !important;font-weight:800 !important;font-variant-numeric:tabular-nums !important;line-height:1.25 !important}
   #macroRadarCard .mr-kpi-meta{font-size:10.5px !important;color:#848E9C !important;line-height:1.35 !important}
@@ -5286,7 +5287,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     gap: 8px !important;
   }
   html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi {
-    padding: 9px !important;
+    padding: 11px !important;
   }
   html.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi-label {
     font-size: 11px !important;
