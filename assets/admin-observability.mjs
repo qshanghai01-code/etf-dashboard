@@ -1399,7 +1399,6 @@ function renderDuel(root,data,mode) {
   const timelineHtml=`<div class="du-timeline-card">
     <div class="du-tl-head">
       <div class="du-tl-title">3 步前向实盘引导 · 当前 100% 现金待命</div>
-      <div class="du-tl-progress"><span>前向进度 ${n} / 52 周</span><span class="du-mini-bar"><i style="width:${pctProgress}%"></i></span></div>
     </div>
     <div class="du-tl-steps">
       <div class="du-tl-step is-done">
