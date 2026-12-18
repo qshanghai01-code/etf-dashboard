@@ -187,25 +187,42 @@ function injectModuleStyles() {
   document.head.appendChild(st);
 }
 
+let adminMountSeq = 0;
+let sessionsMountSeq = 0;
+
+async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : 0;
+  try {
+    const res = await fetch(url, {
+      ...options,
+      ...(ctrl && !options.signal ? { signal: ctrl.signal } : {})
+    });
+    const data = await res.json().catch(() => ({ ok: false }));
+    return { ...data, status: res.status };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function apiJson(pathSuffix, options = {}) {
   const token = getAuthToken();
   if (!token) return { ok: false, status: 401, error: '未登录管理员账号' };
-  const res = await fetch(getApiBase() + pathSuffix, {
+  return fetchJsonWithTimeout(getApiBase() + pathSuffix, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       Authorization: 'Bearer ' + token,
       ...(options.headers || {})
     }
-  });
-  const data = await res.json().catch(() => ({ ok: false }));
-  return { ...data, status: res.status };
+  }, 12000);
 }
 
 function fmtTime(ms) {
-  if (!ms) return '—';
-  const d = new Date(Number(ms) + 8 * 3600 * 1000);
-  return d.toISOString().slice(5, 16).replace('T', ' ');
+  const n = Number(ms);
+  if (!Number.isFinite(n) || n <= 0) return '—';
+  const d = new Date(n + 8 * 3600 * 1000);
+  return Number.isNaN(d.getTime()) ? '—' : d.toISOString().slice(5, 16).replace('T', ' ');
 }
 
 export async function mountAdminObservability(hostEl) {
@@ -228,12 +245,14 @@ export async function mountAdminObservability(hostEl) {
     return root;
   }
 
+  const mountId = ++adminMountSeq;
   const [telRes, chRes, healthRes, auditRes] = await Promise.all([
     apiJson('/api/admin/telemetry?hours=24').catch(() => ({ ok: false })),
     apiJson('/api/admin/alerts/channels').catch(() => ({ ok: false })),
-    fetch(getApiBase() + '/api/health/deep').then((r) => r.json()).catch(() => ({ ok: false })),
+    fetchJsonWithTimeout(getApiBase() + '/api/health/deep', {}, 8000).catch(() => ({ ok: false })),
     apiJson('/api/admin/audit-logs?limit=25').catch(() => ({ ok: false }))
   ]);
+  if (mountId !== adminMountSeq) return root;
 
   if (!telRes.ok && !chRes.ok) {
     root.innerHTML = '';
@@ -367,7 +386,12 @@ export async function mountAdminObservability(hostEl) {
   const setMsg = (txt) => { if (msgEl) msgEl.textContent = txt; };
 
   const refreshBtn = root.querySelector('[data-obs-refresh]');
-  if (refreshBtn) refreshBtn.addEventListener('click', () => mountAdminObservability(host));
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', async () => {
+      refreshBtn.disabled = true;
+      try { await mountAdminObservability(host); } finally { refreshBtn.disabled = false; }
+    });
+  }
 
   const dispatchBtn = root.querySelector('[data-alert-dispatch-friday]');
   if (dispatchBtn) {
@@ -484,7 +508,9 @@ export async function mountAccountSessionsCard(hostEl) {
     return card;
   }
 
+  const mountId = ++sessionsMountSeq;
   const res = await apiJson('/api/account/sessions').catch(() => ({ ok: false }));
+  if (mountId !== sessionsMountSeq) return card;
   if (!res || !res.ok) {
     card.style.display = 'none';
     return card;
@@ -614,7 +640,8 @@ function duelGraph(points) {
   if (!Array.isArray(points) || points.length < 2) {
     return '<p class="du-empty">累计满 2 个净值采样点后展示净值曲线。</p>';
   }
-  const values=points.flatMap(p=>p.slice(1));
+  const values=points.flatMap(p=>p.slice(1)).map(Number).filter(Number.isFinite);
+  if (!values.length) return '<p class="du-empty">累计满 2 个净值采样点后展示净值曲线。</p>';
   const lo=Math.min(...values), hi=Math.max(...values);
   const span=Math.max(hi-lo,1000);
   const bottom=(hi+lo)/2-span*0.55;
@@ -662,7 +689,8 @@ function renderDuel(root,data,mode) {
   const {snapshot:{asOf,forward,history},syncedAt}=data;
   const live=mode==='forward', view=live?forward:history;
   const gates=history.gates, n=forward.executed;
-  const synced=new Date(syncedAt+8*3600000).toISOString().slice(0,16).replace('T',' ');
+  const syncedMs=Number(syncedAt);
+  const synced=Number.isFinite(syncedMs)&&syncedMs>0?new Date(syncedMs+8*3600000).toISOString().slice(0,16).replace('T',' '):'—';
   const late=Date.now()-Date.parse(asOf+'T15:00:00+08:00')>4*86400000;
   root.innerHTML=`
     <div class="du-head"><div><h2>双引擎竞技场</h2>
@@ -733,7 +761,8 @@ function initDuelArena() {
     root=document.createElement('section');
     root.id='dyDuelArena';
     root.setAttribute('aria-label','双引擎竞技场');
-    host.querySelector('#dyAdminSubNav16').after(root);
+    const subNav=host.querySelector('#dyAdminSubNav16');
+    if(subNav) subNav.after(root); else host.appendChild(root);
     root.addEventListener('click',event=>{
       const btn=event.target.closest('button');
       if(!btn) return;
@@ -742,7 +771,7 @@ function initDuelArena() {
       if(data && btn.dataset.view && mode!==btn.dataset.view) {
         mode=btn.dataset.view;
         renderDuel(root,data,mode);
-        root.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+        root.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
       }
     });
     refresh();
