@@ -1316,3 +1316,63 @@ html body .dy-tv-bar .dy-tv-btn:focus-visible {
     page-break-after: avoid;
   }
 }
+
+/* ===== Release 2026-12-18.29: Hero Trust/Telemetry Gold Cohesion, Strategy 3-Step Polish, Duel Tablet Grid & Disabled Button State ===== */
+
+/* 1. Overview trust rail: replace legacy blue icon badges with champagne-gold */
+.trust-pill {
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+html body #overviewTrustRail .trust-pill:hover {
+  border-color: rgba(229, 193, 88, 0.34) !important;
+}
+html body .trust-pill i {
+  color: #e5c158 !important;
+  background: rgba(229, 193, 88, 0.12) !important;
+  border: 1px solid rgba(229, 193, 88, 0.24) !important;
+  box-sizing: border-box;
+}
+
+/* 2. Overview hero telemetry tiles: tabular numerals and a restrained champagne hover edge */
+.overview-hero-bento .telemetry-tile,
+.telemetry-tile {
+  font-variant-numeric: tabular-nums;
+}
+html body .overview-hero-bento .telemetry-tile {
+  transition: border-color 0.16s ease, background 0.16s ease !important;
+}
+html body .overview-hero-bento .telemetry-tile:hover {
+  border-color: rgba(229, 193, 88, 0.3) !important;
+}
+
+/* 3. Strategy 3-step guide: gold sequence badges and more comfortable card spacing */
+html body #tab-tdx .mst-item,
+html body #mobileStrategyTldrCard .mst-item {
+  padding: 12px 13px !important;
+  gap: 10px !important;
+}
+html body .mst-item b {
+  color: #f5d67b !important;
+  background: rgba(229, 193, 88, 0.16) !important;
+  border: 1px solid rgba(229, 193, 88, 0.3) !important;
+  box-sizing: border-box;
+}
+
+/* 4. Global disabled-button affordance */
+html body .btn:disabled,
+html body button:disabled {
+  opacity: 0.48 !important;
+  cursor: not-allowed !important;
+  filter: saturate(0.65) !important;
+  box-shadow: none;
+}
+
+/* 5. Tablet and narrow desktop: keep the Duel Arena summary and lower panels readable */
+@media (min-width: 769px) and (max-width: 1024px) {
+  html body #dyDuelArena .du-pk-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html body #dyDuelArena .du-lower-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
