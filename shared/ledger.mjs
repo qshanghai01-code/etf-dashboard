@@ -1,7 +1,10 @@
 export const LEDGER_TYPES = ['BUY', 'SELL', 'DEPOSIT', 'WITHDRAW'];
 const cents = value => Math.round(Number(value) * 100);
 const finite = value => typeof value === 'number' && Number.isFinite(value);
-const round2 = value => Math.round(Number(value) * 100) / 100;
+const round2 = value => {
+  const r = Math.round(Number(value) * 100) / 100;
+  return Object.is(r, -0) ? 0 : r;
+};
 
 export function isIsoDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -10,7 +13,9 @@ export function isIsoDate(value) {
 }
 
 export function beijingDate(now = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const dt = now instanceof Date ? now : new Date(now);
+  const safeDt = Number.isNaN(dt.getTime()) ? new Date() : dt;
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(safeDt);
   const get = type => parts.find(p => p.type === type).value;
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
@@ -263,12 +268,14 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
     }
     const feeCents = cents(ev.fee);
     totalFeesCents += feeCents;
-    const p = positions.get(ev.code), basis = p.costCents * ev.shares / p.shares;
-    const proceeds = cents(ev.price * ev.shares) - feeCents, pnl = (proceeds - basis) / 100;
+    const p = positions.get(ev.code);
+    const basis = ev.shares === p.shares ? p.costCents : Math.round(p.costCents * ev.shares / p.shares);
+    const proceeds = cents(ev.price * ev.shares) - feeCents;
+    const pnl = round2((proceeds - basis) / 100);
     cash += proceeds;
     p.shares -= ev.shares; p.costCents -= basis; p.lastPrice = ev.price;
     if (!p.shares) p.costCents = 0;
-    realizedPnl += pnl;
+    realizedPnl = round2(realizedPnl + pnl);
     if (pnl > 0) winCount++;
     closedTrades.push({
       date: ev.date, code: ev.code, name: ev.name, sellPrice: ev.price, shares: ev.shares,
@@ -360,14 +367,14 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
     if (!quoted) missingPrices.push(p.code);
     if (!liveQuoted && histClose !== null) usedCloseFallback = true;
     const price = liveQuoted ? quote : (histClose !== null ? histClose : p.lastPrice);
-    const market = price * p.shares, cost = p.costCents / 100;
-    marketValue += market; openCostTotal += cost;
+    const market = round2(price * p.shares), cost = p.costCents / 100;
+    marketValue = round2(marketValue + market); openCostTotal = round2(openCostTotal + cost);
     const hideDelayedDetail = delayed && !quoted;
     openPositions.push({
       code: p.code, name: p.name, shares: p.shares, avgCost: cost / p.shares,
       curPrice: hideDelayedDetail ? null : price,
       marketValue: hideDelayedDetail ? null : market,
-      unrealizedPnl: hideDelayedDetail ? null : market - cost,
+      unrealizedPnl: hideDelayedDetail ? null : round2(market - cost),
       unrealizedPct: hideDelayedDetail ? null : (cost > 0 ? (market / cost - 1) * 100 : 0),
       estimated: !quoted,
       pricedByClose: !liveQuoted && histClose !== null
@@ -375,8 +382,8 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
   }
 
   const valuationBlocked = delayed && openPositions.length > 0 && (!allowDelayedQuotes || missingPrices.length > 0);
-  const totalEquity = valuationBlocked ? null : cash / 100 + marketValue;
-  const totalPnl = totalEquity === null ? null : totalEquity - netInvested / 100;
+  const totalEquity = valuationBlocked ? null : round2(cash / 100 + marketValue);
+  const totalPnl = totalEquity === null ? null : round2(totalEquity - netInvested / 100);
   const returnAvailable = !uncertainFlow && !valuationBlocked;
   const liveNav = returnAvailable ? (units > 0 ? totalEquity / units : lastKnownNav) : null;
 
@@ -399,6 +406,7 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
   let peak = 1, maxDD = 0;
   if (returnAvailable) {
     for (const p of points) {
+      if (!finite(p?.nav) || p.nav <= 0) continue;
       peak = Math.max(peak, p.nav);
       if (peak > 0) maxDD = Math.max(maxDD, (peak - p.nav) / peak);
     }
@@ -408,7 +416,7 @@ export function computeLedgerMetrics(input, spotMap = {}, options = {}) {
   const lastBenchPt = returnAvailable && points.length ? [...points].reverse().find(p => typeof p.benchNav === 'number' && Number.isFinite(p.benchNav)) : null;
   const benchmarkReturnPct = lastBenchPt ? (lastBenchPt.benchNav - 1) * 100 : null;
   const excessReturnPct = (liveTwrPct !== null && benchmarkReturnPct !== null) ? (liveTwrPct - benchmarkReturnPct) : null;
-  const unrealizedPnl = valuationBlocked ? null : marketValue - openCostTotal;
+  const unrealizedPnl = valuationBlocked ? null : round2(marketValue - openCostTotal);
   const totalFees = round2(totalFeesCents / 100);
   let excessPnlYuan = null;
   if (returnAvailable && totalEquity !== null && lastBenchPt && lastBenchPt.benchNav > 0) {
