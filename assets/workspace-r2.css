@@ -1376,3 +1376,75 @@ html body button:disabled {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* ===== Release 2026-12-18.30: Final Cold-Blue Holdouts (Trust Tags, Intel Causal Box, Footer Icons) & Admin Obs Responsive Polish ===== */
+
+/* 1. Overview trust-pill tags: lift readability and replace the remaining cold-blue pills */
+html body .overview-trust-rail .trust-tag {
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+  color: #f3e4bc !important;
+  background: rgba(229, 193, 88, 0.1) !important;
+  border: 1px solid rgba(229, 193, 88, 0.24) !important;
+}
+
+/* 2. News Intel causal chain: neutral supporting labels with a clear champagne conclusion row */
+html body .intel-causal-box {
+  background: rgba(11, 16, 28, 0.78) !important;
+  border-color: rgba(229, 193, 88, 0.22) !important;
+}
+html body .intel-causal-row:not(.is-chain) span {
+  color: #e2e8f0 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+}
+html body .intel-causal-row.is-chain span {
+  color: #f9e4a6 !important;
+  background: rgba(229, 193, 88, 0.18) !important;
+  border: 1px solid rgba(229, 193, 88, 0.34) !important;
+}
+
+/* 3. Footer icon color closure */
+html body .workbench-discipline-footer i,
+html body footer i {
+  color: #e5c158 !important;
+}
+
+/* 4. Admin observability: bounded mobile surfaces with scrollable filters and tables */
+html body #dyAdminObsModule table {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 768px) {
+  html body #dyAdminObsModule {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+  html body #dyAdminObsModule .dy-obs-card {
+    max-width: 100%;
+    min-width: 0;
+    padding: 14px;
+  }
+  html body #dyAdminObsModule .dy-obs-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+  html body #dyAdminObsModule .dy-obs-filter-btn {
+    flex: 0 0 auto;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+  html body #dyAdminObsModule .dy-obs-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  html body #dyAdminObsModule .dy-obs-table {
+    min-width: max-content;
+  }
+}
