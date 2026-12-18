@@ -1491,3 +1491,53 @@ html body #authModal .modal-card > div:first-child {
   border-bottom: 1px solid rgba(148, 163, 184, 0.14);
   background: inherit !important;
 }
+
+/* ===== Release 2026-12-18.33: AI Regime Radar Champagne-Gold Signal Semantics & Mobile Wrap Safety ===== */
+
+/* 1. Regime leader pill: champagne-gold for offensive target, emerald for defense shield, neutral platinum for standby */
+html body .regime-leader-pill {
+  color: #f9e4a6 !important;
+  background: rgba(229, 193, 88, 0.14) !important;
+  border: 1px solid rgba(229, 193, 88, 0.36) !important;
+}
+html body .regime-leader-pill.is-shield {
+  color: #6ee7b7 !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+}
+html body .regime-leader-pill.is-standby {
+  color: #cbd5e1 !important;
+  background: rgba(148, 163, 184, 0.12) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+/* 2. Regime 8-bar breadth spectrum: replace legacy cyan bars with champagne-gold target highlight */
+html body .regime-cell.is-on:not(.is-top) {
+  background: rgba(229, 193, 88, 0.38) !important;
+  box-shadow: none !important;
+}
+html body .regime-sig.is-top .regime-cell,
+html body .regime-cell.is-top {
+  background: linear-gradient(180deg, #f9e4a6, #d4af37) !important;
+  box-shadow: 0 0 10px rgba(229, 193, 88, 0.45) !important;
+}
+html body .regime-sig.is-top em {
+  color: #f9e4a6 !important;
+}
+
+/* 3. Mobile (<=768px): allow clean wrapping for longer aligned target pill labels */
+@media (max-width: 768px) {
+  #overviewRegimeBar .regime-title-stack {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    min-width: 0;
+  }
+  #overviewRegimeBar .regime-state {
+    white-space: normal;
+  }
+  #overviewRegimeBar .regime-leader-pill {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.35;
+  }
+}
