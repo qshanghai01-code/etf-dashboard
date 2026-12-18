@@ -408,6 +408,13 @@ function initLedgerWorkbenchUi() {}
         if (existing) existing.remove();
         return;
       }
+      const tabAdmin = document.getElementById('tab-admin');
+      const isAdminOpsActive = Boolean(
+        tabAdmin &&
+        (tabAdmin.classList.contains('active') || window.location.hash === '#admin') &&
+        tabAdmin.dataset.adminView !== 'duel'
+      );
+      if (!isAdminOpsActive) return;
       if (existing) return;
 
       const card = document.createElement('section');
@@ -433,6 +440,12 @@ function initLedgerWorkbenchUi() {}
   }
 
   window.__dyMountAdminMonitorR56 = maybeMountAdminMonitor;
+  const monitorAdminTab = document.getElementById('tab-admin');
+  if (monitorAdminTab) {
+    new MutationObserver(() => maybeMountAdminMonitor())
+      .observe(monitorAdminTab, { attributes: true, attributeFilter: ['class', 'data-admin-view'] });
+  }
+  window.addEventListener('hashchange', maybeMountAdminMonitor);
   setTimeout(() => { syncVipWatermarks(); maybeMountAdminMonitor(); }, 120);
   setInterval(() => { if (document.hidden) return; syncVipWatermarks(); maybeMountAdminMonitor(); }, 6000);
 })();
@@ -861,6 +874,13 @@ function initLedgerWorkbenchUi() {}
         if (existing) existing.remove();
         return;
       }
+      const tabAdmin = document.getElementById('tab-admin');
+      const isAdminOpsActive = Boolean(
+        tabAdmin &&
+        (tabAdmin.classList.contains('active') || window.location.hash === '#admin') &&
+        tabAdmin.dataset.adminView !== 'duel'
+      );
+      if (!isAdminOpsActive) return;
       if (existing) return;
 
       const card = document.createElement('section');
@@ -942,6 +962,12 @@ function initLedgerWorkbenchUi() {}
   }
 
   window.__dyRunPolishSyncR58 = runPolishSync;
+  const redeemAdminTab = document.getElementById('tab-admin');
+  if (redeemAdminTab) {
+    new MutationObserver(() => maybeMountAdminRedeemCardR58())
+      .observe(redeemAdminTab, { attributes: true, attributeFilter: ['class', 'data-admin-view'] });
+  }
+  window.addEventListener('hashchange', maybeMountAdminRedeemCardR58);
   setTimeout(runPolishSync, 120);
   setInterval(() => { if (!document.hidden) runPolishSync(); }, 6000);
 })();
