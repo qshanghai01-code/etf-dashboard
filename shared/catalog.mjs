@@ -22,6 +22,20 @@ export const POOL_LABELS = {
   A7: '纯境内宽基 + 黄金（不含纳指）'
 };
 export const VARIANT_LABELS = { v4: '标准版', v4a: 'AI 广度自适应版', v4m: '医药增强版', v4v: '风控版', hs300: '沪深300基准' };
+export const FLAGSHIP_ENGINE = Object.freeze({
+  key: 'v4a',
+  presetId: 'v4a',
+  mode: 'v4_adaptive',
+  pool: 'G8A',
+  name: 'DY-Alpha 6.2',
+  label: 'AI 广度自适应版'
+});
+export function resolveFlagshipKey(summary) {
+  if (summary?.variants?.[FLAGSHIP_ENGINE.key]) return FLAGSHIP_ENGINE.key;
+  return (summary?.bestKey && summary?.variants?.[summary.bestKey])
+    ? summary.bestKey
+    : FLAGSHIP_ENGINE.key;
+}
 export function resolvePreset(mode, pool) {
   return Object.values(STRATEGY_PRESETS).find(p => p.mode === mode && p.pool === pool) || {
     id: 'custom',

@@ -6,6 +6,21 @@ const SUMMARY_RETRY_MS = 30000;
 let publicSummaryFailure = null, publicSummaryFailedAt = 0;
 const byId = id => document.getElementById(id);
 const isNumber = value => typeof value === 'number' && Number.isFinite(value);
+function resolveFlagshipKeySafe(summary) {
+  const catalog = window.DingyingCatalog;
+  if (catalog?.resolveFlagshipKey) return catalog.resolveFlagshipKey(summary);
+  return summary?.variants?.v4a ? 'v4a' : ((summary?.bestKey && summary?.variants?.[summary.bestKey]) ? summary.bestKey : 'v4a');
+}
+function flagshipEngineKey() {
+  return window.DingyingCatalog?.FLAGSHIP_ENGINE?.key || 'v4a';
+}
+function flagshipEngineName() {
+  return window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
+}
+function strategyDisplayName(key) {
+  if (key === flagshipEngineKey()) return flagshipEngineName();
+  return window.DingyingCatalog?.VARIANT_LABELS?.[key] || '标准版';
+}
 const moneyText = value => isNumber(value) ? `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—';
 const signedMoneyText = value => isNumber(value) ? `${value < 0 ? '−' : '+'}${moneyText(Math.abs(value))}` : '—';
 const directionClass = value => !isNumber(value) || Math.abs(value) < 0.005 ? '' : value > 0 ? 'up' : 'down';
@@ -393,8 +408,8 @@ function renderOverviewAutoMatrix() {
   }
   const s = currentBacktestSummary();
   const catalog = window.DingyingCatalog;
-  const bestKey = s?.variants?.v4a ? 'v4a' : ((s?.bestKey && s?.variants?.[s.bestKey]) ? s.bestKey : 'v4');
-  const bestLabel = bestKey === 'v4a' ? 'DY-Alpha 6.2' : (catalog?.VARIANT_LABELS?.[bestKey] || '标准版');
+  const bestKey = resolveFlagshipKeySafe(s);
+  const bestLabel = bestKey === flagshipEngineKey() ? flagshipEngineName() : (catalog?.VARIANT_LABELS?.[bestKey] || '标准版');
   const bestVar = s?.variants?.[bestKey];
   const volVar = s?.variants?.v4v;
 
@@ -469,11 +484,11 @@ function updateOnboardingPreview() {
   }
   const splitCapable = cap >= 35000;
   const presetNames = {
-    auto: `智能自动（实时同步第 1 名「${window.DingyingCatalog?.VARIANT_LABELS?.[currentBacktestSummary()?.bestKey] || 'AI 广度自适应版'}」）`,
+    auto: `智能自动（实时同步第 1 名「${strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()))}」）`,
     v4v: '稳健风控版（攻守兼备 · 回撤更小）',
     v4: '进取标准版（集中火力 · 紧跟龙头）',
     v4m: '医药增强版（7大核心 + 医药）',
-    v4a: 'AI 广度自适应版（强牛自动满仓 · 弱市自动控仓避险）'
+    v4a: `${window.DingyingCatalog?.FLAGSHIP_ENGINE?.label || 'AI 广度自适应版'}（强牛自动满仓 · 弱市自动控仓避险）`
   };
   const modeDesc = splitCapable
     ? '支持股债动态控仓与黄金/豆粕/十年国债避险三宝护航，预计资金利用率 98%+'
@@ -520,7 +535,7 @@ function renderPublicOverviewV2() {
   updateEmptyPublicPresentation(m);
   const returnValue = m.hasTrades && m.returnAvailable ? formatPct(m.liveTwrPct) : m.valuationBlocked ? '待截止日估值' : m.hasTrades ? '待估值核对' : '—';
   const pnlShown = delayed ? (m.returnAvailable ? m.totalPnl : m.realizedPnl) : m.totalPnl;
-  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）` : m.estimated ? '部分行情缺失，含最近成交价估值' : `实时跟随第 1 名「${(window.DingyingCatalog?.VARIANT_LABELS?.[currentBacktestSummary()?.bestKey] || 'AI 广度自适应版')}」自动调仓`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
+  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）` : m.estimated ? '部分行情缺失，含最近成交价估值' : `实时跟随第 1 名「${strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()))}」自动调仓`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
     + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
     + metricCard('卖出记录盈利占比', m.closedCount ? formatPct(m.winRatePct, false) : '待卖出记录', m.closedCount ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；小样本不代表稳定性` : '没有卖出样本，不计算胜率', { small: !m.closedCount })
     + metricCard(delayed ? '公示截止日' : (m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '记账采样点回撤'), delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '游客及非 VIP 延迟 7 天公示；VIP 实时可见' : (m.drawdownMethod === 'daily-mtm' ? `超额收益 ${formatPct(m.excessReturnPct)}` : '非逐日最大回撤，不能代替完整风险指标'), { small: delayed });
@@ -1158,8 +1173,8 @@ function updateStrategyNoticeV2() {
   const preset = catalog.resolvePreset(byId('stratMode').value, byId('poolType').value);
   if (byId('strategyPreset')) byId('strategyPreset').value = preset.id;
   const summary = currentBacktestSummary();
-  const bestKey = summary?.bestKey && catalog.VARIANT_LABELS[summary.bestKey] ? summary.bestKey : 'v4v';
-  const bestLabel = catalog.VARIANT_LABELS[bestKey] || '风控版';
+  const bestKey = resolveFlagshipKeySafe(summary);
+  const bestLabel = strategyDisplayName(bestKey);
   if (byId('presetDescription')) {
     byId('presetDescription').textContent = preset.id === 'auto'
       ? `智能自动模式：按您的资金体量自动匹配最优方案（当前领跑为「${bestLabel}」），小资金自动启用集中持仓。`
@@ -1174,7 +1189,7 @@ function updateStrategyNoticeV2() {
     const bestVar = summary?.variants?.[bestKey];
     const volVar = summary?.variants?.v4v || bestVar;
     const topKeys = Array.isArray(summary?.topKeys) ? summary.topKeys : [];
-    const runnerKey = topKeys.find(k => k !== bestKey && summary?.variants?.[k]) || (bestKey === 'v4a' ? 'v4v' : (summary?.variants?.v4a ? 'v4a' : 'v4v'));
+    const runnerKey = topKeys.find(k => k !== bestKey && summary?.variants?.[k]) || (bestKey === flagshipEngineKey() ? 'v4v' : (summary?.variants?.[flagshipEngineKey()] ? flagshipEngineKey() : 'v4v'));
     const runnerLabel = catalog.VARIANT_LABELS[runnerKey] || '风控版';
     const runnerVar = summary?.variants?.[runnerKey] || volVar;
     const hsVar = summary?.variants?.hs300;
@@ -1264,7 +1279,7 @@ async function getPublicSummaryV2(force = false) {
   if (!force && publicSummaryFailure && Date.now() - publicSummaryFailedAt < SUMMARY_RETRY_MS) throw publicSummaryFailure;
   if (!publicBacktestSummaryPromise) {
     publicBacktestSummaryPromise = apiRequest('/api/public-backtest-summary', { method: 'GET' }).then(result => {
-      const s = result?.summary, best = s?.variants?.[s.bestKey];
+      const s = result?.summary, best = s?.variants?.[resolveFlagshipKeySafe(s)];
       if (!result?.ok || !s?.endDate || !best || !Number.isFinite(best.totalReturnPct) || !Number.isFinite(best.maxDrawdownPct)) throw new Error('历史摘要暂不可用');
       publicBacktestSummaryCache = s;
       publicSummaryFetchedAt = Date.now();
@@ -1286,9 +1301,8 @@ async function loadSummaryV2(force = false) {
   if (!document.querySelector('.vip-teaser-dynamic')) return;
   try {
     const s = await getPublicSummaryV2(force);
-    // Automatically highlight whichever strategy has the highest live cumulative return (s.bestKey)
-    const key = (s.bestKey && s.variants[s.bestKey]) ? s.bestKey : (s.variants.v4v ? 'v4v' : 'v4m');
-    const label = window.DingyingCatalog?.VARIANT_LABELS?.[key] || '风控版';
+    const key = resolveFlagshipKeySafe(s);
+    const label = strategyDisplayName(key);
     const chosen = s.variants[key], benchmark = s.variants.hs300;
     document.querySelectorAll('.vip-teaser-dynamic').forEach(box => {
       box.querySelector('.vip-teaser-win-label').textContent = `${label} · 历史模拟总收益（${s.startDate} — ${s.endDate} · 自动展示最优策略）`;
@@ -2036,7 +2050,7 @@ function buildAutoReportData() {
 const snapshot = window.__lastMyLedgerMetrics;
 if (!snapshot?.metrics?.valid ||!snapshot?.ledger) return null;
 const { ledger, metrics: m} = snapshot;
-const presetNames = { auto: '智能自动', v4v: '风控版', v4: '标准版', v4m: '医药增强版', v4a: 'AI 广度自适应版'};
+const presetNames = { auto: '智能自动', v4v: '风控版', v4: '标准版', v4m: '医药增强版', v4a: window.DingyingCatalog?.FLAGSHIP_ENGINE?.label || 'AI 广度自适应版'};
 const presetLabel = presetNames[cloudAutoMeta?.strategyPreset] || '智能自动';
 const autoTradeDays = new Set(ledger.events.filter(e => String(e.id || '').startsWith('AUTO_')).map(e => e.date));
 const lastAutoDate = [...autoTradeDays].sort().at(-1) || ledger.startDate;

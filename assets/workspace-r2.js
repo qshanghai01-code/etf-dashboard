@@ -996,11 +996,16 @@ function initWorkspaceR2() {
     const yLatest = yearly[yearly.length - 1];
     if (!y22 || !y24 || !y25 || !yLatest) return;
 
-    const labels = window.DingyingCatalog?.VARIANT_LABELS || { v4a: 'AI 广度自适应版', v4: '标准版', v4v: '风控版', v4m: '医药增强版' };
-    const top3 = (Array.isArray(summary.topKeys) && summary.topKeys.length ? summary.topKeys : ['v4a', 'v4', 'v4v']).filter(k => summary.variants[k]);
-    const leadKey = (summary.bestKey && summary.variants[summary.bestKey]) ? summary.bestKey : (top3[0] || 'v4a');
-    const runnerKey = top3.find(k => k !== leadKey) || (leadKey === 'v4a' ? 'v4' : 'v4v');
-    const leadLabel = labels[leadKey] || '领跑策略';
+    const catalog = window.DingyingCatalog;
+    const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a', name: 'DY-Alpha 6.2' };
+    const labels = catalog?.VARIANT_LABELS || { v4a: 'AI 广度自适应版', v4: '标准版', v4v: '风控版', v4m: '医药增强版' };
+    const fallbackTop = [...new Set([flagshipEngine.key, 'v4', 'v4v'])];
+    const top3 = (Array.isArray(summary.topKeys) && summary.topKeys.length ? summary.topKeys : fallbackTop).filter(k => summary.variants[k]);
+    const leadKey = catalog?.resolveFlagshipKey
+      ? catalog.resolveFlagshipKey(summary)
+      : ((summary.bestKey && summary.variants[summary.bestKey]) ? summary.bestKey : (top3[0] || flagshipEngine.key));
+    const runnerKey = top3.find(k => k !== leadKey) || (leadKey === flagshipEngine.key ? 'v4' : 'v4v');
+    const leadLabel = leadKey === flagshipEngine.key ? flagshipEngine.name : (labels[leadKey] || '领跑策略');
     const runnerLabel = labels[runnerKey] || '对照策略';
 
     const valOf = (row, k) => Number(row?.[k] ?? row?.v4a ?? row?.v4v);
@@ -1079,11 +1084,12 @@ function initWorkspaceR2() {
   function reconcileOverviewSimPillarLabel() {
     const duet = document.getElementById('simVisualDuet');
     if (!duet) return;
-    const variantKey = (typeof overviewWealthSimState === 'object' && ['v4a', 'v4', 'v4v'].includes(overviewWealthSimState?.variant))
+    const flagshipEngine = window.DingyingCatalog?.FLAGSHIP_ENGINE || { key: 'v4a', name: 'DY-Alpha 6.2' };
+    const variantKey = (typeof overviewWealthSimState === 'object' && [flagshipEngine.key, 'v4', 'v4v'].includes(overviewWealthSimState?.variant))
       ? overviewWealthSimState.variant
-      : 'v4a';
-    const labelMap = { v4a: 'DY-Alpha 6.2', v4: '经典动量版', v4v: '波动均衡版' };
-    const correctLabel = '鼎盈 · ' + (labelMap[variantKey] || 'DY-Alpha 6.2');
+      : flagshipEngine.key;
+    const labelMap = { v4: '经典动量版', v4v: '波动均衡版' };
+    const correctLabel = '鼎盈 · ' + (variantKey === flagshipEngine.key ? flagshipEngine.name : (labelMap[variantKey] || flagshipEngine.name));
     const lbls = duet.querySelectorAll('.dy-pillar-stage .dy-pillar-lbl');
     if (lbls.length >= 2) {
       lbls[1].textContent = correctLabel;
@@ -1101,7 +1107,10 @@ function initWorkspaceR2() {
     renderYearlyWinbarStrip = window.renderYearlyWinbarStrip = function r49ReconciledWinbar() {
       const host = document.getElementById('yearlyWinbarStrip');
       const { summary } = getFullSummary();
-      const topSig = (summary?.topKeys || []).join(',') + '|' + (summary?.variants?.[summary?.bestKey]?.totalReturnPct ?? '');
+      const flagshipKey = window.DingyingCatalog?.resolveFlagshipKey
+        ? window.DingyingCatalog.resolveFlagshipKey(summary)
+        : (summary?.variants?.v4a ? 'v4a' : summary?.bestKey);
+      const topSig = (summary?.topKeys || []).join(',') + '|' + (summary?.variants?.[flagshipKey]?.totalReturnPct ?? '');
       if (host && host.dataset.r49TopSig !== topSig) {
         host.dataset.winbarSig = '';
         host.dataset.r49TopSig = topSig;

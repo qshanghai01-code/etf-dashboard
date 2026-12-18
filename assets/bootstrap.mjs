@@ -722,7 +722,7 @@ function initRegimeMarkersR68() {
               <span class="dy-mapp-status-pill"><span class="dy-mapp-hero-dot"></span><span data-mh-status>云端托管运行中</span></span>
               <span class="dy-mapp-next-date" data-mh-next>周五 15:05 收盘同步</span>
             </div>
-            <div class="dy-mapp-big-label">DY-Alpha 6.2 近 6 年历史模拟累计收益</div>
+            <div class="dy-mapp-big-label">${Catalog.FLAGSHIP_ENGINE.name} 近 6 年历史模拟累计收益</div>
             <div class="dy-mapp-big-val" data-mh-ret>—</div>
             <div class="dy-mapp-submetrics">
               <div>
@@ -4790,14 +4790,14 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   // Public backtest display only; the historical winner is NOT a forward signal.
   function homeSummaryMetrics(summary) {
-    const flagshipKey = summary?.variants?.v4a ? 'v4a' : summary?.bestKey;
+    const flagshipKey = Catalog.resolveFlagshipKey(summary);
     const metric = summary?.variants?.[flagshipKey];
     if (!metric || !Number.isFinite(metric.totalReturnPct) || !Number.isFinite(metric.maxDrawdownPct)) return null;
     const signedPct = n => Number.isFinite(n) ? (n > 0 ? '+' : '') + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '%' : '—';
     const dd = Math.abs(metric.maxDrawdownPct);
     return {total: signedPct(metric.totalReturnPct), cagr: signedPct(metric.cagrPct), mdd: signedPct(-dd),
       calmar: dd > 0 && Number.isFinite(metric.cagrPct) ? (metric.cagrPct / dd).toFixed(2) : '—',
-      endDate: String(summary.endDate || '').replace(/[^0-9-]/g,''), key: String(summary.bestKey || '').replace(/[^a-z0-9_]/gi,'')};
+      endDate: String(summary.endDate || '').replace(/[^0-9-]/g,''), key: String(flagshipKey || '').replace(/[^a-z0-9_]/gi,'')};
   }
 
   async function refreshHomeSummary(force = false) {
