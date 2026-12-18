@@ -183,6 +183,339 @@ function injectModuleStyles() {
       color: var(--dy-accent-gold-bright, #fbbf24);
       min-height: 16px;
     }
+    /* Release 2026-12-18.11: Duel Arena visual hierarchy, 3-step timeline, PK strip & 2-col grid */
+    #dyDuelArena {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      font-family: var(--dy-font-sans, sans-serif);
+      color: var(--dy-text-primary, #f3f4f6);
+    }
+    #dyDuelArena .du-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 16px 18px;
+      background: var(--dy-bg-surface, #111318);
+      border: 1px solid var(--dy-border-default, rgba(255,255,255,0.12));
+      border-radius: var(--dy-radius-lg, 16px);
+    }
+    #dyDuelArena .du-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    #dyDuelArena .du-head small {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--dy-text-secondary, #9ca3af);
+    }
+    #dyDuelArena .du-head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    #dyDuelArena .du-fresh-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid rgba(52,211,153,0.28);
+      background: rgba(52,211,153,0.10);
+      color: #6ee7b7;
+    }
+    #dyDuelArena .du-fresh-badge.is-late {
+      border-color: rgba(245,158,11,0.45);
+      background: rgba(245,158,11,0.16);
+      color: #fbbf24;
+    }
+    #dyDuelArena .du-fresh-badge.is-history {
+      border-color: rgba(148,163,184,0.25);
+      background: rgba(148,163,184,0.10);
+      color: var(--dy-text-secondary, #cbd5e1);
+    }
+    #dyDuelArena .du-fresh-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    #dyDuelArena .du-head [data-refresh] {
+      border: 1px solid var(--dy-border-default, rgba(255,255,255,0.14));
+      background: var(--dy-bg-elevated, #171a21);
+      color: var(--dy-text-primary, #f3f4f6);
+      border-radius: var(--dy-radius-sm, 8px);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #dyDuelArena .du-head [data-refresh]:hover {
+      border-color: var(--dy-border-gold, rgba(245,158,11,0.45));
+      color: var(--dy-accent-gold-bright, #fbbf24);
+    }
+    #dyDuelArena .du-switch {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--dy-bg-surface, #111318);
+      border: 1px solid var(--dy-border-subtle, rgba(255,255,255,0.08));
+      width: fit-content;
+    }
+    #dyDuelArena .du-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--dy-text-secondary, #9ca3af);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #dyDuelArena .du-switch button[aria-pressed="true"] {
+      background: linear-gradient(135deg, var(--dy-accent-gold, #f59e0b), var(--dy-accent-gold-bright, #fbbf24));
+      color: var(--dy-accent-gold-text, #0b0d11);
+    }
+    #dyDuelArena .du-pk-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(17,19,24,0.96));
+      border: 1px solid var(--dy-border-gold, rgba(245,158,11,0.32));
+      border-radius: var(--dy-radius-md, 12px);
+      font-variant-numeric: tabular-nums;
+    }
+    #dyDuelArena .du-pk-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    #dyDuelArena .du-pk-k {
+      font-size: 11px;
+      color: var(--dy-text-secondary, #9ca3af);
+    }
+    #dyDuelArena .du-pk-v {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--dy-text-primary, #f3f4f6);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #dyDuelArena .du-pk-v.is-gold { color: var(--dy-accent-gold-bright, #fbbf24); }
+    #dyDuelArena .du-pk-v.is-up { color: var(--dy-up, #f87171); }
+    #dyDuelArena .du-pk-v.is-down { color: var(--dy-down, #34d399); }
+    #dyDuelArena .du-mini-bar {
+      margin-top: 3px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+    }
+    #dyDuelArena .du-mini-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+    #dyDuelArena .du-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    #dyDuelArena .du-card {
+      background: var(--dy-bg-surface, #111318);
+      border: 1px solid var(--dy-border-default, rgba(255,255,255,0.12));
+      border-radius: var(--dy-radius-lg, 16px);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    #dyDuelArena .du-card.is-leader {
+      border-color: var(--dy-border-gold, rgba(245,158,11,0.45));
+      box-shadow: 0 0 0 1px rgba(245,158,11,0.15) inset;
+    }
+    #dyDuelArena .du-card strong {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    #dyDuelArena .du-card-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--dy-border-subtle, rgba(255,255,255,0.07));
+      font-size: 12px;
+      color: var(--dy-text-secondary, #9ca3af);
+    }
+    #dyDuelArena .du-card-metrics b {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--dy-text-primary, #f3f4f6);
+    }
+    #dyDuelArena .du-timeline-card {
+      background: var(--dy-bg-surface, #111318);
+      border: 1px solid var(--dy-border-default, rgba(255,255,255,0.12));
+      border-radius: var(--dy-radius-lg, 16px);
+      padding: 16px 18px;
+    }
+    #dyDuelArena .du-tl-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    #dyDuelArena .du-tl-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--dy-text-primary, #f3f4f6);
+    }
+    #dyDuelArena .du-tl-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--dy-accent-gold-bright, #fbbf24);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    #dyDuelArena .du-tl-progress .du-mini-bar {
+      width: 88px;
+      margin-top: 0;
+    }
+    #dyDuelArena .du-tl-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    #dyDuelArena .du-tl-step {
+      background: var(--dy-bg-elevated, #171a21);
+      border: 1px solid var(--dy-border-subtle, rgba(255,255,255,0.08));
+      border-radius: var(--dy-radius-md, 12px);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #dyDuelArena .du-tl-step.is-done {
+      border-color: rgba(52,211,153,0.32);
+    }
+    #dyDuelArena .du-tl-step.is-active {
+      border-color: rgba(245,158,11,0.45);
+      background: linear-gradient(180deg, rgba(245,158,11,0.09), rgba(23,26,33,0.95));
+    }
+    #dyDuelArena .du-tl-step-k {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--dy-text-secondary, #9ca3af);
+    }
+    #dyDuelArena .du-tl-step.is-done .du-tl-step-k { color: #34d399; }
+    #dyDuelArena .du-tl-step.is-active .du-tl-step-k { color: #fbbf24; }
+    #dyDuelArena .du-tl-step-t {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--dy-text-primary, #f3f4f6);
+    }
+    #dyDuelArena .du-tl-step-d {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--dy-text-secondary, #9ca3af);
+    }
+    #dyDuelArena .du-tl-foot {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--dy-text-secondary, #9ca3af);
+    }
+    #dyDuelArena .du-rule-note {
+      margin: 0;
+      font-size: 12px;
+      color: var(--dy-text-secondary, #9ca3af);
+    }
+    #dyDuelArena .du-lower-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    #dyDuelArena .du-lower-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    #dyDuelArena .du-panel {
+      background: var(--dy-bg-surface, #111318);
+      border: 1px solid var(--dy-border-default, rgba(255,255,255,0.12));
+      border-radius: var(--dy-radius-lg, 16px);
+      padding: 16px 18px;
+    }
+    #dyDuelArena .du-panel h3 {
+      margin: 0 0 10px 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--dy-text-primary, #f3f4f6);
+    }
+    #dyDuelArena .du-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 0.9fr 0.9fr;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--dy-border-subtle, rgba(255,255,255,0.06));
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    #dyDuelArena .du-gates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      margin-top: 8px;
+    }
+    #dyDuelArena .du-check {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--dy-bg-elevated, #171a21);
+      font-size: 12px;
+    }
+    #dyDuelArena .du-progress progress {
+      width: 100%;
+      height: 8px;
+      margin: 8px 0 10px;
+      accent-color: var(--dy-accent-gold-bright, #fbbf24);
+    }
+    @media (max-width: 768px) {
+      #dyDuelArena .du-pk-bar,
+      #dyDuelArena .du-cards,
+      #dyDuelArena .du-tl-steps,
+      #dyDuelArena .du-lower-grid,
+      #dyDuelArena .du-gates-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   `;
   document.head.appendChild(st);
 }
@@ -685,41 +1018,103 @@ function duelWeeks(weeks) {
     <div class="du-weeks">${rows.join('')}</div><small>按自然周收益率比较，未结束的周不计胜负。</small>`;
 }
 
+function nextFridayMdBj(nowMs = Date.now()) {
+  const bj = new Date(nowMs + 8 * 3600000);
+  const wd = bj.getUTCDay();
+  const mins = bj.getUTCHours() * 60 + bj.getUTCMinutes();
+  let addDays = (5 - wd + 7) % 7;
+  if (addDays === 0 && mins > 15 * 60) addDays = 7;
+  const target = new Date(Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate() + addDays));
+  return target.toISOString().slice(5, 10);
+}
+
 function renderDuel(root,data,mode) {
+  injectModuleStyles();
   const {snapshot:{asOf,forward,history},syncedAt}=data;
   const live=mode==='forward', view=live?forward:history;
-  const gates=history.gates, n=forward.executed;
+  const gates=history.gates, n=Number(forward.executed)||0;
   const syncedMs=Number(syncedAt);
   const synced=Number.isFinite(syncedMs)&&syncedMs>0?new Date(syncedMs+8*3600000).toISOString().slice(0,16).replace('T',' '):'—';
   const late=Date.now()-Date.parse(asOf+'T15:00:00+08:00')>4*86400000;
+  const a62=view.accounts.DY62, aR1=view.accounts.R1;
+  const retDiff=Number(aR1.ret)-Number(a62.ret);
+  const ddDiff=Number(aR1.dd)-Number(a62.dd);
+  const pctProgress=Math.min(100,Math.round((Math.min(n,52)/52)*100));
+  const preStart=live && !n;
+  const leaderKey=preStart?null:(aR1.ret===a62.ret?null:(aR1.ret>a62.ret?'R1':'DY62'));
+  const leaderText=preStart?'等待首笔成交开赛':(leaderKey==='R1'?'R1 挑战者领先':(leaderKey==='DY62'?'DY-Alpha 6.2 领先':'双引擎平局'));
+  const freshBadge=live
+    ? `<span class="du-fresh-badge ${late?'is-late':''}" title="最近同步：${esc(synced)}（北京时间）"><i class="du-fresh-dot"></i>日线 ${esc(asOf)}${late?' · 数据滞后':' · 最新'} · 同步 ${esc(synced.slice(5))}</span>`
+    : `<span class="du-fresh-badge is-history" title="最近同步：${esc(synced)}（北京时间）"><i class="du-fresh-dot"></i>历史回测样本 · 同步 ${esc(synced.slice(5))}</span>`;
+
+  const timelineHtml=`<div class="du-timeline-card">
+    <div class="du-tl-head">
+      <div class="du-tl-title">3 步前向实盘引导 · 当前 100% 现金待命</div>
+      <div class="du-tl-progress"><span>前向进度 ${n} / 52 周</span><span class="du-mini-bar"><i style="width:${pctProgress}%"></i></span></div>
+    </div>
+    <div class="du-tl-steps">
+      <div class="du-tl-step is-done">
+        <span class="du-tl-step-k">步骤 1 · 已完成</span>
+        <span class="du-tl-step-t">账户就绪（各 ¥100,000）</span>
+        <span class="du-tl-step-d">DY-Alpha 6.2 与 R1 挑战者双独立模拟账户本金就位，100% 现金零持仓。</span>
+      </div>
+      <div class="du-tl-step is-active">
+        <span class="du-tl-step-k">步骤 2 · 进行中</span>
+        <span class="du-tl-step-t">等待周五收盘录信号（${esc(nextFridayMdBj())}）</span>
+        <span class="du-tl-step-d">于下次调仓日 15:00 收盘后同步记录双引擎目标持仓权重。</span>
+      </div>
+      <div class="du-tl-step">
+        <span class="du-tl-step-k">步骤 3 · 待触发</span>
+        <span class="du-tl-step-t">下一交易日开盘首笔成交</span>
+        <span class="du-tl-step-d">按次日开盘价与单边万五摩擦模拟成交，生成净值曲线与周胜负榜单。</span>
+      </div>
+    </div>
+    <div class="du-tl-foot">首笔成交前净值曲线暂未展开，可点击上方「历史回测」预览过往 6 年同场对抗与 7 项晋级门槛。</div>
+  </div>`;
+
+  const progressPanel=`<div class="du-panel du-progress"><h3>R1 晋级观察</h3>
+    <div>已执行 <strong>${n} / 52</strong> 个周信号 · 漏记 <strong>${forward.missed}</strong> 次</div>
+    <progress value="${Math.min(n,52)}" max="52" aria-label="前向模拟进度"></progress>
+    <details open><summary>历史门槛通过 ${gates.filter(Boolean).length} / 7 项</summary>
+      <div class="du-gates-grid">
+        ${gates.map((ok,i)=>`<div class="du-check"><span>${gateNames[i]}</span><b>${ok?'达标':'未达标'}</b></div>`).join('')}
+      </div>
+    </details>
+    <small style="display:block;margin-top:8px;color:var(--dy-text-secondary,#9ca3af);">${n<52?'前向样本不足 52 周，暂不判胜。':'已进入人工复核期。'}不会自动更换生产引擎。</small>
+  </div>`;
+
   root.innerHTML=`
-    <div class="du-head"><div><h2>双引擎竞技场</h2>
-      <small>独立模拟账户 · 无真实下单</small></div>
-      <button type="button" data-refresh>刷新</button></div>
+    <div class="du-head">
+      <div><h2>双引擎竞技场</h2><small>独立模拟账户 · 无真实下单 · 各 ¥100,000 起步 · 单边万五</small></div>
+      <div class="du-head-actions">${freshBadge}<button type="button" data-refresh>刷新</button></div>
+    </div>
     <div class="du-switch">${['forward','history'].map((id,i)=>`<button type="button" data-view="${id}" aria-pressed="${id===mode}">${i?'历史回测':'前向模拟'}</button>`).join('')}</div>
+    <div class="du-pk-bar" aria-label="实时对抗摘要">
+      <div class="du-pk-item"><span class="du-pk-k">当前战况</span><span class="du-pk-v is-gold">${esc(leaderText)}</span></div>
+      <div class="du-pk-item"><span class="du-pk-k">净收益差 (R1 − 6.2)</span><span class="du-pk-v ${preStart?'':(retDiff>0?'is-up':(retDiff<0?'is-down':''))}">${preStart?'—':duelPct(retDiff)}</span></div>
+      <div class="du-pk-item"><span class="du-pk-k">最大回撤差 (R1 − 6.2)</span><span class="du-pk-v">${preStart?'—':duelPct(ddDiff)}</span></div>
+      <div class="du-pk-item"><span class="du-pk-k">R1 晋级观察进度</span><span class="du-pk-v">${n} / 52 周</span><span class="du-mini-bar"><i style="width:${pctProgress}%"></i></span></div>
+    </div>
     <div class="du-cards">${duelKeys.map(k=>{
       const a=view.accounts[k];
-      return `<div class="du-card"><b class="du-${k}">● ${duelNames[k]}</b>
+      return `<div class="du-card ${leaderKey===k?'is-leader':''}"><b class="du-${k}">● ${duelNames[k]}</b>
         <strong>¥${amount(a.value)}</strong>
-        <div>净收益 <b>${duelPct(a.ret)}</b></div>
-        <div>最大回撤 <b>${a.dd.toFixed(2)}%</b></div>
-        <div>双向换手 <b>${a.turnover.toFixed(2)} 倍</b></div></div>`;
+        <div class="du-card-metrics">
+          <div>净收益<b>${duelPct(a.ret)}</b></div>
+          <div>最大回撤<b>${a.dd.toFixed(2)}%</b></div>
+          <div>双向换手<b>${a.turnover.toFixed(2)} 倍</b></div>
+        </div></div>`;
     }).join('')}</div>
-    ${live && !n ? '<p class="du-empty">等待首笔模拟成交。净值曲线将在成交后显示，可切换至历史回测查看过往表现。</p>':duelGraph(view.points)}
-    <small>${live?'日线截至 '+esc(asOf)+(late?' · 数据可能滞后':'')+' · 同步于 '+synced+'（北京）':'历史曲线按周五抽样，回撤按日计算。回测不代表未来收益。'}</small>
-    <p>各 10 万元起步 · 周五收盘记录信号 · 下一交易日开盘模拟成交 · 单边万五</p>
-    ${live?`<div class="du-columns">
-      <div><h3>当前持仓</h3>${duelWeights({DY62:forward.accounts.DY62.w,R1:forward.accounts.R1.w})}
-      ${forward.pending?`<details><summary>待执行目标 · 尚未成交</summary>${duelWeights(forward.pending)}</details>`:''}</div>
-      <div><h3>每周对抗</h3>${duelWeeks(forward.weeks)}</div>
-    </div>`:''}
-    <div class="du-progress"><h3>R1 晋级观察</h3>
-      <div>已执行 ${n} / 52 个周信号 · 漏记 ${forward.missed} 次</div>
-      <progress value="${Math.min(n,52)}" max="52" aria-label="前向模拟进度"></progress>
-      <details><summary>历史门槛通过 ${gates.filter(Boolean).length} / 7 项</summary>
-        ${gates.map((ok,i)=>`<div class="du-check"><span>${gateNames[i]}</span><b>${ok?'达标':'未达标'}</b></div>`).join('')}
-      </details><small>${n<52?'前向样本不足，暂不判胜。':'已进入人工复核期。'}不会自动更换生产引擎。</small>
-    </div>`;
+    ${preStart?timelineHtml:duelGraph(view.points)}
+    <p class="du-rule-note">${live?'规则口径：周五收盘记录目标信号，下一交易日开盘按单边万五模拟成交。':'历史曲线按周五抽样，回撤按日计算；历史回测不代表未来收益。'}</p>
+    ${live?`<div class="du-lower-grid">
+      <div class="du-lower-col">
+        <div class="du-panel"><h3>当前持仓</h3>${duelWeights({DY62:forward.accounts.DY62.w,R1:forward.accounts.R1.w})}
+        ${forward.pending?`<details style="margin-top:8px;"><summary>待执行目标 · 尚未成交</summary>${duelWeights(forward.pending)}</details>`:''}</div>
+        <div class="du-panel"><h3>每周对抗</h3>${duelWeeks(forward.weeks)}</div>
+      </div>
+      <div class="du-lower-col">${progressPanel}</div>
+    </div>`:`<div class="du-lower-grid"><div class="du-lower-col" style="grid-column:1/-1;">${progressPanel}</div></div>`}`;
 }
 
 function initDuelArena() {
