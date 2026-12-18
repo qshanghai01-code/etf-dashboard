@@ -91,19 +91,34 @@ export function getBeijingMinutes(nowDate = new Date()) {
   return part('hour') * 60 + part('minute');
 }
 
-// The mobile reminder follows the Friday schedule, in Beijing time even abroad.
+// The mobile reminder follows the weekly rebalance schedule (last trading day of the week),
+// in Beijing time even abroad — automatically adapting to holiday-shortened weeks (e.g. Thu 2026-12-31).
 export function fridayCountdownText(now = new Date()) {
   const today = beijingDate(now);
   const mins = getBeijingMinutes(now);
-  let days = (5 - isoWeekday(today) + 7) % 7;
-  if (!days && mins > 14 * 60 + 56) days = 7;
-  const friday = shiftIsoDate(today, days);
-  if (!hasVerifiedCalendar(friday)) return '请核对交易日历';
-  if (!isTradingDay(friday)) return '周五休市 · 请核对安排';
-  if (!days && mins >= 14 * 60 + 55) return '调仓窗口进行中';
+  const todayWd = isoWeekday(today);
+  if (todayWd === 5 && !isTradingDay(today)) return '周五休市 · 请核对安排';
+
+  let target = weekLastTradingDay(today);
+  if (!target || today > target || (today === target && mins > 14 * 60 + 56)) {
+    const offsetToNextMon = todayWd === 0 ? 1 : (8 - todayWd);
+    let mon = shiftIsoDate(today, offsetToNextMon);
+    target = null;
+    for (let w = 0; w < 4; w++) {
+      const candidate = weekLastTradingDay(mon);
+      if (candidate) { target = candidate; break; }
+      mon = shiftIsoDate(mon, 7);
+    }
+  }
+  if (!target || !hasVerifiedCalendar(target)) return '请核对交易日历';
+  const days = Math.round((Date.parse(target + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
+  if (days === 0 && mins >= 14 * 60 + 55) return '调仓窗口进行中';
   const left = days * 1440 + 14 * 60 + 55 - mins;
   const hours = Math.floor(left / 60);
-  if (hours >= 24) return `周五 14:55 · ${Math.floor(hours / 24)}天${hours % 24}时`;
+  if (hours >= 24) {
+    const wdLabel = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][isoWeekday(target)] || '周五';
+    return `${wdLabel} 14:55 · ${Math.floor(hours / 24)}天${hours % 24}时`;
+  }
   const label = days ? '明日' : '今日';
   return `${label} 14:55 · ${hours ? hours + '时' : ''}${left % 60}分`;
 }
@@ -118,7 +133,6 @@ export function getMarketPhaseInfo(nowDate = new Date(), formatStamp = null) {
   const tradingToday = isTradingDay(date);
   const lastWeekDay = weekLastTradingDay(date);
   const isRebalanceDay = tradingToday && lastWeekDay === date;
-  const calTag = verified ? '已结合 2025–2027 沪深节假日安排' : '尚未内置本年度节假日表，请核对交易所公告';
 
   if (!tradingToday) {
     const prevTd = latestTradingDayOnOrBefore(date);
