@@ -1118,3 +1118,83 @@ html body .field textarea:focus-visible {
     font-size: 16px;
   }
 }
+
+/* ===== Release 2026-12-18.27: Dark Native Controls, Champagne Selection, Sticky Ledger Headers, Tablet Heat Grid & Mobile Safe Bottom Clearance ===== */
+
+html {
+  color-scheme: dark;
+  scrollbar-color: rgba(148, 163, 184, 0.28) #090c12;
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: rgba(229, 193, 88, 0.28);
+  color: #fef3c7;
+}
+
+/* 1. Inactive desktop tabs: restrained champagne hover without affecting the active tab */
+html body .tab-btn:not(.active):hover {
+  color: #f3e4bc !important;
+  background: rgba(229, 193, 88, 0.06) !important;
+}
+
+/* 2. Heat chips: readable labels, champagne selection and keyboard focus */
+.intel-heat-chip {
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+}
+.intel-heat-chip strong {
+  font-size: 12.5px;
+}
+html body .intel-heat-chip:hover {
+  border-color: rgba(229, 193, 88, 0.42) !important;
+}
+html body .intel-heat-chip:focus-visible {
+  outline: 2px solid rgba(229, 193, 88, 0.72) !important;
+  outline-offset: 2px;
+}
+html body .intel-heat-chip.is-selected,
+html body #tab-news .intel-heat-chip.is-selected {
+  opacity: 1 !important;
+  border-color: rgba(229, 193, 88, 0.72) !important;
+  background: rgba(229, 193, 88, 0.12) !important;
+  box-shadow: 0 0 0 1px rgba(229, 193, 88, 0.28), 0 8px 20px rgba(229, 193, 88, 0.08) !important;
+}
+html body .intel-heat-chip.is-selected:hover,
+html body #tab-news .intel-heat-chip.is-selected:hover {
+  border-color: rgba(229, 193, 88, 0.82) !important;
+  background: rgba(229, 193, 88, 0.15) !important;
+}
+
+/* 3. Tablet: keep the 10-ETF attack strip balanced as two rows of five */
+@media (min-width: 769px) and (max-width: 1024px) {
+  html body .intel-heat-strip.is-zone-7 {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+
+/* 4. Desktop ledgers: bounded scroll surface plus sticky, frosted headers */
+@media (min-width: 769px) {
+  html body .desktop-table-wrap {
+    max-height: 68vh;
+    max-height: min(68vh, 640px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html body .desktop-table-wrap thead th,
+  html body #publicLedgerCard table thead th,
+  html body #publicLiveLedgerView table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: rgba(13, 19, 31, 0.96) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+}
+
+/* 5. Mobile: keep anchor/focus targets above the dock without stacking a third blank block on body/.wrap padding */
+@media (max-width: 768px) {
+  .tab-panel.active {
+    scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
