@@ -1198,3 +1198,121 @@ html body #tab-news .intel-heat-chip.is-selected:hover {
     scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }
+
+/* ===== Release 2026-12-18.28: Clean Print/PDF Ledger Layout, <=375px Compact Phone Comfort & Chart Bar Polish ===== */
+
+/* 1. Chart toolbar hint legibility and keyboard focus.
+   The attribute selector keeps the deployment-time legacy r65 append guard intact. */
+html body [class~="dy-tv-bar-r65"] .dy-tv-hint {
+  font-size: 11.5px !important;
+  color: #9aa8bf !important;
+}
+html body .dy-tv-bar .dy-tv-btn:focus-visible {
+  outline: 2px solid rgba(229, 193, 88, 0.72) !important;
+  outline-offset: -2px !important;
+}
+
+/* 2. Refined champagne-tinted thin scrollbar for the sticky ledger table wrapper */
+.desktop-table-wrap {
+  scrollbar-color: rgba(229, 193, 88, 0.32) rgba(11, 15, 24, 0.6);
+  scrollbar-width: thin;
+}
+
+/* 3. Compact phone (<=375px, iPhone SE / Mini): single-column lot inputs prevent pill wrap */
+@media (max-width: 375px) {
+  .dy-lot-grid-r61 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .dy-lot-kpis-r61 {
+    gap: 8px;
+  }
+  .dy-lot-kpi-r61 {
+    padding: 10px;
+  }
+}
+
+/* 4. Clean print / Save-as-PDF layout for ledger, weekly plan and backtest pages */
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    padding: 0 !important;
+    background: #090c12 !important;
+    color: #e8edf5 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .wrap,
+  .container,
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .topbar,
+  .tabs-wrap,
+  .mobile-nav,
+  #mobileNav,
+  .mobile-back-top-btn,
+  #dyMobileTopActionsR74,
+  .dy-mpro-calc-dock,
+  #dyMproCalcDock,
+  .dy-mpro-toast,
+  .dy-mpro-ptr,
+  .dy-mpro-fri-ticker,
+  .dy-mpro-swipe-hint,
+  .dy-net-banner-r61,
+  .dy-toast-stack-r61,
+  .dy-cmdk-backdrop-r65,
+  .dy-cmdk-backdrop-r87,
+  .obs-ticker-viewport,
+  .tdx-section-nav,
+  .chart-toolbar,
+  .chart-scroll-hint,
+  .dy-tv-bar,
+  [class~="dy-tv-bar-r65"],
+  .modal-backdrop,
+  .report-modal-backdrop,
+  .shortcut-modal-backdrop {
+    display: none !important;
+  }
+  .desktop-table-wrap,
+  #publicLedgerCard .desktop-table-wrap,
+  #publicLiveLedgerView .desktop-table-wrap {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .desktop-table-wrap thead th,
+  #publicLedgerCard table thead th,
+  #publicLiveLedgerView table thead th {
+    position: static !important;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tfoot {
+    display: table-footer-group;
+  }
+  .card,
+  .exec-card,
+  .plan-summary,
+  .desktop-table-wrap tbody tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .card-head,
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}
