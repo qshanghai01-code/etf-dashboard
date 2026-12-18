@@ -876,3 +876,93 @@ body {
     gap: 5px;
   }
 }
+
+/* ===== Release 2026-12-18.24: Command Palette, Sticky Nav Fade, Mobile Nav Gold Alignment & Modal Safe-Area ===== */
+
+/* 1. Command palette (Cmd+K): cover the live r87 overlay plus legacy r65, readable kbd/subtext & champagne-gold focus rings */
+.dy-cmdk-trigger-r65 kbd {
+  font-size: 11px;
+}
+#dyCmdkTriggerR65:focus-visible,
+.dy-cmdk-trigger-r65:focus-visible,
+.dy-cmdk-item-r65:focus-visible,
+.dy-cmdk-item-r87:focus-visible {
+  outline: 2px solid rgba(229, 193, 88, 0.72) !important;
+  outline-offset: 2px !important;
+}
+.dy-cmdk-item-r65 .dy-cmdk-sub,
+.dy-cmdk-sub-r87 {
+  font-size: 11.5px;
+  color: #9aa8bf;
+}
+
+/* 2. Unify fallback mobile bottom nav active state from legacy cold-blue to obsidian + champagne-gold */
+.mnav-btn.active {
+  background: rgba(229, 193, 88, 0.12) !important;
+  color: #f5d67b !important;
+}
+.mnav-btn:focus-visible {
+  outline: 2px solid rgba(229, 193, 88, 0.72) !important;
+  outline-offset: -2px !important;
+  box-shadow: none !important;
+}
+
+/* 3. Mobile overview 2x2 quick-action tiles: crisp champagne-gold hover/focus elevation */
+.dy-a4-tile {
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+}
+.dy-a4-tile:hover,
+.dy-a4-tile:focus-visible,
+body.dy-app4-on .dy-a4-tile:hover,
+body.dy-app4-on .dy-a4-tile:focus-visible {
+  border-color: rgba(229, 193, 88, 0.38);
+  background: #171c26;
+  outline: none;
+}
+
+/* 4. Mobile (<=768px): sticky nav & sentiment pill scroll-fade hints, Cmd+K keyboard-safe sheet & modal scroll containment */
+@media (max-width: 768px) {
+  .tdx-section-nav {
+    padding-right: 26px !important;
+    scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+  }
+  .tdx-section-nav > a,
+  .tdx-section-nav > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  .intel-sentiment-pills {
+    padding-right: 22px;
+    scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+  }
+  .intel-sentiment-pills > button {
+    flex: 0 0 auto;
+    min-height: 36px;
+    scroll-snap-align: start;
+  }
+  .dy-cmdk-backdrop-r65,
+  .dy-cmdk-backdrop-r87 {
+    padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) !important;
+  }
+  .dy-cmdk-list-r65,
+  .dy-cmdk-list-r87 {
+    max-height: min(56vh, 320px) !important;
+    max-height: min(56dvh, 320px) !important;
+  }
+  .dy-cmdk-item-r65,
+  .dy-cmdk-item-r87 {
+    min-height: 44px;
+  }
+  .modal-card,
+  .report-modal-box {
+    max-height: 88dvh !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
