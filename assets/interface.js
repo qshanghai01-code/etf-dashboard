@@ -228,6 +228,13 @@ function renderOverviewAdaptiveRegimeBar() {
   const srv = window.__lastServerDecision;
   const srvSummary = srv && srv.summary && typeof srv.summary === 'object' ? srv.summary : null;
   const srvFresh = Boolean(isVipNow && srv && srv.schemaVersion === 2 && srvSummary && Number(srvSummary.expiresAt) > Date.now());
+  const srvRegime = srvFresh && srv.marketRegime && typeof srv.marketRegime === 'object' ? srv.marketRegime : null;
+  const srvEligibleCount = Number(srvRegime?.eligibleCount);
+  const srvTotalCount = Number(srvRegime?.totalCount);
+  const useServerBreadth = Number.isFinite(srvEligibleCount) && Number.isFinite(srvTotalCount) && srvTotalCount > 0;
+  const gaugeEligible = useServerBreadth ? srvEligibleCount : (snap.ready ? snap.eligible : null);
+  const gaugeTotal = useServerBreadth ? srvTotalCount : snap.total;
+  const gaugeReady = useServerBreadth || snap.ready;
   let gear = 'standby';
   let badge = isVipNow ? '主策略信号同步中' : 'VIP 解锁实时雷达';
   let leaderPill = isVipNow
@@ -241,6 +248,9 @@ function renderOverviewAdaptiveRegimeBar() {
     const targets = rawTargets.filter(t => t && typeof t === 'object');
     const sortedTargets = targets.slice().sort((a, b) => Number(b.weight || 0) - Number(a.weight || 0));
     const primaryTarget = sortedTargets[0] || null;
+    const signalStateTitle = srv?.context?.signalKind === 'weekly-close-confirmed'
+      ? '本周收盘已定型'
+      : '盘中实时预览（15:05 收盘定型）';
     const safeCodes = new Set(['511260', '511360', '511010', '518880', '159985']);
     const isDefensive = target => Boolean(target && (target.isSafe === true || safeCodes.has(String(target.code || ''))));
     const hasDefensive = targets.some(isDefensive);
@@ -257,10 +267,20 @@ function renderOverviewAdaptiveRegimeBar() {
         badge = '主线进攻 · 顺势跟随';
       }
       leaderCode = String(primaryTarget?.code || '');
-      const primaryName = String(primaryTarget?.name || primaryTarget?.code || (gear === 'defense' ? '避险资产' : '主策略目标'));
+      const primaryName = sortedTargets.slice(0, 3).map(target => {
+        const cleanName = String(target.name || target.code || (gear === 'defense' ? '避险资产' : '主策略目标'))
+          .replace(/\s*ETF\s*/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const rawWeight = Number(target.weight);
+        const weightPct = Number.isFinite(rawWeight) && rawWeight > 0
+          ? Math.round((rawWeight <= 1 ? rawWeight : rawWeight / 100) * 100)
+          : null;
+        return weightPct === null ? cleanName : `${cleanName} ${weightPct}%`;
+      }).filter(Boolean).join(' + ') || (gear === 'defense' ? '避险资产' : '主策略目标');
       leaderPill = gear === 'defense'
-        ? `<span class="regime-leader-pill is-shield" title="服务端主策略当前目标为防守资产">🛡️ 避险 · ${escapeHtml(primaryName)}</span>`
-        : `<span class="regime-leader-pill" title="服务端主策略当前真实目标">⚡ 主策略目标 · ${escapeHtml(primaryName)}</span>`;
+        ? `<span class="regime-leader-pill is-shield" title="${signalStateTitle} · 服务端主策略当前目标为防守资产">🛡️ 避险 · ${escapeHtml(primaryName)}</span>`
+        : `<span class="regime-leader-pill" title="${signalStateTitle} · 服务端主策略当前真实目标">⚡ 主策略目标 · ${escapeHtml(primaryName)}</span>`;
       gaugeColor = gear === 'bull' ? '#34d399' : (gear === 'defense' ? '#38bdf8' : '#fbbf24');
     }
   }
@@ -277,7 +297,7 @@ function renderOverviewAdaptiveRegimeBar() {
     '513180': '恒',
     '159981': '化'
   };
-  const ratio = Math.max(0, Math.min(1, snap.total > 0 ? snap.eligible / snap.total : 0));
+  const ratio = Math.max(0, Math.min(1, gaugeTotal > 0 && Number.isFinite(gaugeEligible) ? gaugeEligible / gaugeTotal : 0));
   const arcLen = 56.55;
   const dashOffset = (arcLen * (1 - ratio)).toFixed(2);
 
@@ -298,7 +318,7 @@ function renderOverviewAdaptiveRegimeBar() {
           <path d="M 4 22 A 18 18 0 0 1 40 22" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="4" stroke-linecap="round"/>
           <path d="M 4 22 A 18 18 0 0 1 40 22" fill="none" stroke="${gaugeColor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${arcLen}" stroke-dashoffset="${dashOffset}"/>
         </svg>
-        <span class="regime-gauge-num">${snap.ready ? `${snap.eligible}/${snap.total}` : `—/${snap.total}`}</span>
+        <span class="regime-gauge-num">${gaugeReady && Number.isFinite(gaugeEligible) ? `${gaugeEligible}/${gaugeTotal}` : `—/${gaugeTotal}`}</span>
       </div>
       <div class="regime-title-stack">
         <span class="regime-kicker"><span class="regime-dot is-${gear}" aria-hidden="true"></span>AI 环境雷达</span>

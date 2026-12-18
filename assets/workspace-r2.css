@@ -1541,3 +1541,22 @@ html body .regime-sig.is-top em {
     line-height: 1.35;
   }
 }
+
+/* ===== Release 2026-12-18.34: Plan Summary Signal Strip & Eyebrow Gold/Emerald Cohesion ===== */
+html body .decision-eyebrow {
+  color: #e5c158 !important;
+}
+html body .intel-chip.is-def {
+  color: #6ee7b7 !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+}
+@media (max-width: 768px) {
+  .intel-micro-strip {
+    gap: 6px;
+  }
+  .intel-chip {
+    font-size: 11.5px;
+    padding: 4px 8px;
+  }
+}
