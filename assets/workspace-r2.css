@@ -1054,3 +1054,67 @@ body.dy-app4-on .dy-a4-tile:focus-visible {
     min-height: 40px;
   }
 }
+
+/* ===== Release 2026-12-18.26: Tablet Grid Comfort, Exec-Card Semantics, Toast Polish & iOS Form Input UX ===== */
+
+/* 1. Membership info card: replace legacy cold-blue #3a4e6d border with champagne-gold hairline */
+.membership-info {
+  border-color: rgba(229, 193, 88, 0.24) !important;
+}
+#membershipInfo .membership-buttons {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 2. Execution cards (buy/sell): crisp 3px semantic left rail & subtle elevation */
+.exec-card {
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.exec-card.buy {
+  border-left: 3px solid rgba(248, 113, 113, 0.72) !important;
+}
+.exec-card.sell {
+  border-left: 3px solid rgba(52, 211, 153, 0.72) !important;
+}
+
+/* 3. Global Toast stack: frosted obsidian depth & crisp typography */
+.dy-toast-r61 {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  line-height: 1.5;
+  font-size: 13px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* 4. Unify champagne-gold focus ring across all standard .field form inputs */
+html body .field input:focus-visible,
+html body .field select:focus-visible,
+html body .field textarea:focus-visible {
+  outline: none !important;
+  border-color: rgba(229, 193, 88, 0.68) !important;
+  box-shadow: 0 0 0 3px rgba(229, 193, 88, 0.14) !important;
+}
+
+/* 5. Tablet / narrow desktop (<=1024px): prevent 4-column lot calculator crowding */
+@media (max-width: 1024px) {
+  .dy-lot-grid-r61,
+  .dy-lot-kpis-r61 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 6. Mobile (<=768px): iOS Safari no-auto-zoom 16px form inputs & safe-area toast offset */
+@media (max-width: 768px) {
+  .dy-toast-stack-r61 {
+    top: calc(12px + env(safe-area-inset-top));
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    min-height: 42px;
+    font-size: 16px;
+  }
+}
