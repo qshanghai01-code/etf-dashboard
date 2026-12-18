@@ -966,3 +966,91 @@ body.dy-app4-on .dy-a4-tile:focus-visible {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* ===== Release 2026-12-18.25: Unify Plan Summary & Subview Gold Theme, Ledger Filter Polish & Offline Banner Touch ===== */
+
+/* 1. Plan Summary hero card: replace legacy cold-blue gradient with obsidian + champagne-gold */
+.plan-summary {
+  background: radial-gradient(520px 200px at 8% 0%, rgba(229, 193, 88, 0.1), transparent 70%), linear-gradient(145deg, #131926 0%, #0d121d 100%);
+  border: 1px solid rgba(229, 193, 88, 0.28);
+}
+.plan-summary.is-ready {
+  border-color: rgba(229, 193, 88, 0.48);
+}
+
+/* 2. Unify secondary subview tabs, chip hover & active ledger filter button from cold-blue to champagne-gold */
+.subview-btn.active {
+  background: linear-gradient(135deg, rgba(229, 193, 88, 0.2) 0%, rgba(229, 193, 88, 0.08) 100%) !important;
+  border-color: rgba(229, 193, 88, 0.46) !important;
+  color: #f9e4a6 !important;
+}
+.chip-btn:hover {
+  background: rgba(229, 193, 88, 0.12) !important;
+  border-color: rgba(229, 193, 88, 0.4) !important;
+  color: #f9e4a6 !important;
+}
+.ledger-filter-toggle.is-filtered {
+  border-color: rgba(229, 193, 88, 0.55) !important;
+  background: rgba(229, 193, 88, 0.16) !important;
+  color: #f9e4a6 !important;
+}
+
+/* 3. Ledger filter controls: champagne-gold focus rings + lift remaining 10.5px ledger/monthly labels */
+.ledger-filters input:focus-visible,
+.ledger-filters select:focus-visible {
+  outline: none !important;
+  border-color: rgba(229, 193, 88, 0.68) !important;
+  box-shadow: 0 0 0 3px rgba(229, 193, 88, 0.14) !important;
+}
+.ledger-readonly-pill,
+.month-meta {
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* 4. Consistent champagne-gold focus rings across desktop/subview tabs & filter chips */
+.tab-btn:focus-visible,
+.subview-btn:focus-visible,
+.chip-btn:focus-visible {
+  outline: 2px solid rgba(229, 193, 88, 0.72) !important;
+  outline-offset: 2px !important;
+}
+
+/* 5. Offline/weak-network banner touch target & mobile safe-area polish */
+.dy-net-banner-r61 {
+  line-height: 1.5;
+}
+.dy-net-banner-r61 button {
+  min-height: 34px;
+  min-width: 34px;
+  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 6. Mobile (<=768px): touch-friendly subview tabs, grouped ledger filter card & safe-area offline banner */
+@media (max-width: 768px) {
+  .dy-net-banner-r61 {
+    padding: calc(8px + env(safe-area-inset-top)) 12px 10px;
+    gap: 8px 10px;
+  }
+  .subview-btn {
+    min-height: 38px;
+  }
+  #calcSubViewBar .subview-btn {
+    min-height: 38px !important;
+  }
+  .ledger-filters.is-open {
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(13, 19, 31, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    gap: 10px;
+  }
+  .ledger-filters.is-open input,
+  .ledger-filters.is-open select,
+  .ledger-filters.is-open .btn {
+    min-height: 40px;
+  }
+}
