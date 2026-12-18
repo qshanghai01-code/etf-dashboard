@@ -4790,7 +4790,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   // Public backtest display only; the historical winner is NOT a forward signal.
   function homeSummaryMetrics(summary) {
-    const metric = summary?.variants?.[summary.bestKey];
+    const flagshipKey = summary?.variants?.v4a ? 'v4a' : summary?.bestKey;
+    const metric = summary?.variants?.[flagshipKey];
     if (!metric || !Number.isFinite(metric.totalReturnPct) || !Number.isFinite(metric.maxDrawdownPct)) return null;
     const signedPct = n => Number.isFinite(n) ? (n > 0 ? '+' : '') + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '%' : '—';
     const dd = Math.abs(metric.maxDrawdownPct);

@@ -1827,6 +1827,8 @@ function renderServerDecision(decision) {
   if (!decision || decision.schemaVersion !== 2 || !decision.context || !Number.isFinite(decision.summary?.expiresAt)) throw new Error('服务版本不匹配，请先部署配套 Worker 再刷新页面。');
   if (decision.summary.expiresAt <= Date.now()) throw new Error('参考结果已过期，请重新刷新行情。');
   latestDecisionSummary = decision.summary;
+  window.__lastServerDecision = decision;
+  if (typeof renderOverviewAdaptiveRegimeBar === 'function') renderOverviewAdaptiveRegimeBar();
   setPlanCopyEnabled(decision.summary.copyable === true);
   renderDecisionStatus(decision);
   const box = document.getElementById("decisionBox");

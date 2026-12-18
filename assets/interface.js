@@ -224,8 +224,49 @@ function renderOverviewAdaptiveRegimeBar() {
     host.insertAdjacentElement('afterend', bar);
   }
   const snap = computeLiveBreadthSnapshot();
+  const isVipNow = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
+  const srv = window.__lastServerDecision;
+  const srvSummary = srv && srv.summary && typeof srv.summary === 'object' ? srv.summary : null;
+  const srvFresh = Boolean(isVipNow && srv && srv.schemaVersion === 2 && srvSummary && Number(srvSummary.expiresAt) > Date.now());
+  let gear = 'standby';
+  let badge = isVipNow ? '主策略信号同步中' : 'VIP 解锁实时雷达';
+  let leaderPill = isVipNow
+    ? `<span class="regime-leader-pill is-standby" title="正在等待服务端主策略决策"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i>主策略同步中</span>`
+    : `<span class="regime-leader-pill is-standby" title="登录有效 VIP 后自动实时更新"><i class="fa-solid fa-lock" aria-hidden="true"></i>登录后可见</span>`;
+  let leaderCode = '';
+  let gaugeColor = 'rgba(148,163,184,0.35)';
+
+  if (srvFresh) {
+    const rawTargets = Array.isArray(srv.buys) && srv.buys.length ? srv.buys : (srv.hold ? [srv.hold] : []);
+    const targets = rawTargets.filter(t => t && typeof t === 'object');
+    const sortedTargets = targets.slice().sort((a, b) => Number(b.weight || 0) - Number(a.weight || 0));
+    const primaryTarget = sortedTargets[0] || null;
+    const safeCodes = new Set(['511260', '511360', '511010', '518880', '159985']);
+    const isDefensive = target => Boolean(target && (target.isSafe === true || safeCodes.has(String(target.code || ''))));
+    const hasDefensive = targets.some(isDefensive);
+    const hasOffensive = targets.some(target => !isDefensive(target));
+    if (targets.length || srv.tone === 'safe') {
+      if (srv.tone === 'safe' || (targets.length > 0 && !hasOffensive)) {
+        gear = 'defense';
+        badge = '弱市防守 · 避险护盾';
+      } else if (hasDefensive && hasOffensive) {
+        gear = 'balanced';
+        badge = '结构分化 · 控仓风控';
+      } else {
+        gear = 'bull';
+        badge = '主线进攻 · 顺势跟随';
+      }
+      leaderCode = String(primaryTarget?.code || '');
+      const primaryName = String(primaryTarget?.name || primaryTarget?.code || (gear === 'defense' ? '避险资产' : '主策略目标'));
+      leaderPill = gear === 'defense'
+        ? `<span class="regime-leader-pill is-shield" title="服务端主策略当前目标为防守资产">🛡️ 避险 · ${escapeHtml(primaryName)}</span>`
+        : `<span class="regime-leader-pill" title="服务端主策略当前真实目标">⚡ 主策略目标 · ${escapeHtml(primaryName)}</span>`;
+      gaugeColor = gear === 'bull' ? '#34d399' : (gear === 'defense' ? '#38bdf8' : '#fbbf24');
+    }
+  }
+
   const ovTab = byId('tab-overview');
-  if (ovTab && ovTab.getAttribute('data-regime-gear') !== snap.gear) ovTab.setAttribute('data-regime-gear', snap.gear);
+  if (ovTab && ovTab.getAttribute('data-regime-gear') !== gear) ovTab.setAttribute('data-regime-gear', gear);
   const shortMap = {
     '510300': '300',
     '159915': '创',
@@ -239,25 +280,16 @@ function renderOverviewAdaptiveRegimeBar() {
   const ratio = Math.max(0, Math.min(1, snap.total > 0 ? snap.eligible / snap.total : 0));
   const arcLen = 56.55;
   const dashOffset = (arcLen * (1 - ratio)).toFixed(2);
-  const gaugeColor = !snap.ready ? 'rgba(148,163,184,0.35)' : (snap.gear === 'bull' ? '#34d399' : (snap.gear === 'defense' ? '#38bdf8' : '#fbbf24'));
-  const leaderCode = snap.topLeader?.code || '';
 
   const cellHtml = snap.cells.map(c => {
     const tag = shortMap[c.code] || c.code.slice(-2);
     const isTop = Boolean(leaderCode && c.code === leaderCode);
     const retTxt = Number.isFinite(c.ret20) ? `${c.ret20 >= 0 ? '+' : ''}${c.ret20.toFixed(1)}%` : '—';
-    return `<div class="regime-sig ${c.ok ? 'is-on' : ''} ${isTop ? 'is-top' : ''}" title="${escapeHtml(c.name)} · 近20日 ${retTxt}（${!snap.ready ? '登录后查看' : (isTop ? 'AI领涨#1' : (c.ok ? '趋势走强' : '观望待机'))}）">
+    return `<div class="regime-sig ${c.ok ? 'is-on' : ''} ${isTop ? 'is-top' : ''}" title="${escapeHtml(c.name)} · 近20日 ${retTxt}（${!snap.ready ? '登录后查看' : (isTop ? '主策略目标' : (c.ok ? '趋势走强' : '观望待机'))}）">
       <div class="regime-bar-wrap"><span class="regime-cell ${c.ok ? 'is-on' : ''} ${isTop ? 'is-top' : ''}" style="height:${c.barPx}px"></span></div>
       <em>${escapeHtml(tag)}</em>
     </div>`;
   }).join('');
-
-  const isVipNow = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
-  const leaderPill = !snap.ready
-    ? `<span class="regime-leader-pill is-standby" title="登录有效 VIP 后自动实时更新"><i class="fa-solid fa-lock" aria-hidden="true"></i>${isVipNow ? '行情同步中' : '登录后可见'}</span>`
-    : (snap.topLeader
-      ? `<span class="regime-leader-pill" title="当前 8 大核心资产 AI 动量评分第 1"><i class="fa-solid fa-bolt" aria-hidden="true"></i>#1 ${escapeHtml(snap.topLeader.name)}</span>`
-      : `<span class="regime-leader-pill is-shield" title="弱市自动切入避险三宝护盾"><i class="fa-solid fa-shield" aria-hidden="true"></i>避险护盾</span>`);
 
   const nextHtml = `
     <div class="regime-left">
@@ -269,8 +301,8 @@ function renderOverviewAdaptiveRegimeBar() {
         <span class="regime-gauge-num">${snap.ready ? `${snap.eligible}/${snap.total}` : `—/${snap.total}`}</span>
       </div>
       <div class="regime-title-stack">
-        <span class="regime-kicker"><span class="regime-dot is-${snap.gear}" aria-hidden="true"></span>AI 环境雷达</span>
-        <strong class="regime-state">${escapeHtml(snap.badge)}</strong>
+        <span class="regime-kicker"><span class="regime-dot is-${gear}" aria-hidden="true"></span>AI 环境雷达</span>
+        <strong class="regime-state">${escapeHtml(badge)}</strong>
         ${leaderPill}
       </div>
     </div>
@@ -279,9 +311,9 @@ function renderOverviewAdaptiveRegimeBar() {
         <div class="regime-meter-cells">${cellHtml}</div>
       </div>
       <div class="regime-gears" role="status">
-        <span class="regime-gear ${snap.gear === 'bull' ? 'is-active' : ''}">强牛满仓</span>
-        <span class="regime-gear ${snap.gear === 'balanced' ? 'is-active' : ''}">分化控仓</span>
-        <span class="regime-gear ${snap.gear === 'defense' ? 'is-active' : ''}">弱市避险</span>
+        <span class="regime-gear ${gear === 'bull' ? 'is-active' : ''}">强牛满仓</span>
+        <span class="regime-gear ${gear === 'balanced' ? 'is-active' : ''}">分化控仓</span>
+        <span class="regime-gear ${gear === 'defense' ? 'is-active' : ''}">弱市避险</span>
       </div>
     </div>`;
   if (bar.dataset.lastRegimeHtml !== nextHtml) {
@@ -341,8 +373,8 @@ function renderOverviewAutoMatrix() {
   }
   const s = currentBacktestSummary();
   const catalog = window.DingyingCatalog;
-  const bestKey = (s?.bestKey && s?.variants?.[s.bestKey]) ? s.bestKey : 'v4';
-  const bestLabel = catalog?.VARIANT_LABELS?.[bestKey] || '标准版';
+  const bestKey = s?.variants?.v4a ? 'v4a' : ((s?.bestKey && s?.variants?.[s.bestKey]) ? s.bestKey : 'v4');
+  const bestLabel = bestKey === 'v4a' ? 'DY-Alpha 6.2' : (catalog?.VARIANT_LABELS?.[bestKey] || '标准版');
   const bestVar = s?.variants?.[bestKey];
   const volVar = s?.variants?.v4v;
 
@@ -875,6 +907,7 @@ function invalidateDecision(message = '参考已失效，请重新生成。', ty
   clearTimeout(decisionRefreshTimer); decisionRequestId++;
   if (decisionController) decisionController.abort();
   decisionController = null; latestDecisionSummary = null; setPlanCopyEnabled(false);
+  if (!hasVipAccess()) window.__lastServerDecision = null;
   const action = byId('stripAction');
   if (action) { action.textContent = message; action.className = 'strip-val'; }
   const box = byId('decisionBox');
