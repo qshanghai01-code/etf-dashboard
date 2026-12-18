@@ -34,7 +34,7 @@ export function affordableOrder(budget, limitPrice, commissionRate, minCommissio
   let shares = Math.floor(Math.max(0, budget - minCommission) / (roundedPrice * lotSize * (1 + commissionRate))) * lotSize;
   const cost = qty => {
     const amount = Math.round(qty * roundedPrice * 100) / 100;
-    const fee = qty > 0 ? Math.ceil(Math.max(amount * commissionRate, minCommission) * 100) / 100 : 0;
+    const fee = qty > 0 ? Math.max(0, Math.ceil(Math.max(amount * commissionRate, minCommission) * 100 - 1e-9) / 100) : 0;
     return { shares: qty, limitPrice: roundedPrice, amount, fee, total: Math.round((amount + fee) * 100) / 100 };
   };
   while (shares > 0 && cost(shares).total > budget) shares -= lotSize;
@@ -54,6 +54,7 @@ export function inspectMarketSnapshot(marketBars, codes, marketMeta = {}, now = 
     : latestTradingDayOnOrBefore(tradingToday ? new Date(Date.parse(today + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10) : today);
   const maxStaleDays = calendarVerified ? 15 : 12;
 
+  if (!Array.isArray(codes) || !codes.length) throw new Error('缺少候选标的列表，暂不生成参考。');
   let commonDate = '', earliestQuote = Infinity;
   for (const code of codes) {
     const bars = marketBars && marketBars[code];
@@ -63,7 +64,7 @@ export function inspectMarketSnapshot(marketBars, codes, marketMeta = {}, now = 
       if (!b || !isIsoDate(b.date) || typeof b.close !== 'number' || !Number.isFinite(b.close) || b.close <= 0 || (i && b.date <= bars[i - 1].date)) throw new Error(`${code} 日线存在无效价格、重复或倒序日期。`);
     }
     const lastDate = bars.at(-1).date;
-    if (lastDate > today || Date.parse(today) - Date.parse(lastDate) > maxStaleDays * 86400000) throw new Error(`${code} 行情过期或日期异常，暂不生成参考。`);
+    if (lastDate > today || Date.parse(today + 'T00:00:00Z') - Date.parse(lastDate + 'T00:00:00Z') > maxStaleDays * 86400000) throw new Error(`${code} 行情过期或日期异常，暂不生成参考。`);
     if (calendarVerified && lastDate < expectedMinDate) throw new Error(`${code} 行情尚未更新至最近交易日（${expectedMinDate}），请刷新行情。`);
     if (commonDate && commonDate !== lastDate) throw new Error('候选标的行情截止日不一致，暂不混用不同日期的数据。');
     commonDate = lastDate;
@@ -116,7 +117,8 @@ export function evaluateIntradayRiskGuard({
 
   for (const meta of INTRADAY_CORE_WATCHLIST) {
     const bars = Array.isArray(marketBars?.[meta.code]) ? marketBars[meta.code] : [];
-    const spot = Number(spotPrices?.[meta.code]);
+    const rawSpot = spotPrices?.[meta.code];
+    const spot = Number(rawSpot && typeof rawSpot === 'object' ? rawSpot.price : rawSpot);
     const hasSpot = Number.isFinite(spot) && spot > 0;
     let prevClose = null;
     let curPrice = null;
@@ -145,7 +147,7 @@ export function evaluateIntradayRiskGuard({
     }
 
     if (prevClose === null || curPrice === null || prevClose <= 0) continue;
-    const chgPct = Math.round(((curPrice / prevClose) - 1) * 10000) / 100;
+    const chgPct = (Math.round(((curPrice / prevClose) - 1) * 10000) / 100) || 0;
     items.push({
       code: meta.code,
       shortName: meta.shortName,
@@ -179,7 +181,7 @@ export function evaluateIntradayRiskGuard({
     : null;
   const biggestMover = items.slice().sort((a, b) => Math.abs(b.chgPct) - Math.abs(a.chgPct))[0];
   const bondItem = items.find(i => i.code === '511260');
-  const avgChgPct = Math.round((items.reduce((s, i) => s + i.chgPct, 0) / items.length) * 100) / 100;
+  const avgChgPct = (Math.round((items.reduce((s, i) => s + i.chgPct, 0) / items.length) * 100) / 100) || 0;
   const fmtChg = (v) => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
 
   const allHeldDefensive = heldSet.size > 0 && [...heldSet].every(c => defenseCodes.has(c));
@@ -270,7 +272,7 @@ export function evaluateIntradayRiskGuard({
 // Aligns flat deadzone to displayed 0.00% (|pct| < 0.005%) so bond ETFs (+0.01% / -0.01%) visibly shift red/green,
 // while exact 0.00% days (e.g. -¥7.00 / 0.00%) render cool-blue instead of staining green.
 export function resolveHeroPnlMood(changePct) {
-  const pct = Number.isFinite(Number(changePct)) ? Number(changePct) : 0;
+  const pct = (Number.isFinite(Number(changePct)) ? Number(changePct) : 0) || 0;
   const absPct = Math.abs(pct);
 
   let mood = 'flat';
