@@ -535,7 +535,9 @@ function renderPublicOverviewV2() {
   updateEmptyPublicPresentation(m);
   const returnValue = m.hasTrades && m.returnAvailable ? formatPct(m.liveTwrPct) : m.valuationBlocked ? '待截止日估值' : m.hasTrades ? '待估值核对' : '—';
   const pnlShown = delayed ? (m.returnAvailable ? m.totalPnl : m.realizedPnl) : m.totalPnl;
-  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）` : m.estimated ? '部分行情缺失，含最近成交价估值' : `实时跟随第 1 名「${strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()))}」自动调仓`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
+  const publicLedgerFlagshipName = strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()));
+  const publicLedgerAttribution = `2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 ${publicLedgerFlagshipName} 业绩；${publicLedgerFlagshipName} 自 2026-12-14 上线。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。`;
+  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）· ${publicLedgerAttribution}` : m.estimated ? `部分行情缺失，含最近成交价估值 · ${publicLedgerAttribution}` : `实时跟随第 1 名「${strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()))}」自动调仓 · ${publicLedgerAttribution}`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
     + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
     + metricCard('卖出记录盈利占比', m.closedCount ? formatPct(m.winRatePct, false) : '待卖出记录', m.closedCount ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；小样本不代表稳定性` : '没有卖出样本，不计算胜率', { small: !m.closedCount })
     + metricCard(delayed ? '公示截止日' : (m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '记账采样点回撤'), delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '游客及非 VIP 延迟 7 天公示；VIP 实时可见' : (m.drawdownMethod === 'daily-mtm' ? `超额收益 ${formatPct(m.excessReturnPct)}` : '非逐日最大回撤，不能代替完整风险指标'), { small: delayed });
@@ -547,8 +549,8 @@ function renderPublicOverviewV2() {
     const nextAuto = computeNextAutoRebalanceInfo();
     if (pendingRecent) {
       chart.innerHTML = `<div class="public-running-card">
-        <h4><span class="pulse-dot" aria-hidden="true"></span>云端全自动实盘引擎已建仓运行中 <span class="pill pill-ok">7 日防跟单保护期</span></h4>
-        <p>公开示范账本已于 <strong>${escapeHtml(startD || '近期')}</strong> 启动全自动量化跟单并完成实盘建仓（累计自动执行 ${batches || 1} 个调仓批次）。为保护 VIP 会员实时信号权益，近 7 个自然日内的最新持仓与成交明细处于延迟锁定期，到期后自动按截止日收盘价公示真实净值曲线。</p>
+        <h4><span class="pulse-dot" aria-hidden="true"></span>云端全自动模拟账本已建仓运行中 <span class="pill pill-ok">7 日防跟单保护期</span></h4>
+        <p>公开示范模拟账本已于 <strong>${escapeHtml(startD || '近期')}</strong> 启动全自动量化记账并完成建仓（累计自动执行 ${batches || 1} 个调仓批次）。为保护 VIP 会员实时信号权益，近 7 个自然日内的最新持仓与成交明细处于延迟锁定期，到期后自动按截止日收盘价公示模拟净值曲线。${publicLedgerAttribution}</p>
         <div class="public-running-meta">
           <span>首期公开解锁日：<strong>${escapeHtml(unlockD || '满 7 天自动解锁')}</strong></span>
           <span>下次自动调仓：<strong>${escapeHtml(nextAuto.date)}（${escapeHtml(nextAuto.weekdayLabel)}）15:15</strong></span>
@@ -556,7 +558,7 @@ function renderPublicOverviewV2() {
         </div>
       </div>`;
     } else {
-      chart.innerHTML = `<div class="empty-live"><strong>${delayed ? '暂无已满七天公示期的成交记录' : '暂无公开实盘成交记录'}</strong><p>${delayed ? '近期成交仍在七天公示延迟保护期内，到期后自动按截止日收盘价展示净值与收益；开通 VIP 会员可实时查看最新持仓与交易记录。' : '系统将在每周调仓日收盘后自动按最佳决策完成建仓与调仓。'}</p></div>`;
+      chart.innerHTML = `<div class="empty-live"><strong>${delayed ? '暂无已满七天公示期的成交记录' : '暂无公开模拟账本成交记录'}</strong><p>${delayed ? '近期成交仍在七天公示延迟保护期内，到期后自动按截止日收盘价展示模拟净值与收益；开通 VIP 会员可实时查看最新持仓与交易记录。' : '系统将在每周调仓日收盘后自动按最佳决策完成建仓与调仓。'}${publicLedgerAttribution}</p></div>`;
     }
   }
   else if (!m.returnAvailable) chart.innerHTML = `<div class="valuation-note"><span class="status-dot"></span><div><strong>先保持统计口径一致</strong><p>${escapeHtml(m.returnUnavailableReason)}</p></div></div>`;
@@ -605,9 +607,9 @@ function renderPublicOverviewV2() {
       : '';
     const allEvs = (ledger.events || []).slice().reverse().slice(0, 30);
     const tradeLogHtml = allEvs.length ? `<div style="margin-top:10px;">${eventListHtml(allEvs, null)}</div>` : '<p class="muted-copy">暂无交易记录。</p>';
-    list.innerHTML = `<div class="scope-note">${isAdminUser() ? '管理员' : 'VIP 会员'}专享：实时查看公开账本当前持仓与全部买卖记录（游客与注册非 VIP 会员延迟 7 天可见）。</div>${posHtml}${tradeLogHtml}`;
+    list.innerHTML = `<div class="scope-note">${isAdminUser() ? '管理员' : 'VIP 会员'}专享：实时查看公开账本当前持仓与全部买卖记录（游客与注册非 VIP 会员延迟 7 天可见）。${publicLedgerAttribution}</div>${posHtml}${tradeLogHtml}`;
   } else {
-    list.innerHTML = `<div class="scope-note">仅包含 ${escapeHtml(asOf)} 及以前已公示的记录，不代表近七天内的最新持仓；登录有效 VIP 会员可实时查看最新交易记录。</div>${closedHtml || '<p class="muted-copy">此范围内尚无已平仓卖出记录。</p>'}`;
+    list.innerHTML = `<div class="scope-note">仅包含 ${escapeHtml(asOf)} 及以前已公示的记录，不代表近七天内的最新持仓；登录有效 VIP 会员可实时查看最新交易记录。${publicLedgerAttribution}</div>${closedHtml || '<p class="muted-copy">此范围内尚无已平仓卖出记录。</p>'}`;
   }
 }
 
@@ -1222,7 +1224,7 @@ function updateStrategyNoticeV2() {
         </div>
         <details class="methodology-drawer">
           <summary><span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 真实核算口径与风险提示（截至 ${escapeHtml(summary.endDate)} · 分红与费用全计入）</span></summary>
-          <p>${escapeHtml(methText)} 系统每个交易日 15:05 收盘后自动更新曲线；历史模拟与实盘账本严格分账，历史表现不代表未来收益保证。</p>
+          <p>${escapeHtml(methText)} 系统每个交易日 15:05 收盘后自动更新曲线；历史模拟与模拟账本严格分账。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
         </details>`;
     } else {
       notice.innerHTML = '<div class="alert alert-info">正在加载近 6 年跨越牛熊的历史成绩单…</div>';
@@ -1311,7 +1313,7 @@ async function loadSummaryV2(force = false) {
       const risk = box.querySelector('.teaser-risk-values');
       if (risk) risk.innerHTML = `<div><span>年化收益</span><strong>${formatPct(chosen.cagrPct)}</strong></div><div><span>最大回撤</span><strong>${isNumber(chosen.maxDrawdownPct) ? formatPct(-chosen.maxDrawdownPct, false) : '—'}</strong></div>`;
       const note = box.querySelector('.teaser-risk-note');
-      if (note) note.textContent = `${isNumber(chosen.cagrPct) ? '' : '不足一年不展示年化。'}每个交易日收盘后自动更新，历史模拟不代表未来收益。`;
+      if (note) note.textContent = `${isNumber(chosen.cagrPct) ? '' : '不足一年不展示年化。'}每个交易日收盘后自动更新；历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。`;
       const retryBtn = box.closest('.vip-gate-card')?.querySelector('.member-retry');
       if (retryBtn) retryBtn.hidden = true;
     });
@@ -1342,7 +1344,7 @@ function renderAccountPanel() {
   let supportUrl = '';
   try { const url = new URL(config.supportUrl); if (url.protocol === 'https:' && !url.username && !url.password) supportUrl = url.href; } catch {}
   const section = document.createElement('section'); section.id = 'membershipInfo'; section.className = 'card membership-info';
-  section.innerHTML = `<div class="card-head"><div><div class="card-title">${active ? 'VIP 尊享权益一览' : '先看清会员权益，再决定开通'}</div><div class="card-sub">把盯盘、择时与算股交给系统，不绑定券商密码，不承诺保本收益。</div></div><span class="pill ${active ? 'pill-gold' : 'pill-top'}">${active ? 'VIP 生效中' : user ? '已注册 · 待开通' : '游客可先了解'}</span></div><div class="benefits-table is-pro-compare"><div><strong>核心权益</strong><strong>免费访客</strong><strong>尊享 VIP</strong></div><div><span>公开示范账户持仓与净值</span><span class="bt-muted">延迟 7 天</span><span class="bt-vip">✓ 实时同步零延迟</span></div><div><span>盘面情报 · AI 三栏持仓体检与 3 格因果图</span><span class="bt-muted">仅看标题与热度</span><span class="bt-vip">✓ AI 定调 + 因果全解锁</span></div><div><span>个人全自动复利账本 + 攻守仪表盘与节奏轨</span><span class="bt-muted">暂未开放</span><span class="bt-vip">✓ 7×24 云端托管复利</span></div><div><span>盘中极端风险安全灯 &amp; 10 只 ETF 实时涨跌</span><span class="bt-muted">暂未开放</span><span class="bt-vip">✓ 绿/黄/红大跌护盘预警</span></div><div><span>每周调仓底牌、先卖后买算股与复制代码</span><span class="bt-muted">暂未开放</span><span class="bt-vip">✓ 整百股 + 逆回购试算</span></div><div><span>近 6 年完整交互曲线 + Excel 账单与高清战报</span><span class="bt-muted">仅看摘要</span><span class="bt-vip">✓ 完整切片 + 一键导出</span></div></div><div class="membership-next"><div><strong>${active ? '您的全自动复利引擎运行中，随时检阅收益' : '3 步开通：免费注册账号 → 复制用户名 → 联系管理员开通'}</strong><p>${active ? '您的 VIP 权益已全量激活：实时调仓信号、K线分时终端与个人全自动复利账本均已解锁。' : (config.membershipTerms ? escapeHtml(config.membershipTerms) : '请先通过已确认的管理员渠道联系开通，切勿向陌生收款信息付款。')}</p></div><div class="membership-buttons">${active ? '<button class="btn btn-primary" onclick="switchTab(\'calc\')">进入我的自动账本 →</button>' : !user ? '<button class="btn btn-primary" onclick="openAuthModal(\'register\')">10 秒免费注册账号</button>' : '<button class="btn btn-primary" onclick="copyMyUsername()">复制我的用户名</button>'}${supportUrl ? `<a class="btn btn-ghost" href="${escapeHtml(supportUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.supportLabel || '了解开通方式')}</a>` : (active ? '' : '<span class="support-unconfigured">请通过已确认的管理员渠道联系开通</span>')}</div></div><p class="muted-copy">历史曲线属于真实口径模拟，不代表未来收益保证。您的个人全自动账本支持手机与电脑多端云同步，亦可随时下载本地备份。</p>`;
+  section.innerHTML = `<div class="card-head"><div><div class="card-title">${active ? 'VIP 尊享权益一览' : '先看清会员权益，再决定开通'}</div><div class="card-sub">把盯盘、择时与算股交给系统，不绑定券商密码，不承诺保本收益。</div></div><span class="pill ${active ? 'pill-gold' : 'pill-top'}">${active ? 'VIP 生效中' : user ? '已注册 · 待开通' : '游客可先了解'}</span></div><div class="benefits-table is-pro-compare"><div><strong>核心权益</strong><strong>免费访客</strong><strong>尊享 VIP</strong></div><div><span>公开示范账户持仓与净值</span><span class="bt-muted">延迟 7 天</span><span class="bt-vip">✓ 实时同步零延迟</span></div><div><span>盘面情报 · AI 三栏持仓体检与 3 格因果图</span><span class="bt-muted">仅看标题与热度</span><span class="bt-vip">✓ AI 定调 + 因果全解锁</span></div><div><span>个人全自动复利账本 + 攻守仪表盘与节奏轨</span><span class="bt-muted">暂未开放</span><span class="bt-vip">✓ 7×24 云端托管复利</span></div><div><span>盘中极端风险安全灯 &amp; 10 只 ETF 实时涨跌</span><span class="bt-muted">暂未开放</span><span class="bt-vip">✓ 绿/黄/红大跌护盘预警</span></div><div><span>每周调仓底牌、先卖后买算股与复制代码</span><span class="bt-muted">暂未开放</span><span class="bt-vip">✓ 整百股 + 逆回购试算</span></div><div><span>近 6 年完整交互曲线 + Excel 账单与高清战报</span><span class="bt-muted">仅看摘要</span><span class="bt-vip">✓ 完整切片 + 一键导出</span></div></div><div class="membership-next"><div><strong>${active ? '您的全自动复利引擎运行中，随时检阅收益' : '3 步开通：免费注册账号 → 复制用户名 → 联系管理员开通'}</strong><p>${active ? '您的 VIP 权益已全量激活：实时调仓信号、K线分时终端与个人全自动复利账本均已解锁。' : (config.membershipTerms ? escapeHtml(config.membershipTerms) : '请先通过已确认的管理员渠道联系开通，切勿向陌生收款信息付款。')}</p></div><div class="membership-buttons">${active ? '<button class="btn btn-primary" onclick="switchTab(\'calc\')">进入我的自动账本 →</button>' : !user ? '<button class="btn btn-primary" onclick="openAuthModal(\'register\')">10 秒免费注册账号</button>' : '<button class="btn btn-primary" onclick="copyMyUsername()">复制我的用户名</button>'}${supportUrl ? `<a class="btn btn-ghost" href="${escapeHtml(supportUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.supportLabel || '了解开通方式')}</a>` : (active ? '' : '<span class="support-unconfigured">请通过已确认的管理员渠道联系开通</span>')}</div></div><p class="muted-copy">历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。您的个人全自动账本支持手机与电脑多端云同步，亦可随时下载本地备份。</p>`;
   const benefits = section.querySelector('.benefits-table');
   if (benefits) {
     benefits.id = 'dyA4MembershipBenefits';
@@ -2329,7 +2331,7 @@ function downloadAutoReportPng() {
 
   ctx.fillStyle = '#64748b';
   ctx.font = '17px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillText(`累计自动执行调仓 ${data.autoRebalCount} 次 · 最近执行 ${data.lastAutoDate} · 历史业绩不代表未来收益`, 64, 1100);
+  ctx.fillText(`累计自动执行调仓 ${data.autoRebalCount} 次 · 最近执行 ${data.lastAutoDate} · 历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。`, 64, 1100);
 
   const link = document.createElement('a');
   link.download = `dingying-report-${data.asOf}.png`;

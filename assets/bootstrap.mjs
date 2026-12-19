@@ -741,12 +741,12 @@ function initRegimeMarkersR68() {
             </div>
             <div class="dy-mapp-cta-row">
               <button type="button" class="dy-mapp-btn-gold" data-mh-go="ledger">进入我的自动账本 →</button>
-              <button type="button" class="dy-mapp-btn-ghost" data-mh-seg="live">查看公开实盘</button>
+              <button type="button" class="dy-mapp-btn-ghost" data-mh-seg="live">查看公开模拟账本</button>
             </div>
           </div>
 
           <div class="dy-mapp-quickgrid">
-            <button type="button" class="dy-mapp-qtile" data-mh-seg="live"><span class="dy-mapp-qico"><i class="fa-solid fa-chart-line"></i></span><span>公开实盘</span></button>
+            <button type="button" class="dy-mapp-qtile" data-mh-seg="live"><span class="dy-mapp-qico"><i class="fa-solid fa-chart-line"></i></span><span>公开模拟账本</span></button>
             <button type="button" class="dy-mapp-qtile" data-mh-seg="radar"><span class="dy-mapp-qico"><i class="fa-solid fa-compass"></i></span><span>AI 雷达</span></button>
             <button type="button" class="dy-mapp-qtile" data-mh-seg="sim"><span class="dy-mapp-qico"><i class="fa-solid fa-calculator"></i></span><span>收益测算</span></button>
             <button type="button" class="dy-mapp-qtile" data-mh-go="tdx"><span class="dy-mapp-qico"><i class="fa-solid fa-shield-halved"></i></span><span>牛熊成绩</span></button>
@@ -962,7 +962,7 @@ const pTxt = pNode.textContent.replace(/\s+/g, ' ').trim().replace(/^今日为�
       if (ov) {
         mountSegmentedControl(ov, 'overview', [
           { id: 'core', label: '首页' },
-          { id: 'live', label: '公开实盘' },
+          { id: 'live', label: '公开模拟账本' },
           { id: 'radar', label: 'AI 雷达' },
           { id: 'sim', label: '收益测算' }
         ], classifyOverviewChild, (val) => {
@@ -4915,7 +4915,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         <div class="dy-a4-hero-label">近 6 年历史模拟回测 · ${summaryLabel}</div>
         <div class="dy-a4-hero-val">${totalRet}</div>
         ${state.summaryStatus === 'error' ? '<button type="button" class="dy-app4-top-btn" data-a4-summary-retry="1">重试历史摘要</button>' : ''}
-        <div class="dy-a4-summary-note">历史模拟最优方案，仅作回顾，不代表未来收益</div>
+        <div class="dy-a4-summary-note">历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</div>
         ${personalHtml}
         <div class="dy-a4-kpis">
           <div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">${cagr}</strong></div>
@@ -4942,8 +4942,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         </button>
         <button type="button" class="dy-a4-tile" data-a4-go="sub-public">
           <span class="dy-a4-tile-ico is-green"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span>
-          <strong>公开实盘</strong>
-          <small>示范账本与流水</small>
+          <strong>公开模拟账本</strong>
+          <small>历史回填与模拟流水</small>
         </button>
       </section>`);
   }
@@ -4962,17 +4962,18 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
             <span class="dy-a4-sec-date">延迟 7 天公示</span>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;">
-            <div><div style="font-size:11px;color:#848E9C;">公开实盘累计收益</div><div style="font-size:24px;font-weight:800;color:#F6465D;font-variant-numeric:tabular-nums;">${pub.ret}</div></div>
+            <div><div style="font-size:11px;color:#848E9C;">公开示范模拟账本累计收益</div><div style="font-size:24px;font-weight:800;color:#F6465D;font-variant-numeric:tabular-nums;">${pub.ret}</div></div>
             <div style="text-align:right;"><div style="font-size:11px;color:#848E9C;">公开累计盈亏</div><div style="font-size:16px;font-weight:700;color:#EAECEF;font-variant-numeric:tabular-nums;">${pub.eq}</div></div>
           </div>
+          <p style="margin:0 0 10px;font-size:11.5px;line-height:1.55;color:#94A3B8;">2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 DY-Alpha 6.2 业绩；DY-Alpha 6.2 自 2026-12-14 上线。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
           <button type="button" class="dy-app4-top-btn" style="width:100%;height:38px;border-radius:11px;" data-a4-go="sub-public">查看公开示范账本与流水 ›</button>
         </section>`
       : `<section class="dy-a4-card">
           <div class="dy-a4-sec-head" style="margin-bottom:8px;">
             <div class="dy-a4-sec-title"><span>云端公开示范账本</span></div>
-            <span class="dy-a4-sec-date">真金白银口径</span>
+            <span class="dy-a4-sec-date">模拟账本口径</span>
           </div>
-          <p style="margin:0 0 12px;font-size:12.5px;color:#94A3B8;line-height:1.5;">查看公开净值曲线与历史调仓流水。</p>
+          <p style="margin:0 0 12px;font-size:12.5px;color:#94A3B8;line-height:1.5;">查看公开模拟净值曲线与历史调仓流水。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
           <button type="button" class="dy-app4-top-btn" style="width:100%;height:38px;border-radius:11px;" data-a4-go="sub-public">查看公开示范账本与流水 ›</button>
         </section>`;
 
@@ -4980,7 +4981,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       <section class="dy-a4-guest-hero">
         <span class="dy-a4-regime-pill"><span class="dy-a4-regime-dot"></span>7×24 云端全自动复利记账</span>
         <h2>我的个人自动账本</h2>
-        <p>输入本金即可按每周策略模拟跟踪持仓和复利净值，无需绑定银行卡或券商密码。</p>
+        <p>输入本金即可按每周策略模拟跟踪持仓和复利净值，无需绑定银行卡或券商密码。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
         <ul class="dy-a4-guest-list">
           <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 资金追加 / 转出与净值核算</li>
           <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 调仓页带入持仓，计算买卖差额</li>

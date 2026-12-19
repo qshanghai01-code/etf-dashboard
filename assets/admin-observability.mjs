@@ -1454,7 +1454,7 @@ function renderDuel(root,data,mode) {
         </div></div>`;
     }).join('')}</div>
     ${preStart?timelineHtml:duelGraph(view.points)}
-    <p class="du-rule-note">${live?'规则口径：周五收盘记录目标信号，下一交易日开盘按单边万五模拟成交。':'历史曲线按周五抽样，回撤按日计算；历史回测不代表未来收益。'}</p>
+    <p class="du-rule-note">${live?'规则口径：周五收盘记录目标信号，下一交易日开盘按单边万五模拟成交。':'历史曲线按周五抽样，回撤按日计算；历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。'}</p>
     ${live?`<div class="du-lower-grid">
       <div class="du-lower-col">
         <div class="du-panel"><h3>当前持仓</h3>${duelWeights({DY62:forward.accounts.DY62.w,R1:forward.accounts.R1.w})}

@@ -740,7 +740,7 @@
       <div class="card-head">
         <div>
           <div class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 公开全自动示范账本 <span class="pill pill-top" id="publicScopeBadge">正在核对公示范围</span></div>
-          <div class="card-sub">真金白银口径公开实测：每周调仓日收盘按策略自动买卖，扣除真实手续费。VIP 会员可实时查看当前持仓，公开访客延迟 7 天展示。</div>
+          <div class="card-sub">公开示范模拟账本：每周调仓日收盘按策略记账。VIP 会员可实时查看当前持仓，公开访客延迟 7 天展示。模拟账本按收盘价与纯佣金（1bp / 1.5bp）核算、不含冲击滑点，口径较 5–20bp 回测更乐观；公开示范账本 2026-11-06 至 2026-12-11 属历史回填记录，非实时前向实盘。2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 DY-Alpha 6.2 业绩；DY-Alpha 6.2 自 2026-12-14 上线。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <button class="btn btn-primary btn-sm" id="btnPublicLiveSpot" onclick="refreshPublicLiveValuation(false)"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> 刷新最新净值</button>
@@ -762,7 +762,7 @@
         <div class="card-head" style="margin-bottom:10px;">
           <div>
             <div class="card-title"><i class="fa-solid fa-receipt" aria-hidden="true"></i> 公开自动成交流水</div>
-            <div class="card-sub">云端公开示范账户自动调仓流水（游客延迟 7 天公示，VIP 实时可见）；个人复利账本请进入「自动量化舱」</div>
+            <div class="card-sub">云端公开示范账户自动调仓流水（游客延迟 7 天公示，VIP 实时可见）；2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 DY-Alpha 6.2 业绩，6.2 自 2026-12-14 上线；个人复利账本请进入「自动量化舱」</div>
           </div>
         </div>
         <div id="publicLiveLedgerView"></div>
@@ -813,7 +813,7 @@
         <div class="card-head">
           <div>
             <div class="card-title"><i class="fa-solid fa-robot" aria-hidden="true"></i> 我的全自动复利账本 <span class="pill pill-ok"><span class="pulse-dot" aria-hidden="true"></span>云端全自动托管</span></div>
-            <div class="card-sub">填入初始本金即刻自动建仓，每个周五收盘按最新总资产比例自动换仓，利润自动滚入下期本金。</div>
+            <div class="card-sub">填入初始本金即刻自动建仓，每个周五收盘按最新总资产比例自动换仓，利润自动滚入下期本金。模拟账本按收盘价与纯佣金（1bp / 1.5bp）核算、不含冲击滑点，口径较 5–20bp 回测更乐观。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-ghost btn-sm" id="btnToggleMyCashForm" style="display:none;" onclick="toggleMyCashForm()"><i class="fa-solid fa-wallet" aria-hidden="true"></i> 追加 / 转出资金</button>
@@ -1119,8 +1119,8 @@
       <div class="card tdx-card">
         <div class="card-head">
           <div>
-            <div class="card-title"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 近 6 年跨越牛熊净值走势（10 万元起始模拟） <span class="pill pill-warn">历史回测 · 不代表未来收益</span></div>
-            <div class="card-sub">对比三种策略与同期沪深300指数表现（可点击右上角切换曲线或对数坐标，滑动查看任意日期资产金额）。</div>
+            <div class="card-title"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 近 6 年跨越牛熊净值走势（10 万元起始模拟） <span class="pill pill-warn">历史样本内模拟参考</span></div>
+            <div class="card-sub">对比三种策略与同期沪深300指数表现（可点击右上角切换曲线或对数坐标，滑动查看任意日期资产金额）。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</div>
             <div class="card-sub" id="refSystemVersionNote" style="margin-top:4px;"></div>
           </div>
           <div class="legend-row">
@@ -1248,14 +1248,14 @@
         '<section class="dy-a4-card dy-a4-performance">' +
           '<div class="dy-a4-hero-label">近 6 年历史模拟回测 · 正在加载</div>' +
           '<div class="dy-a4-hero-val">' + (masked ? '****' : '—') + '</div>' +
-          '<div class="dy-a4-summary-note">历史模拟最优方案，仅作回顾，不代表未来收益</div>' +
+          '<div class="dy-a4-summary-note">历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</div>' +
           '<div class="dy-a4-kpis"><div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">' + (masked ? '***' : '—') + '</strong></div><div class="dy-a4-kpi"><span>最大回撤</span><strong class="is-down">' + (masked ? '***' : '—') + '</strong></div><div class="dy-a4-kpi"><span>卡玛比率</span><strong class="is-gold">' + (masked ? '***' : '—') + '</strong></div></div>' +
         '</section>' +
         '<section class="dy-a4-grid2" aria-label="深度功能入口">' +
           '<button type="button" class="dy-a4-tile" data-a4-go="sub-news"><span class="dy-a4-tile-ico is-blue"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></span><strong>盘面情报</strong><small>宏观与 ETF 雷达</small></button>' +
           '<button type="button" class="dy-a4-tile" data-a4-go="sub-tdx"><span class="dy-a4-tile-ico"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><strong>策略与曲线</strong><small>6 年历史模拟曲线</small></button>' +
           '<button type="button" class="dy-a4-tile" data-a4-go="sub-sim"><span class="dy-a4-tile-ico is-red"><i class="fa-solid fa-calculator" aria-hidden="true"></i></span><strong>收益试算</strong><small>本金与复利模拟</small></button>' +
-          '<button type="button" class="dy-a4-tile" data-a4-go="sub-public"><span class="dy-a4-tile-ico is-green"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span><strong>公开实盘</strong><small>示范账本与流水</small></button>' +
+          '<button type="button" class="dy-a4-tile" data-a4-go="sub-public"><span class="dy-a4-tile-ico is-green"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span><strong>公开模拟账本</strong><small>历史回填与模拟流水</small></button>' +
         '</section>';
       ov.prepend(home);
     }
@@ -2012,7 +2012,7 @@ function renderBacktestRefChart() {
   const versionNote = document.getElementById("refSystemVersionNote");
   if (versionNote) {
     const cutoff = Array.isArray(refData.dates) && refData.dates.length ? refData.dates[refData.dates.length - 1] : "未知";
-    versionNote.textContent = `统计区间：${refData.dates[0]} 至 ${cutoff}（每日 15:15 收盘自动更新 · 起始模拟本金 10 万元 · 历史模拟不代表未来收益）`;
+    versionNote.textContent = `统计区间：${refData.dates[0]} 至 ${cutoff}（每日 15:15 收盘自动更新 · 起始模拟本金 10 万元 · 历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。）`;
   }
   // 手机端按容器宽度整体放大字号与坐标轴留白，否则 11px 的 SVG 文字缩放后会缩成个位数像素
   const cssW = Math.max(svg.clientWidth || 960, 300);
@@ -2310,7 +2310,7 @@ function renderAdminPanelBase() {
   const m = computeLivePortfolioMetrics(ledger, liveSpotPrices);
   const eventRows = (m.valid ? ledger.events : []).slice().reverse().map(ev => `<tr><td>${escapeHtml(ev.date || "")}</td><td>${escapeHtml(ev.type || "")}</td><td>${escapeHtml(ev.code ? `${ev.code} ${ev.name || ""}` : `¥${Number(ev.amount || 0).toLocaleString()}`)}</td><td>${ev.price ? `¥${Number(ev.price).toFixed(3)}` : "-"}</td><td>${ev.shares ? Number(ev.shares).toLocaleString() : "-"}</td><td>¥${Number(ev.fee || 0).toFixed(2)}</td><td><button class="btn btn-danger btn-sm" onclick="adminDeletePublicLiveEvent('${escapeHtml(ev.id)}')">删除</button></td></tr>`).join("");
   box.innerHTML = `<div class="card" style="margin-bottom:14px;"><div class="card-head"><div><div class="card-title"><i class="fa-solid fa-users" aria-hidden="true"></i> 用户与 VIP 管理</div><div class="card-sub">用户数据由 Worker 管理接口读取；密码摘要与登录会话不会显示。</div></div><button class="btn btn-ghost btn-sm" onclick="loadAdminUsers(1)">刷新列表</button></div><div id="adminUsersFeedback"></div><div style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><div class="field" style="flex:1;min-width:220px;"><label for="adminUserSearch">按用户名搜索</label><input type="text" id="adminUserSearch" maxlength="20" placeholder="输入用户名" oninput="scheduleAdminUserSearch()" /></div><div class="field" style="width:170px;"><label for="adminVipDays">增加 VIP 天数</label><input type="number" id="adminVipDays" min="1" max="3650" value="30" /></div></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>用户名</th><th>账号类型</th><th>注册日期</th><th>会员状态</th><th>VIP 到期</th><th>操作</th></tr></thead><tbody id="adminUsersBody"><tr><td colspan="6" style="color:var(--muted);">正在读取用户列表…</td></tr></tbody></table></div><div class="mobile-cards-wrap" id="adminUsersMobile"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;"><span id="adminUsersPageInfo" style="font-size:12px;color:var(--muted);">正在读取…</span><div style="display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" id="adminUsersPrev" onclick="adminUsersPrevPage()" disabled>上一页</button><button class="btn btn-ghost btn-sm" id="adminUsersNext" onclick="adminUsersNextPage()" disabled>下一页</button></div></div><p style="font-size:11px;color:var(--muted);margin:12px 0 0;">管理员账号为永久权限，不能通过此列表修改 VIP。新管理员角色仍需由数据库所有者手动设定。</p></div>
-  <div class="card admin-danger-zone"><div class="card-head"><div><div class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 公开实盘流水 <span class="pill pill-ok">全自动跟单</span></div><div class="card-sub">系统每周调仓日收盘后自动按最佳决策完成差额买卖，无需管理员手动操作；VIP 会员可实时查看，游客与非 VIP 会员延迟 7 天查看。下方表单仅作手工修正备用。</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="adminTriggerPublicAutoTrade()">立即检查自动调仓</button><button class="btn btn-danger btn-sm" onclick="adminResetPublicLive()">重置账本</button></div></div><div class="kpi-row" style="margin-bottom:12px;"><div class="kpi"><div class="kpi-label">累计收益率</div><div class="kpi-val">${m.valid && m.hasTrades ? formatPct(m.liveTwrPct) : '—'}</div></div><div class="kpi amber"><div class="kpi-label">总资产</div><div class="kpi-val">${moneyText(m.totalEquity)}</div></div></div><div class="controls-3" style="margin-bottom:10px;"><div class="field"><label>流水类型</label><select id="pubEvType" onchange="onPubEvTypeChange()"><option value="BUY">实盘买入 ETF</option><option value="SELL">实盘卖出 ETF</option><option value="DEPOSIT">追加本金</option><option value="WITHDRAW">转出资金</option><option value="INIT">设置初始本金</option></select></div><div class="field"><label>成交日期</label><input type="date" id="pubEvDate" value="${todayIsoBj()}" /></div><div class="field" id="pubEvCodeWrap"><label>ETF 代码</label><select id="pubEvCode" onchange="onLedgerCodeChange('pub')">${Object.entries(ETF_NAMES).map(([c,n])=>`<option value="${c}">${c} ${escapeHtml(n)}</option>`).join("")}</select></div><div class="field" id="pubEvPxWrap"><label>实际成交价（元）</label><input type="number" id="pubEvPrice" step="0.001" placeholder="如 1.447" oninput="updateLedgerTradePreview('pub', true)" /></div><div class="field" id="pubEvShWrap"><label>实际成交股数</label><input type="number" id="pubEvShares" step="100" placeholder="如 55000" oninput="updateLedgerTradePreview('pub', true)" /></div><div class="field"><label>手续费（元）</label><input type="number" id="pubEvFee" step="0.01" min="0" value="5" oninput="updateLedgerTradePreview('pub', false)" /></div></div><div id="pubTradeAssist" class="trade-assist-bar" style="margin-bottom:12px;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="adminSubmitPublicLiveEvent()">记入流水</button><button class="btn btn-ghost btn-sm" onclick="adminExportPublicLiveJson()">导出 JSON</button></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>标的/金额</th><th>价格</th><th>股数</th><th>费用</th><th>操作</th></tr></thead><tbody>${eventRows || `<tr><td colspan="7" style="color:var(--muted);">暂无公开实盘流水（起始本金 ¥${Number(ledger.initialCapital).toLocaleString()}）</td></tr>`}</tbody></table></div></div>`;
+  <div class="card admin-danger-zone"><div class="card-head"><div><div class="card-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 公开模拟账本流水 <span class="pill pill-ok">全自动跟单</span></div><div class="card-sub">系统每周调仓日收盘后自动按最佳决策完成差额记账，无需管理员手动操作；2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 DY-Alpha 6.2 业绩，6.2 自 2026-12-14 上线。VIP 会员可实时查看，游客与非 VIP 会员延迟 7 天查看。下方表单仅作手工修正备用。</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="adminTriggerPublicAutoTrade()">立即检查自动调仓</button><button class="btn btn-danger btn-sm" onclick="adminResetPublicLive()">重置账本</button></div></div><div class="kpi-row" style="margin-bottom:12px;"><div class="kpi"><div class="kpi-label">累计收益率</div><div class="kpi-val">${m.valid && m.hasTrades ? formatPct(m.liveTwrPct) : '—'}</div></div><div class="kpi amber"><div class="kpi-label">总资产</div><div class="kpi-val">${moneyText(m.totalEquity)}</div></div></div><div class="controls-3" style="margin-bottom:10px;"><div class="field"><label>流水类型</label><select id="pubEvType" onchange="onPubEvTypeChange()"><option value="BUY">模拟买入 ETF</option><option value="SELL">模拟卖出 ETF</option><option value="DEPOSIT">追加本金</option><option value="WITHDRAW">转出资金</option><option value="INIT">设置初始本金</option></select></div><div class="field"><label>成交日期</label><input type="date" id="pubEvDate" value="${todayIsoBj()}" /></div><div class="field" id="pubEvCodeWrap"><label>ETF 代码</label><select id="pubEvCode" onchange="onLedgerCodeChange('pub')">${Object.entries(ETF_NAMES).map(([c,n])=>`<option value="${c}">${c} ${escapeHtml(n)}</option>`).join("")}</select></div><div class="field" id="pubEvPxWrap"><label>实际成交价（元）</label><input type="number" id="pubEvPrice" step="0.001" placeholder="如 1.447" oninput="updateLedgerTradePreview('pub', true)" /></div><div class="field" id="pubEvShWrap"><label>实际成交股数</label><input type="number" id="pubEvShares" step="100" placeholder="如 55000" oninput="updateLedgerTradePreview('pub', true)" /></div><div class="field"><label>手续费（元）</label><input type="number" id="pubEvFee" step="0.01" min="0" value="5" oninput="updateLedgerTradePreview('pub', false)" /></div></div><div id="pubTradeAssist" class="trade-assist-bar" style="margin-bottom:12px;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="adminSubmitPublicLiveEvent()">记入流水</button><button class="btn btn-ghost btn-sm" onclick="adminExportPublicLiveJson()">导出 JSON</button></div><div class="desktop-table-wrap"><table class="left-tbl"><thead><tr><th>日期</th><th>类型</th><th>标的/金额</th><th>价格</th><th>股数</th><th>费用</th><th>操作</th></tr></thead><tbody>${eventRows || `<tr><td colspan="7" style="color:var(--muted);">暂无公开模拟账本流水（起始本金 ¥${Number(ledger.initialCapital).toLocaleString()}）</td></tr>`}</tbody></table></div></div>`;
   adminUserPage = 1;
   loadAdminUsers(1);
 }

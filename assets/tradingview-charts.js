@@ -1970,7 +1970,7 @@ try {
     card.innerHTML =
       '<div class="dy-guest-bt-head">' +
         '<div>' +
-          '<span class="dy-vip-gate-badge">6 年历史回测 · 游客免费交互体验</span>' +
+          '<span class="dy-vip-gate-badge">6 年历史样本内模拟参考 · 游客免费交互体验</span>' +
           '<h3 class="dy-guest-bt-title">DY-Alpha 6.2 穿越牛熊 6 年逐日净值曲线（2021–2026）</h3>' +
           '<div class="dy-guest-bt-sub" id="dyGuestBtSub">正在加载公开历史净值序列...</div>' +
         '</div>' +
@@ -1996,7 +1996,7 @@ try {
         '<div class="dy-tv-stage" id="dyGuestBtStage"><div class="dy-tv-hud" id="dyGuestBtHud"></div></div>' +
       '</div>' +
       '<div class="dy-guest-bt-foot">' +
-        '<span>历史 6 年回测曲线已对游客开放自由缩放验真；<strong>本周最新实盘调仓底牌</strong>与 <strong>VIP K 线终端</strong>仅限 VIP 会员解锁。</span>' +
+        '<span>历史样本内模拟曲线已对游客开放自由缩放验真；不代表未来收益，市场有风险，投资需谨慎。<strong>本周最新实盘调仓底牌</strong>与 <strong>VIP K 线终端</strong>仅限 VIP 会员解锁。</span>' +
         '<button type="button" class="dy-guest-bt-cta" id="dyGuestBtGoVip">免费注册 / 开通 VIP →</button>' +
       '</div>';
     gate.insertBefore(card, gate.firstChild);
@@ -2023,7 +2023,7 @@ try {
     var dates = ref.dates;
     var n = dates.length;
     var subEl = card.querySelector('#dyGuestBtSub');
-    if (subEl) subEl.textContent = '区间 ' + data.startDate + ' 至 ' + data.endDate + ' · 共 ' + n + ' 个交易日（可滚轮缩放、拖拽、悬停查看任意日期超额 Alpha）';
+    if (subEl) subEl.textContent = '区间 ' + data.startDate + ' 至 ' + data.endDate + ' · 共 ' + n + ' 个交易日（可滚轮缩放、拖拽、悬停查看任意日期超额 Alpha）。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
 
     var stageEl = card.querySelector('#dyGuestBtStage');
     var hudEl = card.querySelector('#dyGuestBtHud');

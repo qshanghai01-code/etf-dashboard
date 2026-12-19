@@ -1113,7 +1113,7 @@ function renderOverviewWealthSimulator(opts = {}) {
       host.innerHTML = `<div class="card-head" style="margin-bottom:8px;">
         <div>
           <div class="card-title"><i class="fa-solid fa-calculator" aria-hidden="true"></i> 如果 6 年前投入一笔本金，现在会变成多少？</div>
-          <div class="card-sub">正在读取真实前复权历史数据，马上为您展开牛熊复利对比…</div>
+          <div class="card-sub">正在读取历史样本内模拟数据，马上为您展开牛熊复利对比；不代表未来收益，市场有风险，投资需谨慎。</div>
         </div>
       </div>`;
     }
@@ -1202,7 +1202,7 @@ function renderOverviewWealthSimulator(opts = {}) {
       </div>
       <div class="dy-app4-sim-section">03 · 资产与风险对比</div>
       <div id="simRatioBar" class="sim-ratio-bar" aria-label="复利资产规模直观比例对比"></div>
-      <div class="wealth-sim-foot">提示：以上为历史数据真实口径模拟测算，与公开示范实盘账本严格分账；历史表现不代表未来收益保证，投资决策以个人风险承受能力为准。</div>`;
+      <div class="wealth-sim-foot">提示：以上为历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。测算与公开示范模拟账本严格分账。</div>`;
     host.dataset.simSkeleton = '1';
   }
 
@@ -1668,7 +1668,8 @@ function enhancePublicRunningCard() {
 
   const pEl = card.querySelector('p');
   if (pEl && vis?.ledgerStartDate) {
-    pEl.innerHTML = '公开示范账户已于 <strong>' + escapeHtml(vis.ledgerStartDate) + '</strong> 按策略完成真实建仓并逐日盯市跟踪。为保护 VIP 会员的先发跟单权益，近 7 天内的最新持仓与买卖明细仅对 VIP 实时开放，满 7 天后自动公开完整净值走势。';
+    const publicFlagshipName = window.DingyingCatalog?.getFlagshipName?.() || window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || '旗舰引擎';
+    pEl.innerHTML = '公开示范模拟账本已于 <strong>' + escapeHtml(vis.ledgerStartDate) + '</strong> 按策略完成建仓并逐日盯市跟踪。2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 ' + escapeHtml(publicFlagshipName) + ' 业绩；' + escapeHtml(publicFlagshipName) + ' 自 2026-12-14 上线。为保护 VIP 会员的先发跟单权益，近 7 天内的最新持仓与买卖明细仅对 VIP 实时开放，满 7 天后自动公开完整模拟净值走势。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
   }
 
   if (!hasVipAccess()) {
@@ -5797,6 +5798,9 @@ if (typeof window !== 'undefined') {
     if (scope) lines.push('公示范围：' + scope);
     const spot = document.getElementById('publicSpotStatus')?.textContent?.trim();
     if (spot) lines.push('净值状态：' + spot);
+    const publicFlagshipName = window.DingyingCatalog?.getFlagshipName?.() || window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || '旗舰引擎';
+    lines.push('归属说明：2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 ' + publicFlagshipName + ' 业绩；' + publicFlagshipName + ' 自 2026-12-14 上线。');
+    lines.push('风险提示：历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。');
 
     const kpis = Array.from(document.querySelectorAll('#publicLiveKpis .kpi, #publicLiveKpis .kpi-card'));
     if (kpis.length > 0) {
@@ -6204,7 +6208,7 @@ if (typeof window !== 'undefined') {
         '<span class="ent-footer-status"><span class="ent-footer-dot" aria-hidden="true"></span>云端风控引擎运行中 · 沪深交易所日历同步</span>' +
       '</div>' +
       '<div class="ent-footer-meta">' +
-        '<span>合规提示：本终端基于公开市场数据提供定量轮动测算与复盘辅助，策略信号与券商实盘账户完全独立，历史回测不代表未来收益；市场有风险，决策须谨慎。</span>' +
+        '<span>合规提示：本终端基于公开市场数据提供定量轮动测算与复盘辅助，策略信号与券商实盘账户完全独立。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</span>' +
         '<span>Institutional Obsidian Terminal</span>' +
       '</div>';
     container.appendChild(footer);
