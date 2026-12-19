@@ -841,11 +841,8 @@
             <div class="field">
               <label for="myInitSetupPreset">自动跟单方案（推荐保持智能自动）</label>
               <select id="myInitSetupPreset" onchange="updateOnboardingPreview()">
-                <option value="auto" selected>智能自动（推荐 · 自动匹配最优方案）</option>
-                <option value="v4v">稳健风控版（攻守兼备 · 股债金动态配比，回撤更小）</option>
-                <option value="v4">进取标准版（集中火力 · 满仓紧跟单只最强龙头）</option>
-                <option value="v4m">医药增强版（在核心池基础上纳入医药轮动）</option>
-            <option value="v4a">AI 广度自适应版（强牛满仓 / 弱市控仓避险）</option>
+                <option value="auto" selected>智能自动（推荐 · 自动使用当前旗舰）</option>
+                <option value="v4a" data-flagship-option>DY-Alpha 6.3（旗舰稳健）</option>
               </select>
               <small class="field-hint">系统会按您的实际本金自动换算为整百股买卖，无论本金多少都能精准复利。</small>
             </div>
@@ -866,10 +863,7 @@
               <label for="myAutoPresetSelect" style="font-size:12px;color:var(--muted);">自动方案：</label>
               <select id="myAutoPresetSelect" onchange="updateMyAutoStrategy(this.value)" style="padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#172337;color:var(--ink);font-size:12px;">
                 <option value="auto">智能自动（推荐）</option>
-                <option value="v4v">风控版</option>
-                <option value="v4">标准版</option>
-                <option value="v4m">医药增强版</option>
-                <option value="v4a">AI 广度自适应版</option>
+                <option value="v4a" data-flagship-option>DY-Alpha 6.3（旗舰稳健）</option>
               </select>
             </div>
           </div>
@@ -985,7 +979,7 @@
         </div>
 
         <div class="preset-selector">
-          <div class="field"><label for="strategyPreset">跟单方案</label><select id="strategyPreset" onchange="applyStrategyPreset(this.value)"><option value="auto">智能自动（推荐 · 自动匹配最优方案）</option><option value="v4v">风控版 · 股债金动态控仓</option><option value="v4">标准版 · 顺势集中持仓</option><option value="v4m">医药增强版 · 6大核心 + 医药</option><option value="v4a">AI 广度自适应版 · 强牛满仓/弱市风控</option><option value="custom" disabled>自定义方案</option></select></div>
+          <div class="field"><label for="strategyPreset">跟单方案</label><select id="strategyPreset" onchange="applyStrategyPreset(this.value)"><option value="auto">智能自动（推荐 · 自动使用当前旗舰）</option><option value="v4a" data-flagship-option>DY-Alpha 6.3（旗舰稳健）</option><option value="custom" disabled>自定义方案</option></select></div>
           <p id="presetDescription">按您的资金体量自动匹配最优方案，平时保持默认即可。</p>
         </div>
         <div class="controls-step2">
@@ -1031,19 +1025,15 @@
               <label for="stratMode">策略引擎模式</label>
               <select id="stratMode" onchange="recalc(true)">
                 <option value="v4_auto">智能自动（按体量匹配最优方案）</option>
-                <option value="v4_adaptive">AI 广度自适应（强牛满仓/弱市风控）</option>
-                <option value="v4_volctrl">稳健风控模式（股债金动态控仓）</option>
-                <option value="v4_flagship">进取集中模式（满仓领涨龙头）</option>
+                <option value="v4_adaptive">当前旗舰自适应模式</option>
                 <option value="v4_basic">基础趋势参考</option>
               </select>
             </div>
             <div class="field">
               <label>ETF 候选范围</label>
               <select id="poolType" onchange="onPoolChange()">
-                <option value="AUTO">智能优选核心池（推荐）</option>
+                <option value="AUTO" selected>智能优选核心池（推荐）</option>
                 <option value="G8A">8 大核心池 + 能源化工（AI 自适应）</option>
-              <option value="G6">7 大核心宽基与港股/黄金/纳指</option>
-                <option value="G7M" selected>7 大核心池 + 医药 ETF</option>
                 <option value="A7">纯境内宽基 + 黄金（不含纳指）</option>
               </select>
               <label id="skipQdiiLabel" style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;cursor:pointer;">
@@ -1120,14 +1110,11 @@
         <div class="card-head">
           <div>
             <div class="card-title"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 近 6 年跨越牛熊净值走势（10 万元起始模拟） <span class="pill pill-warn">历史样本内模拟参考</span></div>
-            <div class="card-sub">对比三种策略与同期沪深300指数表现（可点击右上角切换曲线或对数坐标，滑动查看任意日期资产金额）。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</div>
+            <div class="card-sub">对比当前旗舰与同期沪深300指数表现（可点击右上角切换曲线或对数坐标，滑动查看任意日期资产金额）。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</div>
             <div class="card-sub" id="refSystemVersionNote" style="margin-top:4px;"></div>
           </div>
           <div class="legend-row">
-            <label class="legend-item" data-ref-legend="v4"><input type="checkbox" checked onchange="toggleRefSeries('v4', this.checked)"><span class="dot" style="background:#dc2626"></span>标准版</label>
-            <label class="legend-item" data-ref-legend="v4a" style="display:none;"><input type="checkbox" checked onchange="toggleRefSeries('v4a', this.checked)"><span class="dot" style="background:#f59e0b"></span>AI 广度自适应版</label>
-            <label class="legend-item" data-ref-legend="v4m"><input type="checkbox" checked onchange="toggleRefSeries('v4m', this.checked)"><span class="dot dot-ref-v4m"></span>医药增强版</label>
-            <label class="legend-item" data-ref-legend="v4v"><input type="checkbox" checked onchange="toggleRefSeries('v4v', this.checked)"><span class="dot dot-ref-v4v"></span>风控版</label>
+            <label class="legend-item" data-ref-legend="v4a"><input type="checkbox" checked onchange="toggleRefSeries('v4a', this.checked)"><span class="dot" style="background:#f59e0b"></span><span data-ref-flagship-name>DY-Alpha 6.3</span></label>
             <label class="legend-item"><input type="checkbox" checked onchange="toggleRefSeries('hs300', this.checked)"><span class="dot" style="background:#94a3b8"></span>沪深300基准</label>
             <button class="chip-btn" onclick="toggleRefLogScale()" id="refScaleBtn">对数坐标（当前线性）</button>
             <button class="chip-btn" onclick="syncLatestBacktestFromServer(true)" id="btnSyncBacktest">同步最新数据</button>
@@ -1140,8 +1127,8 @@
         <div class="chart-scroll-hint">⇄ 左右滑动查看完整曲线</div>
         <div class="desktop-table-wrap" style="margin-top:14px;">
           <table class="table-fixed">
-            <colgroup><col style="width:64px" /><col /><col /><col /><col /></colgroup>
-            <thead id="refYearlyHead"><tr><th>年份</th><th>风控版模拟</th><th>标准版模拟</th><th>医药增强版模拟</th><th>沪深300基准</th></tr></thead>
+            <colgroup><col style="width:64px" /><col /><col /></colgroup>
+            <thead id="refYearlyHead"><tr><th>年份</th><th data-ref-flagship-name>DY-Alpha 6.3</th><th>沪深300基准</th></tr></thead>
             <tbody id="refYearlyBody"></tbody>
           </table>
         </div>
@@ -1231,7 +1218,7 @@
       var masked = localStorage.getItem('dy_mpro_privacy_mask') === '1';
       // Never prepaint VIP holdings from persistent storage or cached account hints.
       try { localStorage.removeItem('dy_app4_live_swr_v1'); } catch (_) {}
-      var regLabel = 'DY-Alpha 6.3', regTone = '', asOf = '';
+      var regLabel = '主策略同步中', regTone = '', asOf = '';
       var holdHtml = '<div class="dy-a4-locked-hold"><small>VIP 会员可查看本周标的与持仓权重</small></div>';
       var friText = '正在核对交易日';
 
@@ -1766,7 +1753,7 @@ const POOL_PRESETS = {
 };
 
 let latestMarketBars = {}, latestMarketMeta = {}, latestDecisionSummary = null;
-let refSeries = { v4: true, v4a: true, v4m: true, v4v: true, hs300: true }, refLogScale = false;
+let refSeries = { v4a: true, hs300: true }, refLogScale = false;
 let currentTab = "overview", adminSearchText = "", adminFilterMode = "all";
 
 function ensureVipMapsLoaded() {
@@ -2022,27 +2009,22 @@ function renderBacktestRefChart() {
   const padL = 72 * Math.min(k, 1.9), padR = 20, padT = 20 + (k - 1) * 8, padB = 30 + (k - 1) * 24;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const dates = refData.dates, n = dates.length;
+  const catalog = window.DingyingCatalog || {};
+  const flagshipKey = catalog.FLAGSHIP_VARIANT_KEY || catalog.FLAGSHIP_ENGINE?.key || 'v4a';
+  const flagshipName = catalog.getFlagshipName?.() || catalog.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+  const flagshipBadge = catalog.getFlagshipBadge?.() || `${flagshipName}（${catalog.FLAGSHIP_ENGINE?.badgeSuffix || '旗舰稳健'}）`;
+  if (!(flagshipKey in refSeries)) refSeries[flagshipKey] = true;
+  document.querySelectorAll('[data-ref-flagship-name]').forEach(el => { el.textContent = flagshipName; });
+  document.querySelectorAll('[data-flagship-option]').forEach(el => { el.textContent = flagshipBadge; });
   const strategyMeta = [
-    { key: "v4", name: "标准版", color: "#dc2626", w: 2.2 },
-    { key: "v4a", name: "AI 广度自适应版", color: "#f59e0b", w: 2.3 },
-    { key: "v4v", name: "风控版", color: "#059669", w: 2.2 },
-    { key: "v4m", name: "医药增强版", color: "#2563eb", w: 2.0 }
+    { key: flagshipKey, name: flagshipName, color: "#f59e0b", w: 2.6 }
   ].filter(s => Array.isArray(refData[s.key]) && refData[s.key].length === n);
-  const allRanked = strategyMeta
-    .map(s => ({
-      ...s,
-      totalRatio: (refData[s.key]?.length > 1 && refData[s.key][0] > 0) ? refData[s.key][refData[s.key].length - 1] / refData[s.key][0] : 0
-    }))
-    .sort((a, b) => b.totalRatio - a.totalRatio);
-  // Horse-racing leaderboard rule: all strategies compete, ONLY Top 3 + hs300 benchmark display on chart & legend
-  const rankedStrategies = allRanked.slice(0, 3);
-  if (rankedStrategies[0]) rankedStrategies[0].w = 2.6;
-  const topKeySet = new Set(rankedStrategies.map(s => s.key));
+  const topKeySet = new Set(strategyMeta.map(s => s.key));
   document.querySelectorAll('#tab-tdx [data-ref-legend]').forEach(el => {
     el.style.display = topKeySet.has(el.getAttribute('data-ref-legend')) ? '' : 'none';
   });
   const allSeriesMeta = [
-    ...rankedStrategies,
+    ...strategyMeta,
     { key: "hs300", name: "沪深300基准", color: "#94a3b8", w: 1.5 }
   ];
   const seriesDef = allSeriesMeta.filter(s => refSeries[s.key]);
@@ -2119,22 +2101,23 @@ function renderBacktestRefChart() {
     };
   }
 
-  const fmt = v => `<span class="${v >= 0 ? 'up' : 'down'}" style="font-weight:700;">${v >= 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
-  const [r1, r2, r3] = rankedStrategies;
+  const fmt = v => {
+    const num = Number(v);
+    if (!Number.isFinite(num)) return '<span style="color:var(--muted);font-weight:700;">—</span>';
+    return `<span class="${num >= 0 ? 'up' : 'down'}" style="font-weight:700;">${num >= 0 ? '+' : ''}${num.toFixed(2)}%</span>`;
+  };
   const refHead = document.getElementById("refYearlyHead");
   if (refHead) {
-    refHead.innerHTML = `<tr><th>年份</th><th>${r1.name}模拟 <span class="pill pill-gold" style="font-size:10px;padding:1px 5px;margin-left:3px;">第1</span></th><th>${r2.name}模拟</th><th>${r3.name}模拟</th><th>沪深300基准</th></tr>`;
+    refHead.innerHTML = `<tr><th>年份</th><th>${escapeHtml(flagshipName)}模拟 <span class="pill pill-gold" style="font-size:10px;padding:1px 5px;margin-left:3px;">旗舰</span></th><th>沪深300基准</th></tr>`;
   }
   const yearlyLabel = yr => yr;
-  document.getElementById("refYearlyBody").innerHTML = refData.yearly.map(r => `<tr><td><strong>${yearlyLabel(String(r.yr))}</strong></td><td>${fmt(r[r1.key])}</td><td>${fmt(r[r2.key])}</td><td>${fmt(r[r3.key])}</td><td>${fmt(r.hs300)}</td></tr>`).join("");
+  document.getElementById("refYearlyBody").innerHTML = refData.yearly.map(r => `<tr><td><strong>${yearlyLabel(String(r.yr))}</strong></td><td>${fmt(r[flagshipKey])}</td><td>${fmt(r.hs300)}</td></tr>`).join("");
   const refMob = document.getElementById("refYearlyMobile");
   if (refMob) {
     refMob.innerHTML = refData.yearly.map(r => `
       <div class="etf-mcard">
-        <div class="etf-mcard-top"><strong>${yearlyLabel(String(r.yr))} 年历史模拟</strong><span><small style="color:var(--muted);margin-right:6px;">第1 · ${r1.name}</small>${fmt(r[r1.key])}</span></div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;">
-          <div><span style="color:var(--muted);display:block;">第2 · ${r2.name}</span>${fmt(r[r2.key])}</div>
-          <div><span style="color:var(--muted);display:block;">第3 · ${r3.name}</span>${fmt(r[r3.key])}</div>
+        <div class="etf-mcard-top"><strong>${yearlyLabel(String(r.yr))} 年历史模拟</strong><span><small style="color:var(--muted);margin-right:6px;">旗舰 · ${escapeHtml(flagshipName)}</small>${fmt(r[flagshipKey])}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:12px;">
           <div><span style="color:var(--muted);display:block;">沪深300基准</span>${fmt(r.hs300)}</div>
         </div>
       </div>`).join("");

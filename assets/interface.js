@@ -411,7 +411,6 @@ function renderOverviewAutoMatrix() {
     ? catalog.getVariantDisplayName(bestKey)
     : (catalog?.VARIANT_LABELS?.[bestKey] || '标准版');
   const bestVar = s?.variants?.[bestKey];
-  const volVar = s?.variants?.v4v;
 
   const phaseTitle = phase?.isTradingSession
     ? (phase.isRebalanceDay ? '今日调仓盯盘中' : '盘中自动盯盘中')
@@ -435,7 +434,7 @@ function renderOverviewAutoMatrix() {
     ? `${bestLabel} · 10万起始模拟约 ¥${((100000 * (1 + bestVar.totalReturnPct / 100)) / 10000).toFixed(1)}万`
     : '正在读取近 6 年真实复权成绩单';
 
-  const ddTarget = (bestVar && isNumber(bestVar.maxDrawdownPct)) ? bestVar : volVar;
+  const ddTarget = bestVar;
   const ddText = ddTarget && isNumber(ddTarget.maxDrawdownPct)
     ? formatPct(-ddTarget.maxDrawdownPct, false)
     : '核对中';
@@ -484,7 +483,7 @@ function updateOnboardingPreview() {
   }
   const splitCapable = cap >= 35000;
   const presetNames = {
-    auto: `智能自动（实时同步第 1 名「${strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()))}」）`,
+    auto: `智能自动（实时同步当前旗舰「${strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()))}」）`,
     v4v: '稳健风控版（攻守兼备 · 回撤更小）',
     v4: '进取标准版（集中火力 · 紧跟龙头）',
     v4m: '医药增强版（7大核心 + 医药）',
@@ -537,7 +536,7 @@ function renderPublicOverviewV2() {
   const pnlShown = delayed ? (m.returnAvailable ? m.totalPnl : m.realizedPnl) : m.totalPnl;
   const publicLedgerFlagshipName = strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()));
   const publicLedgerAttribution = `2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 ${publicLedgerFlagshipName} 业绩；${publicLedgerFlagshipName} 自 2026-12-14 上线。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。`;
-  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）· ${publicLedgerAttribution}` : m.estimated ? `部分行情缺失，含最近成交价估值 · ${publicLedgerAttribution}` : `实时跟随第 1 名「${strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()))}」自动调仓 · ${publicLedgerAttribution}`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
+  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）· ${publicLedgerAttribution}` : m.estimated ? `部分行情缺失，含最近成交价估值 · ${publicLedgerAttribution}` : `实时跟随当前旗舰「${strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()))}」自动调仓 · ${publicLedgerAttribution}`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
     + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
     + metricCard('卖出记录盈利占比', m.closedCount ? formatPct(m.winRatePct, false) : '待卖出记录', m.closedCount ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；小样本不代表稳定性` : '没有卖出样本，不计算胜率', { small: !m.closedCount })
     + metricCard(delayed ? '公示截止日' : (m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '记账采样点回撤'), delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '游客及非 VIP 延迟 7 天公示；VIP 实时可见' : (m.drawdownMethod === 'daily-mtm' ? `超额收益 ${formatPct(m.excessReturnPct)}` : '非逐日最大回撤，不能代替完整风险指标'), { small: delayed });
@@ -1179,21 +1178,14 @@ function updateStrategyNoticeV2() {
   const bestLabel = strategyDisplayName(bestKey);
   if (byId('presetDescription')) {
     byId('presetDescription').textContent = preset.id === 'auto'
-      ? `智能自动模式：按您的资金体量自动匹配最优方案（当前领跑为「${bestLabel}」），小资金自动启用集中持仓。`
-      : preset.id === 'v4m'
-        ? '在 7 大核心 ETF 基础上纳入医药行业轮动，不代表只买医药。'
-        : preset.detail + '。切换方案不会影响您已记录的历史成交。';
+      ? `智能自动模式：按您的资金体量自动使用当前旗舰「${bestLabel}」，并兼顾整手执行与交易成本。`
+      : preset.detail + '。切换方案不会影响您已记录的历史成交。';
   }
-  const history = summary ? `历史统计区间：${summary.startDate} — ${summary.endDate}；同期领跑方案：${bestLabel}。` : '正在读取历史数据…';
+  const history = summary ? `历史统计区间：${summary.startDate} — ${summary.endDate}；当前旗舰：${bestLabel}。` : '正在读取历史数据…';
   byId('activeEngineNotice').innerHTML = `<strong>当前跟单方案：${escapeHtml(preset.label)}</strong><span class="engine-detail">${escapeHtml(preset.detail)}</span><small>${escapeHtml(history)}</small>`;
   const notice = byId('strategyVersionNotice');
   if (notice) {
     const bestVar = summary?.variants?.[bestKey];
-    const volVar = summary?.variants?.v4v || bestVar;
-    const topKeys = Array.isArray(summary?.topKeys) ? summary.topKeys : [];
-    const runnerKey = topKeys.find(k => k !== bestKey && summary?.variants?.[k]) || (bestKey === flagshipEngineKey() ? 'v4v' : (summary?.variants?.[flagshipEngineKey()] ? flagshipEngineKey() : 'v4v'));
-    const runnerLabel = catalog.VARIANT_LABELS[runnerKey] || '风控版';
-    const runnerVar = summary?.variants?.[runnerKey] || volVar;
     const hsVar = summary?.variants?.hs300;
     if (summary && bestVar) {
       const endWan = ((100000 * (1 + (bestVar.totalReturnPct || 0) / 100)) / 10000).toFixed(1);
@@ -1209,12 +1201,12 @@ function updateStrategyNoticeV2() {
           <article class="proof-tile">
             <span class="proof-tile-k"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 复合年化增速</span>
             <strong class="proof-tile-v ${directionClass(bestVar.cagrPct)}">${escapeHtml(formatPct(bestVar.cagrPct))}</strong>
-            <small class="proof-tile-s">当前领跑「${escapeHtml(bestLabel)}」· 支持一键切换「${escapeHtml(runnerLabel)}」</small>
+            <small class="proof-tile-s">当前旗舰「${escapeHtml(bestLabel)}」· 与沪深300同口径对照</small>
           </article>
           <article class="proof-tile is-safe">
             <span class="proof-tile-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ${escapeHtml(bestLabel)} 最大回撤</span>
             <strong class="proof-tile-v down">${escapeHtml(isNumber(bestVar?.maxDrawdownPct) ? formatPct(-bestVar.maxDrawdownPct, false) : '—')}</strong>
-            <small class="proof-tile-s">${escapeHtml(runnerLabel)} ${escapeHtml(isNumber(runnerVar?.maxDrawdownPct) ? formatPct(-runnerVar.maxDrawdownPct, false) : '—')} · 沪深300 ${escapeHtml(hsDdText)} · 避险三宝护航</small>
+            <small class="proof-tile-s">沪深300 ${escapeHtml(hsDdText)} · 避险三宝护航</small>
           </article>
           <article class="proof-tile">
             <span class="proof-tile-k"><i class="fa-solid fa-clock" aria-hidden="true"></i> 省心操作节奏</span>

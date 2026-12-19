@@ -1,4 +1,5 @@
 export const RELEASE_VERSION = 'live';
+export const APP_RELEASE_VERSION = '2026-12-19.5';
 export const DEFAULT_PRESET = 'auto';
 export const STRATEGY_PRESETS = Object.freeze({
   auto: { id: 'auto', label: '智能自动（推荐）', mode: 'v4_auto', pool: 'AUTO', detail: '按资金体量自动匹配最优方案（≥3.5万稳健分仓 / <3.5万集中进攻）' },
@@ -22,15 +23,24 @@ export const POOL_LABELS = {
   A7: '纯境内宽基 + 黄金（不含纳指）'
 };
 export const VARIANT_LABELS = { v4: '标准版', v4a: 'AI 广度自适应版', v4m: '医药增强版', v4v: '风控版', hs300: '沪深300基准' };
+export const FLAGSHIP_VARIANT_KEY = 'v4a';
 export const FLAGSHIP_ENGINE = Object.freeze({
-  key: 'v4a',
-  presetId: 'v4a',
+  key: FLAGSHIP_VARIANT_KEY,
+  presetId: FLAGSHIP_VARIANT_KEY,
   enginePreset: 'DY63_INST_V1',
+  schema: 'dy-alpha-6.3-inst-v1',
   mode: 'v4_adaptive',
   pool: 'G8A',
   name: 'DY-Alpha 6.3',
-  label: 'AI 广度自适应版'
+  label: 'AI 广度自适应版',
+  healthKey: 'dy63',
+  epochNo: 10,
+  badgeSuffix: '旗舰稳健'
 });
+export const FLAGSHIP_BADGE = `${FLAGSHIP_ENGINE.name}（${FLAGSHIP_ENGINE.badgeSuffix}）`;
+export const FLAGSHIP_EPOCH_NO = FLAGSHIP_ENGINE.epochNo;
+export const LEGACY_OVERFIT_VARIANTS = Object.freeze(['v4', 'v4v', 'v4m']);
+export const PUBLIC_BACKTEST_VARIANT_KEYS = Object.freeze([FLAGSHIP_VARIANT_KEY, 'hs300']);
 export function resolveFlagshipKey(summary) {
   if (summary?.variants?.[FLAGSHIP_ENGINE.key]) return FLAGSHIP_ENGINE.key;
   return (summary?.bestKey && summary?.variants?.[summary.bestKey])
@@ -39,6 +49,9 @@ export function resolveFlagshipKey(summary) {
 }
 export function getFlagshipName() {
   return FLAGSHIP_ENGINE.name;
+}
+export function getFlagshipBadge() {
+  return FLAGSHIP_BADGE;
 }
 export function getVariantDisplayName(key) {
   if (key === FLAGSHIP_ENGINE.key) return FLAGSHIP_ENGINE.name;

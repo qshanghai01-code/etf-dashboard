@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-14.7'
+  release: '2026-12-19.5'
 };
 // 2026-12-14.1: Evict any pre-DY-Alpha-6.2 cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -47,7 +47,7 @@ window.__DY_ALPHA_STATE__ = {
   statusLight: 'green',
   statusLabel: '状态良好 · 在线巡航',
   plainSummaryZh: 'DY-Alpha 6.3 纯机构慢档引擎在线巡航中：以月频 VAA/Faber 慢档与波动率控仓为核心，按周五 14:55 收盘窗口稳健执行，实时标的与权重请登录有效 VIP 账号查看。',
-  epochNo: 9,
+  epochNo: 10,
   lastTrainedAt: '2026-12-19',
   corpusDays: 1388,
   radarDays: 105,
@@ -386,7 +386,7 @@ try {
     ['AI 广度自适应版（强牛满仓 / 弱市控仓避险）', VER + '（牛市进攻 · 弱市避险）'],
     ['AI 广度自适应版（强牛满仓 · 弱市自动控仓）', VER + '（牛市进攻 · 弱市避险）'],
     ['AI 广度自适应版 · 强牛满仓/弱市风控', VER + ' · 牛市进攻/弱市避险'],
-    ['AI 广度自适应（收益最高）', VER + '（收益最高）'],
+    ['AI 广度自适应（收益最高）', VER + '（旗舰稳健）'],
     ['AI 广度自适应引擎', VER + ' 智能引擎'],
     ['鼎盈 AI 广度自适应版', '鼎盈 ' + VER],
     ['AI 广度自适应版', VER],
@@ -616,7 +616,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-14.7',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-19.5',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,

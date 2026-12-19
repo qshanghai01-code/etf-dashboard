@@ -551,16 +551,15 @@ function createBaseChart(stageEl, opts) {
     var refData = checked.ref;
     var dates = refData.dates;
     var n = dates.length;
+    var catalog = window.DingyingCatalog || {};
+    var flagshipKey = catalog.FLAGSHIP_VARIANT_KEY || (catalog.FLAGSHIP_ENGINE && catalog.FLAGSHIP_ENGINE.key) || 'v4a';
+    var flagshipName = (typeof catalog.getFlagshipName === 'function' && catalog.getFlagshipName())
+      || (catalog.FLAGSHIP_ENGINE && catalog.FLAGSHIP_ENGINE.name)
+      || 'DY-Alpha 6.3';
     var rawMeta = [
-      { key: 'v4a', name: 'DY-Alpha 6.3', color: '#fbbf24' },
-      { key: 'v4', name: '标准版', color: '#f87171' },
-      { key: 'v4v', name: '风控版', color: '#34d399' },
-      { key: 'v4m', name: '医药增强版', color: '#38bdf8' }
+      { key: flagshipKey, name: flagshipName, color: '#fbbf24' }
     ].filter(function (s) { return Array.isArray(refData[s.key]) && refData[s.key].length === n; });
-    rawMeta.sort(function (a, b) {
-      return (refData[b.key][n - 1] / (refData[b.key][0] || 1)) - (refData[a.key][n - 1] / (refData[a.key][0] || 1));
-    });
-    var visibleMeta = rawMeta.slice(0, 3);
+    var visibleMeta = rawMeta.slice();
     visibleMeta.push({ key: 'hs300', name: '沪深300基准', color: '#8b909a', dashed: true });
     var activeFlags = window.refSeries || {};
     var shownSeries = visibleMeta.filter(function (s) {
@@ -1897,7 +1896,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-14.7';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-19.5';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -1967,11 +1966,14 @@ try {
     var card = document.createElement('section');
     card.id = 'dyGuestBtPreviewCardR113';
     card.className = 'dy-guest-bt-card';
+    var guestFlagshipName = (typeof window.DingyingCatalog?.getFlagshipName === 'function' && window.DingyingCatalog.getFlagshipName())
+      || window.DingyingCatalog?.FLAGSHIP_ENGINE?.name
+      || '当前旗舰';
     card.innerHTML =
       '<div class="dy-guest-bt-head">' +
         '<div>' +
           '<span class="dy-vip-gate-badge">6 年历史样本内模拟参考 · 游客免费交互体验</span>' +
-          '<h3 class="dy-guest-bt-title">DY-Alpha 6.3 穿越牛熊 6 年逐日净值曲线（2021–2026）</h3>' +
+          '<h3 class="dy-guest-bt-title">' + guestFlagshipName + ' 穿越牛熊 6 年逐日净值曲线（2021–2026）</h3>' +
           '<div class="dy-guest-bt-sub" id="dyGuestBtSub">正在加载公开历史净值序列...</div>' +
         '</div>' +
       '</div>' +
@@ -2033,10 +2035,13 @@ try {
     dismissStaleOfflineBannerR114();
     chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.18, bottom: 0.08 } });
 
+    var catalog = window.DingyingCatalog || {};
+    var flagshipKey = catalog.FLAGSHIP_VARIANT_KEY || (catalog.FLAGSHIP_ENGINE && catalog.FLAGSHIP_ENGINE.key) || 'v4a';
+    var flagshipName = (typeof catalog.getFlagshipName === 'function' && catalog.getFlagshipName())
+      || (catalog.FLAGSHIP_ENGINE && catalog.FLAGSHIP_ENGINE.name)
+      || 'DY-Alpha 6.3';
     var defs = [
-      { key: 'v4a', name: 'DY-Alpha 6.3', color: '#fbbf24', area: true },
-      { key: 'v4', name: '经典动量版', color: '#38bdf8', area: false },
-      { key: 'v4v', name: '波动均衡版', color: '#a78bfa', area: false },
+      { key: flagshipKey, name: flagshipName, color: '#fbbf24', area: true },
       { key: 'hs300', name: '沪深300基准', color: '#8b909a', dashed: true }
     ].filter(function (d) { return Array.isArray(ref[d.key]) && ref[d.key].length === n; });
 
@@ -2067,8 +2072,8 @@ try {
         var cls = Number.isFinite(v) ? (v >= 0 ? '#f87171' : '#34d399') : '#8b909a';
         return '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:' + m.color + '"></span><span>' + m.name + '</span><strong style="color:' + cls + '">' + fmtPct(v) + '</strong></span>';
       });
-      if (Number.isFinite(row.v4a) && Number.isFinite(row.hs300)) {
-        items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额(Alpha) ' + fmtPct(row.v4a - row.hs300) + '</strong></span>');
+      if (Number.isFinite(row[flagshipKey]) && Number.isFinite(row.hs300)) {
+        items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额(Alpha) ' + fmtPct(row[flagshipKey] - row.hs300) + '</strong></span>');
       }
       hudEl.innerHTML = '<div class="dy-tv-hud-date">' + dt + '</div><div class="dy-tv-hud-row">' + items.join('') + '</div>';
     }
@@ -2521,8 +2526,11 @@ var isWeekly = terminalState.timeframe === '1W';
 
 
   /* === Release 2026-12-10.11: 周五收盘窗口(14:45–14:56)智能倒计时与执行清单（严格遵循周五交易，周一不补） === */
+  var flagshipChecklistName = (typeof window.DingyingCatalog?.getFlagshipName === 'function' && window.DingyingCatalog.getFlagshipName())
+    || window.DingyingCatalog?.FLAGSHIP_ENGINE?.name
+    || '当前旗舰';
   var FRIDAY_CHECKLIST_ITEMS = [
-    { id: 'c1', text: '14:55 实时核对 DY-Alpha 6.3 本周目标持仓与风控信号' },
+    { id: 'c1', text: '14:55 实时核对 ' + flagshipChecklistName + ' 本周目标持仓与风控信号' },
     { id: 'c2', text: '打开 VIP K 线终端核对目标 ETF 实时 IOPV 折溢价率（回避 >0.5% 高溢价）' },
     { id: 'c3', text: '14:55–14:56 窗口内「先卖后买」下单打入 14:57 收盘集合竞价' },
     { id: 'c4', text: '严格遵循周五交易、周一不补：若错过周五 14:56，坚决不于周一早盘补仓' },
@@ -2840,7 +2848,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-14.7',
+    version: '2026-12-19.5',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,

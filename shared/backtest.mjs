@@ -1,4 +1,5 @@
 import { isIsoDate, beijingDate } from './ledger.mjs';
+import { FLAGSHIP_VARIANT_KEY } from './catalog.mjs';
 export const SERIES_KEYS = ['v4', 'v4m', 'v4v', 'hs300'];
 export const OPTIONAL_SERIES_KEYS = ['v4a'];
 
@@ -114,7 +115,6 @@ export function summarizeBacktest(input) {
   const ref = checked.ref;
   const years = (Date.parse(ref.dates.at(-1) + 'T00:00:00Z') - Date.parse(ref.dates[0] + 'T00:00:00Z')) / (365.25 * 86400000);
   const variants = {};
-  let bestKey = null, bestReturn = -Infinity;
   const allKeys = [...SERIES_KEYS, ...OPTIONAL_SERIES_KEYS.filter(k => Array.isArray(ref[k]) && ref[k].length === ref.dates.length)];
   for (const key of allKeys) {
     const values = ref[key], ratio = values.at(-1) / values[0];
@@ -125,8 +125,8 @@ export function summarizeBacktest(input) {
       cagrPct: years >= 1 ? roundPct((Math.pow(ratio, 1 / years) - 1) * 100) : null,
       maxDrawdownPct: roundPct(maxDD * 100)
     };
-    if (key !== 'hs300' && ratio > bestReturn) { bestReturn = ratio; bestKey = key; }
   }
-  const topKeys = selectTopStrategies(variants, 3);
+  const bestKey = FLAGSHIP_VARIANT_KEY;
+  const topKeys = variants[FLAGSHIP_VARIANT_KEY] ? [FLAGSHIP_VARIANT_KEY] : [];
   return { systemVersion: ref.systemVersion, startDate: ref.dates[0], endDate: ref.dates.at(-1), updatedAt: ref.updatedAt, points: ref.dates.length, bestKey, topKeys, variants, methodology: ref.methodology };
 }

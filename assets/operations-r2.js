@@ -900,11 +900,12 @@ async function loadAdminAutoSyncStatus() {
     const btOk = st.backtest?.upToDate;
     const plOk = st.publicLedger?.upToDate;
     const vipPending = Number(st.vipLedgers?.pendingUsers || 0);
+    const flagshipKey = window.DingyingCatalog?.FLAGSHIP_VARIANT_KEY || window.DingyingCatalog?.FLAGSHIP_ENGINE?.key || 'v4a';
     grid.innerHTML = `
       <div class="admin-sync-tile ${btOk ? 'is-ok' : 'is-warn'}">
         <span>回测曲线同步（截至 ${escapeHtml(st.latestClosedDay || '-')}）</span>
         <strong>${escapeHtml(st.backtest?.endDate || '未同步')} ${btOk ? '✓ 最新' : '⚠ 待补齐'}</strong>
-        <small>${escapeHtml(st.backtest?.systemVersion || '')} · 冠军 ${escapeHtml(st.backtest?.bestKey || 'v4v')}</small>
+        <small>${escapeHtml(st.backtest?.systemVersion || '')} · 旗舰 ${escapeHtml(st.backtest?.bestKey || flagshipKey)}</small>
       </div>
       <div class="admin-sync-tile ${plOk ? 'is-ok' : 'is-warn'}">
         <span>公开示范账本（调仓日 ${escapeHtml(st.latestRebalDay || '-')}）</span>
@@ -1009,7 +1010,7 @@ if (typeof window !== 'undefined') {
 const overviewWealthSimState = {
   capital: 100000,
   variant: 'v4a',
-  userPicked: false // 'v4a' (AI 广度自适应版) | 'v4' (进取标准版) | 'v4v' (稳健风控版)
+  userPicked: false // 仅当前旗舰；旧版过拟合变体不再参与前台展示
 };
 
 function formatCompactYuan(val) {
@@ -1043,7 +1044,7 @@ function onOverviewSimCapitalInput(raw) {
 function setOverviewSimVariant(key) {
   const flagshipKey = window.DingyingCatalog?.FLAGSHIP_ENGINE?.key || 'v4a';
   overviewWealthSimState.userPicked = true;
-  overviewWealthSimState.variant = [flagshipKey, 'v4', 'v4v'].includes(key) ? key : flagshipKey;
+  overviewWealthSimState.variant = flagshipKey;
   renderOverviewWealthSimulator({ animateNums: true });
 }
 
@@ -1091,11 +1092,12 @@ function renderOverviewWealthSimulator(opts = {}) {
   const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
   const catalog = window.DingyingCatalog;
   const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a', label: 'AI 广度自适应版' };
-    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+  const flagshipBadge = catalog?.getFlagshipBadge?.() || `${flagshipName}（${catalog?.FLAGSHIP_ENGINE?.badgeSuffix || '旗舰稳健'}）`;
   const resolvedFlagshipKey = catalog?.resolveFlagshipKey
     ? catalog.resolveFlagshipKey(s)
-    : (s?.variants?.v4a ? 'v4a' : (s?.bestKey || flagshipEngine.key));
-  const simVariantKeys = [...new Set([flagshipEngine.key, 'v4', 'v4v'])];
+    : flagshipEngine.key;
+  const simVariantKeys = [flagshipEngine.key];
   if (!overviewWealthSimState.userPicked) {
     if (s?.variants?.[resolvedFlagshipKey] && simVariantKeys.includes(resolvedFlagshipKey)) {
       overviewWealthSimState.variant = resolvedFlagshipKey;
@@ -1104,7 +1106,7 @@ function renderOverviewWealthSimulator(opts = {}) {
   const variantKey = simVariantKeys.includes(overviewWealthSimState.variant)
     ? overviewWealthSimState.variant
     : (s?.variants?.[resolvedFlagshipKey] && simVariantKeys.includes(resolvedFlagshipKey) ? resolvedFlagshipKey : flagshipEngine.key);
-  const strat = s?.variants?.[variantKey] || s?.variants?.v4v || s?.variants?.v4;
+  const strat = s?.variants?.[variantKey];
   const bench = s?.variants?.hs300;
   const cap = overviewWealthSimState.capital;
 
@@ -1130,7 +1132,7 @@ function renderOverviewWealthSimulator(opts = {}) {
   const ddSaved = (hasBench && isNumber(bench.maxDrawdownPct) && isNumber(strat.maxDrawdownPct))
     ? Math.max(0, bench.maxDrawdownPct - strat.maxDrawdownPct)
     : null;
-  const variantTitle = variantKey === flagshipEngine.key ? `鼎盈 ${flagshipName}` : (variantKey === 'v4' ? '经典动量版' : '波动均衡版');
+  const variantTitle = `鼎盈 ${flagshipName}`;
   const vip = hasVipAccess();
   const user = getCurrentUser();
   const ctaText = vip
@@ -1156,9 +1158,7 @@ function renderOverviewWealthSimulator(opts = {}) {
           <div class="card-sub" id="simSubText"></div>
         </div>
         <div class="wealth-sim-toggle" role="tablist" aria-label="试算方案切换">
-          <button type="button" class="sim-seg-btn" data-sim-var="${flagshipEngine.key}" onclick="setOverviewSimVariant('${flagshipEngine.key}')">${flagshipName}（收益最高）</button>
-          <button type="button" class="sim-seg-btn" data-sim-var="v4" onclick="setOverviewSimVariant('v4')">经典动量版（单龙头进攻）</button>
-          <button type="button" class="sim-seg-btn" data-sim-var="v4v" onclick="setOverviewSimVariant('v4v')">波动均衡版（动态控仓）</button>
+          <button type="button" class="sim-seg-btn is-active" data-sim-var="${flagshipEngine.key}" onclick="setOverviewSimVariant('${flagshipEngine.key}')">${flagshipBadge}</button>
         </div>
       </div>
       <div class="dy-app4-sim-section">01 · 本金设置</div>
@@ -1317,11 +1317,13 @@ function renderStrategyMarketProofAndFaq() {
   const yLatest = yearly.length ? yearly[yearly.length - 1] : null;
 
   if (y22 && y24 && y25 && yLatest) {
-    const bullV4v = ((1 + Number(y24.v4v) / 100) * (1 + Number(y25.v4v) / 100) - 1) * 100;
-    const bullV4 = ((1 + Number(y24.v4) / 100) * (1 + Number(y25.v4) / 100) - 1) * 100;
+    const catalog = window.DingyingCatalog;
+    const flagshipKey = catalog?.FLAGSHIP_VARIANT_KEY || catalog?.FLAGSHIP_ENGINE?.key || 'v4a';
+    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+    const bullFlagship = ((1 + Number(y24[flagshipKey]) / 100) * (1 + Number(y25[flagshipKey]) / 100) - 1) * 100;
     const bullHs = ((1 + Number(y24.hs300) / 100) * (1 + Number(y25.hs300) / 100) - 1) * 100;
-    const bearAlpha = Number(y22.v4v) - Number(y22.hs300);
-    const latestAlpha = Number(yLatest.v4v) - Number(yLatest.hs300);
+    const bearAlpha = Number(y22[flagshipKey]) - Number(y22.hs300);
+    const latestAlpha = Number(yLatest[flagshipKey]) - Number(yLatest.hs300);
 
     proofCard.innerHTML = `<div class="card-head">
         <div>
@@ -1338,7 +1340,7 @@ function renderStrategyMarketProofAndFaq() {
           </div>
           <h4>大盘普跌时，守住钱袋子</h4>
           <div class="era-nums">
-            <div><span>稳健风控版</span><strong class="${directionClass(y22.v4v)}">${escapeHtml(formatPct(y22.v4v))}</strong></div>
+            <div><span>${escapeHtml(flagshipName)}</span><strong class="${directionClass(y22[flagshipKey])}">${escapeHtml(formatPct(y22[flagshipKey]))}</strong></div>
             <div><span>同期沪深300</span><strong class="${directionClass(y22.hs300)}">${escapeHtml(formatPct(y22.hs300))}</strong></div>
           </div>
           <p>当多数权益资产单边下挫时，系统果断切入黄金与国债稳健避险，避免本金腰斩，大跌行情也能睡安稳觉。</p>
@@ -1350,7 +1352,7 @@ function renderStrategyMarketProofAndFaq() {
           </div>
           <h4>风口来临时，紧跟领涨龙头</h4>
           <div class="era-nums">
-            <div><span>风控版 / 标准版</span><strong class="up">${escapeHtml(formatPct(bullV4v))} / ${escapeHtml(formatPct(bullV4))}</strong></div>
+            <div><span>${escapeHtml(flagshipName)}</span><strong class="${directionClass(bullFlagship)}">${escapeHtml(formatPct(bullFlagship))}</strong></div>
             <div><span>同期沪深300</span><strong class="${directionClass(bullHs)}">${escapeHtml(formatPct(bullHs))}</strong></div>
           </div>
           <p>行情反转启动时第一时间切回最强宽基主线，不踏空、不早早下车，把主升浪转化为实打实的本金滚雪球。</p>
@@ -1362,7 +1364,7 @@ function renderStrategyMarketProofAndFaq() {
           </div>
           <h4>市场转弱时，把利润留在账上</h4>
           <div class="era-nums">
-            <div><span>稳健风控版</span><strong class="${directionClass(yLatest.v4v)}">${escapeHtml(formatPct(yLatest.v4v))}</strong></div>
+            <div><span>${escapeHtml(flagshipName)}</span><strong class="${directionClass(yLatest[flagshipKey])}">${escapeHtml(formatPct(yLatest[flagshipKey]))}</strong></div>
             <div><span>同期沪深300</span><strong class="${directionClass(yLatest.hs300)}">${escapeHtml(formatPct(yLatest.hs300))}</strong></div>
           </div>
           <p>热点快速轮动、大盘承压回落阶段，靠严格纪律避开高位接盘与跨境高溢价陷阱，稳步保住牛市胜利果实。</p>
@@ -1823,55 +1825,41 @@ const investorPlanMatcherState = {
 
 function computeInvestorPlanRecommendation() {
   const { capTier, riskPref } = investorPlanMatcherState;
+  const catalog = window.DingyingCatalog;
+  const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: catalog?.FLAGSHIP_VARIANT_KEY || 'v4a' };
+  const flagshipName = catalog?.getFlagshipName?.() || flagshipEngine.name || 'DY-Alpha 6.3';
   if (capTier === 'small') {
     return {
       presetId: 'auto',
       badge: '小资金高利用率推荐',
-      title: '推荐方案：智能自动 → 进取标准版（集中持仓）',
-      reason: '3.5 万元以下高价国债 ETF 整手难以拆分；智能自动会为您启用集中持仓模式，同时避开 5 元最低佣金碎单磨损，弱市仍自动切入黄金/豆粕/十年国债避险三宝。',
+      title: `推荐方案：智能自动 → ${flagshipName}（旗舰稳健）`,
+      reason: '3.5 万元以下高价国债 ETF 整手难以拆分；智能自动仍锁定当前旗舰，并优先兼顾整手可执行性、最低佣金磨损与弱市避险三宝。',
       tags: ['资金利用率 98%+', '避开高价债基碎单', '弱市避险三宝']
     };
   }
   if (riskPref === 'steady') {
     return {
-      presetId: 'v4v',
-      badge: '低回撤睡得稳推荐',
-      title: '推荐方案：稳健风控版（股债金动态控仓）',
-      reason: '行情波动放大时自动降仓并配入黄金、豆粕与十年国债避险三宝，日常波动更平缓（回撤不到沪深 300 的一半），非常适合看重平稳体验的投资者。',
-      tags: ['动态控波更平稳', '股债金动态控仓', '大跌安心睡觉']
+      presetId: flagshipEngine.key,
+      badge: '旗舰稳健推荐',
+      title: `推荐方案：${flagshipName}（旗舰稳健）`,
+      reason: '行情波动放大时自动降仓并配入黄金、豆粕与十年国债避险三宝，以月频慢档、组合波动率控仓与 15% 换仓死区控制回撤，适合看重平稳体验的投资者。',
+      tags: ['旗舰稳健口径', '波动率自动控仓', '弱市避险三宝']
     };
   }
   if (riskPref === 'growth') {
-    const liveSum = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
-    const catalog = window.DingyingCatalog;
-    const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
-  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
-    const resolvedFlagshipKey = catalog?.resolveFlagshipKey
-      ? catalog.resolveFlagshipKey(liveSum)
-      : (liveSum?.variants?.v4a ? 'v4a' : (liveSum?.bestKey || flagshipEngine.key));
-    const topKey = liveSum?.variants?.[resolvedFlagshipKey] && resolvedFlagshipKey === flagshipEngine.key ? flagshipEngine.key : 'v4';
-    if (topKey === flagshipEngine.key) {
-      return {
-        presetId: flagshipEngine.key,
-        badge: '实时第 1 冠军推荐',
-        title: `推荐方案：${flagshipName}（AI 广度自适应 · 强牛满仓 / 弱市自动控仓）`,
-        reason: '实时扫描 8 大跨市场与能源化工宽基广度自动换挡：强牛共振满仓吃足主升浪，结构分化与弱市自动降仓并切入黄金/豆粕/十年国债避险三宝，实现收益与回撤双料领跑。',
-        tags: ['实时赛马第 1', '8 大跨市场+能源化工', '自动换挡控回撤']
-      };
-    }
     return {
-      presetId: 'v4',
-      badge: '高弹性复利推荐',
-      title: '推荐方案：进取标准版（满仓紧跟单只最强龙头）',
-      reason: '顺风期集中火力满仓领涨宽基主线，充分放大主升浪复利弹性；跌破风控线时零延迟切入黄金、豆粕或十年国债避险三宝，适合能接受适度波动、追求更高长期增速的投资者。',
-      tags: ['满仓紧跟主升浪', '零延迟风控刹车', '近 6 年弹性领跑']
+      presetId: flagshipEngine.key,
+      badge: '旗舰稳健推荐',
+      title: `推荐方案：${flagshipName}（旗舰稳健）`,
+      reason: '当前旗舰以纯机构慢档、月频跨资产趋势配置与组合波动率控仓参与市场，不依赖旧版高换手动量变体，适合希望长期跟随防过拟合主线的投资者。',
+      tags: ['防过拟合主线', '跨市场趋势配置', '15% 换仓死区']
     };
   }
   return {
     presetId: 'auto',
     badge: '90% 投资者首选',
-    title: '推荐方案：智能自动（按资金体量与盘面自动适配）',
-    reason: '无需纠结参数或频繁切换，系统按您的实时总资产自动匹配最优方案并兼顾控费与避险，每周仅需 1 次自动换仓，最省心。',
+    title: `推荐方案：智能自动 → ${flagshipName}（旗舰稳健）`,
+    reason: '无需纠结参数或频繁切换，系统自动锁定当前旗舰并按资金体量兼顾整手执行与控费避险，每周仅需 1 次自动换仓，最省心。',
     tags: ['免纠结自动适配', '每周仅调仓 1 次', '利润自动滚雪球']
   };
 }
@@ -2001,12 +1989,8 @@ function renderYearlyWinbarStrip() {
   const catalog = window.DingyingCatalog;
   const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
   const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
-  const leadKey = summary?.variants
-    ? (catalog?.resolveFlagshipKey ? catalog.resolveFlagshipKey(summary) : ((summary?.bestKey && ['v4', 'v4a', 'v4v', 'v4m'].includes(summary.bestKey)) ? summary.bestKey : 'v4'))
-    : 'v4';
-  const leadLabel = leadKey === flagshipEngine.key
-    ? flagshipName
-    : (catalog?.VARIANT_LABELS?.[leadKey] || (leadKey === 'v4' ? '标准版' : (leadKey === 'v4v' ? '风控版' : '医药增强版')));
+  const leadKey = catalog?.FLAGSHIP_VARIANT_KEY || flagshipEngine.key || 'v4a';
+  const leadLabel = flagshipName;
 
   let host = byId('yearlyWinbarStrip');
   if (!host) {
@@ -2026,7 +2010,7 @@ function renderYearlyWinbarStrip() {
   let posCount = 0;
   let maxAbs = 20;
   const rows = yearly.map(r => {
-    const val = Number(r[leadKey] ?? r.v4v);
+    const val = Number(r[leadKey]);
     const hs = Number(r.hs300);
     const alpha = (Number.isFinite(val) && Number.isFinite(hs)) ? (val - hs) : null;
     if (alpha !== null && alpha > 0) beatCount++;
@@ -2071,9 +2055,7 @@ function renderYearlyWinbarStrip() {
   const tbody = tdxCard.querySelector('table tbody');
   if (tbody && summary?.variants) {
     tbody.querySelectorAll('tr.yearly-summary-row').forEach(tr => tr.remove());
-    const v4 = summary.variants.v4;
-    const v4v = summary.variants.v4v;
-    const v4m = summary.variants.v4m;
+    const flagship = summary.variants[leadKey];
     const hs = summary.variants.hs300;
     const cell = (val, isDd = false) => {
       if (!isNumber(val)) return '<td>—</td>';
@@ -2084,11 +2066,11 @@ function renderYearlyWinbarStrip() {
     const totalTr = document.createElement('tr');
     totalTr.className = 'yearly-summary-row is-total';
     totalTr.innerHTML = '<td><strong>近 6 年累计</strong></td>' +
-      cell(v4?.totalReturnPct) + cell(v4v?.totalReturnPct) + cell(v4m?.totalReturnPct) + cell(hs?.totalReturnPct);
+      cell(flagship?.totalReturnPct) + cell(hs?.totalReturnPct);
     const ddTr = document.createElement('tr');
     ddTr.className = 'yearly-summary-row is-dd';
     ddTr.innerHTML = '<td><strong>最大回撤</strong></td>' +
-      cell(v4?.maxDrawdownPct, true) + cell(v4v?.maxDrawdownPct, true) + cell(v4m?.maxDrawdownPct, true) + cell(hs?.maxDrawdownPct, true);
+      cell(flagship?.maxDrawdownPct, true) + cell(hs?.maxDrawdownPct, true);
     tbody.appendChild(totalTr);
     tbody.appendChild(ddTr);
   }
@@ -2098,8 +2080,7 @@ function renderYearlyWinbarStrip() {
   if (mobWrap && summary?.variants) {
     const oldMob = byId('refYearlyMobileSummary');
     if (oldMob) oldMob.remove();
-    const labels = window.DingyingCatalog?.VARIANT_LABELS || { v4a: 'AI 广度自适应版', v4: '标准版', v4v: '风控版', v4m: '医药增强版', hs300: '沪深300' };
-    const top3 = (Array.isArray(summary.topKeys) && summary.topKeys.length ? summary.topKeys : ['v4a', 'v4', 'v4v']).filter(k => summary.variants[k]).slice(0, 3);
+    const top3 = [leadKey].filter(k => summary.variants[k]);
     const hs = summary.variants.hs300;
     const fmtVal = (v) => (isNumber(v) ? escapeHtml(formatPct(v)) : '—');
     const fmtDd = (v) => (isNumber(v) ? escapeHtml(formatPct(-Math.abs(v), false)) : '—');
@@ -2108,11 +2089,11 @@ function renderYearlyWinbarStrip() {
     mobCard.className = 'yearly-mobile-summary';
     const topCells = top3.map((k, idx) => {
       const v = summary.variants[k];
-      const lbl = (idx === 0 ? '第1 · ' : '') + (labels[k] || k);
+      const lbl = (idx === 0 ? '旗舰 · ' : '') + flagshipName;
       return '<div><span>' + escapeHtml(lbl) + '</span><strong class="' + directionClass(v?.totalReturnPct) + '">' + fmtVal(v?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(v?.maxDrawdownPct) + '</small></div>';
     }).join('');
     mobCard.innerHTML =
-      '<div class="yms-head"><strong>近 6 年累计复利与最大回撤汇总</strong><span class="pill pill-gold">Top 3 同源对账</span></div>' +
+      '<div class="yms-head"><strong>近 6 年累计复利与最大回撤汇总</strong><span class="pill pill-gold">旗舰同源对账</span></div>' +
       '<div class="yms-grid">' +
         topCells +
         '<div><span>沪深300</span><strong class="' + directionClass(hs?.totalReturnPct) + '">' + fmtVal(hs?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(hs?.maxDrawdownPct) + '</small></div>' +
@@ -2523,18 +2504,18 @@ function mountAndRenderRefSliceControls(fullRef, sliceInfo) {
   const tel = byId('refSliceTelemetry');
   if (tel && sliceInfo?.metrics) {
     const m = sliceInfo.metrics;
-    const fullSum = (fullRef && window.DingyingBacktest?.summarizeBacktest) ? window.DingyingBacktest.summarizeBacktest(fullRef) : null;
-    const labels = window.DingyingCatalog?.VARIANT_LABELS || { v4: '标准版', v4a: 'AI 广度自适应版', v4v: '风控版', v4m: '医药增强版', hs300: '沪深300基准' };
-    const rawTop = Array.isArray(fullSum?.topKeys) && fullSum.topKeys.length ? fullSum.topKeys : ['v4', 'v4a', 'v4v'];
-    const topKeys = rawTop.filter(k => m[k] && isNumber(m[k].retPct)).slice(0, 3);
-    const leadKey = topKeys[0] || 'v4';
+    const catalog = window.DingyingCatalog;
+    const flagshipKey = catalog?.FLAGSHIP_VARIANT_KEY || catalog?.FLAGSHIP_ENGINE?.key || 'v4a';
+    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+    const topKeys = [flagshipKey].filter(k => m[k] && isNumber(m[k].retPct));
+    const leadKey = flagshipKey;
     const leadRet = m[leadKey]?.retPct;
     const hsRet = m.hs300?.retPct;
     const alpha = (isNumber(leadRet) && isNumber(hsRet)) ? Number((leadRet - hsRet).toFixed(2)) : null;
     const tagTxt = currentRefChartSlice === 'all' ? '全周期净值' : '已归一至 ¥10 万起点';
     const topHtml = topKeys.map(k => {
       const item = m[k];
-      const lbl = labels[k] || k;
+      const lbl = flagshipName;
       return '<span class="rst-item">' + escapeHtml(lbl) + ' <b class="' + directionClass(item.retPct) + '">' + escapeHtml(formatPct(item.retPct)) + '</b> <small>回撤 ' + (isNumber(item.maxDdPct) ? escapeHtml(formatPct(-item.maxDdPct, false)) : '—') + '</small></span>';
     }).join('');
     tel.innerHTML =
@@ -2624,14 +2605,13 @@ if (typeof renderYearlyWinbarStrip === 'function') {
       const last = yearly[yearly.length - 1];
       const sumNow = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
       const datesLen = Array.isArray(decodedVipPayload?.backtest_ref?.dates) ? decodedVipPayload.backtest_ref.dates.length : 0;
+      const flagshipKey = window.DingyingCatalog?.FLAGSHIP_VARIANT_KEY || window.DingyingCatalog?.FLAGSHIP_ENGINE?.key || 'v4a';
       const sig = [
         yearly.length,
         datesLen,
         sumNow?.bestKey || '',
         last?.yr || '',
-        last?.v4 ?? '',
-        last?.v4v ?? '',
-        last?.v4m ?? '',
+        last?.[flagshipKey] ?? '',
         last?.hs300 ?? ''
       ].join('|');
       const hasSummaryRow = Boolean(document.querySelector('#vipTdxContent .tdx-card tbody tr.yearly-summary-row'));
@@ -4016,9 +3996,9 @@ function renderOverviewSimVisualDuet() {
   const catalog = window.DingyingCatalog;
   const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
   const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
-  const simVariantKeys = [...new Set([flagshipEngine.key, 'v4', 'v4v'])];
+  const simVariantKeys = [flagshipEngine.key];
   const variantKey = (typeof overviewWealthSimState === 'object' && simVariantKeys.includes(overviewWealthSimState?.variant)) ? overviewWealthSimState.variant : flagshipEngine.key;
-  const strat = s.variants[variantKey] || s.variants.v4v || s.variants.v4;
+  const strat = s.variants[variantKey];
   const bench = s.variants.hs300;
   if (!strat || !isNumber(strat.totalReturnPct)) return;
 
@@ -4029,7 +4009,7 @@ function renderOverviewSimVisualDuet() {
   const hasBench = Boolean(bench && isNumber(bench.totalReturnPct));
   const benchEnd = hasBench ? cap * (1 + bench.totalReturnPct / 100) : cap;
   const stratMult = stratEnd / cap;
-  const variantLabel = variantKey === flagshipEngine.key ? flagshipName : (variantKey === 'v4' ? '经典动量版' : '波动均衡版');
+  const variantLabel = flagshipName;
 
   let duet = byId('simVisualDuet');
   if (!duet) {
@@ -4140,12 +4120,13 @@ function renderStrategyDecisionFlowAndEraBars() {
     const y25 = findYr('2025');
     const yLatest = yearly.length ? yearly[yearly.length - 1] : null;
     if (y22 && y24 && y25 && yLatest) {
-      const bullV4v = ((1 + Number(y24.v4v) / 100) * (1 + Number(y25.v4v) / 100) - 1) * 100;
+      const flagshipKey = window.DingyingCatalog?.FLAGSHIP_VARIANT_KEY || window.DingyingCatalog?.FLAGSHIP_ENGINE?.key || 'v4a';
+      const bullFlagship = ((1 + Number(y24[flagshipKey]) / 100) * (1 + Number(y25[flagshipKey]) / 100) - 1) * 100;
       const bullHs = ((1 + Number(y24.hs300) / 100) * (1 + Number(y25.hs300) / 100) - 1) * 100;
       const pairs = [
-        [Number(y22.v4v), Number(y22.hs300)],
-        [bullV4v, bullHs],
-        [Number(yLatest.v4v), Number(yLatest.hs300)]
+        [Number(y22[flagshipKey]), Number(y22.hs300)],
+        [bullFlagship, bullHs],
+        [Number(yLatest[flagshipKey]), Number(yLatest.hs300)]
       ];
       const eraCards = [...proofCard.querySelectorAll('.proof-era-card')];
       eraCards.forEach((card, idx) => {

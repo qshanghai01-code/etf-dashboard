@@ -957,9 +957,10 @@ function initWorkspaceR2() {
     const { summary } = getFullSummary();
     if (!tbody || !summary?.variants) return;
 
-    const top3 = (Array.isArray(summary.topKeys) && summary.topKeys.length ? summary.topKeys : ['v4a', 'v4', 'v4v'])
-      .filter(k => summary.variants[k])
-      .slice(0, 3);
+    const flagshipKey = window.DingyingCatalog?.FLAGSHIP_VARIANT_KEY
+      || window.DingyingCatalog?.FLAGSHIP_ENGINE?.key
+      || 'v4a';
+    const top3 = [flagshipKey].filter(k => summary.variants[k]);
     const hs = summary.variants.hs300;
     const cell = (val, isDd = false) => {
       if (!isNumber(val)) return '<td>—</td>';
@@ -999,20 +1000,12 @@ function initWorkspaceR2() {
     const catalog = window.DingyingCatalog;
     const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
     const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
-    const labels = catalog?.VARIANT_LABELS || { v4a: 'AI 广度自适应版', v4: '标准版', v4v: '风控版', v4m: '医药增强版' };
-    const fallbackTop = [...new Set([flagshipEngine.key, 'v4', 'v4v'])];
-    const top3 = (Array.isArray(summary.topKeys) && summary.topKeys.length ? summary.topKeys : fallbackTop).filter(k => summary.variants[k]);
-    const leadKey = catalog?.resolveFlagshipKey
-      ? catalog.resolveFlagshipKey(summary)
-      : ((summary.bestKey && summary.variants[summary.bestKey]) ? summary.bestKey : (top3[0] || flagshipEngine.key));
-    const runnerKey = top3.find(k => k !== leadKey) || (leadKey === flagshipEngine.key ? 'v4' : 'v4v');
-    const leadLabel = leadKey === flagshipEngine.key ? flagshipName : (labels[leadKey] || '领跑策略');
-    const runnerLabel = labels[runnerKey] || '对照策略';
+    const leadKey = catalog?.FLAGSHIP_VARIANT_KEY || flagshipEngine.key || 'v4a';
+    const leadLabel = flagshipName;
 
-    const valOf = (row, k) => Number(row?.[k] ?? row?.v4a ?? row?.v4v);
+    const valOf = (row, k) => Number(row?.[k]);
     const l22 = valOf(y22, leadKey);
     const lBull = ((1 + valOf(y24, leadKey) / 100) * (1 + valOf(y25, leadKey) / 100) - 1) * 100;
-    const rBull = ((1 + valOf(y24, runnerKey) / 100) * (1 + valOf(y25, runnerKey) / 100) - 1) * 100;
     const hsBull = ((1 + Number(y24.hs300) / 100) * (1 + Number(y25.hs300) / 100) - 1) * 100;
     const lLatest = valOf(yLatest, leadKey);
     const bearAlpha = l22 - Number(y22.hs300);
@@ -1029,13 +1022,13 @@ function initWorkspaceR2() {
           '<b class="evb-val ' + (val >= 0 ? 'up' : 'down') + '">' + (val >= 0 ? '+' : '') + val.toFixed(1) + '%</b>' +
         '</div>';
       };
-      return '<div class="era-vis-bars">' + mkRow('领跑', stratV, true) + mkRow('沪深300', hsV, false) + '</div>';
+      return '<div class="era-vis-bars">' + mkRow('旗舰', stratV, true) + mkRow('沪深300', hsV, false) + '</div>';
     };
 
     proofCard.innerHTML = `<div class="card-head">
         <div>
           <div class="card-title"><i class="fa-solid fa-award" aria-hidden="true"></i> 三轮极端行情真实答卷：涨时跟得上，跌时守得住</div>
-          <div class="card-sub">直接提取自上方同源前复权逐年成绩单（当前领跑「${escapeHtml(leadLabel)}」· 已含分红与手续费）</div>
+          <div class="card-sub">直接提取自上方同源前复权逐年成绩单（当前旗舰「${escapeHtml(leadLabel)}」· 已含分红与手续费）</div>
         </div>
         <span class="pill pill-top">跨越完整牛熊周期</span>
       </div>
@@ -1060,7 +1053,7 @@ function initWorkspaceR2() {
           </div>
           <h4>风口来临时，紧跟领涨龙头</h4>
           <div class="era-nums">
-            <div><span>${escapeHtml(leadLabel)} / ${escapeHtml(runnerLabel)}</span><strong class="up">${escapeHtml(formatPct(lBull))} / ${escapeHtml(formatPct(rBull))}</strong></div>
+            <div><span>${escapeHtml(leadLabel)}</span><strong class="${directionClass(lBull)}">${escapeHtml(formatPct(lBull))}</strong></div>
             <div><span>同期沪深300</span><strong class="${directionClass(hsBull)}">${escapeHtml(formatPct(hsBull))}</strong></div>
           </div>
           ${mkBars(lBull, hsBull)}
@@ -1086,12 +1079,8 @@ function initWorkspaceR2() {
     const duet = document.getElementById('simVisualDuet');
     if (!duet) return;
     const flagshipEngine = window.DingyingCatalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
-    const variantKey = (typeof overviewWealthSimState === 'object' && [flagshipEngine.key, 'v4', 'v4v'].includes(overviewWealthSimState?.variant))
-      ? overviewWealthSimState.variant
-      : flagshipEngine.key;
-    const labelMap = { v4a: (window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3'), v4: '经典动量版', v4v: '波动均衡版' };
-    const flagshipName = window.DingyingCatalog?.getFlagshipName?.() || labelMap.v4a;
-    const correctLabel = '鼎盈 · ' + (variantKey === flagshipEngine.key ? flagshipName : (labelMap[variantKey] || flagshipName));
+    const flagshipName = window.DingyingCatalog?.getFlagshipName?.() || flagshipEngine.name || 'DY-Alpha 6.3';
+    const correctLabel = '鼎盈 · ' + flagshipName;
     const lbls = duet.querySelectorAll('.dy-pillar-stage .dy-pillar-lbl');
     if (lbls.length >= 2) {
       lbls[1].textContent = correctLabel;
@@ -1188,7 +1177,10 @@ function initWorkspaceR2() {
       const res = _prevMatrixR49.apply(this, arguments);
       try {
         const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
-        if (s && s.variants && (s.variants.v4a || s.variants.v4v || s.variants.v4)) {
+        const flagshipKey = window.DingyingCatalog?.FLAGSHIP_VARIANT_KEY
+          || window.DingyingCatalog?.FLAGSHIP_ENGINE?.key
+          || 'v4a';
+        if (s && s.variants && s.variants[flagshipKey]) {
           writeSummarySwr(s);
         }
       } catch (_) {}
