@@ -64,7 +64,7 @@ window.__DY_ALPHA_STATE__ = {
     { id: 'C148', name: 'DY-Alpha 5.0 Legacy (C148_SM06_20)', oosRet: 126.51, oosCagr: 61.88, oosMaxDd: -10.49, oosCalmar: 5.90, oosSharpe: 2.06, fullCalmar: 4.53, status: 'ARCHIVED' },
     { id: 'G06', name: 'DY-Alpha-M06 (70/30/0)', oosRet: 116.38, oosCagr: 57.14, oosMaxDd: -10.87, oosCalmar: 5.26, oosSharpe: 1.90, fullCalmar: 3.62, status: 'REJECTED_FULL_CALMAR' }
   ],
-  evolutionLog: 'Epoch #9 (2026-12-14) · DY-Alpha 6.2 全球通用活引擎 (DY62_UNIVERSAL_V1 · 双范式因果自适应换挡 + 波动率自动控仓 + 滞胀三宝护盾) 实盘全栈接管上线：通过全球 31 国 11 大战区 + 1996–2005 未知十年盲考 (3.01x / -17.8% / Sharpe 1.08) + 30.5 年超级周期验证；A 股近 6 年 +726.94% (年化 44.81% / 回撤 -10.49% / Cal 4.29 / Sharpe 1.96)，样本外 +138.61% (Cal 6.38)，75 节点前缀截断零未来函数 MaxDiff=0.00000000 全通关。'
+  evolutionLog: 'Epoch #9 (2026-12-14) · DY-Alpha 6.2 全球通用活引擎 (DY62_UNIVERSAL_V1 · 双范式因果自适应换挡 + 波动率自动控仓 + 滞胀三宝护盾) 全栈接管上线；A 股近 6 年 +726.94% (年化 44.81% / 回撤 -10.49% / Cal 4.29 / Sharpe 1.96)，样本外 +138.61% (Cal 6.38)，75 节点前缀截断零未来函数 MaxDiff=0.00000000 全通关。'
 };
 try {
   if (typeof __dySeedSummaryR111 === 'object' && __dySeedSummaryR111) {
