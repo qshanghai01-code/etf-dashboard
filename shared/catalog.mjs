@@ -5,7 +5,7 @@ export const STRATEGY_PRESETS = Object.freeze({
   v4v: { id: 'v4v', label: '风控版', mode: 'v4_volctrl', pool: 'G6', detail: '动态控仓 + 黄金/豆粕/十年国债避险三宝 · 精选 7 大核心宽基/港股/跨境 ETF' },
   v4: { id: 'v4', label: '标准版', mode: 'v4_flagship', pool: 'G6', detail: '顺势集中持仓 + 弱市黄金/豆粕/十年国债避险三宝 · 精选 7 大核心 ETF' },
   v4m: { id: 'v4m', label: '医药增强版', mode: 'v4_flagship', pool: 'G7M', detail: '在 7 大核心 ETF 基础上纳入医药行业轮动' },
-  v4a: { id: 'v4a', label: 'AI 广度自适应版', mode: 'v4_adaptive', pool: 'G8A', detail: 'DY-Alpha 6.2 全球通用活引擎 (DY62_UNIVERSAL_V1) 双范式因果自适应换挡 + 波动率自动控仓 + 滞胀三宝护盾' }
+  v4a: { id: 'v4a', label: 'AI 广度自适应版', mode: 'v4_adaptive', pool: 'G8A', detail: 'DY-Alpha 6.3 纯机构慢档 (DY63_INST_V1) · 月频 VAA/Faber + 波动率自动控仓 + 15% 换仓死区 + 滞胀三宝护盾' }
 });
 export const MODE_LABELS = {
   v4_auto: '智能自动（按体量适配）',
@@ -25,9 +25,10 @@ export const VARIANT_LABELS = { v4: '标准版', v4a: 'AI 广度自适应版', v
 export const FLAGSHIP_ENGINE = Object.freeze({
   key: 'v4a',
   presetId: 'v4a',
+  enginePreset: 'DY63_INST_V1',
   mode: 'v4_adaptive',
   pool: 'G8A',
-  name: 'DY-Alpha 6.2',
+  name: 'DY-Alpha 6.3',
   label: 'AI 广度自适应版'
 });
 export function resolveFlagshipKey(summary) {

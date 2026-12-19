@@ -1091,7 +1091,7 @@ function renderOverviewWealthSimulator(opts = {}) {
   const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
   const catalog = window.DingyingCatalog;
   const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a', label: 'AI 广度自适应版' };
-  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
+    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
   const resolvedFlagshipKey = catalog?.resolveFlagshipKey
     ? catalog.resolveFlagshipKey(s)
     : (s?.variants?.v4a ? 'v4a' : (s?.bestKey || flagshipEngine.key));
@@ -1845,7 +1845,7 @@ function computeInvestorPlanRecommendation() {
     const liveSum = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
     const catalog = window.DingyingCatalog;
     const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
-    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
+  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
     const resolvedFlagshipKey = catalog?.resolveFlagshipKey
       ? catalog.resolveFlagshipKey(liveSum)
       : (liveSum?.variants?.v4a ? 'v4a' : (liveSum?.bestKey || flagshipEngine.key));
@@ -2000,7 +2000,7 @@ function renderYearlyWinbarStrip() {
   const summary = (fullRef && window.DingyingBacktest?.summarizeBacktest) ? window.DingyingBacktest.summarizeBacktest(fullRef) : (typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null);
   const catalog = window.DingyingCatalog;
   const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
-  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
+  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
   const leadKey = summary?.variants
     ? (catalog?.resolveFlagshipKey ? catalog.resolveFlagshipKey(summary) : ((summary?.bestKey && ['v4', 'v4a', 'v4v', 'v4m'].includes(summary.bestKey)) ? summary.bestKey : 'v4'))
     : 'v4';
@@ -4015,7 +4015,7 @@ function renderOverviewSimVisualDuet() {
   if (!s?.variants) return;
   const catalog = window.DingyingCatalog;
   const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
-  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
+  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
   const simVariantKeys = [...new Set([flagshipEngine.key, 'v4', 'v4v'])];
   const variantKey = (typeof overviewWealthSimState === 'object' && simVariantKeys.includes(overviewWealthSimState?.variant)) ? overviewWealthSimState.variant : flagshipEngine.key;
   const strat = s.variants[variantKey] || s.variants.v4v || s.variants.v4;

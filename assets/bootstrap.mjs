@@ -14,7 +14,7 @@ Object.assign(window, {
   DingyingWorkbench: Workbench,
   DingyingCalendar: Calendar
 });
-const getFlagshipName = () => window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.2';
+const getFlagshipName = () => window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
 
 // RELEASE 2026-12-09.75: Full Mobile Audit & Fixes (fix SVG chart 560px right-clipping, workbench/form/status-strip squeezing, auto-scroll wrapper for bare tables, keep 5-tab bottom bar spacious for admins)
 function initRegimeMarkersR68() {
@@ -3195,7 +3195,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     if (copy && !copy.querySelector('.dy-ng21-sub')) {
       const sub = document.createElement('span');
       sub.className = 'dy-ng21-sub';
-      sub.textContent = `${getFlagshipName()} · 通用活引擎`;
+      sub.textContent = `${getFlagshipName()} · 纯机构慢档`;
       copy.appendChild(sub);
     }
   }
@@ -3222,9 +3222,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
     let pf = { total: 100000, totalPct: 0, posRatio: 87, holdings: [] };
     let regimeBadge = '稳健防御 · 仓位 87%';
-    let ret6y = '+730.45%';
-    let cagr6y = '+45.00%';
-    let dd6y = '10.49%';
+    let ret6y = '+77.33%';
+    let cagr6y = '+10.54%';
+    let dd6y = '10.43%';
 
     try {
       const [ledRes, stRes] = await Promise.all([
@@ -3893,7 +3893,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function getRet6y() {
     const eq = Number(state.liveState && state.liveState.equity_6y);
     if (Number.isFinite(eq) && eq > 100000) return '+' + (((eq - 100000) / 100000) * 100).toFixed(2) + '%';
-    return '+730.45%';
+    return '+77.33%';
   }
 
   function renderHome() {
@@ -3945,8 +3945,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         </div>
         <div class="ng22-kpis">
           <div><div class="ng22-kpi-l">6年累计收益</div><div class="ng22-kpi-v is-gold ng22-num">${getRet6y()}</div></div>
-          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+45.00%</div></div>
-          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.49%</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+10.54%</div></div>
+          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.43%</div></div>
         </div>
         <div class="ng22-spark">${buildSparkSvg()}</div>
         <div class="ng22-ctas">
@@ -4078,21 +4078,21 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   function renderStrategy() {
     const years = [
-      { y: '2026 YTD', ret: '+31.4%', dd: '-4.2%', tag: '双擎防御稳健' },
-      { y: '2025', ret: '+48.9%', dd: '-7.8%', tag: '顺势切换领涨' },
-      { y: '2024', ret: '+55.2%', dd: '-9.4%', tag: '924 行情全捕获' },
-      { y: '2023', ret: '+36.7%', dd: '-8.1%', tag: '纳指+红利轮动' },
-      { y: '2022', ret: '+29.1%', dd: '-11.6%', tag: '熊市避险三宝正收益' },
-      { y: '2021', ret: '+44.3%', dd: '-8.9%', tag: '新能源+周期共振' }
+      { y: '2026 YTD', ret: '+5.74%', dd: '-9.02%', tag: '纯机构慢档 · 防御控仓' },
+      { y: '2025', ret: '+22.47%', dd: '-10.43%', tag: 'VAA/Faber 慢档' },
+      { y: '2024', ret: '+13.46%', dd: '-4.19%', tag: '低换手稳健跟随' },
+      { y: '2023', ret: '+5.73%', dd: '-3.78%', tag: '弱市防守优先' },
+      { y: '2022', ret: '-2.60%', dd: '-7.96%', tag: '熊市防守控回撤' },
+      { y: '2021', ret: '+17.19%', dd: '-6.77%', tag: '慢档建仓期' }
     ];
     return `
       <section class="ng22-hero" style="padding:15px;">
-        <div style="font-size:14px;font-weight:800;color:#fff;">${getFlagshipName()} · 全球通用活引擎体系</div>
-        <div style="font-size:11px;color:#9BA3B0;margin-top:3px;">14 只高流动性场内 ETF · 周频换仓 · 弱市自动切避险三宝</div>
+        <div style="font-size:14px;font-weight:800;color:#fff;">${getFlagshipName()} · 纯机构慢档引擎</div>
+        <div style="font-size:11px;color:#9BA3B0;margin-top:3px;">8 大核心池 · 月频 VAA/Faber + 周频风控 · 15% 换仓死区</div>
         <div class="ng22-kpis">
           <div><div class="ng22-kpi-l">6年累计收益</div><div class="ng22-kpi-v is-gold ng22-num">${getRet6y()}</div></div>
-          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+45.00%</div></div>
-          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.49%</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+10.54%</div></div>
+          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.43%</div></div>
         </div>
       </section>
 
@@ -4251,7 +4251,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
               <span class="ng22-brand-title">鼎盈决策</span>
               <span class="ng22-role-badge">${roleTag}</span>
             </div>
-            <div class="ng22-brand-sub">${getFlagshipName()} · 通用活引擎</div>
+            <div class="ng22-brand-sub">${getFlagshipName()} · 纯机构慢档</div>
           </div>
         </div>
         <div class="ng22-top-actions">
@@ -4880,7 +4880,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       : `<button type="button" class="dy-a4-hold-row" data-a4-go="trade">
           <span>
             <span class="dy-a4-hold-name">正在同步本周目标持仓…</span>
-            <span class="dy-a4-hold-code">${getFlagshipName()} 通用活引擎</span>
+            <span class="dy-a4-hold-code">${getFlagshipName()} 纯机构慢档</span>
           </span>
           <span class="dy-a4-bar-track"><span class="dy-a4-bar-fill" style="width:0%"></span></span>
           <span class="dy-a4-w-badge">--</span>
