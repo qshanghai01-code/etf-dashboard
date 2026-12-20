@@ -4,7 +4,7 @@
  * Design: Single responsive layout powered by assets/tokens.css (zero mobile-shell double wrapping)
  */
 
-export const ADMIN_OBS_MODULE_VERSION = '2026-12-19.6';
+export const ADMIN_OBS_MODULE_VERSION = '2026-12-19.7';
 
 const CHANNEL_TYPE_LABELS = {
   wecom: '企业微信',
@@ -792,8 +792,17 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
 async function apiJson(pathSuffix, options = {}) {
   const token = getAuthToken();
   if (!token) return { ok: false, status: 401, error: '未登录管理员账号' };
+  if (typeof window !== 'undefined' && typeof window.apiRequest === 'function') {
+    try {
+      return await window.apiRequest(pathSuffix, options);
+    } catch (err) {
+      return { ok: false, status: Number(err && err.status) || 0, error: (err && err.message) || '请求失败' };
+    }
+  }
+  const fallbackOptions = { ...options };
+  delete fallbackOptions.forceRefresh;
   return fetchJsonWithTimeout(getApiBase() + pathSuffix, {
-    ...options,
+    ...fallbackOptions,
     headers: {
       'Content-Type': 'application/json',
       Authorization: 'Bearer ' + token,
@@ -809,10 +818,11 @@ function fmtTime(ms) {
   return Number.isNaN(d.getTime()) ? '—' : d.toISOString().slice(5, 16).replace('T', ' ');
 }
 
-export async function mountAdminObservability(hostEl) {
+export async function mountAdminObservability(hostEl, opts = {}) {
   if (typeof document === 'undefined') return null;
   const host = hostEl || document.getElementById('tab-admin');
   if (!host) return null;
+  if (!host.classList.contains('active')) return null;
 
   injectModuleStyles();
   let root = document.getElementById('dyAdminObsModule');
@@ -834,11 +844,12 @@ export async function mountAdminObservability(hostEl) {
   }
 
   const mountId = ++adminMountSeq;
+  const forceRefresh = Boolean(opts && opts.forceRefresh === true);
   const [telRes, chRes, healthRes, auditRes] = await Promise.all([
-    apiJson('/api/admin/telemetry?hours=24').catch(() => ({ ok: false })),
-    apiJson('/api/admin/alerts/channels').catch(() => ({ ok: false })),
+    apiJson('/api/admin/telemetry?hours=24', { forceRefresh }).catch(() => ({ ok: false })),
+    apiJson('/api/admin/alerts/channels', { forceRefresh }).catch(() => ({ ok: false })),
     fetchJsonWithTimeout(getApiBase() + '/api/health/deep', {}, 8000).catch(() => ({ ok: false })),
-    apiJson('/api/admin/audit-logs?limit=25').catch(() => ({ ok: false }))
+    apiJson('/api/admin/audit-logs?limit=25', { forceRefresh }).catch(() => ({ ok: false }))
   ]);
   if (mountId !== adminMountSeq) return root;
 
@@ -986,7 +997,7 @@ export async function mountAdminObservability(hostEl) {
     refreshBtn.addEventListener('click', async () => {
       refreshBtn.disabled = true;
       refreshBtn.textContent = '刷新中…';
-      try { await mountAdminObservability(host); } finally { refreshBtn.disabled = false; refreshBtn.textContent = '刷新数据'; }
+      try { await mountAdminObservability(host, { forceRefresh: true }); } finally { refreshBtn.disabled = false; refreshBtn.textContent = '刷新数据'; }
     });
   }
 
@@ -1017,7 +1028,7 @@ export async function mountAdminObservability(hostEl) {
           body: JSON.stringify({ mode: 'friday_window', force: false })
         });
         if (r.skipped) setMsg('当前非周五 14:45–14:56 窗口，已按铁律跳过推送（周一不补）。');
-        else if (r.ok) { setMsg('推送完成，成功通道数：' + (r.sentCount || 0)); mountAdminObservability(host); }
+        else if (r.ok) { setMsg('推送完成，成功通道数：' + (r.sentCount || 0)); mountAdminObservability(host, { forceRefresh: true }); }
         else setMsg(r.error || '推送失败');
       } catch (err) {
         setMsg((err && err.message) || '推送请求失败，请检查网络');
@@ -1038,7 +1049,7 @@ export async function mountAdminObservability(hostEl) {
           body: JSON.stringify({ mode: 'test', channelId: id })
         });
         setMsg(r.ok ? ('测试完成，成功：' + (r.sentCount || 0)) : (r.error || '测试失败'));
-        if (r.ok) mountAdminObservability(host);
+        if (r.ok) mountAdminObservability(host, { forceRefresh: true });
       } catch (err) {
         setMsg((err && err.message) || '测试请求失败');
       } finally {
@@ -1056,7 +1067,7 @@ export async function mountAdminObservability(hostEl) {
           method: 'POST',
           body: JSON.stringify({ action: 'delete', id })
         });
-        if (r.ok) mountAdminObservability(host);
+        if (r.ok) mountAdminObservability(host, { forceRefresh: true });
         else setMsg(r.error || '删除失败');
       } catch (err) {
         setMsg((err && err.message) || '删除请求失败');
@@ -1085,7 +1096,7 @@ export async function mountAdminObservability(hostEl) {
             enabled: true
           })
         });
-        if (r.ok) mountAdminObservability(host);
+        if (r.ok) mountAdminObservability(host, { forceRefresh: true });
         else setMsg(r.error || '保存失败');
       } catch (err) {
         setMsg((err && err.message) || '保存请求失败');
@@ -1218,7 +1229,7 @@ export function initAdminObservability() {
     if (tab && tab.dataset.adminView === 'duel' && obsRoot) {
       obsRoot.style.display = 'none';
     }
-    if (tab && tab.dataset.adminView !== 'duel' && (tab.classList.contains('active') || window.location.hash === '#admin')) {
+    if (tab && tab.dataset.adminView !== 'duel' && tab.classList.contains('active')) {
       if (obsRoot) obsRoot.style.display = '';
       if (force || !obsRoot || now - lastAdminMountAt >= MOUNT_COOLDOWN_MS) {
         lastAdminMountAt = now;
@@ -1226,7 +1237,7 @@ export function initAdminObservability() {
       }
     }
     const accTab = document.getElementById('tab-account');
-    if (accTab && (accTab.classList.contains('active') || window.location.hash === '#account')) {
+    if (accTab && accTab.classList.contains('active')) {
       if (force || now - lastSessionsMountAt >= MOUNT_COOLDOWN_MS) {
         lastSessionsMountAt = now;
         mountAccountSessionsCard(accTab);
@@ -1238,12 +1249,6 @@ export function initAdminObservability() {
     new MutationObserver(() => maybeMount(false)).observe(adminTabEl, { attributes: true, attributeFilter: ['class', 'data-admin-view'] });
   }
   window.addEventListener('hashchange', () => setTimeout(() => maybeMount(false), 120));
-  document.addEventListener('click', (ev) => {
-    if (ev.composedPath().some(el => el && (el.id === 'dyDuelArena' || el.id === 'dyAdminObsModule' || el.id === 'dyAccountSessionsCard'))) return;
-    if (ev.target && ev.target.closest && ev.target.closest('[data-tab="admin"], [data-tab="account"], [onclick*="admin"], [onclick*="account"], .nav-tab, .mnav-btn, a[href^="#"]')) {
-      setTimeout(() => maybeMount(false), 180);
-    }
-  }, { passive: true });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(() => maybeMount(true), 300), { once: true });
   } else {
@@ -1481,7 +1486,7 @@ function initDuelArena() {
     data=null;
     mode='forward';
   }
-  async function refresh() {
+  async function refresh(forceRefresh = false) {
     if (refreshing) return;
     refreshing = true;
     const id=++revision;
@@ -1492,7 +1497,7 @@ function initDuelArena() {
       root.innerHTML='<div class="du-state-card"><h2>双引擎竞技场</h2><div class="du-skel-bar" aria-hidden="true"></div><p role="status">正在读取模拟账本与双引擎快照…</p></div>';
     }
     try {
-      const response=await window.apiRequest('/api/admin/duel');
+      const response=await window.apiRequest('/api/admin/duel', { forceRefresh });
       if(id!==revision) return;
       if(allowed()!==session) return clear();
       if(!response.ok || response.snapshot?.version!==1) throw Error();
@@ -1522,7 +1527,7 @@ function initDuelArena() {
       const btn=event.target.closest('button');
       if(!btn) return;
       if(session!==allowed()) return clear();
-      if(btn.hasAttribute('data-refresh')) return refresh();
+      if(btn.hasAttribute('data-refresh')) return refresh(true);
       if(data && btn.dataset.view && mode!==btn.dataset.view) {
         mode=btn.dataset.view;
         renderDuel(root,data,mode);

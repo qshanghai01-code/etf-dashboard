@@ -32,6 +32,34 @@
   WATCHLIST_ETFS.forEach(function (item) { ETF_BY_CODE[item.code] = item; });
   var ETF_CODE_RE = /\b(510300|159915|588000|510880|518880|513100|513180|159981|511260|511360|159985|511010|512010|510500|512480)\b/;
 
+  function isChartHostVisible(el) {
+    if (!el || document.hidden) return false;
+    if (el.closest && el.closest('.tab-panel:not(.active)')) return false;
+    var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    return !rect || (rect.width > 0 && rect.height > 0);
+  }
+
+  function observeDebouncedResize(el, handler, delay) {
+    if (!el || typeof ResizeObserver !== 'function') return null;
+    var timer = 0;
+    var raf = 0;
+    var ro = new ResizeObserver(function (entries) {
+      if (!isChartHostVisible(el)) return;
+      clearTimeout(timer);
+      if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
+      timer = setTimeout(function () {
+        if (!isChartHostVisible(el)) return;
+        var run = function () {
+          raf = 0;
+          handler(entries);
+        };
+        raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(run) : (run(), 0);
+      }, delay || 120);
+    });
+    ro.observe(el);
+    return ro;
+  }
+
   function injectTvStyles() {
     if (document.getElementById('dyTvChartStyles')) return;
     var st = document.createElement('style');
@@ -459,7 +487,7 @@
   function attachResize(chart, stageEl) {
     if (!chart || !stageEl || typeof ResizeObserver !== 'function') return null;
     try {
-      var ro = new ResizeObserver(function (entries) {
+      var ro = observeDebouncedResize(stageEl, function (entries) {
         for (var k = 0; k < entries.length; k++) {
           var rect = entries[k].contentRect;
           var cw = Math.floor(rect.width);
@@ -471,7 +499,6 @@
           }
         }
       });
-      ro.observe(stageEl);
       return ro;
     } catch (_) {
       return null;
@@ -541,6 +568,7 @@ function createBaseChart(stageEl, opts) {
     if (!svg) return false;
     var wrap = svg.closest('.chart-wrap');
     if (!wrap) return false;
+    if (document.hidden || (wrap.closest && wrap.closest('.tab-panel:not(.active)'))) return false;
     if (typeof window.hasVipAccess === 'function' && !window.hasVipAccess()) return false;
     if (typeof window.ensureVipMapsLoaded !== 'function' || !window.DingyingBacktest) return false;
     var p = window.ensureVipMapsLoaded();
@@ -674,7 +702,7 @@ function createBaseChart(stageEl, opts) {
     if (kBtn) kBtn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
     applyRange(chart, dates, activeRange);
     var lastObservedW = stageEl.clientWidth || 0;
-    var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
+    var ro = typeof ResizeObserver === 'function' ? observeDebouncedResize(stageEl, function (entries) {
       for (var k = 0; k < entries.length; k++) {
         var cw = Math.floor(entries[k].contentRect.width);
         if (cw > 120) {
@@ -684,7 +712,6 @@ function createBaseChart(stageEl, opts) {
         }
       }
     }) : null;
-    if (ro) ro.observe(stageEl);
     chartRegistry.set('refSvgChart', { chart: chart, ro: ro, dates: dates, activeRange: activeRange });
     return true;
   }
@@ -695,6 +722,7 @@ function createBaseChart(stageEl, opts) {
     if (!svg) return false;
     var wrap = svg.closest('.chart-wrap');
     if (!wrap || !Array.isArray(navPoints) || navPoints.length < 2) return false;
+    if (document.hidden || (wrap.closest && wrap.closest('.tab-panel:not(.active)'))) return false;
     injectTvStyles();
     var valid = navPoints.filter(function (p) {
       return p && typeof p.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && Number.isFinite(Number(p.retPct));
@@ -789,13 +817,12 @@ function createBaseChart(stageEl, opts) {
     var kBtn = host.querySelector('[data-open-kline]');
     if (kBtn) kBtn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
     fitContentWithLeftMargin(chart);
-    var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
+    var ro = typeof ResizeObserver === 'function' ? observeDebouncedResize(stageEl, function (entries) {
       for (var k = 0; k < entries.length; k++) {
         var cw = Math.floor(entries[k].contentRect.width);
         if (cw > 120) chart.applyOptions({ width: cw });
       }
     }) : null;
-    if (ro) ro.observe(stageEl);
     chartRegistry.set(svgId, { chart: chart, ro: ro });
     return true;
   }
@@ -1896,7 +1923,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-19.6';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-19.7';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2310,7 +2337,7 @@ var isWeekly = terminalState.timeframe === '1W';
         syncingRange = false;
       });
 
-      subRo = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
+      subRo = typeof ResizeObserver === 'function' ? observeDebouncedResize(subStage, function (entries) {
         for (var k = 0; k < entries.length; k++) {
           var cw = Math.floor(entries[k].contentRect.width);
           var ch = Math.floor(entries[k].contentRect.height);
@@ -2320,7 +2347,6 @@ var isWeekly = terminalState.timeframe === '1W';
           }
         }
       }) : null;
-      if (subRo) subRo.observe(subStage);
     }
 
     var barByDate = new Map(displayBars.map(function (b) { return [b.time, b]; }));
@@ -2440,7 +2466,7 @@ var isWeekly = terminalState.timeframe === '1W';
       requestAnimationFrame(function () { syncSubToMain(chart, subChart); });
     }
 
-    var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
+    var ro = typeof ResizeObserver === 'function' ? observeDebouncedResize(stageEl, function (entries) {
       for (var k = 0; k < entries.length; k++) {
         var cw = Math.floor(entries[k].contentRect.width);
         var ch = Math.floor(entries[k].contentRect.height);
@@ -2450,7 +2476,6 @@ var isWeekly = terminalState.timeframe === '1W';
         }
       }
     }) : null;
-    if (ro) ro.observe(stageEl);
 
     chartRegistry.set('klineTerminal', {
       chart: chart,
@@ -2848,7 +2873,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-19.6',
+    version: '2026-12-19.7',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,

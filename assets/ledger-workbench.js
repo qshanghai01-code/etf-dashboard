@@ -309,14 +309,18 @@ function initLedgerWorkbenchUi() {}
     return '<span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(52,211,153,0.12);color:#6ee7b7;border:1px solid rgba(52,211,153,0.28);">正常</span>';
   }
 
-  async function refreshAdminMonitor() {
+  let adminMonitorFetchInFlightR56 = null;
+  async function refreshAdminMonitor(force = false) {
     const card = document.getElementById('adminSharingAnomaliesCardR56');
     const bodyEl = card?.querySelector('[data-dy-anomalies-body]');
     const metaEl = card?.querySelector('[data-dy-anomalies-meta]');
     if (!bodyEl || typeof window.apiRequest !== 'function') return;
     bodyEl.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:10px 0;">正在拉取近 7 天异常登录与互踢审计…</div>';
     try {
-      const data = await window.apiRequest('/api/admin/sharing-anomalies');
+      const request = adminMonitorFetchInFlightR56 || (adminMonitorFetchInFlightR56 = window.apiRequest('/api/admin/sharing-anomalies', { forceRefresh: force }).finally(() => {
+        adminMonitorFetchInFlightR56 = null;
+      }));
+      const data = await request;
       const items = Array.isArray(data?.items) ? data.items : [];
       const sum = data?.summary || { totalTracked: items.length, highRisk: 0, watch: 0 };
       if (metaEl) {
@@ -385,7 +389,7 @@ function initLedgerWorkbenchUi() {}
             if (typeof window.showToast === 'function') {
               window.showToast(`已强制下线 ${uname} 的 ${res?.revokedCount ?? 0} 个在线会话`);
             }
-            refreshAdminMonitor();
+            refreshAdminMonitor(true);
           } catch (err) {
             if (typeof window.showToast === 'function') window.showToast(`下线失败：${err?.message || '请重试'}`);
             btn.disabled = false;
@@ -411,7 +415,7 @@ function initLedgerWorkbenchUi() {}
       const tabAdmin = document.getElementById('tab-admin');
       const isAdminOpsActive = Boolean(
         tabAdmin &&
-        (tabAdmin.classList.contains('active') || window.location.hash === '#admin') &&
+        tabAdmin.classList.contains('active') &&
         tabAdmin.dataset.adminView !== 'duel'
       );
       if (!isAdminOpsActive) return;
@@ -434,7 +438,7 @@ function initLedgerWorkbenchUi() {}
         </div>
         <div data-dy-anomalies-body></div>`;
       host.prepend(card);
-      card.querySelector('[data-dy-anomalies-refresh]')?.addEventListener('click', refreshAdminMonitor);
+      card.querySelector('[data-dy-anomalies-refresh]')?.addEventListener('click', () => refreshAdminMonitor(true));
       refreshAdminMonitor();
     } catch (_) {}
   }
@@ -826,13 +830,17 @@ function initLedgerWorkbenchUi() {}
   // 4) Admin Redeem Code Management Card inside #adminPanelBody
   let lastUnusedCodesR58 = [];
 
-  async function refreshAdminRedeemCodesR58() {
+  let adminRedeemFetchInFlightR58 = null;
+  async function refreshAdminRedeemCodesR58(force = false) {
     const card = document.getElementById('adminRedeemCodesCardR58');
     const listEl = card?.querySelector('[data-dy-rc-list]');
     const metaEl = card?.querySelector('[data-dy-rc-meta]');
     if (!listEl || typeof window.apiRequest !== 'function') return;
     try {
-      const data = await window.apiRequest('/api/admin/redeem-codes');
+      const request = adminRedeemFetchInFlightR58 || (adminRedeemFetchInFlightR58 = window.apiRequest('/api/admin/redeem-codes', { forceRefresh: force }).finally(() => {
+        adminRedeemFetchInFlightR58 = null;
+      }));
+      const data = await request;
       const items = Array.isArray(data?.items) ? data.items : [];
       const sum = data?.summary || { total: items.length, unused: 0, redeemed: 0 };
       lastUnusedCodesR58 = items.filter(i => !i.redeemed).map(i => i.code);
@@ -877,7 +885,7 @@ function initLedgerWorkbenchUi() {}
       const tabAdmin = document.getElementById('tab-admin');
       const isAdminOpsActive = Boolean(
         tabAdmin &&
-        (tabAdmin.classList.contains('active') || window.location.hash === '#admin') &&
+        tabAdmin.classList.contains('active') &&
         tabAdmin.dataset.adminView !== 'duel'
       );
       if (!isAdminOpsActive) return;
@@ -941,7 +949,7 @@ function initLedgerWorkbenchUi() {}
             })
           });
           if (typeof window.showToast === 'function') window.showToast(`已成功生成 ${res?.count || 0} 张 ${res?.days || 30} 天卡密。`);
-          refreshAdminRedeemCodesR58();
+          refreshAdminRedeemCodesR58(true);
         } catch (err) {
           if (typeof window.showToast === 'function') window.showToast(`生成失败：${err?.message || '请重试'}`);
         } finally {
@@ -1015,7 +1023,7 @@ function initLedgerWorkbenchUi() {}
         </div>
         <div class="dy-inst-footer-bottom">
           <span>风险提示：本系统仅提供量化模型跟踪与个人账本记录工具，不构成个体投资建议。市场有风险，投资需谨慎。</span>
-          <span class="dy-inst-ver-pill">版本 ${(window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-19.6'} · 全天候巡航</span>
+          <span class="dy-inst-ver-pill">版本 ${(window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-19.7'} · 全天候巡航</span>
         </div>`;
 
       footer.querySelectorAll('[data-dy-ft-tab]').forEach(btn => {

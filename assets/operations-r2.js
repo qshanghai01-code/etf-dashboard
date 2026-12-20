@@ -16,6 +16,11 @@ let cloudAutoMeta = { autoFollow: true, strategyPreset: 'auto', lastAutoRebalDat
 let cloudLedgerValuationSeries = null;
 let publicLedgerValuationSeries = null;
 
+function isAdminOpsTabActive() {
+  const tab = typeof byId === 'function' ? byId('tab-admin') : document.getElementById('tab-admin');
+  return Boolean(tab && tab.classList.contains('active') && tab.dataset.adminView !== 'duel');
+}
+
 function mergeClientMarketBarsIntoSeries(series) {
   const dailyCloseByCode = {};
   if (series?.dailyCloseByCode) {
@@ -84,7 +89,7 @@ async function syncMyCloudLedger(silent = true) {
   cloudLedgerSyncBusy = true;
   updateCloudLedgerBadge('云端同步中…');
   try {
-    const res = await apiRequest('/api/my-ledger', { method: 'GET' });
+    const res = await apiRequest('/api/my-ledger', { method: 'GET', forceRefresh: !silent });
     if (!hasVipAccess() || getMyLedgerKey() !== owner) return;
 
     cloudAutoMeta = {
@@ -888,13 +893,13 @@ if (typeof renderServerDecision === 'function') {
   window.renderServerDecision = renderServerDecision;
 }
 
-async function loadAdminAutoSyncStatus() {
-  if (!isAdminUser()) return;
+async function loadAdminAutoSyncStatus(force = false) {
+  if (!isAdminUser() || !isAdminOpsTabActive()) return;
   const grid = byId('adminAutoSyncStatusGrid');
   if (!grid) return;
   grid.innerHTML = '<div class="admin-sync-tile"><span>正在拉取云端巡航遥测…</span><strong>读取中</strong></div>';
   try {
-    const res = await apiRequest('/api/admin/auto-sync-status', { method: 'GET' });
+    const res = await apiRequest('/api/admin/auto-sync-status', { method: 'GET', forceRefresh: force });
     const st = res?.status;
     if (!st) throw new Error('状态返回为空');
     const btOk = st.backtest?.upToDate;
@@ -988,7 +993,7 @@ if (typeof renderAdminPanel === 'function') {
         <div class="card-sub">实时观测收盘回测、公开示范账本与全量 VIP 自动账本同步水位；若盘后源站波动可一键手动补偿。</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-ghost btn-sm" onclick="loadAdminAutoSyncStatus()">刷新状态</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="loadAdminAutoSyncStatus(true)">刷新状态</button>
         <button type="button" class="btn btn-success btn-sm" id="btnAdminTriggerAutoSync" onclick="triggerAdminAutoSyncNow()">立即同步收盘回测与自动账本</button>
       </div>
     </div>
@@ -2739,7 +2744,7 @@ function renderAdminEvolutionRadarData(r) {
 }
 
 async function loadAdminEvolutionRadar(manual = false) {
-  if (typeof isAdminUser !== 'function' || !isAdminUser()) return;
+  if (typeof isAdminUser !== 'function' || !isAdminUser() || !isAdminOpsTabActive()) return;
   if (adminRadarInFlight && !manual) return;
   const body = byId('adminEvolutionRadarBody');
   const badge = byId('adminEvolutionRadarBadge');
@@ -2748,7 +2753,7 @@ async function loadAdminEvolutionRadar(manual = false) {
   adminRadarInFlight = true;
   if (btn) { btn.disabled = true; btn.textContent = '检查中…'; }
   try {
-    const res = await apiRequest('/api/admin/evolution-radar', { method: 'GET' });
+    const res = await apiRequest('/api/admin/evolution-radar', { method: 'GET', forceRefresh: manual });
     const r = res?.radar;
     if (!r) throw new Error('未返回检查结果');
     adminRadarCache = { data: r, at: Date.now() };
@@ -2770,7 +2775,7 @@ async function loadAdminEvolutionRadar(manual = false) {
 window.loadAdminEvolutionRadar = loadAdminEvolutionRadar;
 
 function mountAdminEvolutionRadarCard() {
-  if (typeof isAdminUser !== 'function' || !isAdminUser()) return;
+  if (typeof isAdminUser !== 'function' || !isAdminUser() || !isAdminOpsTabActive()) return;
   const host = byId('adminPanelBody') || byId('tab-admin');
   if (!host) return;
   let card = byId('adminEvolutionRadarCard');
@@ -3421,7 +3426,7 @@ if (!manual && !marketNewsCache) {
   mountOverviewBriefingStrip();
   if (marketNewsInFlight && !manual) return;
   const vipNow = typeof hasVipAccess === 'function' ? Boolean(hasVipAccess()) : false;
-  if (!manual && marketNewsCache && marketNewsCache.vip === vipNow && Date.now() - marketNewsCache.at < 120 * 1000) {
+  if (!manual && marketNewsCache && marketNewsCache.vip === vipNow && Date.now() - marketNewsCache.at < 20 * 1000) {
     renderMarketNewsIntelData(marketNewsCache.data);
     return;
   }
@@ -3430,7 +3435,21 @@ if (!manual && !marketNewsCache) {
   if (btn) { btn.disabled = true; btn.textContent = '刷新中…'; }
   try {
     const qs = manual && vipNow ? '?refresh=1' : '';
-    const res = await apiRequest('/api/market-news' + qs, { method: 'GET' });
+    const newsOptions = { method: 'GET', forceRefresh: manual, swr: !manual };
+    if (!manual) {
+      newsOptions.onUpdate = () => {
+        const refreshFromCache = () => {
+          if (marketNewsInFlight) {
+            setTimeout(refreshFromCache, 50);
+            return;
+          }
+          if (marketNewsCache) marketNewsCache.at = 0;
+          loadMarketNewsIntel(false);
+        };
+        setTimeout(refreshFromCache, 0);
+      };
+    }
+    const res = await apiRequest('/api/market-news' + qs, newsOptions);
     if (res && res.ok) {
       marketNewsCache = { data: res, at: Date.now(), vip: Boolean(res.isVip) };
 try { localStorage.setItem('dy_market_news_swr_v19', JSON.stringify({ at: Date.now(), vip: Boolean(res.isVip), data: res })); } catch (_) {}

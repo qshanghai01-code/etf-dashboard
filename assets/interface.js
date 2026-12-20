@@ -1052,10 +1052,27 @@ async function fetchMarketDataV2(silent = false) {
       const snapCtrl = new AbortController();
       const snapTimer = setTimeout(() => snapCtrl.abort(), 7500);
       try {
-        const srv = await apiRequest(`/api/market-snapshot?codes=${encodeURIComponent(allCatalogCodes.join(','))}`, {
+        const snapshotOptions = {
           method: 'GET',
-          signal: snapCtrl.signal
-        });
+          signal: snapCtrl.signal,
+          forceRefresh: !silent,
+          swr: true
+        };
+        if (silent) {
+          snapshotOptions.onUpdate = () => {
+            const refreshFromCache = () => {
+              if (requestId !== marketRequestId || identity !== getUserStateKey() || !hasVipAccess()) return;
+              if (marketFetchInFlight) {
+                setTimeout(refreshFromCache, 50);
+                return;
+              }
+              fetchMarketDataV2(true);
+            };
+            setTimeout(refreshFromCache, 0);
+          };
+        }
+        const snapshotQuery = `codes=${encodeURIComponent(allCatalogCodes.join(','))}${silent ? '' : '&refresh=1'}`;
+        const srv = await apiRequest(`/api/market-snapshot?${snapshotQuery}`, snapshotOptions);
         if (srv?.ok && srv.snapshot?.marketBars && srv.snapshot?.marketMeta) {
           nextBars = srv.snapshot.marketBars;
           nextMeta = srv.snapshot.marketMeta;
@@ -2023,20 +2040,26 @@ hit.ontouchend = hideTip;
 }
 
 let chartResizeTimer = 0;
+let chartResizeRaf = 0;
 let lastChartResizeWidth = typeof window !== 'undefined' ? window.innerWidth : 0;
 if (typeof window !== 'undefined') {
   window.addEventListener('resize', () => {
     if (Math.abs(window.innerWidth - lastChartResizeWidth) < 24) return;
     lastChartResizeWidth = window.innerWidth;
     clearTimeout(chartResizeTimer);
+    if (chartResizeRaf) cancelAnimationFrame(chartResizeRaf);
     chartResizeTimer = setTimeout(() => {
-      if (currentTab === 'overview' && publicLedgerLoaded) renderPublicOverviewV2();
-      else if (currentTab === 'calc' && hasVipAccess() && window.__lastMyLedgerMetrics?.metrics?.navPoints?.length >= 2) {
-        renderLiveSvgChartV2('myLiveSvg', 'myLiveTip', window.__lastMyLedgerMetrics.metrics.navPoints, { label: '我的自动净值', benchmarkLabel: '同期沪深300' });
-      } else if (currentTab === 'tdx' && typeof renderBacktestRefChart === 'function' && hasVipAccess()) {
-        renderBacktestRefChart();
-      }
-    }, 180);
+      chartResizeRaf = requestAnimationFrame(() => {
+        chartResizeRaf = 0;
+        if (document.hidden) return;
+        if (currentTab === 'overview' && publicLedgerLoaded) renderPublicOverviewV2();
+        else if (currentTab === 'calc' && hasVipAccess() && window.__lastMyLedgerMetrics?.metrics?.navPoints?.length >= 2) {
+          renderLiveSvgChartV2('myLiveSvg', 'myLiveTip', window.__lastMyLedgerMetrics.metrics.navPoints, { label: '我的自动净值', benchmarkLabel: '同期沪深300' });
+        } else if (currentTab === 'tdx' && typeof renderBacktestRefChart === 'function' && hasVipAccess()) {
+          renderBacktestRefChart();
+        }
+      });
+    }, 120);
   }, { passive: true });
 }
 

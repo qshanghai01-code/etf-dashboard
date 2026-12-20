@@ -1752,3 +1752,41 @@ html body #overviewDailyCheckupCard .dy-checkup-empty {
     justify-content: space-between;
   }
 }
+
+/* ===== Release 2026-12-19.7: Scroll & Tab-Switch Rendering Performance ===== */
+html body .dy-net-banner-r61 {
+  background: rgba(38, 25, 10, 0.98) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body .chart-wrap,
+html body .tdx-card,
+html body .evolution-radar-card,
+html body #dyAdminObsModule .dy-obs-card,
+html body #dyDuelArena .du-card,
+html body .dy-lot-calc-r61,
+html body details.advanced-settings,
+html body details.plan-notes {
+  contain: layout style;
+}
+html body #tab-admin .card,
+html body #tab-news .intel-row-detail,
+html body .evolution-radar-card,
+html body #dyAdminObsModule .dy-obs-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+html body .card,
+html body .chart-wrap,
+html body .dy-tv-wrap {
+  transition: border-color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
+}
+@media (max-width: 768px) {
+  html body .desktop-table-wrap thead th,
+  html body #publicLedgerCard table thead th,
+  html body #publicLiveLedgerView table thead th {
+    background: rgba(13, 19, 31, 0.99) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

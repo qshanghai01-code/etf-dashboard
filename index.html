@@ -1289,6 +1289,7 @@ const PUBLIC_LIVE_KEY = "etf_rot_v4_public_live_ledger";
 const PUBLIC_LEDGER_MIGRATION_KEY = "etf_rot_v4_public_live_server_migration_v1";
 let publicLedgerCache = null, publicLedgerUpdatedAt = null, publicLedgerLoaded = false, publicLedgerVisibility = null, publicLedgerCutoffQuotes = null;
 let publicLedgerError = "", publicLedgerFetchPromise = null, publicLedgerMigrationNote = "", publicLedgerSessionEpoch = 0;
+let publicLedgerValuationSeriesSignature = null;
 let currentUser = null;
 let decodedVipPayload = null;
 let authSessionEpoch = 0, vipPayloadRequest = null;
@@ -1307,6 +1308,7 @@ function resetPublicLedgerSessionView() {
   publicLedgerUpdatedAt = null;
   publicLedgerVisibility = null;
   publicLedgerCutoffQuotes = null;
+  publicLedgerValuationSeriesSignature = null;
   publicLedgerLoaded = false;
   publicLedgerError = "";
   publicLedgerFetchPromise = null;
@@ -1317,6 +1319,9 @@ function resetAuthSessionView() {
   decodedVipPayload = null;
   vipPayloadRequest = null;
   resetPublicLedgerSessionView();
+  if (typeof window !== 'undefined' && window.__dyRequestCache && typeof window.__dyRequestCache.clear === 'function') {
+    window.__dyRequestCache.clear();
+  }
 }
 function setCurrentUser(user) {
   const next = user || null;
@@ -1360,29 +1365,212 @@ function getVipStatusInfo(user) {
   return { active: false, label: exp > 0 ? "VIP 已过期" : "普通账号（未开通 VIP）", daysLeft: 0, expText: exp > 0 ? formatDateYmd(exp) : "未开通" };
 }
 
+function dyRequestCacheEqual(a, b) {
+  if (a === b) return true;
+  if (a === null || b === null || typeof a !== typeof b) return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!dyRequestCacheEqual(a[i], b[i])) return false;
+    return true;
+  }
+  if (typeof a !== 'object') return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  for (const key of ka) {
+    if (!Object.prototype.hasOwnProperty.call(b, key) || !dyRequestCacheEqual(a[key], b[key])) return false;
+  }
+  return true;
+}
+
+function dyCreateRequestCache() {
+  const TTL_MS = 20000;
+  const SNAPSHOT_MAX_AGE_MS = 30 * 60 * 1000;
+  const PREFIX = 'dy_api_cache_v1:';
+  const memory = new Map();
+  const inflight = new Map();
+  let generation = 0;
+  const now = () => Date.now();
+  const getStorage = () => { try { return window.sessionStorage; } catch { return null; } };
+  const parsePath = path => { try { return new URL(path, 'https://cache.local'); } catch { return null; } };
+  const normalizePath = path => {
+    const parsed = parsePath(path);
+    if (!parsed) return path;
+    for (const key of ['refresh', '_', 'probe']) parsed.searchParams.delete(key);
+    if (parsed.pathname === '/api/public-ledger' || parsed.pathname === '/api/market-news') parsed.search = '';
+    return parsed.pathname + (parsed.search || '');
+  };
+  const isCacheable = (path, method = 'GET') => {
+    if (String(method).toUpperCase() !== 'GET') return false;
+    const parsed = parsePath(path);
+    if (!parsed) return false;
+    if (parsed.pathname === '/api/public-ledger' && parsed.searchParams.get('sync') === '1') return false;
+    return parsed.pathname === '/api/market-snapshot' ||
+      parsed.pathname === '/api/public-ledger' ||
+      parsed.pathname === '/api/my-ledger' ||
+      parsed.pathname === '/api/market-news' ||
+      parsed.pathname.startsWith('/api/admin/');
+  };
+  const isSwrPath = path => {
+    const parsed = parsePath(path);
+    if (!parsed) return false;
+    return parsed.pathname === '/api/market-snapshot' ||
+      parsed.pathname === '/api/public-ledger' ||
+      parsed.pathname === '/api/market-news';
+  };
+  const isMutationPath = path => {
+    const parsed = parsePath(path);
+    return Boolean(parsed && parsed.pathname === '/api/public-ledger' && parsed.searchParams.get('sync') === '1');
+  };
+  const readSnapshot = key => {
+    const storage = getStorage();
+    if (!storage) return null;
+    try {
+      const parsed = JSON.parse(storage.getItem(PREFIX + key) || 'null');
+      if (!parsed || typeof parsed !== 'object' || !Object.prototype.hasOwnProperty.call(parsed, 'data')) return null;
+      if (now() - Number(parsed.at || 0) > SNAPSHOT_MAX_AGE_MS) return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  };
+  const writeSnapshot = (key, data) => {
+    const storage = getStorage();
+    if (!storage) return;
+    try { storage.setItem(PREFIX + key, JSON.stringify({ at: now(), data })); } catch {}
+  };
+  const clearSnapshots = () => {
+    const storage = getStorage();
+    if (!storage) return;
+    try {
+      for (let i = storage.length - 1; i >= 0; i--) {
+        const key = storage.key(i);
+        if (key && key.startsWith(PREFIX)) storage.removeItem(key);
+      }
+    } catch {}
+  };
+  const clear = () => {
+    generation++;
+    memory.clear();
+    inflight.clear();
+    clearSnapshots();
+  };
+  const request = ({ key, force = false, swr = false, fetcher, onUpdate = null }) => {
+    const mem = memory.get(key);
+    if (!force && mem && now() - mem.at < TTL_MS) return Promise.resolve(mem.data);
+    const snap = swr ? readSnapshot(key) : null;
+    const stale = mem && Object.prototype.hasOwnProperty.call(mem, 'data') ? mem.data : (snap ? snap.data : undefined);
+    const existing = inflight.get(key);
+    if (existing) {
+      if (typeof onUpdate === 'function') existing.listeners.add(onUpdate);
+      if (!force && swr && stale !== undefined) return Promise.resolve(stale);
+      return existing.promise;
+    }
+    const requestGeneration = generation;
+    const listeners = new Set();
+    if (typeof onUpdate === 'function') listeners.add(onUpdate);
+    let run;
+    run = (async () => {
+      try {
+        const data = await fetcher();
+        if (requestGeneration !== generation) return data;
+        const prior = memory.has(key) ? memory.get(key).data : (swr ? readSnapshot(key)?.data : undefined);
+        memory.set(key, { data, at: now() });
+        if (swr) writeSnapshot(key, data);
+        if (prior !== undefined && !dyRequestCacheEqual(prior, data)) {
+          for (const listener of listeners) {
+            try { listener(data, prior); } catch {}
+          }
+          if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('dy-api-swr-updated', { detail: { key, data, previous: prior } }));
+          }
+        }
+        return data;
+      } finally {
+        if (inflight.get(key)?.promise === run) inflight.delete(key);
+      }
+    })();
+    inflight.set(key, { promise: run, listeners });
+    if (!force && swr && stale !== undefined) {
+      run.catch(() => {});
+      return Promise.resolve(stale);
+    }
+    return run;
+  };
+  return { request, clear, normalizePath, isCacheable, isSwrPath, isMutationPath };
+}
+
+if (typeof window !== 'undefined' && !window.__dyRequestCache) {
+  window.__dyRequestCache = dyCreateRequestCache();
+}
+
+function dyRequestCacheScope() {
+  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+  if (user) return `${user.role || 'user'}:${user.id ?? user.username ?? 'me'}`;
+  const token = typeof getSessionToken === 'function' ? getSessionToken() : '';
+  if (!token) return 'guest';
+  let hash = 2166136261;
+  for (let i = 0; i < token.length; i++) {
+    hash ^= token.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return 'token:' + (hash >>> 0).toString(16);
+}
+
+if (typeof window !== 'undefined') window.__dyGetRequestCacheScope = dyRequestCacheScope;
+
 async function apiRequest(path, options = {}) {
   if (typeof AUTH_API_BASE !== 'string' || AUTH_API_BASE.includes("YOUR_SUBDOMAIN")) throw new Error("会员接口配置未加载，请确认 config.js 已部署或联系管理员。");
-  const headers = new Headers(options.headers || {});
-  if (typeof options.body === "string" && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-  const token = getSessionToken();
-  if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
-  const controller = options.signal ? null : new AbortController();
-  const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
-  try {
-    const response = await fetch(`${AUTH_API_BASE.replace(/\/$/, "")}${path}`, { ...options, signal: options.signal || controller.signal, headers, cache: "no-store" });
-    let data = {};
-    try { data = await response.json(); } catch (e) {}
-    if (!response.ok) {
-      const err = new Error(data?.error || `请求失败 (${response.status})`);
-      err.status = response.status;
-      err.retryAfterSeconds = data?.retryAfterSeconds || 0;
-      err.code = data?.code || '';
-      throw err;
+  const method = String(options.method || 'GET').toUpperCase();
+  const cache = typeof window !== 'undefined' && window.__dyRequestCache ? window.__dyRequestCache : null;
+  const useCache = Boolean(cache && cache.isCacheable(path, method));
+  const forceRefresh = options.forceRefresh === true;
+  const transportOptions = { ...options };
+  delete transportOptions.forceRefresh;
+  delete transportOptions.swr;
+  delete transportOptions.onUpdate;
+  const swr = Boolean(useCache && !forceRefresh && options.swr !== false && cache.isSwrPath(path));
+  if (useCache && !forceRefresh && swr) delete transportOptions.signal;
+
+  const performRequest = async () => {
+    const headers = new Headers(transportOptions.headers || {});
+    if (typeof transportOptions.body === "string" && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+    const token = getSessionToken();
+    if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+    const controller = transportOptions.signal ? null : new AbortController();
+    const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
+    try {
+      const response = await fetch(`${AUTH_API_BASE.replace(/\/$/, "")}${path}`, { ...transportOptions, signal: transportOptions.signal || controller.signal, headers, cache: "no-store" });
+      let data = {};
+      try { data = await response.json(); } catch (e) {}
+      if (!response.ok) {
+        const err = new Error(data?.error || `请求失败 (${response.status})`);
+        err.status = response.status;
+        err.retryAfterSeconds = data?.retryAfterSeconds || 0;
+        err.code = data?.code || '';
+        throw err;
+      }
+      return data;
+    } finally {
+      if (timer !== null) clearTimeout(timer);
     }
-    return data;
-  } finally {
-    if (timer !== null) clearTimeout(timer);
+  };
+
+  if (useCache) {
+    const scope = typeof window.__dyGetRequestCacheScope === 'function' ? window.__dyGetRequestCacheScope() : 'anon';
+    const result = await cache.request({
+      key: scope + '|' + cache.normalizePath(path),
+      force: forceRefresh,
+      swr,
+      onUpdate: typeof options.onUpdate === 'function' ? options.onUpdate : null,
+      fetcher: performRequest
+    });
+    if (cache.isMutationPath(path)) cache.clear();
+    return result;
   }
+
+  const result = await performRequest();
+  if (cache && (method !== 'GET' || cache.isMutationPath(path))) cache.clear();
+  return result;
 }
 
 async function loadVipPayloadFromApi() {
@@ -1496,26 +1684,56 @@ async function savePublicLiveLedger(ledger) {
 }
 async function fetchPublicLiveLedger(force = false, silent = true) {
   if (publicLedgerFetchPromise) return publicLedgerFetchPromise;
-  if (publicLedgerLoaded && !force) return publicLedgerCache;
   const requestEpoch = publicLedgerSessionEpoch;
   const requestPromise = (async () => {
     publicLedgerError = "";
     try {
       // apiRequest attaches the currently stored session token when present; the Worker decides
       // whether this caller sees the full ledger (admin) or only records older than seven days.
-      const result = await apiRequest("/api/public-ledger", { method: "GET" });
+      const ledgerOptions = { method: "GET", forceRefresh: force, swr: !force };
+      if (!force) {
+        ledgerOptions.onUpdate = () => {
+          const refreshFromCache = () => {
+            if (requestEpoch !== publicLedgerSessionEpoch) return;
+            if (publicLedgerFetchPromise) {
+              setTimeout(refreshFromCache, 50);
+              return;
+            }
+            publicLedgerLoaded = false;
+            fetchPublicLiveLedger(false, true);
+          };
+          setTimeout(refreshFromCache, 0);
+        };
+      }
+      const result = await apiRequest("/api/public-ledger", ledgerOptions);
       if (requestEpoch !== publicLedgerSessionEpoch) return null;
       if (!result || result.ok !== true) throw new Error((result && result.error) || "公开账本接口返回无效数据。");
       const serverLedger = result.ledger === null ? null : normalizePublicLedger(result.ledger);
       if (result.ledger !== null && !serverLedger) throw new Error("服务器返回的公开账本格式无效。");
       const serverIsEmpty = !serverLedger || serverLedger.events.length === 0;
-      publicLedgerCache = serverLedger || createEmptyLiveLedger(100000);
-      publicLedgerUpdatedAt = Number(result.updatedAt) || null;
-      publicLedgerVisibility = result.schemaVersion === 2 ? result.visibility : null;
-      publicLedgerCutoffQuotes = (result.cutoffQuotes && typeof result.cutoffQuotes === "object") ? result.cutoffQuotes : null;
+      const nextLedger = serverLedger || createEmptyLiveLedger(100000);
+      const nextUpdatedAt = Number(result.updatedAt) || null;
+      const nextVisibility = result.schemaVersion === 2 ? result.visibility : null;
+      const nextCutoffQuotes = (result.cutoffQuotes && typeof result.cutoffQuotes === "object") ? result.cutoffQuotes : null;
+      const nextValuationSeries = result?.valuationSeries || null;
+      let nextValuationSignature = "";
+      try { nextValuationSignature = JSON.stringify(nextValuationSeries); } catch (_) {}
+      const priorMigrationNote = publicLedgerMigrationNote;
+      const unchanged = publicLedgerLoaded &&
+        dyRequestCacheEqual(publicLedgerCache, nextLedger) &&
+        publicLedgerUpdatedAt === nextUpdatedAt &&
+        dyRequestCacheEqual(publicLedgerVisibility, nextVisibility) &&
+        dyRequestCacheEqual(publicLedgerCutoffQuotes, nextCutoffQuotes) &&
+        publicLedgerValuationSeriesSignature === nextValuationSignature;
+      let migrated = false;
+      publicLedgerCache = nextLedger;
+      publicLedgerUpdatedAt = nextUpdatedAt;
+      publicLedgerVisibility = nextVisibility;
+      publicLedgerCutoffQuotes = nextCutoffQuotes;
       if (typeof window.setPublicLedgerValuationSeries === "function") {
-        window.setPublicLedgerValuationSeries(result?.valuationSeries || null);
+        window.setPublicLedgerValuationSeries(nextValuationSeries);
       }
+      publicLedgerValuationSeriesSignature = nextValuationSignature;
 
       // One-time, admin-only migration: only import old browser data when the server has no events.
       // Never migrate over server records, and never delete the browser copy.
@@ -1526,6 +1744,7 @@ async function fetchPublicLiveLedger(force = false, silent = true) {
           try {
             await savePublicLiveLedger(merged);
             if (requestEpoch !== publicLedgerSessionEpoch) return null;
+            migrated = true;
             const added = Math.max(0, merged.events.length - (serverLedger ? serverLedger.events.length : 0));
             publicLedgerMigrationNote = `旧版浏览器中的公开账本已同步到服务器，共迁移 ${added} 条成交记录；原记录仍保留。`;
             safeStorageSet(PUBLIC_LEDGER_MIGRATION_KEY, "migrated");
@@ -1539,6 +1758,7 @@ async function fetchPublicLiveLedger(force = false, silent = true) {
           safeStorageSet(PUBLIC_LEDGER_MIGRATION_KEY, status);
         }
       }
+      if (unchanged && !migrated && publicLedgerMigrationNote === priorMigrationNote) return publicLedgerCache;
       publicLedgerLoaded = true;
       publicLedgerError = "";
       renderPublicLiveOverview();
@@ -2490,7 +2710,12 @@ function switchTab(id, opts) {
   }
   requestAnimationFrame(() => {
     if (currentRoute !== target) return;
-    if (id === "overview") renderPublicLiveOverview();
+    if (id === "overview") {
+      renderPublicLiveOverview();
+      fetchPublicLiveLedger(false, true);
+      if (typeof loadMarketNewsIntel === "function") loadMarketNewsIntel(false);
+      if (hasVipAccess()) fetchLiveMarketData(true);
+    }
     if (id === "tdx") { renderBacktestRefChart(); syncLatestBacktestFromServer(false); }
     if (id === "account") renderAccountPanel();
     if (id === "admin") renderAdminPanel();

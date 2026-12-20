@@ -1170,7 +1170,7 @@ button:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   min-height: 36px;
 }
 .subview-btn:hover {
@@ -1776,7 +1776,7 @@ tbody tr:hover td {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 .sim-seg-btn:hover {
   color: #f8fafc;
@@ -11367,9 +11367,6 @@ body {
 }
 
 @media (min-width: 769px) {
-  #myPersonalLedger {
-    padding: 14px 16px !important;
-  }
   #tab-calc .topbar-spacer,
   #vipCalcContent {
     padding-top: 0 !important;
@@ -11383,9 +11380,6 @@ body {
   }
   #vipCalcContent > #calcSubViewBar {
     margin: 0 0 8px !important;
-  }
-  #myPersonalLedger {
-    padding: 11px 12px !important;
   }
   #myAutoPilotBar {
     padding: 6px 10px !important;
@@ -13141,7 +13135,7 @@ textarea:focus {
 .dy-admin-subbtn-16 {
   padding: 7px 14px; border-radius: 8px; border: 1px solid transparent;
   background: transparent; color: #94a3b8; font-size: 13px; font-weight: 600;
-  cursor: pointer; transition: all .15s ease;
+  cursor: pointer; transition: transform .14s ease, background-color .14s ease, border-color .14s ease, color .14s ease;
 }
 .dy-admin-subbtn-16 > span:last-child { display: none; }
 #tab-admin[data-admin-view="duel"] > :not(#dyAdminSubNav16):not(#dyDuelArena),
@@ -13946,9 +13940,6 @@ table tbody td {
 table tbody tr:last-child td {
   border-bottom: none !important;
 }
-table tbody tr:hover td {
-  background: rgba(255, 255, 255, 0.024) !important;
-}
 
 /* Strict left-text / right-numeric financial column rhythm */
 table th:first-child,
@@ -14633,14 +14624,6 @@ table tbody tr.is-total td {
               box-shadow 0.15s cubic-bezier(0.22, 1, 0.36, 1),
               color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.15s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-#tab-overview .overview-next .overview-next-actions #overviewPrimaryAction {
-  background-image: none !important;
-  background-color: #f3f5f8 !important;
-  border: 1px solid rgba(255, 255, 255, 0.92) !important;
-  color: #090b10 !important;
-  font-weight: 700 !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
 }
 #tab-overview .overview-next .overview-next-actions #overviewPrimaryAction:hover {
   background-image: none !important;
@@ -16097,4 +16080,26 @@ body.dy-app4-on #dyApp4Nav .dy-app4-tab i { width: 20px; height: 20px; }
   #dyDuelArena .du-card { padding:9px; font-size:12px; }
   #dyDuelArena .du-card div, #dyDuelArena .du-row { font-size:11px; }
   #dyDuelArena .du-card strong { font-size:clamp(14px,4.2vw,19px); }
+}
+
+/* ===== Release 2026-12-19.7: Low-Cost Composite & Offscreen Rendering ===== */
+.intel-frosted-overlay {
+  background: linear-gradient(125deg, rgba(11, 18, 34, 0.97), rgba(20, 31, 56, 0.96)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.chart-wrap,
+.tdx-card,
+.market-news-card,
+#publicLedgerCard .chart-wrap,
+#myPersonalLedger .chart-wrap {
+  contain: layout style;
+}
+@media (max-width: 768px) {
+  .tdx-card,
+  .market-news-card,
+  .evolution-radar-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
 }

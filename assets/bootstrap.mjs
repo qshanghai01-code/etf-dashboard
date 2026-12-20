@@ -15,6 +15,18 @@ Object.assign(window, {
   DingyingCalendar: Calendar
 });
 const getFlagshipName = () => window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+function requestPublicLedgerCached(apiBase, forceRefresh = false) {
+  if (typeof window.apiRequest === 'function') {
+    return window.apiRequest('/api/public-ledger' + (forceRefresh ? '?refresh=1' : ''), {
+      method: 'GET',
+      forceRefresh,
+      swr: !forceRefresh
+    });
+  }
+  return fetch(apiBase + '/api/public-ledger' + (forceRefresh ? '?refresh=1' : ''), {
+    cache: forceRefresh ? 'no-store' : 'default'
+  }).then(r => r.json());
+}
 
 // RELEASE 2026-12-09.75: Full Mobile Audit & Fixes (fix SVG chart 560px right-clipping, workbench/form/status-strip squeezing, auto-scroll wrapper for bare tables, keep 5-tab bottom bar spacious for admins)
 function initRegimeMarkersR68() {
@@ -1073,16 +1085,22 @@ try {
     window.syncMyCloudLedger(true);
   }
   let resizeTimer = 0;
+  let resizeRaf = 0;
   let lastBootstrapWidth = window.innerWidth;
   window.addEventListener('resize', () => {
     if (Math.abs(window.innerWidth - lastBootstrapWidth) < 24) return;
     lastBootstrapWidth = window.innerWidth;
     clearTimeout(resizeTimer);
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
     resizeTimer = setTimeout(() => {
-      if (document.getElementById('tab-tdx')?.classList.contains('active')) window.renderBacktestRefChart();
-      if (document.getElementById('tab-overview')?.classList.contains('active')) window.renderPublicLiveOverview();
-      if (document.getElementById('tab-calc')?.classList.contains('active') && window.hasVipAccess()) window.renderMyLiveDashboard();
-    }, 200);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        if (document.hidden) return;
+        if (document.getElementById('tab-tdx')?.classList.contains('active')) window.renderBacktestRefChart();
+        if (document.getElementById('tab-overview')?.classList.contains('active')) window.renderPublicLiveOverview();
+        if (document.getElementById('tab-calc')?.classList.contains('active') && window.hasVipAccess()) window.renderMyLiveDashboard();
+      });
+    }, 120);
   }, { passive: true });
 } catch (error) {
   const box = document.getElementById('bootStatus');
@@ -1122,10 +1140,15 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   window.addEventListener('hashchange', () => {
     if (shouldLoadAdminObs()) loadAdminObservabilityLazy2026121119();
   });
-  document.addEventListener('click', (e) => {
-    const btn = e.target && e.target.closest && e.target.closest('[data-tab="admin"],[data-tab="account"],[data-a4-menu="sub-admin"],[data-admin-sub="duel"],.admin-tab');
-    if (btn) setTimeout(loadAdminObservabilityLazy2026121119, 30);
-  });
+  if (typeof MutationObserver !== 'undefined') {
+    ['tab-admin', 'tab-account'].forEach((id) => {
+      const panel = document.getElementById(id);
+      if (!panel) return;
+      new MutationObserver(() => {
+        if (shouldLoadAdminObs()) loadAdminObservabilityLazy2026121119();
+      }).observe(panel, { attributes: true, attributeFilter: ['class', 'data-admin-view'] });
+    });
+  }
 }
 
 // Release 2026-12-11.18: Register PWA Service Worker for offline shell caching
@@ -3228,7 +3251,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
     try {
       const [ledRes, stRes] = await Promise.all([
-        fetch(apiBase + '/api/public-ledger', { cache: 'default' }).then(r => r.json()).catch(() => null),
+        requestPublicLedgerCached(apiBase).catch(() => null),
         Promise.resolve(new Response('{}', {status: 403})).then(r => r.json()).catch(() => null)
       ]);
       if (ledRes && ledRes.ok && ledRes.ledger) {
@@ -3841,7 +3864,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     return { initCap, cash, stockVal, total, totalPct, posRatio, holdings: list };
   }
 
-  async function refreshLiveData() {
+  async function refreshLiveData(forceRefresh = false) {
     state.loading = true;
     const btn = document.getElementById('ng22RefreshBtn');
     if (btn) btn.classList.add('ng22-spinning');
@@ -3849,7 +3872,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
     try {
       const [ledRes, stRes, hlRes] = await Promise.all([
-        fetch(apiBase + '/api/public-ledger', { cache: 'default' }).then(r => r.json()).catch(() => null),
+        requestPublicLedgerCached(apiBase, forceRefresh).catch(() => null),
         Promise.resolve(new Response('{}', {status: 403})).then(r => r.json()).catch(() => null),
         fetch(apiBase + '/api/health', { cache: 'no-store' }).then(r => r.json()).catch(() => null)
       ]);
@@ -4323,7 +4346,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       root.dataset.ng22Bound = '1';
       root.addEventListener('click', (e) => {
         if (e.target.closest('[data-toggle-privacy]')) { state.privacy = !state.privacy; renderApp(); return; }
-        if (e.target.closest('[data-refresh]')) { refreshLiveData(); return; }
+        if (e.target.closest('[data-refresh]')) { refreshLiveData(true); return; }
         if (e.target.closest('[data-open-sheet]')) { state.showSheet = true; renderApp(); return; }
         if (e.target.closest('[data-close-sheet]')) { state.showSheet = false; renderApp(); return; }
         const chk = e.target.closest('[data-chk]');
@@ -5702,7 +5725,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-19.6',
+    version: '2026-12-19.7',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode
