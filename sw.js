@@ -2,7 +2,7 @@
 const SCOPE = new URL(self.registration.scope);
 const CACHE_PREFIX = 'dingying-shell-';
 const SCOPE_SUFFIX = ':' + encodeURIComponent(SCOPE.pathname);
-const CACHE_NAME = CACHE_PREFIX + '2026-12-19.7' + SCOPE_SUFFIX;
+const CACHE_NAME = CACHE_PREFIX + '2026-12-19.8' + SCOPE_SUFFIX;
 const SHELL_URL = new URL('./', SCOPE).href;
 const PRECACHE_URLS = ['./', './config.js', './manifest.json', './assets/tokens.css', './assets/icon.svg']
   .map(path => new URL(path, SCOPE).href);

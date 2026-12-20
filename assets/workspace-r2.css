@@ -1790,3 +1790,208 @@ html body .dy-tv-wrap {
     -webkit-backdrop-filter: none !important;
   }
 }
+
+/* ===== Release 2026-12-19.8: Global Layout Rhythm & Overflow Unification ===== */
+html body #tab-overview .card,
+html body #tab-calc .card,
+html body #tab-news .card,
+html body #tab-tdx .card,
+html body #tab-account .card,
+html body #tab-admin .card,
+html body #vipTdxContent > .tdx-card,
+html body #tab-news .market-news-card,
+html body #tab-news .intel-exec-card,
+html body #mobileStrategyTldrCard,
+html body #overviewDailyCheckupCard,
+html body #dyAdminObsModule .dy-obs-card,
+html body .evolution-radar-card {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  padding: 16px 18px !important;
+  margin-bottom: 16px !important;
+  content-visibility: visible !important;
+  contain-intrinsic-size: none !important;
+}
+
+html body #tab-overview .card > :last-child,
+html body #tab-calc .card > :last-child,
+html body #tab-news .card > :last-child,
+html body #tab-tdx .card > :last-child,
+html body #tab-account .card > :last-child,
+html body #tab-admin .card > :last-child,
+html body #vipTdxContent > .tdx-card > :last-child,
+html body #mobileStrategyTldrCard > :last-child,
+html body #overviewDailyCheckupCard > :last-child,
+html body #dyAdminObsModule .dy-obs-card > :last-child,
+html body .evolution-radar-card > :last-child {
+  margin-bottom: 0 !important;
+}
+
+html body .tab-panel .grid > .card,
+html body .tab-panel .grid > .tdx-card,
+html body .tab-panel .grid > .market-news-card,
+html body .tab-panel .grid > .evolution-radar-card,
+html body .tab-panel .kpi-row > .kpi,
+html body .tab-panel .auto-telemetry-grid > .telemetry-tile,
+html body #dyAdminObsModule .dy-obs-kpis > .dy-obs-kpi,
+html body #dyDuelArena .du-cards > .du-card {
+  margin-bottom: 0 !important;
+}
+
+html body #tab-tdx .mst-list,
+html body #mobileStrategyTldrCard .mst-list {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: start !important;
+  min-width: 0 !important;
+  margin: 12px 0 0 !important;
+}
+
+html body #tab-tdx .mst-item,
+html body #mobileStrategyTldrCard .mst-item,
+html body #tab-overview .overview-hero-bento .telemetry-tile,
+html body #tab-overview #overviewAutoMatrix .telemetry-tile,
+html body #tab-overview .telemetry-tile,
+html body #tab-overview .kpi,
+html body #tab-calc .kpi,
+html body #tab-news .kpi,
+html body #tab-tdx .kpi,
+html body #tab-account .kpi,
+html body #tab-admin .kpi,
+html body #calcViewWorkbench .exec-card,
+html body #dyDuelArena .du-card,
+html body #dyAdminObsModule .dy-obs-kpi,
+html body #overviewDailyCheckupCard .dy-checkup-light {
+  box-sizing: border-box !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  padding: 14px 15px 16px !important;
+}
+
+html body #tab-tdx .mst-item,
+html body #mobileStrategyTldrCard .mst-item {
+  align-self: start !important;
+  gap: 10px !important;
+}
+
+html body #tab-account .grid > .card > button[data-auth-action]:last-child {
+  margin-top: auto !important;
+}
+
+html body #tab-tdx .mst-item > div,
+html body #mobileStrategyTldrCard .mst-item > div {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+html body #tab-tdx .mst-vis-wrap,
+html body #mobileStrategyTldrCard .mst-vis-wrap {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 8px !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-top: 8px !important;
+}
+
+html body #tab-tdx .mst-vis-week,
+html body #tab-tdx .mst-vis-split,
+html body #tab-tdx .mst-vis-flow,
+html body #mobileStrategyTldrCard .mst-vis-week,
+html body #mobileStrategyTldrCard .mst-vis-split,
+html body #mobileStrategyTldrCard .mst-vis-flow {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+html body .pill-row,
+html body .legend-row,
+html body .mst-vis-wrap,
+html body .kpi-top,
+html body .card-foot-actions,
+html body .summary-actions,
+html body .page-intro-actions,
+html body .news-head-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px 8px !important;
+  align-items: center !important;
+}
+
+html body .tab-panel .grid,
+html body .tab-panel .kpi-row,
+html body .tab-panel .auto-telemetry-grid,
+html body .tab-panel .telemetry-grid,
+html body .tab-panel .intel-briefing-grid,
+html body #dyAdminObsModule .dy-obs-kpis,
+html body #dyDuelArena .du-cards,
+html body #dyDuelArena .du-columns {
+  gap: 14px !important;
+  align-items: stretch !important;
+}
+
+html body #tab-overview > .grid.grid-2 {
+  align-items: start !important;
+}
+
+html body .tab-panel .grid > *,
+html body .tab-panel .kpi-row > *,
+html body .tab-panel .auto-telemetry-grid > *,
+html body .tab-panel .telemetry-grid > *,
+html body .tab-panel .intel-briefing-grid > *,
+html body #dyAdminObsModule .dy-obs-kpis > *,
+html body #dyDuelArena .du-cards > *,
+html body #dyDuelArena .du-columns > * {
+  min-width: 0 !important;
+}
+
+@media (max-width: 768px) {
+  html body #tab-overview .card,
+  html body #tab-calc .card,
+  html body #tab-news .card,
+  html body #tab-tdx .card,
+  html body #tab-account .card,
+  html body #tab-admin .card,
+  html body #vipTdxContent > .tdx-card,
+  html body #tab-news .market-news-card,
+  html body #tab-news .intel-exec-card,
+  html body #mobileStrategyTldrCard,
+  html body #overviewDailyCheckupCard,
+  html body #dyAdminObsModule .dy-obs-card,
+  html body .evolution-radar-card {
+    padding: 14px !important;
+    margin-bottom: 14px !important;
+  }
+
+  html body #overviewDailyCheckupCard.overview-checkup-card {
+    padding: 14px !important;
+  }
+
+  html.dy-app4-root body.dy-app4-on[data-app4-view="sub-tdx"] #mobileStrategyTldrCard {
+    padding: 14px !important;
+    margin-bottom: 14px !important;
+  }
+
+  html body #tab-tdx .mst-list,
+  html body #mobileStrategyTldrCard .mst-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  html body .tab-panel .grid,
+  html body .tab-panel .kpi-row,
+  html body .tab-panel .auto-telemetry-grid,
+  html body .tab-panel .telemetry-grid,
+  html body .tab-panel .intel-briefing-grid,
+  html body #dyAdminObsModule .dy-obs-kpis,
+  html body #dyDuelArena .du-cards,
+  html body #dyDuelArena .du-columns {
+    gap: 12px !important;
+  }
+}
