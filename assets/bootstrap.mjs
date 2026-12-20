@@ -32,7 +32,7 @@ function requestPublicLedgerCached(apiBase, forceRefresh = false) {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-12.17';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.4';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511360', '511010', '518880', '159985']);
 
@@ -4242,7 +4242,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           <span class="ng22-pill-gold">${h.status || 'healthy'}</span>
         </div>
         <div class="ng22-kpis" style="margin-top:12px;">
-          <div><div class="ng22-kpi-l">线上版本</div><div class="ng22-kpi-v is-gold ng22-num" style="font-size:11.5px;">${h.appRelease || '2026-12-12.22'}</div></div>
+          <div><div class="ng22-kpi-l">线上版本</div><div class="ng22-kpi-v is-gold ng22-num" style="font-size:11.5px;">${h.appRelease || '2026-12-20.4'}</div></div>
           <div class="ng22-kpi-mid"><div class="ng22-kpi-l">最新交易日</div><div class="ng22-kpi-v ng22-num" style="font-size:11.5px;">${h.latestTradeDate || '实时'}</div></div>
           <div><div class="ng22-kpi-l">VIP 鉴权</div><div class="ng22-kpi-v is-green" style="font-size:11.5px;">401 正常</div></div>
         </div>
