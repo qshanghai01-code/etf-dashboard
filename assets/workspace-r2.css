@@ -1560,3 +1560,195 @@ html body .intel-chip.is-def {
     padding: 4px 8px;
   }
 }
+
+/* ===== Release 2026-12-19.6: Daily Decision Checkup Card ===== */
+html body #overviewDailyCheckupCard.overview-checkup-card {
+  margin: 0 0 14px !important;
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(229, 193, 88, 0.34) !important;
+  background: linear-gradient(135deg, rgba(229, 193, 88, 0.12), rgba(15, 20, 31, 0.96) 46%, rgba(11, 15, 24, 0.98)) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+html body #overviewDailyCheckupCard .dy-checkup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+html body #overviewDailyCheckupCard .dy-checkup-title-row,
+html body #overviewDailyCheckupCard .dy-checkup-head-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+html body #overviewDailyCheckupCard .dy-checkup-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #f9e4a6;
+  background: rgba(229, 193, 88, 0.16);
+  border: 1px solid rgba(229, 193, 88, 0.38);
+  font-size: 12px;
+  font-weight: 800;
+}
+html body #overviewDailyCheckupCard .dy-checkup-date {
+  color: #cbd5e1;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+html body #overviewDailyCheckupCard .dy-checkup-regime {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #fef3c7;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  font-size: 12px;
+  font-weight: 800;
+}
+html body #overviewDailyCheckupCard .dy-checkup-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 750;
+}
+html body #overviewDailyCheckupCard .dy-checkup-action i {
+  color: #6ee7b7;
+}
+html body #overviewDailyCheckupCard .dy-checkup-lights {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 11px;
+}
+html body #overviewDailyCheckupCard .dy-checkup-light {
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(9, 13, 21, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-left-width: 3px;
+}
+html body #overviewDailyCheckupCard .dy-checkup-light.is-green {
+  border-left-color: #34d399;
+}
+html body #overviewDailyCheckupCard .dy-checkup-light.is-yellow {
+  border-left-color: #fbbf24;
+}
+html body #overviewDailyCheckupCard .dy-checkup-light.is-red {
+  border-left-color: #f87171;
+}
+html body #overviewDailyCheckupCard .dy-checkup-light-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #f8fafc;
+  font-size: 12px;
+}
+html body #overviewDailyCheckupCard .dy-checkup-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #fbbf24;
+}
+html body #overviewDailyCheckupCard .dy-checkup-light.is-green .dy-checkup-dot {
+  background: #34d399;
+}
+html body #overviewDailyCheckupCard .dy-checkup-light.is-red .dy-checkup-dot {
+  background: #f87171;
+}
+html body #overviewDailyCheckupCard .dy-checkup-light-head strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body #overviewDailyCheckupCard .dy-checkup-level {
+  margin-left: auto;
+  color: #94a3b8;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+html body #overviewDailyCheckupCard .dy-checkup-light p {
+  margin: 6px 0 0;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+html body #overviewDailyCheckupCard .dy-checkup-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+html body #overviewDailyCheckupCard .dy-checkup-summary li {
+  position: relative;
+  padding: 8px 10px 8px 22px;
+  border-radius: 9px;
+  color: #e2e8f0;
+  background: rgba(229, 193, 88, 0.06);
+  border: 1px solid rgba(229, 193, 88, 0.14);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+html body #overviewDailyCheckupCard .dy-checkup-summary li::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 14px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e5c158;
+}
+html body #overviewDailyCheckupCard .dy-checkup-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+html body #overviewDailyCheckupCard .dy-checkup-empty {
+  margin-top: 9px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.52);
+  border: 1px dashed rgba(148, 163, 184, 0.24);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  html body #overviewDailyCheckupCard .dy-checkup-lights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body #overviewDailyCheckupCard .dy-checkup-summary {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  html body #overviewDailyCheckupCard.overview-checkup-card {
+    padding: 12px !important;
+  }
+  html body #overviewDailyCheckupCard .dy-checkup-lights {
+    grid-template-columns: 1fr;
+  }
+  html body #overviewDailyCheckupCard .dy-checkup-head-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

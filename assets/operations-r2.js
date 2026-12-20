@@ -3004,6 +3004,91 @@ function mountOverviewBriefingStrip() {
   return strip;
 }
 
+function renderOverviewDailyCheckupCard(data) {
+  const overview = byId('tab-overview');
+  if (!overview) return null;
+
+  let card = byId('overviewDailyCheckupCard');
+  if (!card) {
+    card = document.createElement('section');
+    card.id = 'overviewDailyCheckupCard';
+    const strip = byId('overviewBriefingStrip');
+    const calBanner = byId('overviewCalBanner');
+    if (strip && strip.parentNode === overview) {
+      strip.insertAdjacentElement('afterend', card);
+    } else if (calBanner && calBanner.parentNode === overview) {
+      overview.insertBefore(card, calBanner);
+    } else {
+      overview.insertBefore(card, overview.firstChild);
+    }
+  }
+
+  const isVip = Boolean(data?.isVip);
+  const checkup = isVip && data?.dailyCheckup && typeof data.dailyCheckup === 'object'
+    ? data.dailyCheckup
+    : null;
+  card.className = 'card overview-checkup-card' + (checkup ? '' : ' is-locked');
+  card.setAttribute('aria-label', '每日决策体检单');
+
+  if (!checkup) {
+    const locked = Boolean(data?.dailyCheckupLocked) || !isVip;
+    const actionButton = locked
+      ? '<button type="button" class="btn btn-ghost btn-sm" onclick="switchTab(\'account\')">了解 VIP 权益 →</button>'
+      : '<button type="button" class="btn btn-ghost btn-sm" onclick="switchTab(\'news\')">刷新盘面情报 →</button>';
+    card.innerHTML =
+      '<div class="dy-checkup-head">' +
+        '<div class="dy-checkup-title-row">' +
+          '<span class="dy-checkup-kicker"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> 每日决策体检单</span>' +
+          '<span class="dy-checkup-date">' + (locked ? 'VIP 专享' : '状态同步中') + '</span>' +
+        '</div>' +
+        actionButton +
+      '</div>' +
+      '<div class="dy-checkup-empty">' +
+        (locked
+          ? '开通 VIP 后查看与当前主策略同源的每日状态、四项体检灯与白话解读。'
+          : '当前主策略状态同步后会自动生成体检单，稍后刷新即可查看。') +
+      '</div>';
+    return card;
+  }
+
+  const levelLabel = { green: '绿', yellow: '黄', red: '红' };
+  const riskLights = Array.isArray(checkup.riskLights) ? checkup.riskLights.slice(0, 4) : [];
+  const plainSummary = Array.isArray(checkup.plainSummary) ? checkup.plainSummary.slice(0, 3) : [];
+  const lightsHtml = riskLights.map(item => {
+    const level = ['green', 'yellow', 'red'].includes(item?.level) ? item.level : 'yellow';
+    return (
+      '<div class="dy-checkup-light is-' + level + '">' +
+        '<div class="dy-checkup-light-head">' +
+          '<span class="dy-checkup-dot" aria-hidden="true"></span>' +
+          '<strong>' + escapeHtml(item?.label || '状态项') + '</strong>' +
+          '<span class="dy-checkup-level">' + levelLabel[level] + '灯</span>' +
+        '</div>' +
+        '<p>' + escapeHtml(item?.text || '等待状态同步') + '</p>' +
+      '</div>'
+    );
+  }).join('');
+  const summaryHtml = plainSummary.length
+    ? '<ul class="dy-checkup-summary">' + plainSummary.map(line => '<li>' + escapeHtml(line) + '</li>').join('') + '</ul>'
+    : '<div class="dy-checkup-empty">当前暂无白话解读，稍后刷新查看。</div>';
+
+  card.innerHTML =
+    '<div class="dy-checkup-head">' +
+      '<div class="dy-checkup-title-row">' +
+        '<span class="dy-checkup-kicker"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> 每日决策体检单</span>' +
+        '<span class="dy-checkup-date">状态日期 ' + escapeHtml(checkup.asOfDate || '同步中') + '</span>' +
+      '</div>' +
+      '<div class="dy-checkup-head-right">' +
+        '<span class="dy-checkup-regime">' + escapeHtml(checkup.regimeLabel || '状态同步中') + '</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="switchTab(\'news\')">查看盘面情报 →</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="dy-checkup-action"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ' + escapeHtml(checkup.actionStatus || '等待状态同步') + '</div>' +
+    (lightsHtml ? '<div class="dy-checkup-lights">' + lightsHtml + '</div>' : '') +
+    summaryHtml +
+    '<div class="dy-checkup-foot">仅作规则状态说明，不构成投资建议；市场有风险，投资需谨慎。</div>';
+  return card;
+}
+
 function toggleIntelAssetFilter(code = 'ALL') {
   marketNewsEtfFilter = (marketNewsEtfFilter === code) ? 'ALL' : code;
   if (marketNewsCache?.data) renderMarketNewsIntelData(marketNewsCache.data);
@@ -3072,6 +3157,7 @@ function renderMobileAdminAccountShortcut() {
 
 function renderMarketNewsIntelData(data) {
   mountOverviewBriefingStrip();
+  renderOverviewDailyCheckupCard(data);
   const isVip = Boolean(data?.isVip);
   const stamp = formatNewsBjHm(data?.updatedAt);
   const allItems = Array.isArray(data?.items) ? [...data.items].sort((a, b) => { /* __dySortedItems16 */ const ta = Number(a?.publishedAt || a?.ts || 0) || 0; const tb = Number(b?.publishedAt || b?.ts || 0) || 0; if (ta && tb && ta !== tb) return tb - ta; return String(b?.time || '').localeCompare(String(a?.time || '')); }) : [];
