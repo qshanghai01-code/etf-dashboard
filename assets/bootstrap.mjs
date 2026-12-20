@@ -5785,7 +5785,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-20.2',
+    version: '2026-12-20.3',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode

@@ -1,5 +1,5 @@
 // r3: first-screen context, multi-position ledger rebalance integration, and audience-specific ordering.
-let summaryDecision = null, marketFetchInFlight = false, accountDifferenceAcknowledged = '';
+let summaryDecision = null, summaryMessage = '', marketFetchInFlight = false, accountDifferenceAcknowledged = '';
 let ledgerPositionModeActive = false, ledgerPositionOwner = '';
 
 function getActiveLedgerPositionDetails() {
@@ -33,12 +33,16 @@ function exitLedgerPositionMode() {
 }
 
 function setMarketBusy(busy) {
+  const wasBusy = marketFetchInFlight;
   marketFetchInFlight = busy;
   document.querySelectorAll('[data-market-refresh]').forEach(button => {
     button.disabled = busy;
     button.setAttribute('aria-busy', String(busy));
     if (button.dataset.summaryRefresh === 'true') button.textContent = busy ? '正在更新…' : '刷新价格';
   });
+  // 同步结束时若还没有有效参考，重绘摘要卡，避免收尾前按“同步中”渲染出的状态一直留在页面上。
+  const hasActiveDecision = !!(latestDecisionSummary && latestDecisionSummary.expiresAt > Date.now());
+  if (wasBusy && !busy && !hasActiveDecision) renderPlanSummary(summaryDecision, summaryMessage);
 }
 
 function renderDecisionIntelStrip(decision) {
@@ -68,9 +72,20 @@ function renderDecisionIntelStrip(decision) {
 function planSummaryMarkup(decision, message) {
   const preset = window.DingyingCatalog.resolvePreset(byId('stratMode').value, byId('poolType').value);
   const summary = decision?.summary, ready = !!(summary && summary.expiresAt > Date.now());
-  const headline = marketFetchInFlight ? '正在为您同步最新盘面价格…' : ready ? decision.headline : '先同步最新价格，再查看本周买卖股数';
+  // 行情已就绪但参考未生成（如被参数复核拦截）时，仍要展示真实行情时间与对应状态。
+  const marketReady = Object.keys(latestMarketBars || {}).length > 0 && !!liveSpotStamp;
+  const priceTime = ready ? formatBjTime(decision.context.marketAsOf) : marketReady ? liveSpotStamp : '尚未同步';
+  const headline = marketFetchInFlight
+    ? '正在为您同步最新盘面价格…'
+    : ready
+      ? decision.headline
+      : preferencesNeedReview && marketReady
+        ? '盘面价格已就绪，请先核对计划参数'
+        : marketReady
+          ? '盘面价格已就绪，正在生成本周参考'
+          : '先同步最新价格，再查看本周买卖股数';
   const isConfirmedClose = ready && decision?.context?.signalKind === 'weekly-close-confirmed';
-  const state = marketFetchInFlight ? '自动同步中' : ready ? (isConfirmedClose ? '本周收盘已定型' : '盘中实时参考') : preferencesNeedReview ? '参数待确认' : '待同步';
+  const state = marketFetchInFlight ? '自动同步中' : ready ? (isConfirmedClose ? '本周收盘已定型' : '盘中实时参考') : preferencesNeedReview ? '参数待确认' : marketReady ? '待生成' : '待同步';
   const explanation = ready
     ? (isConfirmedClose ? '本周收盘趋势已定型，可结合券商实际可用资金核对下单。' : '盘中价格仍在波动，建议周五 14:45–14:56 尾盘定型后再核对下单。')
     : message || '同步最新价格后，输入您的证券账户金额与当前持仓，即可自动算好买卖股数。';
@@ -80,13 +95,14 @@ function planSummaryMarkup(decision, message) {
   const currentHold = details
     ? (details.positions.length ? `账本组合(${details.positions.map(p => p.code).join('+')})` : '账本空仓现金')
     : (select.options[select.selectedIndex]?.textContent || '待核对');
-  return `<div class="summary-heading"><div><span class="summary-kicker">跟单算股摘要 · ${escapeHtml(preset.label)}${details ? ' · 已联动自动账本' : ''}</span><h2>${escapeHtml(headline)}</h2><p>${escapeHtml(explanation)}</p></div><span class="pill ${ready ? 'pill-top' : 'pill-warn'}">${state}</span></div>${ready ? renderDecisionIntelStrip(decision) : ''}<div class="summary-facts"><div><span>价格更新时间</span><strong>${ready ? escapeHtml(formatBjTime(decision.context.marketAsOf)) : '尚未同步'}</strong></div><div><span>核算总资产</span><strong>${moneyText(inputCapital)}</strong></div><div><span>当前持仓</span><strong>${escapeHtml(currentHold)}</strong></div></div><div class="summary-actions"><button class="btn btn-primary" data-market-refresh data-summary-refresh="true" onclick="fetchLiveMarketData(false)" ${marketFetchInFlight ? 'disabled' : ''}>${marketFetchInFlight ? '正在更新…' : '刷新价格'}</button><button class="btn btn-ghost" data-copy-plan onclick="copyOrderMemo()" ${ready && summary.copyable ? '' : 'disabled'}>复制下单清单</button><button class="btn btn-ghost" type="button" onclick="window.__downloadFridayReminderIcsR53 && window.__downloadFridayReminderIcsR53()" title="导出每周五 14:45（北京时间）系统日历提醒，支持手机与电脑"><i class="fa-regular fa-bell" aria-hidden="true" style="margin-right:4px;"></i>周五 14:45 提醒</button><button class="btn summary-link" onclick="jumpToCalcStep(event,3)">查看详细买卖股数 ↓</button></div>${typeof window.__buildIntraWeekRiskAlertR53 === 'function' ? window.__buildIntraWeekRiskAlertR53(decision) : ''}<div class="summary-footnote">${ready ? `盘中自动更新已开启 · 本轮有效至 ${escapeHtml(formatBjTime(summary.expiresAt))}；调整金额或持仓后自动重算。` : '价格就绪前不生成旧清单，避免误下单。'}</div>`;
+  return `<div class="summary-heading"><div><span class="summary-kicker">跟单算股摘要 · ${escapeHtml(preset.label)}${details ? ' · 已联动自动账本' : ''}</span><h2>${escapeHtml(headline)}</h2><p>${escapeHtml(explanation)}</p></div><span class="pill ${ready ? 'pill-top' : 'pill-warn'}">${state}</span></div>${ready ? renderDecisionIntelStrip(decision) : ''}<div class="summary-facts"><div><span>价格更新时间</span><strong>${escapeHtml(priceTime)}</strong></div><div><span>核算总资产</span><strong>${moneyText(inputCapital)}</strong></div><div><span>当前持仓</span><strong>${escapeHtml(currentHold)}</strong></div></div><div class="summary-actions"><button class="btn btn-primary" data-market-refresh data-summary-refresh="true" onclick="fetchLiveMarketData(false)" ${marketFetchInFlight ? 'disabled' : ''}>${marketFetchInFlight ? '正在更新…' : '刷新价格'}</button><button class="btn btn-ghost" data-copy-plan onclick="copyOrderMemo()" ${ready && summary.copyable ? '' : 'disabled'}>复制下单清单</button><button class="btn btn-ghost" type="button" onclick="window.__downloadFridayReminderIcsR53 && window.__downloadFridayReminderIcsR53()" title="导出每周五 14:45（北京时间）系统日历提醒，支持手机与电脑"><i class="fa-regular fa-bell" aria-hidden="true" style="margin-right:4px;"></i>周五 14:45 提醒</button><button class="btn summary-link" onclick="jumpToCalcStep(event,3)">查看详细买卖股数 ↓</button></div>${typeof window.__buildIntraWeekRiskAlertR53 === 'function' ? window.__buildIntraWeekRiskAlertR53(decision) : ''}<div class="summary-footnote">${ready ? `盘中自动更新已开启 · 本轮有效至 ${escapeHtml(formatBjTime(summary.expiresAt))}；调整金额或持仓后自动重算。` : '价格就绪前不生成旧清单，避免误下单。'}</div>`;
 }
 
 function renderPlanSummary(decision = null, message = '') {
   const box = byId('planSummary');
   if (!box || !window.DingyingCatalog) return;
   summaryDecision = decision;
+  summaryMessage = message;
   box.innerHTML = planSummaryMarkup(decision, message);
   box.classList.toggle('is-ready', !!decision?.summary);
   refreshAccountConsistency();
@@ -155,9 +171,17 @@ function applyLedgerAccountAfterConfirm() {
     : '空仓现金';
   if (!confirm(`确认按自动账本持仓计算本周买卖差额？\n总资产估算：${moneyText(m.totalEquity)}（可用现金 ${moneyText(m.cash)}）\n当前持仓：${holdSummary}\n价格时间：${liveSpotStamp || '已同步'}\n提示：实际下单前请以券商可用余额与可卖股数为准。`)) return;
 
-  byId('capital').value = m.totalEquity.toFixed(2);
-  if (m.openPositions.length === 1) byId('curHold').value = m.openPositions[0].code;
-  else if (m.openPositions.length === 0) byId('curHold').value = 'NONE';
+  const nextCapital = m.totalEquity.toFixed(2);
+  const nextHold = m.openPositions.length === 1 ? m.openPositions[0].code : (m.openPositions.length === 0 ? 'NONE' : '');
+  // 用户已明确确认按真实账本金额与持仓核算，带入动作本身即完成参数复核，避免被恢复提示二次拦截。
+  const nextValues = { ...currentPreferenceValues(), capital: nextCapital, ...(nextHold ? { curHold: nextHold } : {}) };
+  if (preferencesNeedReview && window.DingyingPreferences.parseTradingPreferences(JSON.stringify(nextValues)).recovered) {
+    showToast('仍有无效参数，请核对后再确认。', true);
+    return;
+  }
+  byId('capital').value = nextCapital;
+  if (nextHold) byId('curHold').value = nextHold;
+  if (preferencesNeedReview) clearPreferenceReview(nextValues);
   ledgerPositionModeActive = true;
   ledgerPositionOwner = getMyLedgerKey();
   accountDifferenceAcknowledged = '';

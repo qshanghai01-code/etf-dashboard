@@ -1054,6 +1054,11 @@ async function fetchMarketDataV2(silent = false) {
   const allCatalogCodes = [...new Set([...Object.keys(ETF_META), ...getMarketCodes()])];
   const codes = getMarketCodes(), selection = codes.join(',');
   const button = byId('btnLiveFetch');
+  const finishBusyUi = () => {
+    if (requestId !== marketRequestId) return;
+    setMarketBusy(false);
+    if (button) { button.disabled = false; button.textContent = '刷新行情'; }
+  };
   if (!keepExisting) {
     if (button) { button.disabled = true; button.textContent = '正在刷新行情…'; }
     latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
@@ -1147,9 +1152,13 @@ async function fetchMarketDataV2(silent = false) {
       renderLedgerTradeAssist('my', false);
       renderLedgerTradeAssist('pub', false);
     }
+    // 先结束同步态再重算：recalc 可能被 preferencesNeedReview 立即拦截并重绘摘要卡，
+    // 若此时 marketFetchInFlight 仍为 true，摘要卡会停在“自动同步中/尚未同步”的假象。
+    finishBusyUi();
     recalc({ silent: keepExisting });
   } catch (e) {
     if (requestId !== marketRequestId || identity !== getUserStateKey()) return;
+    finishBusyUi();
     if (!keepExisting) {
       latestMarketBars = {}; latestMarketMeta = {}; liveSpotPrices = {}; liveSpotStamp = '';
       invalidateDecision(`本轮行情未就绪：${e.message}`, 'warn');
@@ -1163,10 +1172,7 @@ async function fetchMarketDataV2(silent = false) {
       setStatus(`<strong>自动同步未成功，仍显示上一轮已核对行情</strong><br>${escapeHtml(e.message)} 可稍后手动刷新重试。`, 'warn');
     }
   } finally {
-    if (requestId === marketRequestId) {
-      setMarketBusy(false);
-      if (button) { button.disabled = false; button.textContent = '刷新行情'; }
-    }
+    finishBusyUi();
   }
 }
 async function refreshPublicValuationV2(silent = false) {

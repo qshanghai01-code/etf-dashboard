@@ -1,5 +1,5 @@
 export const RELEASE_VERSION = 'live';
-export const APP_RELEASE_VERSION = '2026-12-20.2';
+export const APP_RELEASE_VERSION = '2026-12-20.3';
 export const DEFAULT_PRESET = 'auto';
 export const STRATEGY_PRESETS = Object.freeze({
   auto: { id: 'auto', label: '智能自动（推荐）', mode: 'v4_auto', pool: 'AUTO', detail: '按资金体量自动匹配最优方案（≥3.5万稳健分仓 / <3.5万集中进攻）' },

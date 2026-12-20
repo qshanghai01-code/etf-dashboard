@@ -356,14 +356,21 @@ function renderPreferenceRecovery() {
   box.hidden = !preferencesNeedReview;
   box.innerHTML = preferencesNeedReview ? `<strong>计划参数已恢复，请先核对</strong><p>${preferenceRecoveryIssues.map(escapeHtml).join(' ')} 个人账本未被清空。当前默认值不代表真实账户，请核对资金、持仓和方案。</p><button class="btn btn-ghost btn-sm" onclick="confirmRecoveredPreferences()">已核对当前参数</button>` : '';
 }
-function confirmRecoveredPreferences() {
-  const values = { capital: byId('capital').value, poolType: byId('poolType').value, stratMode: byId('stratMode').value, curHold: byId('curHold').value, commRate: byId('commRate').value, minComm: byId('minComm').value, skipQdii: byId('skipQdii').checked };
-  const checked = window.DingyingPreferences.parseTradingPreferences(JSON.stringify(values));
-  if (checked.recovered) { showToast('仍有无效参数，请核对后再确认。', true); return; }
+function currentPreferenceValues() {
+  return { capital: byId('capital').value, poolType: byId('poolType').value, stratMode: byId('stratMode').value, curHold: byId('curHold').value, commRate: byId('commRate').value, minComm: byId('minComm').value, skipQdii: byId('skipQdii').checked };
+}
+function clearPreferenceReview(values) {
   preferencesNeedReview = false;
   preferenceRecoveryIssues = [];
   const stored = safeStorageSet(getUserStateKey(), JSON.stringify(values));
   renderPreferenceRecovery();
+  return stored;
+}
+function confirmRecoveredPreferences() {
+  const values = currentPreferenceValues();
+  const checked = window.DingyingPreferences.parseTradingPreferences(JSON.stringify(values));
+  if (checked.recovered) { showToast('仍有无效参数，请核对后再确认。', true); return; }
+  const stored = clearPreferenceReview(values);
   recalc();
   showToast(stored ? '参数已确认，个人账本保持不变。' : '本次参数已确认，但浏览器未保存设置；下次打开需重新核对。', !stored);
 }
