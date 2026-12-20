@@ -748,7 +748,7 @@ function initWorkspaceR2() {
         <div class="mr-kpi">
           <div class="mr-kpi-label"><span>国家队宽基代理规模</span><span>近5日净申购</span></div>
           <div class="mr-kpi-val">${nt ? nt.aum.toFixed(0) + ' 亿' : '--'} <span class="mr-kpi-delta ${ntCls}">${nt5 != null ? (nt5 >= 0 ? '+' : '') + nt5.toFixed(1) + ' 亿' : '--'}</span></div>
-          <div class="mr-kpi-meta">当日 ${nt ? (nt.flow >= 0 ? '+' : '') + nt.flow.toFixed(1) + ' 亿' : '--'} · 6大核心宽基（上交所份额×净值）</div>
+          <div class="mr-kpi-meta">当日 ${nt ? (nt.flow >= 0 ? '+' : '') + nt.flow.toFixed(1) + ' 亿' : '--'} · 6大核心宽基<span class="dy-nowrap">（上交所份额×净值）</span></div>
         </div>
         <div class="mr-kpi">
           <div class="mr-kpi-label"><span>沪深300 股债利差 ERP</span><span style="color:#e6c687;">${escHtml(L.erpRegime || '')}</span></div>
@@ -758,7 +758,7 @@ function initWorkspaceR2() {
         <div class="mr-kpi">
           <div class="mr-kpi-label"><span>四大宽基情绪温度</span><span style="color:#e6c687;">${escHtml(s4 ? s4.regime : '同步中')}</span></div>
           <div class="mr-kpi-val">${s4 && s4.avg != null ? Number(s4.avg).toFixed(1) : '--'} <span class="mr-kpi-delta is-neu">0–100 轨</span></div>
-          <div class="mr-chip-row">${s4 ? `<span class="mr-mini-chip">50·${s4.sz50}</span><span class="mr-mini-chip">300·${s4.hs300}</span><span class="mr-mini-chip">500·${s4.zz500}</span><span class="mr-mini-chip">1000·${s4.zz1000}</span>` : '<span class="mr-mini-chip">≤15冰点 · ≥93过热</span>'}</div>
+          <div class="mr-chip-row">${s4 ? `<span class="mr-mini-chip">50 · ${s4.sz50}</span><span class="mr-mini-chip">300 · ${s4.hs300}</span><span class="mr-mini-chip">500 · ${s4.zz500}</span><span class="mr-mini-chip">1000 · ${s4.zz1000}</span>` : '<span class="mr-mini-chip">≤15冰点 · ≥93过热</span>'}</div>
         </div>
       </div>
       <div class="mr-stage">

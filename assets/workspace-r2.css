@@ -1995,3 +1995,161 @@ html body #dyDuelArena .du-columns > * {
     gap: 12px !important;
   }
 }
+
+/* ===== Release 2026-12-20.1: Commander Layout Audit Fixes ===== */
+html body .dy-nowrap {
+  white-space: nowrap !important;
+}
+
+html body #tab-overview .rule-box h4,
+html body #tab-tdx .mst-item strong {
+  text-wrap: balance;
+}
+
+/* 1. Public demo ledger: one unified disclosure strip above the four KPI cards keeps the row compact and equal-height */
+html body #publicLedgerCard .public-ledger-disclosure {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 193, 88, 0.22);
+  background: rgba(229, 193, 88, 0.06);
+  color: #b8c2d3;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+html body #publicLedgerCard .public-ledger-disclosure > i {
+  color: #e5c158;
+  margin-top: 2px;
+  flex: 0 0 auto;
+}
+
+html body #publicLedgerCard .public-ledger-disclosure > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html body #publicLiveKpis {
+  align-items: stretch !important;
+}
+
+html body #publicLiveKpis > .kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+html body #publicLiveKpis > .kpi > .kpi-sub {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* 2. Strategy tab: equal-height TL;DR cards and a real card shell for STEP 02 */
+html body #tab-tdx .mst-list,
+html body #mobileStrategyTldrCard .mst-list {
+  align-items: stretch !important;
+}
+
+html body #tab-tdx .mst-item,
+html body #mobileStrategyTldrCard .mst-item {
+  align-self: stretch !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+  padding: 14px 15px 16px !important;
+  overflow: visible !important;
+}
+
+html body #tab-tdx .mst-item > div,
+html body #mobileStrategyTldrCard .mst-item > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+html body #tab-tdx .mst-vis-wrap,
+html body #mobileStrategyTldrCard .mst-vis-wrap {
+  margin-top: auto !important;
+  padding-top: 8px;
+}
+
+html body #tab-tdx .dy-pipe-grid {
+  align-items: stretch !important;
+}
+
+html body #tab-tdx .dy-pipe-grid > .dy-node {
+  justify-content: flex-start !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+}
+
+html body #tab-tdx .dy-pipe-branches.dy-node-switch {
+  padding: 18px 16px !important;
+  gap: 12px !important;
+  background: radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.86) 72%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.22) !important;
+  overflow: visible !important;
+}
+
+html body #tab-tdx .dy-node-switch > .dy-node-kicker {
+  margin-bottom: 4px !important;
+}
+
+/* 3. Global footer navigation: top-bar wording parity, single-line desktop, clean wrapping on narrow screens */
+html body .dy-inst-footer-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(380px, 1.45fr) !important;
+}
+
+html body .dy-inst-footer-links {
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px 12px !important;
+}
+
+html body .dy-inst-footer-links button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  padding: 4px 0 !important;
+}
+
+/* 4. Settings / chart polish: no legacy floating price pill over the TV chart and calmer risk-note wrapping */
+html body .chart-wrap.dy-tv-active .dy-tv-price-tag {
+  display: none !important;
+}
+
+html body .teaser-risk-note,
+html body .member-disclaimer {
+  text-wrap: pretty;
+}
+
+/* 5. Macro radar chips keep amount fragments on one line */
+html body #macroRadarCard .mr-mini-chip {
+  white-space: nowrap !important;
+}
+
+@media (max-width: 1120px) {
+  html body .dy-inst-footer-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+
+  html body .dy-inst-footer-grid > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  html body .dy-inst-footer-links {
+    flex-wrap: wrap !important;
+  }
+}
+
+@media (max-width: 768px) {
+  html body .dy-inst-footer-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body .dy-inst-footer-grid > div:last-child {
+    grid-column: auto;
+  }
+}

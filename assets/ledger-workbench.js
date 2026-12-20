@@ -1008,22 +1008,23 @@ function initLedgerWorkbenchUi() {}
           </div>
           <div>
             <h5>数据与核算口径</h5>
-            <p>历史回测严格计入现金分红再投资与双边交易摩擦成本，公开示范模拟账本与历史回测独立分账；2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 DY-Alpha 6.2 业绩；DY-Alpha 6.2 自 2026-12-14 上线。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
+            <p>历史回测严格计入现金分红再投资与双边交易摩擦成本，公开示范模拟账本与历史回测独立分账；2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 DY-Alpha 6.3 业绩；旧版 6.2 已于 2026-12-19 升级为 6.3。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
           </div>
           <div>
             <h5>快捷导航</h5>
             <div class="dy-inst-footer-links">
-              <button type="button" data-dy-ft-tab="overview">实盘总览</button>
+              <button type="button" data-dy-ft-tab="overview">总览</button>
+              <button type="button" data-dy-ft-tab="calc">自动量化舱</button>
               <button type="button" data-dy-ft-tab="news">盘面情报</button>
               <button type="button" data-dy-ft-tab="tdx">策略说明</button>
-              <button type="button" data-dy-ft-tab="account">账号与安全</button>
+              <button type="button" data-dy-ft-tab="account">账号与会员</button>
               <button type="button" data-dy-ft-top>返回顶部 ↑</button>
             </div>
           </div>
         </div>
         <div class="dy-inst-footer-bottom">
           <span>风险提示：本系统仅提供量化模型跟踪与个人账本记录工具，不构成个体投资建议。市场有风险，投资需谨慎。</span>
-          <span class="dy-inst-ver-pill">版本 ${(window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-19.8'} · 全天候巡航</span>
+          <span class="dy-inst-ver-pill">版本 ${(window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.1'} · 全天候巡航</span>
         </div>`;
 
       footer.querySelectorAll('[data-dy-ft-tab]').forEach(btn => {
@@ -1114,11 +1115,11 @@ function initLedgerWorkbenchUi() {}
       introH4s.forEach(h4 => {
         const t = h4.textContent || '';
         if (t.includes('弱势杂毛')) {
-          h4.textContent = '01 · 趋势动量聚焦：只配置强势领涨主线，自动剔除弱势标的';
+          h4.innerHTML = '01 · 趋势动量聚焦：只配置<span class="dy-nowrap">强势领涨</span>主线，自动剔除弱势标的';
         } else if (t.includes('安心睡觉')) {
-          h4.textContent = '02 · 逆风智能风控：大盘转弱或高溢价（>5%）自动切换黄金与国债防御';
+          h4.innerHTML = '02 · 逆风智能风控：大盘转弱或高溢价（&gt;5%）自动切换黄金与<span class="dy-nowrap">国债防御</span>';
         } else if (t.includes('滚雪球')) {
-          h4.textContent = '03 · 周频低换手复利：每周仅调仓一次，利润自动并入下期本金滚动';
+          h4.innerHTML = '03 · 周频低换手复利：每周仅调仓一次，利润自动并入下期本金<span class="dy-nowrap">滚动</span>';
         }
       });
     } catch (_) {}

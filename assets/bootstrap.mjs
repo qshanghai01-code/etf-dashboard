@@ -433,7 +433,13 @@ function initRegimeMarkersR68() {
       const yAt = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
 
       const g = svgEl('g', { class: 'dy-regime-markers-r68', 'pointer-events': 'none' });
-      let lastLblX = -999;
+      const placedLabels = [];
+      const labelH = 16;
+      const minLabelY = padT + 2;
+      const maxLabelY = Math.max(minLabelY, padT + plotH - labelH - 2);
+      const plotRight = padL + plotW;
+      const rectsOverlap = (a, b) => !(a.x + a.w + 4 <= b.x || b.x + b.w + 4 <= a.x || a.y + a.h + 4 <= b.y || b.y + b.h + 4 <= a.y);
+      let lastLabelCx = -999;
       navPoints.forEach((p, i) => {
         if (!p.hasTrade && !evMap.has(p.date)) return;
         const cx = xAt(i), cy = yAt(toVal(p.nav));
@@ -446,26 +452,45 @@ function initRegimeMarkersR68() {
           cx: cx.toFixed(1), cy: cy.toFixed(1), r: '4.4',
           fill: info.color, stroke: '#0b0d12', 'stroke-width': '1.6'
         }));
-        if (cx - lastLblX >= 76) {
-          lastLblX = cx;
-          const txt = info.shortTag.slice(0, 10);
-          const bw = Math.min(118, Math.max(48, txt.length * 8.6 + 14));
-          const bx = Math.min(vb.w - padR - bw, Math.max(padL, cx - bw / 2));
-          const by = Math.max(padT + 2, cy - 26);
-          const bg = info.kind === 'defense' ? 'rgba(6,78,59,0.92)' : (info.kind === 'offense' ? 'rgba(66,48,14,0.94)' : 'rgba(12,74,110,0.92)');
-          g.appendChild(svgEl('line', {
-            x1: cx.toFixed(1), y1: (by + 16).toFixed(1), x2: cx.toFixed(1), y2: cy.toFixed(1),
-            stroke: info.color, 'stroke-opacity': '0.55', 'stroke-dasharray': '2 2', 'stroke-width': '1'
-          }));
-          g.appendChild(svgEl('rect', {
-            x: bx.toFixed(1), y: by.toFixed(1), width: bw.toFixed(1), height: '16', rx: '4',
-            fill: bg, stroke: info.color, 'stroke-width': '0.9'
-          }));
-          g.appendChild(svgEl('text', {
-            x: (bx + bw / 2).toFixed(1), y: (by + 11.5).toFixed(1),
-            'text-anchor': 'middle', fill: '#f8fafc', 'font-size': '9.5', 'font-weight': '700'
-          }, txt));
+        if (cx - lastLabelCx < 76) return;
+        const txt = info.shortTag.slice(0, 10);
+        const bw = Math.min(118, Math.max(48, txt.length * 8.6 + 14));
+        const sides = [];
+        if (cx + 14 + bw <= plotRight) sides.push('right');
+        if (cx - 14 - bw >= padL) sides.push('left');
+        if (!sides.length) sides.push('center');
+        const verticals = [cy - labelH - 10, cy + 12, cy - labelH - 30, cy + 32, cy - labelH - 50, cy + 52];
+        let chosen = null;
+        for (const side of sides) {
+          for (const rawY of verticals) {
+            const y = Math.max(minLabelY, Math.min(maxLabelY, rawY));
+            const x = side === 'right' ? cx + 14 : (side === 'left' ? cx - 14 - bw : Math.min(plotRight - bw, Math.max(padL, cx - bw / 2)));
+            const rect = { x, y, w: bw, h: labelH, side };
+            if (!placedLabels.some((r) => rectsOverlap(rect, r))) { chosen = rect; break; }
+          }
+          if (chosen) break;
         }
+        if (!chosen) return;
+        lastLabelCx = cx;
+        placedLabels.push(chosen);
+        const bx = chosen.x, by = chosen.y;
+        const bg = info.kind === 'defense' ? 'rgba(6,78,59,0.92)' : (info.kind === 'offense' ? 'rgba(66,48,14,0.94)' : 'rgba(12,74,110,0.92)');
+        let lx1 = cx;
+        let ly1 = chosen.side === 'center' ? (by + labelH <= cy ? by + labelH : by) : by + labelH / 2;
+        if (chosen.side === 'right') lx1 = bx;
+        else if (chosen.side === 'left') lx1 = bx + bw;
+        g.appendChild(svgEl('line', {
+          x1: lx1.toFixed(1), y1: ly1.toFixed(1), x2: cx.toFixed(1), y2: cy.toFixed(1),
+          stroke: info.color, 'stroke-opacity': '0.55', 'stroke-dasharray': '2 2', 'stroke-width': '1'
+        }));
+        g.appendChild(svgEl('rect', {
+          x: bx.toFixed(1), y: by.toFixed(1), width: bw.toFixed(1), height: String(labelH), rx: '4',
+          fill: bg, stroke: info.color, 'stroke-width': '0.9'
+        }));
+        g.appendChild(svgEl('text', {
+          x: (bx + bw / 2).toFixed(1), y: (by + 11.5).toFixed(1),
+          'text-anchor': 'middle', fill: '#f8fafc', 'font-size': '9.5', 'font-weight': '700'
+        }, txt));
       });
       const hit = document.getElementById(`${svgId}_hit`);
       if (hit && hit.parentNode === svg) svg.insertBefore(g, hit);
@@ -4988,7 +5013,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
             <div><div style="font-size:11px;color:#848E9C;">公开示范模拟账本累计收益</div><div style="font-size:24px;font-weight:800;color:#F6465D;font-variant-numeric:tabular-nums;">${pub.ret}</div></div>
             <div style="text-align:right;"><div style="font-size:11px;color:#848E9C;">公开累计盈亏</div><div style="font-size:16px;font-weight:700;color:#EAECEF;font-variant-numeric:tabular-nums;">${pub.eq}</div></div>
           </div>
-          <p style="margin:0 0 10px;font-size:11.5px;line-height:1.55;color:#94A3B8;">2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 DY-Alpha 6.2 业绩；DY-Alpha 6.2 自 2026-12-14 上线。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
+          <p style="margin:0 0 10px;font-size:11.5px;line-height:1.55;color:#94A3B8;">2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 DY-Alpha 6.3 业绩；旧版 6.2 已于 2026-12-19 升级为 6.3。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
           <button type="button" class="dy-app4-top-btn" style="width:100%;height:38px;border-radius:11px;" data-a4-go="sub-public">查看公开示范账本与流水 ›</button>
         </section>`
       : `<section class="dy-a4-card">
@@ -5725,7 +5750,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-19.8',
+    version: '2026-12-20.1',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode

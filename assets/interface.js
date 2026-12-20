@@ -503,6 +503,10 @@ function renderPublicOverviewV2() {
   const kpis = byId('publicLiveKpis'), chart = byId('publicLiveChartSection'), list = byId('publicLiveLedgerView');
   if (!kpis || !chart || !list) return;
   const status = byId('publicSpotStatus'), badge = byId('publicScopeBadge');
+  const publicLedgerFlagshipName = strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()));
+  const publicLedgerBackfillNote = `2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 ${publicLedgerFlagshipName} 业绩；旧版 6.2 已于 2026-12-19 升级为 ${publicLedgerFlagshipName}。`;
+  const publicLedgerDisclosureEl = byId('publicLedgerDisclosure');
+  if (publicLedgerDisclosureEl) publicLedgerDisclosureEl.innerHTML = `<i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>${escapeHtml(publicLedgerBackfillNote + '历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。')}</span>`;
   const retry = '<button class="btn btn-ghost btn-sm" onclick="refreshPublicLiveValuation(false)">重新同步</button>';
   if (!publicLedgerLoaded || publicLedgerError) {
     kpis.innerHTML = metricCard('公开账本状态', publicLedgerError ? '暂未同步' : '正在同步', '不会用空数据代替真实记录', { small: true });
@@ -534,9 +538,8 @@ function renderPublicOverviewV2() {
   updateEmptyPublicPresentation(m);
   const returnValue = m.hasTrades && m.returnAvailable ? formatPct(m.liveTwrPct) : m.valuationBlocked ? '待截止日估值' : m.hasTrades ? '待估值核对' : '—';
   const pnlShown = delayed ? (m.returnAvailable ? m.totalPnl : m.realizedPnl) : m.totalPnl;
-  const publicLedgerFlagshipName = strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()));
-  const publicLedgerAttribution = `2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 ${publicLedgerFlagshipName} 业绩；${publicLedgerFlagshipName} 自 2026-12-14 上线。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。`;
-  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）· ${publicLedgerAttribution}` : m.estimated ? `部分行情缺失，含最近成交价估值 · ${publicLedgerAttribution}` : `实时跟随当前旗舰「${strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()))}」自动调仓 · ${publicLedgerAttribution}`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
+  const publicLedgerAttribution = publicLedgerBackfillNote + '历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
+  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）` : m.estimated ? '部分行情缺失，含最近成交价估值' : `实时跟随当前旗舰「${publicLedgerFlagshipName}」自动调仓`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
     + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
     + metricCard('卖出记录盈利占比', m.closedCount ? formatPct(m.winRatePct, false) : '待卖出记录', m.closedCount ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；小样本不代表稳定性` : '没有卖出样本，不计算胜率', { small: !m.closedCount })
     + metricCard(delayed ? '公示截止日' : (m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '记账采样点回撤'), delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '游客及非 VIP 延迟 7 天公示；VIP 实时可见' : (m.drawdownMethod === 'daily-mtm' ? `超额收益 ${formatPct(m.excessReturnPct)}` : '非逐日最大回撤，不能代替完整风险指标'), { small: delayed });
@@ -1213,7 +1216,7 @@ function updateStrategyNoticeV2() {
           <article class="proof-tile is-accent">
             <span class="proof-tile-k"><i class="fa-solid fa-fire" aria-hidden="true"></i> 近 6 年历史模拟收益</span>
             <strong class="proof-tile-v ${directionClass(bestVar.totalReturnPct)}">${escapeHtml(formatPct(bestVar.totalReturnPct))}</strong>
-            <small class="proof-tile-s">10 万起始滚存约 ¥${escapeHtml(endWan)} 万 · 同期沪深300 ${escapeHtml(hsRetText)}</small>
+            <small class="proof-tile-s">10 万起始滚存约 <span class="dy-nowrap">¥${escapeHtml(endWan)}万</span> · <span class="dy-nowrap">同期沪深300&nbsp;${escapeHtml(hsRetText)}</span></small>
           </article>
           <article class="proof-tile">
             <span class="proof-tile-k"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 复合年化增速</span>
@@ -1318,11 +1321,11 @@ async function loadSummaryV2(force = false) {
     document.querySelectorAll('.vip-teaser-dynamic').forEach(box => {
       box.querySelector('.vip-teaser-win-label').textContent = `${label} · 历史模拟总收益（${s.startDate} — ${s.endDate} · 自动展示最优策略）`;
       const pct = box.querySelector('.vip-teaser-win-pct'); pct.textContent = formatPct(chosen.totalReturnPct); pct.className = 'vip-teaser-win-pct ' + directionClass(chosen.totalReturnPct);
-      box.querySelector('.vip-teaser-hs300-pct').textContent = `同期沪深300 ${formatPct(benchmark?.totalReturnPct)} · 已计入历年分红与手续费`;
+      box.querySelector('.vip-teaser-hs300-pct').innerHTML = `同期沪深300&nbsp;${escapeHtml(formatPct(benchmark?.totalReturnPct))} · 已计入历年分红与手续费`;
       const risk = box.querySelector('.teaser-risk-values');
       if (risk) risk.innerHTML = `<div><span>年化收益</span><strong>${formatPct(chosen.cagrPct)}</strong></div><div><span>最大回撤</span><strong>${isNumber(chosen.maxDrawdownPct) ? formatPct(-chosen.maxDrawdownPct, false) : '—'}</strong></div>`;
       const note = box.querySelector('.teaser-risk-note');
-      if (note) note.textContent = `${isNumber(chosen.cagrPct) ? '' : '不足一年不展示年化。'}每个交易日收盘后自动更新；历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。`;
+      if (note) note.innerHTML = `${isNumber(chosen.cagrPct) ? '' : '不足一年不展示年化。'}每个交易日收盘后自动更新；历史样本内模拟参考，不代表未来收益；<span class="dy-nowrap">市场有风险，投资需谨慎。</span>`;
       const retryBtn = box.closest('.vip-gate-card')?.querySelector('.member-retry');
       if (retryBtn) retryBtn.hidden = true;
     });

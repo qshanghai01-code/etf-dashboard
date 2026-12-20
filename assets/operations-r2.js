@@ -1676,7 +1676,7 @@ function enhancePublicRunningCard() {
   const pEl = card.querySelector('p');
   if (pEl && vis?.ledgerStartDate) {
     const publicFlagshipName = window.DingyingCatalog?.getFlagshipName?.() || window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || '旗舰引擎';
-    pEl.innerHTML = '公开示范模拟账本已于 <strong>' + escapeHtml(vis.ledgerStartDate) + '</strong> 按策略完成建仓并逐日盯市跟踪。2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 ' + escapeHtml(publicFlagshipName) + ' 业绩；' + escapeHtml(publicFlagshipName) + ' 自 2026-12-14 上线。为保护 VIP 会员的先发跟单权益，近 7 天内的最新持仓与买卖明细仅对 VIP 实时开放，满 7 天后自动公开完整模拟净值走势。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
+    pEl.innerHTML = '公开示范模拟账本已于 <strong>' + escapeHtml(vis.ledgerStartDate) + '</strong> 按策略完成建仓并逐日盯市跟踪。2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 ' + escapeHtml(publicFlagshipName) + ' 业绩；旧版 6.2 已于 2026-12-19 升级为 ' + escapeHtml(publicFlagshipName) + '。为保护 VIP 会员的先发跟单权益，近 7 天内的最新持仓与买卖明细仅对 VIP 实时开放，满 7 天后自动公开完整模拟净值走势。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
   }
 
   if (!hasVipAccess()) {
@@ -4439,7 +4439,7 @@ function buildStrategyPipelineHtml({ isPublic = false } = {}) {
           '<span class="is-def">3 避险护盾</span>' +
         '</div>' +
       '</div>' +
-      '<div class="dy-pipe-branches">' +
+      '<div class="dy-node dy-node-switch dy-pipe-branches">' +
         '<div class="dy-node-kicker" style="margin-bottom:4px;">STEP 02 · 智能切档</div>' +
         '<div class="dy-branch is-bull">' +
           '<div class="dy-branch-head">' +
@@ -5885,7 +5885,7 @@ if (typeof window !== 'undefined') {
     const spot = document.getElementById('publicSpotStatus')?.textContent?.trim();
     if (spot) lines.push('净值状态：' + spot);
     const publicFlagshipName = window.DingyingCatalog?.getFlagshipName?.() || window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || '旗舰引擎';
-    lines.push('归属说明：2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作 ' + publicFlagshipName + ' 业绩；' + publicFlagshipName + ' 自 2026-12-14 上线。');
+    lines.push('归属说明：2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 ' + publicFlagshipName + ' 业绩；旧版 6.2 已于 2026-12-19 升级为 ' + publicFlagshipName + '。');
     lines.push('风险提示：历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。');
 
     const kpis = Array.from(document.querySelectorAll('#publicLiveKpis .kpi, #publicLiveKpis .kpi-card'));
