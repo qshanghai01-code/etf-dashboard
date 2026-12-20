@@ -1,7 +1,7 @@
 import { isIsoDate, beijingDate } from './ledger.mjs';
 import { FLAGSHIP_VARIANT_KEY } from './catalog.mjs';
 export const SERIES_KEYS = ['v4', 'v4m', 'v4v', 'hs300'];
-export const OPTIONAL_SERIES_KEYS = ['v4a'];
+export const OPTIONAL_SERIES_KEYS = ['v4a', 'core10Equal'];
 
 export function selectTopStrategies(variants = {}, limit = 3) {
   return Object.entries(variants || {})

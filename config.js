@@ -8,7 +8,7 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-20.1'
+  release: '2026-12-20.2'
 };
 // 2026-12-14.1: Evict any pre-DY-Alpha-6.2 cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -386,7 +386,7 @@ try {
     ['AI 广度自适应版（强牛满仓 / 弱市控仓避险）', VER + '（牛市进攻 · 弱市避险）'],
     ['AI 广度自适应版（强牛满仓 · 弱市自动控仓）', VER + '（牛市进攻 · 弱市避险）'],
     ['AI 广度自适应版 · 强牛满仓/弱市风控', VER + ' · 牛市进攻/弱市避险'],
-    ['AI 广度自适应（收益最高）', VER + '（旗舰稳健）'],
+    ['AI 广度自适应（旗舰稳健）', VER + '（旗舰稳健）'],
     ['AI 广度自适应引擎', VER + ' 智能引擎'],
     ['鼎盈 AI 广度自适应版', '鼎盈 ' + VER],
     ['AI 广度自适应版', VER],
@@ -616,7 +616,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.1',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.2',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,

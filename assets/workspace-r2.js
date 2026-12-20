@@ -961,6 +961,7 @@ function initWorkspaceR2() {
       || window.DingyingCatalog?.FLAGSHIP_ENGINE?.key
       || 'v4a';
     const top3 = [flagshipKey].filter(k => summary.variants[k]);
+    const core10 = summary.variants.core10Equal;
     const hs = summary.variants.hs300;
     const cell = (val, isDd = false) => {
       if (!isNumber(val)) return '<td>—</td>';
@@ -974,12 +975,14 @@ function initWorkspaceR2() {
     totalTr.className = 'yearly-summary-row is-total';
     totalTr.innerHTML = '<td><strong>近 6 年累计</strong></td>' +
       top3.map(k => cell(summary.variants[k]?.totalReturnPct)).join('') +
+      cell(core10?.totalReturnPct) +
       cell(hs?.totalReturnPct);
 
     const ddTr = document.createElement('tr');
     ddTr.className = 'yearly-summary-row is-dd';
     ddTr.innerHTML = '<td><strong>最大回撤</strong></td>' +
       top3.map(k => cell(summary.variants[k]?.maxDrawdownPct, true)).join('') +
+      cell(core10?.maxDrawdownPct, true) +
       cell(hs?.maxDrawdownPct, true);
 
     tbody.appendChild(totalTr);
@@ -1006,6 +1009,7 @@ function initWorkspaceR2() {
     const valOf = (row, k) => Number(row?.[k]);
     const l22 = valOf(y22, leadKey);
     const lBull = ((1 + valOf(y24, leadKey) / 100) * (1 + valOf(y25, leadKey) / 100) - 1) * 100;
+    const core10Bull = ((1 + Number(y24.core10Equal) / 100) * (1 + Number(y25.core10Equal) / 100) - 1) * 100;
     const hsBull = ((1 + Number(y24.hs300) / 100) * (1 + Number(y25.hs300) / 100) - 1) * 100;
     const lLatest = valOf(yLatest, leadKey);
     const bearAlpha = l22 - Number(y22.hs300);
@@ -1041,7 +1045,8 @@ function initWorkspaceR2() {
           <h4>大盘普跌时，守住钱袋子</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(leadLabel)}</span><strong class="${directionClass(l22)}">${escapeHtml(formatPct(l22))}</strong></div>
-            <div><span>同期沪深300</span><strong class="${directionClass(y22.hs300)}">${escapeHtml(formatPct(y22.hs300))}</strong></div>
+            <div><span>10核心ETF等权</span><strong class="${directionClass(y22.core10Equal)}">${escapeHtml(formatPct(y22.core10Equal))}</strong></div>
+            <div><span>沪深300（QFQ）</span><strong class="${directionClass(y22.hs300)}">${escapeHtml(formatPct(y22.hs300))}</strong></div>
           </div>
           ${mkBars(l22, Number(y22.hs300))}
           <p>当多数权益资产单边下挫时，系统果断切入黄金、豆粕与国债避险，避免本金腰斩，大跌行情也能睡安稳觉。</p>
@@ -1054,7 +1059,8 @@ function initWorkspaceR2() {
           <h4>风口来临时，紧跟领涨龙头</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(leadLabel)}</span><strong class="${directionClass(lBull)}">${escapeHtml(formatPct(lBull))}</strong></div>
-            <div><span>同期沪深300</span><strong class="${directionClass(hsBull)}">${escapeHtml(formatPct(hsBull))}</strong></div>
+            <div><span>10核心ETF等权</span><strong class="${directionClass(core10Bull)}">${escapeHtml(formatPct(core10Bull))}</strong></div>
+            <div><span>沪深300（QFQ）</span><strong class="${directionClass(hsBull)}">${escapeHtml(formatPct(hsBull))}</strong></div>
           </div>
           ${mkBars(lBull, hsBull)}
           <p>行情反转启动时第一时间切回最强宽基主线，不踏空、不早早下车，把主升浪转化为实打实的本金滚雪球。</p>
@@ -1067,7 +1073,8 @@ function initWorkspaceR2() {
           <h4>市场转弱时，把利润留在账上</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(leadLabel)}</span><strong class="${directionClass(lLatest)}">${escapeHtml(formatPct(lLatest))}</strong></div>
-            <div><span>同期沪深300</span><strong class="${directionClass(yLatest.hs300)}">${escapeHtml(formatPct(yLatest.hs300))}</strong></div>
+            <div><span>10核心ETF等权</span><strong class="${directionClass(yLatest.core10Equal)}">${escapeHtml(formatPct(yLatest.core10Equal))}</strong></div>
+            <div><span>沪深300（QFQ）</span><strong class="${directionClass(yLatest.hs300)}">${escapeHtml(formatPct(yLatest.hs300))}</strong></div>
           </div>
           ${mkBars(lLatest, Number(yLatest.hs300))}
           <p>热点快速轮动、大盘承压回落阶段，靠严格纪律避开高位接盘与跨境高溢价陷阱，稳步保住牛市胜利果实。</p>
@@ -1101,7 +1108,9 @@ function initWorkspaceR2() {
       const flagshipKey = window.DingyingCatalog?.resolveFlagshipKey
         ? window.DingyingCatalog.resolveFlagshipKey(summary)
         : (summary?.variants?.v4a ? 'v4a' : summary?.bestKey);
-      const topSig = (summary?.topKeys || []).join(',') + '|' + (summary?.variants?.[flagshipKey]?.totalReturnPct ?? '');
+      const topSig = (summary?.topKeys || []).join(',')
+        + '|' + (summary?.variants?.[flagshipKey]?.totalReturnPct ?? '')
+        + '|' + (summary?.variants?.core10Equal?.totalReturnPct ?? '');
       if (host && host.dataset.r49TopSig !== topSig) {
         host.dataset.winbarSig = '';
         host.dataset.r49TopSig = topSig;

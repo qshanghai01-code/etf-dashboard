@@ -462,6 +462,57 @@
     return (((1 + endPct / 100) / (1 + startPct / 100)) - 1) * 100;
   }
 
+  function fmtPp(v) {
+    if (!Number.isFinite(v)) return '—';
+    return (v >= 0 ? '+' : '') + v.toFixed(1) + 'pp';
+  }
+
+  function seriesWindowReturnPct(arr, startIdx, endIdx) {
+    if (!Array.isArray(arr) || !Number.isFinite(Number(arr[startIdx])) || !(Number(arr[startIdx]) > 0) || !Number.isFinite(Number(arr[endIdx]))) return NaN;
+    return (Number(arr[endIdx]) / Number(arr[startIdx]) - 1) * 100;
+  }
+
+  function annualizedReturnPct(returnPct, tradingDays) {
+    if (!Number.isFinite(returnPct) || !Number.isFinite(tradingDays) || tradingDays < 1) return NaN;
+    var ratio = 1 + returnPct / 100;
+    if (ratio <= 0) return -100;
+    return (Math.pow(ratio, 252 / tradingDays) - 1) * 100;
+  }
+
+  function seriesWindowMaxDrawdownPct(arr, startIdx, endIdx) {
+    if (!Array.isArray(arr) || startIdx < 0 || endIdx < startIdx) return NaN;
+    var peak = NaN, maxDd = 0;
+    for (var i = startIdx; i <= endIdx; i++) {
+      var value = Number(arr[i]);
+      if (!(value > 0) || !Number.isFinite(value)) continue;
+      if (!(peak > 0) || value > peak) peak = value;
+      if (peak > 0) maxDd = Math.max(maxDd, (1 - value / peak) * 100);
+    }
+    return maxDd;
+  }
+
+  function strategyComparisonText(refData, flagshipKey, dates, rangeKey) {
+    if (!refData || !Array.isArray(dates) || dates.length < 2) return '';
+    var startIdx = rangeStartIndex(dates, rangeKey);
+    var endIdx = dates.length - 1;
+    var tradingDays = Math.max(1, endIdx - startIdx);
+    var flagshipArr = refData[flagshipKey];
+    var hsArr = refData.hs300;
+    if (!Array.isArray(flagshipArr) || !Array.isArray(hsArr)) return '';
+    var flagshipAnn = annualizedReturnPct(seriesWindowReturnPct(flagshipArr, startIdx, endIdx), tradingDays);
+    var hsAnn = annualizedReturnPct(seriesWindowReturnPct(hsArr, startIdx, endIdx), tradingDays);
+    if (!Number.isFinite(flagshipAnn) || !Number.isFinite(hsAnn)) return '';
+    var lead = flagshipAnn - hsAnn;
+    var flagshipDd = seriesWindowMaxDrawdownPct(flagshipArr, startIdx, endIdx);
+    var hsDd = seriesWindowMaxDrawdownPct(hsArr, startIdx, endIdx);
+    var ddSaved = (Number.isFinite(flagshipDd) && Number.isFinite(hsDd)) ? (hsDd - flagshipDd) : NaN;
+    var leadText = lead >= 0 ? '年化领先 ' + fmtPp(lead) : '年化落后 ' + fmtPp(Math.abs(lead));
+    var ddText = Number.isFinite(ddSaved)
+      ? (ddSaved >= 0 ? ' · 最大回撤少扛 ' + fmtPp(ddSaved) : ' · 最大回撤多 ' + fmtPp(Math.abs(ddSaved)))
+      : '';
+    return leadText + ddText;
+  }
+
   function rangeDisplayLabel(rangeKey) {
     return rangeKey === 'ALL' ? '全部' : String(rangeKey || 'ALL');
   }
@@ -606,7 +657,8 @@ function createBaseChart(stageEl, opts) {
       { key: flagshipKey, name: flagshipName, color: '#fbbf24' }
     ].filter(function (s) { return Array.isArray(refData[s.key]) && refData[s.key].length === n; });
     var visibleMeta = rawMeta.slice();
-    visibleMeta.push({ key: 'hs300', name: '沪深300基准', color: '#8b909a', dashed: true });
+    visibleMeta.push({ key: 'core10Equal', name: '10核心ETF等权', color: '#38bdf8', dashed: true });
+    visibleMeta.push({ key: 'hs300', name: '沪深300（QFQ）', color: '#8b909a', dashed: true });
     var activeFlags = window.refSeries || {};
     var shownSeries = visibleMeta.filter(function (s) {
       return activeFlags[s.key] !== false && Array.isArray(refData[s.key]) && refData[s.key].length === n;
@@ -681,9 +733,8 @@ function createBaseChart(stageEl, opts) {
         return '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:' + m.color + '"></span><span>' + m.name + '</span><strong style="color:' + cls + '">' + fmtPct(v) + '</strong></span>';
       });
       var topKey = shownSeries[0] && shownSeries[0].key;
-      if (topKey && topKey !== 'hs300' && Number.isFinite(windowValues[topKey]) && Number.isFinite(windowValues.hs300)) {
-        items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额(Alpha) ' + fmtPct(windowValues[topKey] - windowValues.hs300) + '</strong></span>');
-      }
+      var comparison = topKey && topKey !== 'hs300' ? strategyComparisonText(refData, topKey, dates, activeRange) : '';
+      if (comparison) items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>' + comparison + '</strong></span>');
       hudEl.innerHTML = '<div class="dy-tv-hud-date">' + d + ' · 区间 ' + rangeDisplayLabel(activeRange) + '</div><div class="dy-tv-hud-row">' + items.join('') + '</div>';
     }
     renderHud(dates[n - 1]);
@@ -759,7 +810,7 @@ function createBaseChart(stageEl, opts) {
     var dates = pts.map(function (p) { return p.date; });
     var n = pts.length;
     var mainLabel = (opts && opts.mainLabel) || '实盘收益';
-    var benchLabel = (opts && opts.benchLabel) || '沪深300基准';
+    var benchLabel = (opts && opts.benchLabel) || '沪深300（QFQ）';
 
     destroyChartFor(svgId);
     var host = wrap.querySelector('.dy-tv-wrap[data-tv-id="' + svgId + '"]');
@@ -816,7 +867,7 @@ function createBaseChart(stageEl, opts) {
       if (Number.isFinite(hsRet)) {
         var hsColor = hsRet >= 0 ? '#f87171' : '#34d399';
         html += '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:#8b909a"></span><span>' + benchLabel + '</span><strong style="color:' + hsColor + '">' + fmtPct(hsRet) + '</strong></span>';
-        html += '<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额(Alpha) ' + fmtPct(mainRet - hsRet) + '</strong></span>';
+        html += '<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>区间收益差 ' + fmtPct(mainRet - hsRet) + '</strong></span>';
       }
       html += '</div>';
       hudEl.innerHTML = html;
@@ -1947,7 +1998,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.1';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.2';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2076,7 +2127,7 @@ try {
     var dates = ref.dates;
     var n = dates.length;
     var subEl = card.querySelector('#dyGuestBtSub');
-    if (subEl) subEl.textContent = '区间 ' + data.startDate + ' 至 ' + data.endDate + ' · 共 ' + n + ' 个交易日（可滚轮缩放、拖拽、悬停查看任意日期超额 Alpha）。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
+    if (subEl) subEl.textContent = '区间 ' + data.startDate + ' 至 ' + data.endDate + ' · 共 ' + n + ' 个交易日（可滚轮缩放、拖拽、悬停查看任意日期的收益与回撤对照；沪深300为 510300 含分红 QFQ）。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
 
     var stageEl = card.querySelector('#dyGuestBtStage');
     var hudEl = card.querySelector('#dyGuestBtHud');
@@ -2093,7 +2144,8 @@ try {
       || 'DY-Alpha 6.3';
     var defs = [
       { key: flagshipKey, name: flagshipName, color: '#fbbf24', area: true },
-      { key: 'hs300', name: '沪深300基准', color: '#8b909a', dashed: true }
+      { key: 'core10Equal', name: '10核心ETF等权', color: '#38bdf8', dashed: true },
+      { key: 'hs300', name: '沪深300（QFQ）', color: '#8b909a', dashed: true }
     ].filter(function (d) { return Array.isArray(ref[d.key]) && ref[d.key].length === n; });
 
     var valByDate = new Map();
@@ -2128,9 +2180,8 @@ try {
         var cls = Number.isFinite(v) ? (v >= 0 ? '#f87171' : '#34d399') : '#8b909a';
         return '<span class="dy-tv-hud-item"><span class="dy-tv-dot" style="background:' + m.color + '"></span><span>' + m.name + '</span><strong style="color:' + cls + '">' + fmtPct(v) + '</strong></span>';
       });
-      if (Number.isFinite(windowValues[flagshipKey]) && Number.isFinite(windowValues.hs300)) {
-        items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>超额(Alpha) ' + fmtPct(windowValues[flagshipKey] - windowValues.hs300) + '</strong></span>');
-      }
+      var comparison = strategyComparisonText(ref, flagshipKey, dates, guestRec.activeRange);
+      if (comparison) items.push('<span class="dy-tv-hud-item" style="color:#fbbf24"><strong>' + comparison + '</strong></span>');
       hudEl.innerHTML = '<div class="dy-tv-hud-date">' + dt + ' · 区间 ' + rangeDisplayLabel(guestRec.activeRange) + '</div><div class="dy-tv-hud-row">' + items.join('') + '</div>';
     }
     renderGuestHud(dates[n - 1]);
@@ -2903,7 +2954,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-20.1',
+    version: '2026-12-20.2',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,

@@ -2153,3 +2153,178 @@ html body #macroRadarCard .mr-mini-chip {
     grid-column: auto;
   }
 }
+
+/* ===== Release 2026-12-20.2: Benchmark Truth, Disclosure & Mobile Polish ===== */
+html body #strategyChangeExplainCard {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  border-color: rgba(229, 193, 88, 0.22) !important;
+  background: linear-gradient(165deg, rgba(25, 22, 15, 0.82), rgba(10, 13, 20, 0.96)) !important;
+  overflow: hidden !important;
+}
+
+html body #strategyChangeExplainCard > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+  color: #f7e3aa;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+html body #strategyChangeExplainCard > summary::-webkit-details-marker {
+  display: none;
+}
+
+html body #strategyChangeExplainCard > p {
+  margin: 0 !important;
+  padding: 0 16px 14px !important;
+  color: #b9c4d6 !important;
+  font-size: 12.5px !important;
+  line-height: 1.8 !important;
+}
+
+html body .strategy-benchmark-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(8, 12, 20, 0.62);
+}
+
+html body .strategy-benchmark-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+html body .strategy-benchmark-item > span {
+  color: #9fb0c8;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+html body .strategy-benchmark-item > strong {
+  color: #f8fafc;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .strategy-benchmark-item > small {
+  color: #8fa0ba;
+  font-size: 11px;
+}
+
+html body .strategy-benchmark-strip > p {
+  grid-column: 1 / -1;
+  margin: 2px 0 0 !important;
+  color: #8c9bb2 !important;
+  font-size: 11px !important;
+  line-height: 1.55 !important;
+}
+
+html body .proof-era-card .era-nums {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+html body #macroRadarCard {
+  margin-bottom: 9px !important;
+}
+
+html body #overviewTrustRail.overview-trust-rail {
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+  padding-top: 0 !important;
+  padding-bottom: 2px !important;
+}
+
+html body #overviewBriefingStrip.overview-briefing-strip {
+  margin-top: 0 !important;
+  margin-bottom: 10px !important;
+}
+
+html body #tab-tdx .mst-item,
+html body #mobileStrategyTldrCard .mst-item {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 14px 15px 16px !important;
+  overflow: visible !important;
+}
+
+html body #myPersonalLedger .desktop-table-wrap,
+html body #myPersonalLedger .table-wrap,
+html body #publicLedgerCard .desktop-table-wrap,
+html body #publicLiveLedgerView .desktop-table-wrap,
+html body #publicLiveLedgerView .table-wrap,
+html body #tab-calc .desktop-table-wrap,
+html body .dy-lot-calc-r61 {
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  html body .dy-cmdk-trigger-r65 kbd {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  html body .proof-era-card .era-nums {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body .strategy-benchmark-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html body #overviewTrustRail.overview-trust-rail {
+    margin-bottom: 6px !important;
+  }
+
+  html body #overviewBriefingStrip.overview-briefing-strip {
+    margin-bottom: 8px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  html body #publicLiveKpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  html body #publicLiveKpis > .kpi {
+    min-width: 0 !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  html body #publicLiveKpis .kpi-val {
+    font-size: clamp(18px, 5.8vw, 24px) !important;
+    overflow-wrap: anywhere;
+  }
+
+  html body .dy-inst-footer-grid,
+  html body .dy-inst-footer-links {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  html body .dy-inst-footer-links {
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+  }
+
+  html body .dy-inst-footer-links button {
+    white-space: normal !important;
+    max-width: 100% !important;
+  }
+}

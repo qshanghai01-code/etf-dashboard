@@ -750,7 +750,7 @@ function buildCompoundingAttributionAndMatrixHtml(m) {
   const attrHtml = `<section class="compounding-attr-panel" aria-label="复利收益归因拆解">
     <div class="compounding-attr-head">
       <strong><i class="fa-solid fa-layer-group" aria-hidden="true"></i> 复利收益归因拆解</strong>
-      <span>已经落袋的收益和当前持仓浮盈分开算，一眼看清比沪深 300 多赚多少</span>
+      <span>已经落袋的收益和当前持仓浮盈分开算，并按同一 QFQ 基准记录区间收益差</span>
     </div>
     <div class="compounding-attr-grid">
       <div class="attr-tile">
@@ -764,9 +764,9 @@ function buildCompoundingAttributionAndMatrixHtml(m) {
         <small>在持 ${(m.openPositions || []).length} 只 ETF · 市值 ${isNumber(m.marketValue) ? moneyText(m.marketValue) : '—'}</small>
       </div>
       <div class="attr-tile">
-        <span>跑赢沪深300超额金额</span>
+        <span>相对沪深300区间收益差金额</span>
         <strong class="${excessYuan !== null ? directionClass(excessYuan) : ''}">${excessYuan !== null ? signedMoneyText(excessYuan) : '—'}</strong>
-        <small>${isNumber(m.excessReturnPct) ? `相对超额 ${formatPct(m.excessReturnPct)}` : '随逐日基准曲线自动核算'}</small>
+        <small>${isNumber(m.excessReturnPct) ? `区间收益差 ${formatPct(m.excessReturnPct)}` : '随逐日 QFQ 基准曲线自动核算'}</small>
       </div>
       <div class="attr-tile">
         <span>累计手续费支出</span>
@@ -780,7 +780,7 @@ function buildCompoundingAttributionAndMatrixHtml(m) {
 
   const tilesHtml = months.slice().reverse().map(row => {
     const tone = row.retPct > 0.005 ? 'is-pos' : row.retPct < -0.005 ? 'is-neg' : 'is-flat';
-    const alphaTxt = isNumber(row.alphaPct) ? `超额 ${formatPct(row.alphaPct)}` : '无基准';
+    const alphaTxt = isNumber(row.alphaPct) ? `区间收益差 ${formatPct(row.alphaPct)}` : '无基准';
     return `<article class="month-tile ${tone}">
       <div class="month-ym">${escapeHtml(row.ym)}</div>
       <div class="month-ret ${directionClass(row.retPct)}">${formatPct(row.retPct)}</div>
@@ -792,7 +792,7 @@ function buildCompoundingAttributionAndMatrixHtml(m) {
   return attrHtml + `<section class="monthly-matrix-wrap" aria-label="月度复利盈亏矩阵">
     <div class="compounding-attr-head">
       <strong><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> 月度复利热力账单</strong>
-      <span>按自然月复盘净收益、实际盈亏与跑赢沪深300幅度（不受中途加减本金干扰）</span>
+      <span>按自然月复盘净收益、实际盈亏与同期 QFQ 基准收益差（不受中途加减本金影响）</span>
     </div>
     <div class="monthly-matrix-grid">${tilesHtml}</div>
   </section>`;
@@ -1113,6 +1113,7 @@ function renderOverviewWealthSimulator(opts = {}) {
     : (s?.variants?.[resolvedFlagshipKey] && simVariantKeys.includes(resolvedFlagshipKey) ? resolvedFlagshipKey : flagshipEngine.key);
   const strat = s?.variants?.[variantKey];
   const bench = s?.variants?.hs300;
+  const core10Bench = s?.variants?.core10Equal;
   const cap = overviewWealthSimState.capital;
 
   if (!s || !strat || !isNumber(strat.totalReturnPct)) {
@@ -1134,6 +1135,11 @@ function renderOverviewWealthSimulator(opts = {}) {
   const benchEnd = hasBench ? cap * (1 + bench.totalReturnPct / 100) : null;
   const benchProfit = hasBench ? benchEnd - cap : null;
   const extraYuan = hasBench ? stratEnd - benchEnd : null;
+  const hasCore10 = core10Bench && isNumber(core10Bench.totalReturnPct);
+  const core10End = hasCore10 ? cap * (1 + core10Bench.totalReturnPct / 100) : null;
+  const annualizedLeadPp = isNumber(strat.cagrPct) && isNumber(bench?.cagrPct)
+    ? Number((strat.cagrPct - bench.cagrPct).toFixed(1))
+    : null;
   const ddSaved = (hasBench && isNumber(bench.maxDrawdownPct) && isNumber(strat.maxDrawdownPct))
     ? Math.max(0, bench.maxDrawdownPct - strat.maxDrawdownPct)
     : null;
@@ -1189,7 +1195,7 @@ function renderOverviewWealthSimulator(opts = {}) {
         </article>
         <article class="sim-result-box is-bench">
           <div class="sim-result-top">
-            <span>同期买入沪深 300 指数</span>
+            <span>同期买入沪深300（510300含分红QFQ）</span>
             <span class="pill">大盘基准</span>
           </div>
           <strong class="sim-result-val" id="simBenchVal"></strong>
@@ -1197,8 +1203,8 @@ function renderOverviewWealthSimulator(opts = {}) {
         </article>
         <article class="sim-result-box is-delta">
           <div class="sim-result-top">
-            <span>选择纪律轮动 · 同期多赚</span>
-            <span class="pill pill-gold">复利差距</span>
+            <span>旗舰与沪深300 · 区间资产差额</span>
+            <span class="pill pill-gold">非收益承诺</span>
           </div>
           <strong class="sim-result-val is-gold" id="simDeltaVal"></strong>
           <div class="sim-result-meta" id="simDeltaMeta"></div>
@@ -1207,14 +1213,14 @@ function renderOverviewWealthSimulator(opts = {}) {
       </div>
       <div class="dy-app4-sim-section">03 · 资产与风险对比</div>
       <div id="simRatioBar" class="sim-ratio-bar" aria-label="复利资产规模直观比例对比"></div>
-      <div class="wealth-sim-foot">提示：以上为历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。测算与公开示范模拟账本严格分账。</div>`;
+      <div class="wealth-sim-foot">提示：以上为历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。基准口径：沪深300采用 510300 含分红前复权（QFQ），10 核心 ETF 等权为月末再平衡、含分红前复权；15bp 较高摩擦口径下旗舰年化约 9.7%（样本内模拟）。测算与公开示范模拟账本严格分账。</div>`;
     host.dataset.simSkeleton = '1';
   }
 
   const titleEl = byId('simTitleText');
   if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-calculator" aria-hidden="true"></i> 如果 ${escapeHtml(s.startDate.slice(0, 4))} 年投入 ${escapeHtml(formatCompactYuan(cap))}，穿越牛熊后会变成多少？`;
   const subEl = byId('simSubText');
-  if (subEl) subEl.textContent = `基于 ${s.startDate} 至 ${s.endDate} 真实前复权收盘数据推演（已计入历年分红再投资并扣除双边交易手续费）。`;
+  if (subEl) subEl.textContent = `基于 ${s.startDate} 至 ${s.endDate} 含分红前复权（QFQ）收盘数据推演（已计入历年分红再投资并扣除双边交易手续费；沪深300基准采用 510300 QFQ）。`;
 
   host.querySelectorAll('[data-sim-var]').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-sim-var') === variantKey);
@@ -1242,28 +1248,43 @@ function renderOverviewWealthSimulator(opts = {}) {
     benchVal.textContent = hasBench ? formatCompactYuan(benchEnd) : '—';
   }
   const benchMeta = byId('simBenchMeta');
-  if (benchMeta) benchMeta.innerHTML = `<span>同期盈亏 <b class="${hasBench ? directionClass(benchProfit) : ''}">${hasBench ? escapeHtml(formatSignedCompactYuan(benchProfit)) : '—'}</b>（${hasBench ? escapeHtml(formatPct(bench.totalReturnPct)) : '—'}）</span><span>同期最大回撤高达 <b>${hasBench && isNumber(bench.maxDrawdownPct) ? escapeHtml(formatPct(-bench.maxDrawdownPct, false)) : '—'}</b>，多数散户难扛住</span>`;
+  if (benchMeta) benchMeta.innerHTML = `<span>同期盈亏 <b class="${hasBench ? directionClass(benchProfit) : ''}">${hasBench ? escapeHtml(formatSignedCompactYuan(benchProfit)) : '—'}</b>（${hasBench ? escapeHtml(formatPct(bench.totalReturnPct)) : '—'}）</span><span>同期最大回撤 <b>${hasBench && isNumber(bench.maxDrawdownPct) ? escapeHtml(formatPct(-bench.maxDrawdownPct, false)) : '—'}</b></span>`;
 
   const deltaVal = byId('simDeltaVal');
   if (deltaVal) deltaVal.textContent = extraYuan !== null ? formatSignedCompactYuan(extraYuan) : '—';
   const deltaMeta = byId('simDeltaMeta');
-  if (deltaMeta) deltaMeta.innerHTML = `<span>${ddSaved !== null ? `熊市最大回撤比大盘少扛 <b>${ddSaved.toFixed(1)} 个百分点</b>` : '攻守兼备，让本金少坐过山车'}</span>`;
+  if (deltaMeta) {
+    const leadCopy = annualizedLeadPp === null
+      ? '区间收益以同一 QFQ 口径对照'
+      : (annualizedLeadPp >= 0
+          ? `年化领先沪深300 <b>+${annualizedLeadPp.toFixed(1)}pp</b>`
+          : `年化较沪深300低 <b>${Math.abs(annualizedLeadPp).toFixed(1)}pp</b>`);
+    const ddCopy = ddSaved !== null ? ` · 最大回撤少扛 <b>${ddSaved.toFixed(1)}pp</b>` : '';
+    deltaMeta.innerHTML = `<span>${leadCopy}${ddCopy}</span><span>10 核心 ETF 等权（月度再平衡·QFQ）累计 <b>${hasCore10 ? escapeHtml(formatPct(core10Bench.totalReturnPct)) : '—'}</b>，年化 <b>${hasCore10 && isNumber(core10Bench.cagrPct) ? escapeHtml(formatPct(core10Bench.cagrPct)) : '—'}</b></span>`;
+  }
   const ctaBtn = byId('simCtaBtn');
   if (ctaBtn) ctaBtn.textContent = ctaText;
 
   const ratioBar = byId('simRatioBar');
   if (ratioBar && hasBench && stratEnd > 0) {
-    const maxEnd = Math.max(stratEnd, benchEnd, 1);
+    const maxEnd = Math.max(stratEnd, benchEnd, core10End || 0, 1);
     const stratW = Math.max(8, Math.min(100, (stratEnd / maxEnd) * 100));
     const benchW = Math.max(4, Math.min(100, (benchEnd / maxEnd) * 100));
+    const core10W = hasCore10 ? Math.max(4, Math.min(100, (core10End / maxEnd) * 100)) : 0;
     const benchMult = benchEnd / cap;
     ratioBar.innerHTML =
       '<div class="srb-row">' +
         '<div class="srb-meta"><strong>' + escapeHtml(variantTitle) + '</strong><span class="up">' + escapeHtml(formatCompactYuan(stratEnd)) + '（' + stratMult.toFixed(2) + ' 倍）</span></div>' +
         '<div class="srb-track"><div class="srb-fill is-champion" style="width:' + stratW.toFixed(1) + '%"></div></div>' +
       '</div>' +
+      (hasCore10
+        ? '<div class="srb-row">' +
+            '<div class="srb-meta"><span>10 核心 ETF 等权（月末再平衡·QFQ）</span><span class="' + directionClass(core10Bench.totalReturnPct) + '">' + escapeHtml(formatCompactYuan(core10End)) + '（' + (core10End / cap).toFixed(2) + ' 倍）</span></div>' +
+            '<div class="srb-track"><div class="srb-fill is-bench" style="width:' + core10W.toFixed(1) + '%"></div></div>' +
+          '</div>'
+        : '') +
       '<div class="srb-row">' +
-        '<div class="srb-meta"><span>同期沪深 300 指数</span><span class="' + directionClass(bench.totalReturnPct) + '">' + escapeHtml(formatCompactYuan(benchEnd)) + '（' + benchMult.toFixed(2) + ' 倍）</span></div>' +
+        '<div class="srb-meta"><span>同期沪深300（510300含分红QFQ）</span><span class="' + directionClass(bench.totalReturnPct) + '">' + escapeHtml(formatCompactYuan(benchEnd)) + '（' + benchMult.toFixed(2) + ' 倍）</span></div>' +
         '<div class="srb-track"><div class="srb-fill is-bench" style="width:' + benchW.toFixed(1) + '%"></div></div>' +
       '</div>';
   }
@@ -1326,6 +1347,7 @@ function renderStrategyMarketProofAndFaq() {
     const flagshipKey = catalog?.FLAGSHIP_VARIANT_KEY || catalog?.FLAGSHIP_ENGINE?.key || 'v4a';
     const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
     const bullFlagship = ((1 + Number(y24[flagshipKey]) / 100) * (1 + Number(y25[flagshipKey]) / 100) - 1) * 100;
+    const bullCore10 = ((1 + Number(y24.core10Equal) / 100) * (1 + Number(y25.core10Equal) / 100) - 1) * 100;
     const bullHs = ((1 + Number(y24.hs300) / 100) * (1 + Number(y25.hs300) / 100) - 1) * 100;
     const bearAlpha = Number(y22[flagshipKey]) - Number(y22.hs300);
     const latestAlpha = Number(yLatest[flagshipKey]) - Number(yLatest.hs300);
@@ -1346,7 +1368,8 @@ function renderStrategyMarketProofAndFaq() {
           <h4>大盘普跌时，守住钱袋子</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(flagshipName)}</span><strong class="${directionClass(y22[flagshipKey])}">${escapeHtml(formatPct(y22[flagshipKey]))}</strong></div>
-            <div><span>同期沪深300</span><strong class="${directionClass(y22.hs300)}">${escapeHtml(formatPct(y22.hs300))}</strong></div>
+            <div><span>10核心ETF等权</span><strong class="${directionClass(y22.core10Equal)}">${escapeHtml(formatPct(y22.core10Equal))}</strong></div>
+            <div><span>沪深300（QFQ）</span><strong class="${directionClass(y22.hs300)}">${escapeHtml(formatPct(y22.hs300))}</strong></div>
           </div>
           <p>当多数权益资产单边下挫时，系统果断切入黄金与国债稳健避险，避免本金腰斩，大跌行情也能睡安稳觉。</p>
         </article>
@@ -1358,7 +1381,8 @@ function renderStrategyMarketProofAndFaq() {
           <h4>风口来临时，紧跟领涨龙头</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(flagshipName)}</span><strong class="${directionClass(bullFlagship)}">${escapeHtml(formatPct(bullFlagship))}</strong></div>
-            <div><span>同期沪深300</span><strong class="${directionClass(bullHs)}">${escapeHtml(formatPct(bullHs))}</strong></div>
+            <div><span>10核心ETF等权</span><strong class="${directionClass(bullCore10)}">${escapeHtml(formatPct(bullCore10))}</strong></div>
+            <div><span>沪深300（QFQ）</span><strong class="${directionClass(bullHs)}">${escapeHtml(formatPct(bullHs))}</strong></div>
           </div>
           <p>行情反转启动时第一时间切回最强宽基主线，不踏空、不早早下车，把主升浪转化为实打实的本金滚雪球。</p>
         </article>
@@ -1370,7 +1394,8 @@ function renderStrategyMarketProofAndFaq() {
           <h4>市场转弱时，把利润留在账上</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(flagshipName)}</span><strong class="${directionClass(yLatest[flagshipKey])}">${escapeHtml(formatPct(yLatest[flagshipKey]))}</strong></div>
-            <div><span>同期沪深300</span><strong class="${directionClass(yLatest.hs300)}">${escapeHtml(formatPct(yLatest.hs300))}</strong></div>
+            <div><span>10核心ETF等权</span><strong class="${directionClass(yLatest.core10Equal)}">${escapeHtml(formatPct(yLatest.core10Equal))}</strong></div>
+            <div><span>沪深300（QFQ）</span><strong class="${directionClass(yLatest.hs300)}">${escapeHtml(formatPct(yLatest.hs300))}</strong></div>
           </div>
           <p>热点快速轮动、大盘承压回落阶段，靠严格纪律避开高位接盘与跨境高溢价陷阱，稳步保住牛市胜利果实。</p>
         </article>
@@ -2016,17 +2041,20 @@ function renderYearlyWinbarStrip() {
   let maxAbs = 20;
   const rows = yearly.map(r => {
     const val = Number(r[leadKey]);
+    const core10 = Number(r.core10Equal);
     const hs = Number(r.hs300);
     const alpha = (Number.isFinite(val) && Number.isFinite(hs)) ? (val - hs) : null;
     if (alpha !== null && alpha > 0) beatCount++;
     if (Number.isFinite(val) && val > 0) posCount++;
     if (Number.isFinite(val)) maxAbs = Math.max(maxAbs, Math.abs(val));
+    if (Number.isFinite(core10)) maxAbs = Math.max(maxAbs, Math.abs(core10));
     if (Number.isFinite(hs)) maxAbs = Math.max(maxAbs, Math.abs(hs));
-    return { yr: String(r.yr || ''), val, hs, alpha };
+    return { yr: String(r.yr || ''), val, core10, hs, alpha };
   });
 
   const rowsHtml = rows.map(row => {
     const valPct = Number.isFinite(row.val) ? Math.min(100, Math.max(6, Math.round(Math.abs(row.val) / maxAbs * 100))) : 0;
+    const core10Pct = Number.isFinite(row.core10) ? Math.min(100, Math.max(6, Math.round(Math.abs(row.core10) / maxAbs * 100))) : 0;
     const hsPct = Number.isFinite(row.hs) ? Math.min(100, Math.max(6, Math.round(Math.abs(row.hs) / maxAbs * 100))) : 0;
     const beat = row.alpha !== null && row.alpha >= 0;
     const alphaBadge = row.alpha !== null
@@ -2041,7 +2069,12 @@ function renderYearlyWinbarStrip() {
           '<b class="winbar-num ' + directionClass(row.val) + '">' + escapeHtml(formatPct(row.val)) + '</b>' +
         '</div>' +
         '<div class="winbar-line">' +
-          '<span class="winbar-lbl">沪深300</span>' +
+          '<span class="winbar-lbl">10核心等权</span>' +
+          '<div class="winbar-track"><div class="winbar-fill is-bench ' + (row.core10 >= 0 ? 'is-up' : 'is-down') + '" style="width:' + core10Pct + '%"></div></div>' +
+          '<b class="winbar-num ' + directionClass(row.core10) + '">' + escapeHtml(formatPct(row.core10)) + '</b>' +
+        '</div>' +
+        '<div class="winbar-line">' +
+          '<span class="winbar-lbl">沪深300（QFQ）</span>' +
           '<div class="winbar-track"><div class="winbar-fill is-bench ' + (row.hs >= 0 ? 'is-up' : 'is-down') + '" style="width:' + hsPct + '%"></div></div>' +
           '<b class="winbar-num ' + directionClass(row.hs) + '">' + escapeHtml(formatPct(row.hs)) + '</b>' +
         '</div>' +
@@ -2052,7 +2085,7 @@ function renderYearlyWinbarStrip() {
   host.innerHTML = '<div class="winbar-head">' +
     '<div><strong><i class="fa-solid fa-bars-progress" aria-hidden="true"></i> 逐年胜负一目了然：' + escapeHtml(leadLabel) + ' vs 沪深 300</strong>' +
     '<span>统计共 ' + rows.length + ' 个年份：<b>' + posCount + ' / ' + rows.length + ' 年</b>取得正收益，<b>' + beatCount + ' / ' + rows.length + ' 年</b>跑赢沪深 300</span></div>' +
-    '<span class="pill pill-ok">年年同源复权对照</span>' +
+    '<span class="pill pill-ok">年年同源复权对照（QFQ）</span>' +
   '</div>' +
   '<div class="winbar-list">' + rowsHtml + '</div>';
 
@@ -2061,6 +2094,7 @@ function renderYearlyWinbarStrip() {
   if (tbody && summary?.variants) {
     tbody.querySelectorAll('tr.yearly-summary-row').forEach(tr => tr.remove());
     const flagship = summary.variants[leadKey];
+    const core10 = summary.variants.core10Equal;
     const hs = summary.variants.hs300;
     const cell = (val, isDd = false) => {
       if (!isNumber(val)) return '<td>—</td>';
@@ -2071,11 +2105,11 @@ function renderYearlyWinbarStrip() {
     const totalTr = document.createElement('tr');
     totalTr.className = 'yearly-summary-row is-total';
     totalTr.innerHTML = '<td><strong>近 6 年累计</strong></td>' +
-      cell(flagship?.totalReturnPct) + cell(hs?.totalReturnPct);
+      cell(flagship?.totalReturnPct) + cell(core10?.totalReturnPct) + cell(hs?.totalReturnPct);
     const ddTr = document.createElement('tr');
     ddTr.className = 'yearly-summary-row is-dd';
     ddTr.innerHTML = '<td><strong>最大回撤</strong></td>' +
-      cell(flagship?.maxDrawdownPct, true) + cell(hs?.maxDrawdownPct, true);
+      cell(flagship?.maxDrawdownPct, true) + cell(core10?.maxDrawdownPct, true) + cell(hs?.maxDrawdownPct, true);
     tbody.appendChild(totalTr);
     tbody.appendChild(ddTr);
   }
@@ -2086,6 +2120,7 @@ function renderYearlyWinbarStrip() {
     const oldMob = byId('refYearlyMobileSummary');
     if (oldMob) oldMob.remove();
     const top3 = [leadKey].filter(k => summary.variants[k]);
+    const core10 = summary.variants.core10Equal;
     const hs = summary.variants.hs300;
     const fmtVal = (v) => (isNumber(v) ? escapeHtml(formatPct(v)) : '—');
     const fmtDd = (v) => (isNumber(v) ? escapeHtml(formatPct(-Math.abs(v), false)) : '—');
@@ -2101,7 +2136,8 @@ function renderYearlyWinbarStrip() {
       '<div class="yms-head"><strong>近 6 年累计复利与最大回撤汇总</strong><span class="pill pill-gold">旗舰同源对账</span></div>' +
       '<div class="yms-grid">' +
         topCells +
-        '<div><span>沪深300</span><strong class="' + directionClass(hs?.totalReturnPct) + '">' + fmtVal(hs?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(hs?.maxDrawdownPct) + '</small></div>' +
+        '<div><span>10核心ETF等权</span><strong class="' + directionClass(core10?.totalReturnPct) + '">' + fmtVal(core10?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(core10?.maxDrawdownPct) + '</small></div>' +
+        '<div><span>沪深300（QFQ）</span><strong class="' + directionClass(hs?.totalReturnPct) + '">' + fmtVal(hs?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(hs?.maxDrawdownPct) + '</small></div>' +
       '</div>';
     mobWrap.appendChild(mobCard);
   }
@@ -2431,6 +2467,7 @@ function buildRebasedRefSlice(ref, sliceId) {
   const v4v = rebase(ref.v4v);
   const v4m = rebase(ref.v4m);
   const v4a = Array.isArray(ref.v4a) ? rebase(ref.v4a) : undefined;
+  const core10Equal = Array.isArray(ref.core10Equal) ? rebase(ref.core10Equal) : undefined;
   const hs300 = rebase(ref.hs300);
   const deriveSliceYearly = (ds, map) => {
     if (window.DingyingBacktest?.deriveYearly) {
@@ -2441,7 +2478,7 @@ function buildRebasedRefSlice(ref, sliceId) {
     let base = 0;
     return [...groups].map(([yr, end]) => {
       const row = { yr };
-      for (const k of ['v4', 'v4a', 'v4m', 'v4v', 'hs300']) {
+      for (const k of ['v4', 'v4a', 'v4m', 'v4v', 'core10Equal', 'hs300']) {
         const arr = map[k];
         row[k] = (Array.isArray(arr) && Number(arr[base]) > 0)
           ? Math.round((Number(arr[end]) / Number(arr[base]) - 1) * 10000) / 100
@@ -2460,8 +2497,9 @@ function buildRebasedRefSlice(ref, sliceId) {
         v4v,
         v4m,
         ...(v4a ? { v4a } : {}),
+        ...(core10Equal ? { core10Equal } : {}),
         hs300,
-        yearly: deriveSliceYearly(slicedDates, { v4, v4m, v4v, ...(v4a ? { v4a } : {}), hs300 })
+        yearly: deriveSliceYearly(slicedDates, { v4, v4m, v4v, ...(v4a ? { v4a } : {}), ...(core10Equal ? { core10Equal } : {}), hs300 })
       };
   return {
     slicedRef,
@@ -2473,6 +2511,7 @@ function buildRebasedRefSlice(ref, sliceId) {
       v4v: calcMetric(v4v),
       v4m: calcMetric(v4m),
       ...(v4a ? { v4a: calcMetric(v4a) } : {}),
+      ...(core10Equal ? { core10Equal: calcMetric(core10Equal) } : {}),
       hs300: calcMetric(hs300)
     }
   };
@@ -2515,8 +2554,27 @@ function mountAndRenderRefSliceControls(fullRef, sliceInfo) {
     const topKeys = [flagshipKey].filter(k => m[k] && isNumber(m[k].retPct));
     const leadKey = flagshipKey;
     const leadRet = m[leadKey]?.retPct;
+    const core10Ret = m.core10Equal?.retPct;
     const hsRet = m.hs300?.retPct;
-    const alpha = (isNumber(leadRet) && isNumber(hsRet)) ? Number((leadRet - hsRet).toFixed(2)) : null;
+    const annualize = (retPct, days) => {
+      if (!isNumber(retPct) || !(days >= 1)) return null;
+      const ratio = 1 + retPct / 100;
+      if (ratio <= 0) return -100;
+      return (Math.pow(ratio, 252 / days) - 1) * 100;
+    };
+    const leadAnn = annualize(leadRet, sliceInfo.tradingDays);
+    const hsAnn = annualize(hsRet, sliceInfo.tradingDays);
+    const annualizedLead = (leadAnn !== null && hsAnn !== null) ? Number((leadAnn - hsAnn).toFixed(1)) : null;
+    const ddSaved = (isNumber(m[leadKey]?.maxDdPct) && isNumber(m.hs300?.maxDdPct))
+      ? Number((m.hs300.maxDdPct - m[leadKey].maxDdPct).toFixed(1))
+      : null;
+    const leadPill = annualizedLead === null
+      ? ''
+      : '<span class="pill ' + (annualizedLead >= 0 ? 'pill-ok' : 'pill-warn') + '">' +
+          (annualizedLead >= 0 ? '年化领先 ' : '年化较沪深300低 ') +
+          (annualizedLead >= 0 ? '+' : '') + annualizedLead.toFixed(1) + 'pp' +
+          (ddSaved === null ? '' : (ddSaved >= 0 ? ' · 最大回撤少扛 ' : ' · 最大回撤多 ') + Math.abs(ddSaved).toFixed(1) + 'pp') +
+        '</span>';
     const tagTxt = currentRefChartSlice === 'all' ? '全周期净值' : '已归一至 ¥10 万起点';
     const topHtml = topKeys.map(k => {
       const item = m[k];
@@ -2526,8 +2584,9 @@ function mountAndRenderRefSliceControls(fullRef, sliceInfo) {
     tel.innerHTML =
       '<span class="rst-range"><strong>' + escapeHtml(sliceInfo.startDate) + ' → ' + escapeHtml(sliceInfo.endDate) + '</strong>（' + sliceInfo.tradingDays + ' 交易日 · ' + tagTxt + '）</span>' +
       topHtml +
-      '<span class="rst-item">沪深300 <b class="' + directionClass(hsRet) + '">' + escapeHtml(formatPct(hsRet)) + '</b> <small>回撤 ' + (isNumber(m.hs300?.maxDdPct) ? escapeHtml(formatPct(-m.hs300.maxDdPct, false)) : '—') + '</small></span>' +
-      (alpha !== null ? '<span class="pill ' + (alpha >= 0 ? 'pill-ok' : 'pill-warn') + '">' + (alpha >= 0 ? '跑赢沪深300 ' : '暂落后 ') + escapeHtml(formatPct(alpha)) + '</span>' : '');
+      (isNumber(core10Ret) ? '<span class="rst-item">10核心ETF等权 <b class="' + directionClass(core10Ret) + '">' + escapeHtml(formatPct(core10Ret)) + '</b> <small>回撤 ' + (isNumber(m.core10Equal?.maxDdPct) ? escapeHtml(formatPct(-m.core10Equal.maxDdPct, false)) : '—') + '</small></span>' : '') +
+      '<span class="rst-item">沪深300（QFQ） <b class="' + directionClass(hsRet) + '">' + escapeHtml(formatPct(hsRet)) + '</b> <small>回撤 ' + (isNumber(m.hs300?.maxDdPct) ? escapeHtml(formatPct(-m.hs300.maxDdPct, false)) : '—') + '</small></span>' +
+      leadPill;
   }
 }
 
@@ -4146,14 +4205,14 @@ function renderOverviewSimVisualDuet() {
     '<div class="dy-vduet-card">' +
       '<div class="dy-vduet-head">' +
         '<span class="dy-vduet-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> 钱柱高低直观对比</span>' +
-        '<span class="dy-vduet-badge is-hot">同期多赚 ' + escapeHtml(fmtSignMoney(extraYuan)) + '</span>' +
+        '<span class="dy-vduet-badge is-hot">区间模拟资产差额 ' + escapeHtml(fmtSignMoney(extraYuan)) + '</span>' +
       '</div>' +
       '<div class="dy-pillar-stage">' +
         '<div class="dy-cap-baseline" style="bottom:' + (26 + Math.round(capLinePct * 1.04)) + 'px"><span>投入本金 ' + escapeHtml(fmtMoney(cap)) + '</span></div>' +
         '<div class="dy-pillar-col">' +
           '<div class="dy-pillar-val is-muted">' + escapeHtml(fmtMoney(benchEnd)) + '</div>' +
           '<div class="dy-pillar-track"><div class="dy-pillar-bar is-bench" style="height:' + benchH + '%"></div></div>' +
-          '<div class="dy-pillar-lbl">同期沪深 300</div>' +
+          '<div class="dy-pillar-lbl">沪深300（QFQ）</div>' +
         '</div>' +
         '<div class="dy-pillar-col">' +
           '<div class="dy-pillar-val is-accent">' + escapeHtml(fmtMoney(stratEnd)) + ' <small>(' + stratMult.toFixed(2) + '倍)</small></div>' +
@@ -4175,7 +4234,7 @@ function renderOverviewSimVisualDuet() {
         '</div>' +
         '<div class="dy-pit-col">' +
           '<div class="dy-pit-track"><div class="dy-pit-bar is-bench-pit" style="height:' + benchPitH + '%"><span>-' + benchDd.toFixed(1) + '%</span></div></div>' +
-          '<div class="dy-pillar-lbl">沪深 300（深坑 · 易被洗出局）</div>' +
+          '<div class="dy-pillar-lbl">沪深300（QFQ）</div>' +
         '</div>' +
       '</div>' +
     '</div>';

@@ -430,8 +430,8 @@ function renderOverviewAutoMatrix() {
   const bestReturnText = bestVar && isNumber(bestVar.totalReturnPct)
     ? formatPct(bestVar.totalReturnPct)
     : '加载中…';
-  const bestMultipleSub = bestVar && isNumber(bestVar.totalReturnPct)
-    ? `${bestLabel} · 10万起始模拟约 ¥${((100000 * (1 + bestVar.totalReturnPct / 100)) / 10000).toFixed(1)}万`
+  const bestMultipleHtml = bestVar && isNumber(bestVar.totalReturnPct)
+    ? `${escapeHtml(bestLabel)} · 10万起始模拟约 <span class="dy-nowrap">¥${((100000 * (1 + bestVar.totalReturnPct / 100)) / 10000).toFixed(1)}万</span>`
     : '正在读取近 6 年真实复权成绩单';
 
   const ddTarget = bestVar;
@@ -456,7 +456,7 @@ function renderOverviewAutoMatrix() {
       <span class="telemetry-k"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> 近 6 年历史表现</span>
       <strong class="telemetry-v ${bestVar ? directionClass(bestVar.totalReturnPct) : ''}">${escapeHtml(bestReturnText)}</strong>
       ${buildHeroSparklineSvg(s, bestKey)}
-      <small class="telemetry-s">${escapeHtml(bestMultipleSub)}</small>
+      <small class="telemetry-s">${bestMultipleHtml}</small>
     </article>
     <article class="telemetry-tile">
       <span class="telemetry-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 历史最大回撤底线</span>
@@ -521,6 +521,8 @@ function renderPublicOverviewV2() {
     list.innerHTML = ''; return;
   }
   const delayed = publicLedgerVisibility.mode !== 'full', asOf = publicLedgerVisibility.asOf;
+  const asOfWeekday = asOf ? new Date(asOf + 'T00:00:00Z').getUTCDay() : -1;
+  const asOfIsWeekend = asOfWeekday === 0 || asOfWeekday === 6;
   kpis.dataset.publicDelayed = String(delayed);
   const cutoffQuoted = delayed && publicLedgerVisibility.valuationPolicy === 'cutoff-close' && !!publicLedgerCutoffQuotes;
   const ledger = loadPublicLiveLedger();
@@ -539,10 +541,20 @@ function renderPublicOverviewV2() {
   const returnValue = m.hasTrades && m.returnAvailable ? formatPct(m.liveTwrPct) : m.valuationBlocked ? '待截止日估值' : m.hasTrades ? '待估值核对' : '—';
   const pnlShown = delayed ? (m.returnAvailable ? m.totalPnl : m.realizedPnl) : m.totalPnl;
   const publicLedgerAttribution = publicLedgerBackfillNote + '历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
+  const publicWinSampleReady = Number(m.closedCount || 0) >= 30;
+  const winMetricTitle = publicWinSampleReady ? '卖出记录盈利占比' : '样本积累中（实际笔数）';
+  const winMetricValue = publicWinSampleReady
+    ? formatPct(m.winRatePct, false)
+    : `样本积累中（${Number(m.closedCount || 0)} 笔）`;
+  const winMetricSub = publicWinSampleReady
+    ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；样本量已达 30 笔`
+    : '累计达到 30 笔后再展示胜率，避免小样本误读';
+  const delayedCutoffTitle = asOfIsWeekend ? '公开延迟 7 天公示截止日（非交易日）' : '公开延迟 7 天公示截止日';
+  const delayedCutoffSub = `${asOfIsWeekend ? '该日为周末，按最近交易日收盘估值 · ' : ''}游客及非 VIP 延迟 7 天公示；VIP 实时可见`;
   kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）` : m.estimated ? '部分行情缺失，含最近成交价估值' : `实时跟随当前旗舰「${publicLedgerFlagshipName}」自动调仓`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
     + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
-    + metricCard('卖出记录盈利占比', m.closedCount ? formatPct(m.winRatePct, false) : '待卖出记录', m.closedCount ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；小样本不代表稳定性` : '没有卖出样本，不计算胜率', { small: !m.closedCount })
-    + metricCard(delayed ? '公示截止日' : (m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '记账采样点回撤'), delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? '游客及非 VIP 延迟 7 天公示；VIP 实时可见' : (m.drawdownMethod === 'daily-mtm' ? `超额收益 ${formatPct(m.excessReturnPct)}` : '非逐日最大回撤，不能代替完整风险指标'), { small: delayed });
+    + metricCard(winMetricTitle, winMetricValue, winMetricSub, { small: !publicWinSampleReady })
+    + metricCard(delayed ? delayedCutoffTitle : (m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '记账采样点回撤'), delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? delayedCutoffSub : (m.drawdownMethod === 'daily-mtm' ? `区间收益差 ${formatPct(m.excessReturnPct)}` : '非逐日最大回撤，不能代替完整风险指标'), { small: delayed });
   if (!m.hasTrades) {
     const pendingRecent = delayed && publicLedgerVisibility?.hasPendingRecentTrades === true;
     const startD = publicLedgerVisibility?.ledgerStartDate || ledger.startDate || '';
@@ -568,19 +580,19 @@ function renderPublicOverviewV2() {
     const pubDaily = m.drawdownMethod === 'daily-mtm';
     const pubHasBench = m.navPoints.some(p => isNumber(p.benchNav));
     const pubAlphaPill = isNumber(m.excessReturnPct)
-      ? `<span class="pill ${m.excessReturnPct >= 0 ? 'pill-ok' : 'pill-warn'}">${m.excessReturnPct >= 0 ? '跑赢沪深300' : '暂落后沪深300'} ${formatPct(m.excessReturnPct)}</span>`
+      ? `<span class="pill ${m.excessReturnPct >= 0 ? 'pill-ok' : 'pill-warn'}">${m.excessReturnPct >= 0 ? '区间收益差' : '暂落后沪深300'} ${formatPct(m.excessReturnPct)}</span>`
       : '';
     chart.innerHTML = `<div class="live-chart-legend">
   <div class="my-chart-cap" style="margin:0;">${pubDaily ? `公开自动账本逐日净值（截至 ${escapeHtml(asOf)}）` : `记账采样点净值（截至 ${escapeHtml(asOf)}）· 非逐日曲线`}</div>
   <div class="legend-row">
     <span class="legend-item"><span class="dot" style="background:#38bdf8;"></span>公开自动账本</span>
-    ${pubHasBench ? '<span class="legend-item"><span class="dot" style="background:#f59e0b;opacity:.85;"></span>同期沪深300</span>' : ''}
+    ${pubHasBench ? '<span class="legend-item"><span class="dot" style="background:#f59e0b;opacity:.85;"></span>同期沪深300（QFQ）</span>' : ''}
     <span class="legend-item"><span class="dot" style="background:#34d399;border-radius:50%;"></span>自动调仓日</span>
     ${pubAlphaPill}
   </div>
 </div>
 <div class="chart-wrap"><svg id="publicLiveSvg" class="chart-svg" viewBox="0 0 960 270"></svg><div id="publicLiveTip" class="tooltip-box"></div></div>`;
-    renderLiveSvgChartV2('publicLiveSvg', 'publicLiveTip', m.navPoints, { label: '公开自动账本', benchmarkLabel: '同期沪深300' });
+    renderLiveSvgChartV2('publicLiveSvg', 'publicLiveTip', m.navPoints, { label: '公开自动账本', benchmarkLabel: '同期沪深300（QFQ）' });
     if (m.openPositions.length && !m.valuationBlocked) {
       const posWrap = document.createElement('div');
       posWrap.id = 'publicOpenPositionsHost';
@@ -781,7 +793,7 @@ function renderPersonalLedgerV2() {
 
   const isDailyMtm = m.drawdownMethod === 'daily-mtm';
   const alphaSub = isNumber(m.excessReturnPct)
-    ? `同期沪深300 ${formatPct(m.benchmarkReturnPct)} · 超额 ${formatPct(m.excessReturnPct)}`
+    ? `同期沪深300（QFQ） ${formatPct(m.benchmarkReturnPct)} · 区间收益差 ${formatPct(m.excessReturnPct)}`
     : (m.estimated ? '含最近成交价估值，请刷新行情' : '按调仓日决策百分比全自动买卖核算');
 
   kpis.innerHTML = metricCard(
@@ -799,13 +811,13 @@ function renderPersonalLedgerV2() {
   if (m.hasTrades && m.returnAvailable) {
     const hasBench = m.navPoints.some(p => isNumber(p.benchNav));
     const alphaPill = isNumber(m.excessReturnPct)
-      ? `<span class="pill ${m.excessReturnPct >= 0 ? 'pill-ok' : 'pill-warn'}">${m.excessReturnPct >= 0 ? '跑赢沪深300' : '暂落后沪深300'} ${formatPct(m.excessReturnPct)}</span>`
+      ? `<span class="pill ${m.excessReturnPct >= 0 ? 'pill-ok' : 'pill-warn'}">${m.excessReturnPct >= 0 ? '区间收益差' : '暂落后沪深300'} ${formatPct(m.excessReturnPct)}</span>`
       : '';
     html += `<div class="live-chart-legend">
       <div class="my-chart-cap" style="margin:0;">${isDailyMtm ? '我的全自动逐日净值曲线' : '我的全自动净值曲线'}</div>
       <div class="legend-row">
         <span class="legend-item"><span class="dot" style="background:#38bdf8;"></span>我的自动净值</span>
-        ${hasBench ? '<span class="legend-item"><span class="dot" style="background:#f59e0b;opacity:.85;"></span>同期沪深300</span>' : ''}
+        ${hasBench ? '<span class="legend-item"><span class="dot" style="background:#f59e0b;opacity:.85;"></span>同期沪深300（QFQ）</span>' : ''}
         <span class="legend-item"><span class="dot" style="background:#34d399;border-radius:50%;"></span>自动调仓日</span>
         ${alphaPill}
       </div>
@@ -825,7 +837,7 @@ function renderPersonalLedgerV2() {
   renderLedgerWorkbench(checked.ledger);
   refreshAccountConsistency();
   if (m.hasTrades && m.returnAvailable) {
-    renderLiveSvgChartV2('myLiveSvg', 'myLiveTip', m.navPoints, { label: '我的自动净值', benchmarkLabel: '同期沪深300' });
+    renderLiveSvgChartV2('myLiveSvg', 'myLiveTip', m.navPoints, { label: '我的自动净值', benchmarkLabel: '同期沪深300（QFQ）' });
   }
 }
 
@@ -1207,26 +1219,45 @@ function updateStrategyNoticeV2() {
   if (notice) {
     const bestVar = summary?.variants?.[bestKey];
     const hsVar = summary?.variants?.hs300;
+    const core10Var = summary?.variants?.core10Equal;
     if (summary && bestVar) {
       const endWan = ((100000 * (1 + (bestVar.totalReturnPct || 0) / 100)) / 10000).toFixed(1);
       const hsRetText = hsVar && isNumber(hsVar.totalReturnPct) ? formatPct(hsVar.totalReturnPct) : '—';
       const hsDdText = hsVar && isNumber(hsVar.maxDrawdownPct) ? formatPct(-hsVar.maxDrawdownPct, false) : '—';
+      const annualizedLeadPp = isNumber(bestVar.cagrPct) && isNumber(hsVar?.cagrPct)
+        ? Number((bestVar.cagrPct - hsVar.cagrPct).toFixed(1))
+        : null;
+      const drawdownSavedPp = isNumber(bestVar.maxDrawdownPct) && isNumber(hsVar?.maxDrawdownPct)
+        ? Number((hsVar.maxDrawdownPct - bestVar.maxDrawdownPct).toFixed(1))
+        : null;
+      const annualizedLeadText = annualizedLeadPp === null
+        ? ''
+        : (annualizedLeadPp >= 0 ? `年化领先沪深300 +${annualizedLeadPp.toFixed(1)}pp` : `年化较沪深300低 ${Math.abs(annualizedLeadPp).toFixed(1)}pp`);
+      const drawdownSavedText = drawdownSavedPp === null
+        ? ''
+        : (drawdownSavedPp >= 0 ? `最大回撤少扛 ${drawdownSavedPp.toFixed(1)}pp` : `最大回撤多 ${Math.abs(drawdownSavedPp).toFixed(1)}pp`);
+      const benchmarkItem = (label, item) => {
+        const total = item && isNumber(item.totalReturnPct) ? formatPct(item.totalReturnPct) : '—';
+        const cagr = item && isNumber(item.cagrPct) ? formatPct(item.cagrPct) : '—';
+        const dd = item && isNumber(item.maxDrawdownPct) ? formatPct(-item.maxDrawdownPct, false) : '—';
+        return `<div class="strategy-benchmark-item"><span>${escapeHtml(label)}</span><strong class="${item ? directionClass(item.totalReturnPct) : ''}">${escapeHtml(total)}</strong><small>年化 ${escapeHtml(cagr)} · 最大回撤 ${escapeHtml(dd)}</small></div>`;
+      };
       const methText = summary.methodology || '完整计入历年现金分红再投资并扣除双边交易佣金与滑点，起始模拟本金 100,000 元。';
       notice.innerHTML = `<div class="strategy-proof-grid" aria-label="近6年跨越牛熊核心成绩单">
           <article class="proof-tile is-accent">
             <span class="proof-tile-k"><i class="fa-solid fa-fire" aria-hidden="true"></i> 近 6 年历史模拟收益</span>
             <strong class="proof-tile-v ${directionClass(bestVar.totalReturnPct)}">${escapeHtml(formatPct(bestVar.totalReturnPct))}</strong>
-            <small class="proof-tile-s">10 万起始滚存约 <span class="dy-nowrap">¥${escapeHtml(endWan)}万</span> · <span class="dy-nowrap">同期沪深300&nbsp;${escapeHtml(hsRetText)}</span></small>
+            <small class="proof-tile-s">10 万起始滚存约 <span class="dy-nowrap">¥${escapeHtml(endWan)}万</span> · <span class="dy-nowrap">同期沪深300（QFQ）&nbsp;${escapeHtml(hsRetText)}</span></small>
           </article>
           <article class="proof-tile">
             <span class="proof-tile-k"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 复合年化增速</span>
             <strong class="proof-tile-v ${directionClass(bestVar.cagrPct)}">${escapeHtml(formatPct(bestVar.cagrPct))}</strong>
-            <small class="proof-tile-s">当前旗舰「${escapeHtml(bestLabel)}」· 与沪深300同口径对照</small>
+            <small class="proof-tile-s">当前旗舰「${escapeHtml(bestLabel)}」· 与沪深300同口径对照${annualizedLeadText ? ` · ${escapeHtml(annualizedLeadText)}` : ''}</small>
           </article>
           <article class="proof-tile is-safe">
             <span class="proof-tile-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ${escapeHtml(bestLabel)} 最大回撤</span>
             <strong class="proof-tile-v down">${escapeHtml(isNumber(bestVar?.maxDrawdownPct) ? formatPct(-bestVar.maxDrawdownPct, false) : '—')}</strong>
-            <small class="proof-tile-s">沪深300 ${escapeHtml(hsDdText)} · 避险三宝护航</small>
+            <small class="proof-tile-s">沪深300 ${escapeHtml(hsDdText)} · ${escapeHtml(drawdownSavedText || '回撤已纳入统一口径')} · 避险三宝护航</small>
           </article>
           <article class="proof-tile">
             <span class="proof-tile-k"><i class="fa-solid fa-clock" aria-hidden="true"></i> 省心操作节奏</span>
@@ -1234,9 +1265,14 @@ function updateStrategyNoticeV2() {
             <small class="proof-tile-s">周五收盘自动换仓，平时安心工作告别盯盘焦虑</small>
           </article>
         </div>
+        <div class="strategy-benchmark-strip" aria-label="10核心ETF等权与沪深300客观基准对照">
+          ${benchmarkItem('10 核心 ETF 等权（月末再平衡·QFQ）', core10Var)}
+          ${benchmarkItem('沪深300（510300含分红QFQ）', hsVar)}
+          <p>基准口径：沪深300采用 510300 含分红前复权（QFQ）序列；10 核心 ETF 等权为月末再平衡、含分红前复权序列。15bp 较高摩擦口径下旗舰年化约 9.7%（样本内模拟）。</p>
+        </div>
         <details class="methodology-drawer">
           <summary><span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 真实核算口径与风险提示（截至 ${escapeHtml(summary.endDate)} · 分红与费用全计入）</span></summary>
-          <p>${escapeHtml(methText)} 系统每个交易日 15:05 收盘后自动更新曲线；历史模拟与模拟账本严格分账。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
+          <p>${escapeHtml(methText)} 基准口径：沪深300采用 510300 含分红前复权（QFQ）序列；10 核心 ETF 等权为月末再平衡、含分红前复权序列。15bp 较高摩擦口径下年化约 9.7%（样本内模拟）。系统每个交易日 15:05 收盘后自动更新曲线；模拟回测与模拟账本严格分账。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
         </details>`;
     } else {
       notice.innerHTML = '<div class="alert alert-info">正在加载近 6 年跨越牛熊的历史成绩单…</div>';
@@ -1876,7 +1912,7 @@ window.quickSetMyInitialCapital = quickSetMyInitialCapital;
 window.syncMyInitialCapitalFromStep2 = syncMyInitialCapitalFromStep2;
 
 
-function renderLiveSvgChartV2(svgId, tipId, navPoints, { label = '我的自动净值', benchmarkLabel = '同期沪深300'} = {}) {
+function renderLiveSvgChartV2(svgId, tipId, navPoints, { label = '我的自动净值', benchmarkLabel = '同期沪深300（QFQ）'} = {}) {
 const svg = document.getElementById(svgId);
 if (!svg) return;
 const wrap = svg.closest('.chart-wrap');
@@ -2057,7 +2093,7 @@ if (typeof window !== 'undefined') {
         if (document.hidden) return;
         if (currentTab === 'overview' && publicLedgerLoaded) renderPublicOverviewV2();
         else if (currentTab === 'calc' && hasVipAccess() && window.__lastMyLedgerMetrics?.metrics?.navPoints?.length >= 2) {
-          renderLiveSvgChartV2('myLiveSvg', 'myLiveTip', window.__lastMyLedgerMetrics.metrics.navPoints, { label: '我的自动净值', benchmarkLabel: '同期沪深300' });
+          renderLiveSvgChartV2('myLiveSvg', 'myLiveTip', window.__lastMyLedgerMetrics.metrics.navPoints, { label: '我的自动净值', benchmarkLabel: '同期沪深300（QFQ）' });
         } else if (currentTab === 'tdx' && typeof renderBacktestRefChart === 'function' && hasVipAccess()) {
           renderBacktestRefChart();
         }
@@ -2119,7 +2155,7 @@ function computeAutoReportHighlights(data) {
     ? ((m.marketValue / m.totalEquity) * 100).toFixed(1) + '%'
     : '—';
   const beatText = benchDays > 0
-    ? ('跑赢沪深300 ' + beatDays + '/' + benchDays + ' 个交易日')
+    ? ('收益高于沪深300（QFQ） ' + beatDays + '/' + benchDays + ' 个交易日')
     : ('云端自动运行 ' + (data?.daysSpan || 1) + ' 天');
   const summaryLine = beatText + ' · ' + defenseStatus + ' · 仓位 ' + deployedPct;
   return { beatDays, benchDays, beatText, defenseStatus, deployedPct, summaryLine };
@@ -2158,8 +2194,8 @@ body.innerHTML = `<div class="report-card-preview">
 <div class="report-hero-cap">${escapeHtml(dayLine)}累计复利收益率（${escapeHtml(data.startDate)} 至 ${escapeHtml(data.asOf)}）</div>
 <div class="report-kpi-grid">
 <div><span>累计盈亏</span><strong class="${directionClass(m.totalPnl)}">${signedMoneyText(m.totalPnl)}</strong></div>
-<div><span>同期沪深300</span><strong>${isNumber(m.benchmarkReturnPct)? formatPct(m.benchmarkReturnPct): '—'}</strong></div>
-<div><span>跑赢沪深300</span><strong class="${directionClass(m.excessReturnPct)}">${isNumber(m.excessReturnPct)? formatPct(m.excessReturnPct): '—'}</strong></div>
+<div><span>同期沪深300（QFQ）</span><strong>${isNumber(m.benchmarkReturnPct)? formatPct(m.benchmarkReturnPct): '—'}</strong></div>
+<div><span>区间收益差</span><strong class="${directionClass(m.excessReturnPct)}">${isNumber(m.excessReturnPct)? formatPct(m.excessReturnPct): '—'}</strong></div>
 <div><span>${m.drawdownMethod === 'daily-mtm'? '逐日最大回撤': '最大回撤'}</span><strong>${formatPct(isNumber(m.maxDDPct)? -m.maxDDPct: null, false)}</strong></div>
 </div>
 <div class="report-section-title">当前自动持仓 · ${escapeHtml(compoundLine)}</div>
@@ -2195,7 +2231,7 @@ const lines = [
 `统计区间：${data.startDate} ~ ${data.asOf}（运行 ${data.daysSpan} 天 / 自动调仓 ${data.autoRebalCount} 次）`,
 `跟单策略：${data.presetLabel}`,
 `累计复利收益：${m.returnAvailable? formatPct(m.liveTwrPct): '—'}`,
-isNumber(m.benchmarkReturnPct)? `同期沪深300：${formatPct(m.benchmarkReturnPct)}（超额 ${formatPct(m.excessReturnPct)}）`: null,
+isNumber(m.benchmarkReturnPct)? `同期沪深300（QFQ）：${formatPct(m.benchmarkReturnPct)}（区间收益差 ${formatPct(m.excessReturnPct)}）`: null,
 `当前总资产：${moneyText(m.totalEquity)}（累计盈亏 ${signedMoneyText(m.totalPnl)}）`,
 `最大回撤：${formatPct(isNumber(m.maxDDPct)? -m.maxDDPct: null, false)}`,
 `对账亮点：${computeAutoReportHighlights(data).summaryLine}`,
@@ -2254,8 +2290,8 @@ function downloadAutoReportPng() {
   // 4 KPI boxes
   const boxes = [
     ['累计盈亏', signedMoneyText(m.totalPnl), (m.totalPnl || 0) >= 0 ? '#f87171' : '#34d399'],
-    ['同期沪深300', isNumber(m.benchmarkReturnPct) ? formatPct(m.benchmarkReturnPct) : '—', '#fbbf24'],
-    ['跑赢沪深300', isNumber(m.excessReturnPct) ? formatPct(m.excessReturnPct) : '—', (m.excessReturnPct || 0) >= 0 ? '#34d399' : '#f87171'],
+    ['同期沪深300（QFQ）', isNumber(m.benchmarkReturnPct) ? formatPct(m.benchmarkReturnPct) : '—', '#fbbf24'],
+    ['区间收益差', isNumber(m.excessReturnPct) ? formatPct(m.excessReturnPct) : '—', (m.excessReturnPct || 0) >= 0 ? '#34d399' : '#f87171'],
     [m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '最大回撤', formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false), '#e2e8f0']
   ];
   boxes.forEach(([kLabel, kVal, kColor], idx) => {
@@ -2314,7 +2350,7 @@ function downloadAutoReportPng() {
     ctx.stroke();
   }
   ctx.fillStyle = '#38bdf8'; ctx.font = '16px "PingFang SC",sans-serif'; ctx.fillText('● 我的全自动净值', cx + 18, cy + 24);
-  ctx.fillStyle = '#fbbf24'; ctx.fillText('--- 同期沪深300', cx + 180, cy + 24);
+  ctx.fillStyle = '#fbbf24'; ctx.fillText('--- 同期沪深300（QFQ）', cx + 180, cy + 24);
 
   // Holdings & footer
   ctx.fillStyle = '#94a3b8';

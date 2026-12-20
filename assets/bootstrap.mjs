@@ -434,6 +434,40 @@ function initRegimeMarkersR68() {
 
       const g = svgEl('g', { class: 'dy-regime-markers-r68', 'pointer-events': 'none' });
       const placedLabels = [];
+      const benchSegments = [];
+      let prevBenchPoint = null;
+      for (let i = 0; i < navPoints.length; i++) {
+        const rawBench = navPoints[i]?.benchNav;
+        const benchPoint = Number.isFinite(Number(rawBench))
+          ? { x: xAt(i), y: yAt(toVal(Number(rawBench))) }
+          : null;
+        if (benchPoint && prevBenchPoint) benchSegments.push([prevBenchPoint, benchPoint]);
+        prevBenchPoint = benchPoint;
+      }
+      const segmentHitsRect = (a, b, rect) => {
+        const margin = 5;
+        const left = rect.x - margin, right = rect.x + rect.w + margin;
+        const top = rect.y - margin, bottom = rect.y + rect.h + margin;
+        if (Math.max(a.x, b.x) < left || Math.min(a.x, b.x) > right || Math.max(a.y, b.y) < top || Math.min(a.y, b.y) > bottom) return false;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        let t0 = 0, t1 = 1;
+        const checks = [[-dx, a.x - left], [dx, right - a.x], [-dy, a.y - top], [dy, bottom - a.y]];
+        for (const [p, q] of checks) {
+          if (p === 0) {
+            if (q < 0) return false;
+          } else {
+            const r = q / p;
+            if (p < 0) {
+              if (r > t1) return false;
+              if (r > t0) t0 = r;
+            } else {
+              if (r < t0) return false;
+              if (r < t1) t1 = r;
+            }
+          }
+        }
+        return true;
+      };
       const labelH = 16;
       const minLabelY = padT + 2;
       const maxLabelY = Math.max(minLabelY, padT + plotH - labelH - 2);
@@ -466,7 +500,8 @@ function initRegimeMarkersR68() {
             const y = Math.max(minLabelY, Math.min(maxLabelY, rawY));
             const x = side === 'right' ? cx + 14 : (side === 'left' ? cx - 14 - bw : Math.min(plotRight - bw, Math.max(padL, cx - bw / 2)));
             const rect = { x, y, w: bw, h: labelH, side };
-            if (!placedLabels.some((r) => rectsOverlap(rect, r))) { chosen = rect; break; }
+            const hitsBenchmark = benchSegments.some(([a, b]) => segmentHitsRect(a, b, rect));
+            if (!hitsBenchmark && !placedLabels.some((r) => rectsOverlap(rect, r))) { chosen = rect; break; }
           }
           if (chosen) break;
         }
@@ -5750,7 +5785,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-20.1',
+    version: '2026-12-20.2',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode
