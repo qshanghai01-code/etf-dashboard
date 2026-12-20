@@ -1145,7 +1145,7 @@ function renderOverviewWealthSimulator(opts = {}) {
   const hasCore10 = core10Bench && isNumber(core10Bench.totalReturnPct);
   const core10End = hasCore10 ? cap * (1 + core10Bench.totalReturnPct / 100) : null;
   const annualizedLeadPp = isNumber(strat.cagrPct) && isNumber(bench?.cagrPct)
-    ? Number((strat.cagrPct - bench.cagrPct).toFixed(1))
+    ? (Math.round((strat.cagrPct - bench.cagrPct) * 100) / 100 || 0)
     : null;
   const ddSaved = (hasBench && isNumber(bench.maxDrawdownPct) && isNumber(strat.maxDrawdownPct))
     ? Math.max(0, bench.maxDrawdownPct - strat.maxDrawdownPct)
@@ -1220,7 +1220,7 @@ function renderOverviewWealthSimulator(opts = {}) {
       </div>
       <div class="dy-app4-sim-section">03 · 资产与风险对比</div>
       <div id="simRatioBar" class="sim-ratio-bar" aria-label="复利资产规模直观比例对比"></div>
-      <div class="wealth-sim-foot">提示：以上为历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。基准口径：沪深300采用 510300 含分红前复权（QFQ），10 核心 ETF 等权为月末再平衡、含分红前复权；15bp 较高摩擦口径下旗舰年化约 9.7%（样本内模拟）。测算与公开示范模拟账本严格分账。</div>`;
+      <div class="wealth-sim-foot">提示：以上为历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。基准口径：沪深300采用 510300 含分红前复权（QFQ），同池 10 核心 ETF 等权（月末再平衡）采用同池 10 只核心 ETF 等权配置、含分红前复权（QFQ）；两项基准均按收盘价直接计算，未计入 5bp 交易摩擦（旗舰回测买卖双边各按 5bp 计费）；15bp 较高摩擦口径下旗舰年化约 9.7%（样本内模拟）。测算与公开示范模拟账本严格分账。</div>`;
     host.dataset.simSkeleton = '1';
   }
 
@@ -1267,7 +1267,7 @@ function renderOverviewWealthSimulator(opts = {}) {
           ? `年化领先沪深300 <b>+${annualizedLeadPp.toFixed(1)}pp</b>`
           : `年化较沪深300低 <b>${Math.abs(annualizedLeadPp).toFixed(1)}pp</b>`);
     const ddCopy = ddSaved !== null ? ` · 最大回撤少扛 <b>${ddSaved.toFixed(1)}pp</b>` : '';
-    deltaMeta.innerHTML = `<span>${leadCopy}${ddCopy}</span><span>10 核心 ETF 等权（月度再平衡·QFQ）累计 <b>${hasCore10 ? escapeHtml(formatPct(core10Bench.totalReturnPct)) : '—'}</b>，年化 <b>${hasCore10 && isNumber(core10Bench.cagrPct) ? escapeHtml(formatPct(core10Bench.cagrPct)) : '—'}</b></span>`;
+    deltaMeta.innerHTML = `<span>${leadCopy}${ddCopy}</span><span>同池 10 核心 ETF 等权（月末再平衡·QFQ）累计 <b>${hasCore10 ? escapeHtml(formatPct(core10Bench.totalReturnPct)) : '—'}</b>，年化 <b>${hasCore10 && isNumber(core10Bench.cagrPct) ? escapeHtml(formatPct(core10Bench.cagrPct)) : '—'}</b></span>`;
   }
   const ctaBtn = byId('simCtaBtn');
   if (ctaBtn) ctaBtn.textContent = ctaText;
@@ -1286,7 +1286,7 @@ function renderOverviewWealthSimulator(opts = {}) {
       '</div>' +
       (hasCore10
         ? '<div class="srb-row">' +
-            '<div class="srb-meta"><span>10 核心 ETF 等权（月末再平衡·QFQ）</span><span class="' + directionClass(core10Bench.totalReturnPct) + '">' + escapeHtml(formatCompactYuan(core10End)) + '（' + (core10End / cap).toFixed(2) + ' 倍）</span></div>' +
+            '<div class="srb-meta"><span>同池 10 核心 ETF 等权（月末再平衡·QFQ）</span><span class="' + directionClass(core10Bench.totalReturnPct) + '">' + escapeHtml(formatCompactYuan(core10End)) + '（' + (core10End / cap).toFixed(2) + ' 倍）</span></div>' +
             '<div class="srb-track"><div class="srb-fill is-bench" style="width:' + core10W.toFixed(1) + '%"></div></div>' +
           '</div>'
         : '') +
@@ -1362,7 +1362,7 @@ function renderStrategyMarketProofAndFaq() {
     proofCard.innerHTML = `<div class="card-head">
         <div>
           <div class="card-title"><i class="fa-solid fa-award" aria-hidden="true"></i> 三轮极端行情真实答卷：涨时跟得上，跌时守得住</div>
-          <div class="card-sub">直接提取自上方同源前复权逐年成绩单（已含分红与手续费），看清策略在不同市场周期里的真实表现</div>
+          <div class="card-sub">直接提取自上方同源前复权逐年成绩单（旗舰已含分红与双边 5bp 手续费；两项基准按收盘价直接计算、未计入 5bp 交易摩擦），看清策略在不同市场周期里的真实表现</div>
         </div>
         <span class="pill pill-top">跨越完整牛熊周期</span>
       </div>
@@ -1375,10 +1375,10 @@ function renderStrategyMarketProofAndFaq() {
           <h4>大盘普跌时，守住钱袋子</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(flagshipName)}</span><strong class="${directionClass(y22[flagshipKey])}">${escapeHtml(formatPct(y22[flagshipKey]))}</strong></div>
-            <div><span>10核心ETF等权</span><strong class="${directionClass(y22.core10Equal)}">${escapeHtml(formatPct(y22.core10Equal))}</strong></div>
+            <div><span>同池10核心ETF等权（月末再平衡）</span><strong class="${directionClass(y22.core10Equal)}">${escapeHtml(formatPct(y22.core10Equal))}</strong></div>
             <div><span>沪深300（QFQ）</span><strong class="${directionClass(y22.hs300)}">${escapeHtml(formatPct(y22.hs300))}</strong></div>
           </div>
-          <p>当多数权益资产单边下挫时，系统果断切入黄金与国债稳健避险，避免本金腰斩，大跌行情也能睡安稳觉。</p>
+          <p>当多数权益资产单边下挫时，系统果断切入黄金与十年国债/短融防御护盾，避免本金腰斩，大跌行情也能睡安稳觉。</p>
         </article>
         <article class="proof-era-card is-bull">
           <div class="era-badge-row">
@@ -1388,7 +1388,7 @@ function renderStrategyMarketProofAndFaq() {
           <h4>风口来临时，紧跟领涨龙头</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(flagshipName)}</span><strong class="${directionClass(bullFlagship)}">${escapeHtml(formatPct(bullFlagship))}</strong></div>
-            <div><span>10核心ETF等权</span><strong class="${directionClass(bullCore10)}">${escapeHtml(formatPct(bullCore10))}</strong></div>
+            <div><span>同池10核心ETF等权（月末再平衡）</span><strong class="${directionClass(bullCore10)}">${escapeHtml(formatPct(bullCore10))}</strong></div>
             <div><span>沪深300（QFQ）</span><strong class="${directionClass(bullHs)}">${escapeHtml(formatPct(bullHs))}</strong></div>
           </div>
           <p>行情反转启动时第一时间切回最强宽基主线，不踏空、不早早下车，把主升浪转化为实打实的本金滚雪球。</p>
@@ -1401,7 +1401,7 @@ function renderStrategyMarketProofAndFaq() {
           <h4>市场转弱时，把利润留在账上</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(flagshipName)}</span><strong class="${directionClass(yLatest[flagshipKey])}">${escapeHtml(formatPct(yLatest[flagshipKey]))}</strong></div>
-            <div><span>10核心ETF等权</span><strong class="${directionClass(yLatest.core10Equal)}">${escapeHtml(formatPct(yLatest.core10Equal))}</strong></div>
+            <div><span>同池10核心ETF等权（月末再平衡）</span><strong class="${directionClass(yLatest.core10Equal)}">${escapeHtml(formatPct(yLatest.core10Equal))}</strong></div>
             <div><span>沪深300（QFQ）</span><strong class="${directionClass(yLatest.hs300)}">${escapeHtml(formatPct(yLatest.hs300))}</strong></div>
           </div>
           <p>热点快速轮动、大盘承压回落阶段，靠严格纪律避开高位接盘与跨境高溢价陷阱，稳步保住牛市胜利果实。</p>
@@ -1539,7 +1539,7 @@ function classifyCockpitRegime(m) {
   const names = attackPos.map(p => (p.name || p.code).replace(/ETF$/i, '')).join(' + ');
   const havenParts = [goldPos ? '黄金' : '', mealPos ? '豆粕' : ''].filter(Boolean);
   const safeParts = [...havenParts, bondPos ? '国债' : ''].filter(Boolean);
-  const safeLabel = safeParts.join('/') || '避险三宝';
+  const safeLabel = safeParts.join('/') || '防御护盾';
 
   if (!positions.length) {
     return {
@@ -1870,8 +1870,8 @@ function computeInvestorPlanRecommendation() {
       presetId: 'auto',
       badge: '小资金高利用率推荐',
       title: `推荐方案：智能自动 → ${flagshipName}（旗舰稳健）`,
-      reason: '3.5 万元以下高价国债 ETF 整手难以拆分；智能自动仍锁定当前旗舰，并优先兼顾整手可执行性、最低佣金磨损与弱市避险三宝。',
-      tags: ['资金利用率 98%+', '避开高价债基碎单', '弱市避险三宝']
+      reason: '3.5 万元以下高价国债 ETF 整手难以拆分；智能自动仍锁定当前旗舰，并优先兼顾整手可执行性、最低佣金磨损与弱市防御护盾。',
+      tags: ['资金利用率 98%+', '避开高价债基碎单', '弱市防御护盾']
     };
   }
   if (riskPref === 'steady') {
@@ -1879,8 +1879,8 @@ function computeInvestorPlanRecommendation() {
       presetId: flagshipEngine.key,
       badge: '旗舰稳健推荐',
       title: `推荐方案：${flagshipName}（旗舰稳健）`,
-      reason: '行情波动放大时自动降仓并配入黄金、豆粕与十年国债避险三宝，以月频慢档、组合波动率控仓与 15% 换仓死区控制回撤，适合看重平稳体验的投资者。',
-      tags: ['旗舰稳健口径', '波动率自动控仓', '弱市避险三宝']
+      reason: '行情波动放大时自动降仓并配入黄金与十年国债/短融防御护盾，以月频慢档、组合波动率控仓与 15% 换仓死区控制回撤，适合看重平稳体验的投资者。',
+      tags: ['旗舰稳健口径', '波动率自动控仓', '弱市防御护盾']
     };
   }
   if (riskPref === 'growth') {
@@ -2076,7 +2076,7 @@ function renderYearlyWinbarStrip() {
           '<b class="winbar-num ' + directionClass(row.val) + '">' + escapeHtml(formatPct(row.val)) + '</b>' +
         '</div>' +
         '<div class="winbar-line">' +
-          '<span class="winbar-lbl">10核心等权</span>' +
+          '<span class="winbar-lbl">同池10核心等权（月末再平衡）</span>' +
           '<div class="winbar-track"><div class="winbar-fill is-bench ' + (row.core10 >= 0 ? 'is-up' : 'is-down') + '" style="width:' + core10Pct + '%"></div></div>' +
           '<b class="winbar-num ' + directionClass(row.core10) + '">' + escapeHtml(formatPct(row.core10)) + '</b>' +
         '</div>' +
@@ -2143,7 +2143,7 @@ function renderYearlyWinbarStrip() {
       '<div class="yms-head"><strong>近 6 年累计复利与最大回撤汇总</strong><span class="pill pill-gold">旗舰同源对账</span></div>' +
       '<div class="yms-grid">' +
         topCells +
-        '<div><span>10核心ETF等权</span><strong class="' + directionClass(core10?.totalReturnPct) + '">' + fmtVal(core10?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(core10?.maxDrawdownPct) + '</small></div>' +
+        '<div><span>同池10核心ETF等权（月末再平衡）</span><strong class="' + directionClass(core10?.totalReturnPct) + '">' + fmtVal(core10?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(core10?.maxDrawdownPct) + '</small></div>' +
         '<div><span>沪深300（QFQ）</span><strong class="' + directionClass(hs?.totalReturnPct) + '">' + fmtVal(hs?.totalReturnPct) + '</strong><small>回撤 ' + fmtDd(hs?.maxDrawdownPct) + '</small></div>' +
       '</div>';
     mobWrap.appendChild(mobCard);
@@ -2510,6 +2510,8 @@ function buildRebasedRefSlice(ref, sliceId) {
       };
   return {
     slicedRef,
+    startIdx,
+    endIdx,
     startDate: slicedDates[0] || '',
     endDate: slicedDates[slicedDates.length - 1] || '',
     tradingDays: slicedDates.length,
@@ -2560,18 +2562,11 @@ function mountAndRenderRefSliceControls(fullRef, sliceInfo) {
     const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
     const topKeys = [flagshipKey].filter(k => m[k] && isNumber(m[k].retPct));
     const leadKey = flagshipKey;
-    const leadRet = m[leadKey]?.retPct;
     const core10Ret = m.core10Equal?.retPct;
     const hsRet = m.hs300?.retPct;
-    const annualize = (retPct, days) => {
-      if (!isNumber(retPct) || !(days >= 1)) return null;
-      const ratio = 1 + retPct / 100;
-      if (ratio <= 0) return -100;
-      return (Math.pow(ratio, 252 / days) - 1) * 100;
-    };
-    const leadAnn = annualize(leadRet, sliceInfo.tradingDays);
-    const hsAnn = annualize(hsRet, sliceInfo.tradingDays);
-    const annualizedLead = (leadAnn !== null && hsAnn !== null) ? Number((leadAnn - hsAnn).toFixed(1)) : null;
+    const annualizedLead = window.DingyingBacktest?.windowAnnualizedLeadPp?.(
+      fullRef[leadKey], fullRef.hs300, fullRef.dates, sliceInfo.startIdx, sliceInfo.endIdx
+    ) ?? null;
     const ddSaved = (isNumber(m[leadKey]?.maxDdPct) && isNumber(m.hs300?.maxDdPct))
       ? Number((m.hs300.maxDdPct - m[leadKey].maxDdPct).toFixed(1))
       : null;
@@ -2579,7 +2574,7 @@ function mountAndRenderRefSliceControls(fullRef, sliceInfo) {
       ? ''
       : '<span class="pill ' + (annualizedLead >= 0 ? 'pill-ok' : 'pill-warn') + '">' +
           (annualizedLead >= 0 ? '年化领先 ' : '年化较沪深300低 ') +
-          (annualizedLead >= 0 ? '+' : '') + annualizedLead.toFixed(1) + 'pp' +
+          (annualizedLead >= 0 ? '+' : '') + Math.abs(annualizedLead).toFixed(1) + 'pp' +
           (ddSaved === null ? '' : (ddSaved >= 0 ? ' · 最大回撤少扛 ' : ' · 最大回撤多 ') + Math.abs(ddSaved).toFixed(1) + 'pp') +
         '</span>';
     const tagTxt = currentRefChartSlice === 'all' ? '全周期净值' : '已归一至 ¥10 万起点';
@@ -2591,7 +2586,7 @@ function mountAndRenderRefSliceControls(fullRef, sliceInfo) {
     tel.innerHTML =
       '<span class="rst-range"><strong>' + escapeHtml(sliceInfo.startDate) + ' → ' + escapeHtml(sliceInfo.endDate) + '</strong>（' + sliceInfo.tradingDays + ' 交易日 · ' + tagTxt + '）</span>' +
       topHtml +
-      (isNumber(core10Ret) ? '<span class="rst-item">10核心ETF等权 <b class="' + directionClass(core10Ret) + '">' + escapeHtml(formatPct(core10Ret)) + '</b> <small>回撤 ' + (isNumber(m.core10Equal?.maxDdPct) ? escapeHtml(formatPct(-m.core10Equal.maxDdPct, false)) : '—') + '</small></span>' : '') +
+      (isNumber(core10Ret) ? '<span class="rst-item">同池10核心ETF等权（月末再平衡） <b class="' + directionClass(core10Ret) + '">' + escapeHtml(formatPct(core10Ret)) + '</b> <small>回撤 ' + (isNumber(m.core10Equal?.maxDdPct) ? escapeHtml(formatPct(-m.core10Equal.maxDdPct, false)) : '—') + '</small></span>' : '') +
       '<span class="rst-item">沪深300（QFQ） <b class="' + directionClass(hsRet) + '">' + escapeHtml(formatPct(hsRet)) + '</b> <small>回撤 ' + (isNumber(m.hs300?.maxDdPct) ? escapeHtml(formatPct(-m.hs300.maxDdPct, false)) : '—') + '</small></span>' +
       leadPill;
   }
@@ -2640,6 +2635,12 @@ if (typeof renderBacktestRefChart === 'function') {
         res = _prevP20RefChart.apply(this, arguments);
       } finally {
         decodedVipPayload.backtest_ref = ref;
+      }
+      if (currentRefChartSlice !== 'all') {
+        // The slice swap above also feeds updateActiveEngineNotice/winbar during the chart render;
+        // redraw both from the restored full-cycle ref so "近 6 年" tiles never show slice stats.
+        if (typeof updateActiveEngineNotice === 'function') updateActiveEngineNotice();
+        if (typeof window.renderYearlyWinbarStrip === 'function') window.renderYearlyWinbarStrip();
       }
       if (wBucket > 0 && svg.childElementCount > 0) svg.dataset.perfSig = sig;
       return res;
@@ -3342,7 +3343,7 @@ function renderMarketNewsIntelData(data) {
           '<div class="intel-briefing-grid intel-frosted-blur" aria-hidden="true">' +
             '<article class="intel-brief-col"><span class="ibc-k"><i class="fa-solid fa-fire"></i> 今日市场主线</span><p class="ibc-v">AI 自动汇总当日央行货币操作、海外美债利率与重磅产业政策，一句话讲透今日盘面涨跌主因。</p></article>' +
             '<article class="intel-brief-col is-holding is-neutral"><div class="ibc-k-row"><span class="ibc-k"><i class="fa-solid fa-shield-halved"></i> 当前持仓体检</span><span class="ibc-tone-pill is-neutral">实时体检</span></div><p class="ibc-v">实时联动当前持仓，判断今日大事对在持 ETF 是偏多支撑、中性稳健还是需要留意波动。</p></article>' +
-            '<article class="intel-brief-col"><span class="ibc-k"><i class="fa-solid fa-binoculars"></i> 下次调仓前瞻</span><p class="ibc-v">提前点出进攻 7 虎与避险 3 宝中出现政策或资金催化的方向，周五换仓胸有成竹。</p></article>' +
+            '<article class="intel-brief-col"><span class="ibc-k"><i class="fa-solid fa-binoculars"></i> 下次调仓前瞻</span><p class="ibc-v">提前点出进攻 7 虎与防御护盾中出现政策或资金催化的方向，周五换仓胸有成竹。</p></article>' +
           '</div>' +
           '<div class="intel-frosted-overlay">' +
             '<div class="ifo-copy">' +
@@ -3380,7 +3381,7 @@ function renderMarketNewsIntelData(data) {
         '<div class="intel-heat-strip is-zone-7">' + attackHeat.map(renderHeatChip).join('') + '</div>' +
       '</div>' +
       '<div class="intel-heat-zone is-defense-zone">' +
-        '<div class="ihz-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 避险 3 宝（弱市护本金）</div>' +
+        '<div class="ihz-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 防御护盾（弱市护本金）</div>' +
         '<div class="intel-heat-strip is-zone-3">' + defenseHeat.map(renderHeatChip).join('') + '</div>' +
       '</div>' +
     '</div>';
@@ -3596,7 +3597,7 @@ const PLAIN_TERM_GLOSSARY = Object.freeze({
   '资金在岗率': '账户里有多少比例的钱已经买成 ETF 在生息，剩下的是买不够 100 股整手的零钱。',
   '跑赢沪深300': '同样时间里，比直接买沪深 300 指数多赚（或少亏）了多少个百分点。',
   '逐日盯市': '每个交易日收盘后按真实收盘价重算一遍资产，不藏浮亏，涨跌实打实。',
-  '避险三宝': '股市转弱时系统用来护本金的三只低相关防守品种：黄金 ETF（518880）、豆粕 ETF（159985）、十年国债 ETF（511260）。',
+  '防御护盾': '股市转弱时系统用来护本金的低相关防守品种：黄金 ETF（518880）与十年国债 ETF（511260），国债走弱时自动切换为短融 ETF（511360）。',
   '国债逆回购': '把证券账户里买不够 100 股 ETF 的闲钱借给市场 1 天赚稳健利息，A 股收盘后到 15:30 还能操作。',
   '纳指溢价': '场内买价高出基金真实净值的幅度。溢价超过 5% 相当于多花冤枉钱接盘，系统会自动跳过换下一只。',
   '传导链': '用一句话串起“发生了什么事 → 资金、利率或估值怎么变 → 为什么会影响这只 ETF”。'
@@ -4485,7 +4486,7 @@ function buildStrategyPipelineHtml({ isPublic = false } = {}) {
   const title = isPublic
     ? '先看懂原理再加入：鼎盈每周如何自动赚钱与避险'
     : '一图看懂：鼎盈每周如何自动赚钱与避险';
-  const sub = '每周五 14:45 机械扫描 10 只核心 ETF，顺风锁定最强龙头，逆风自动切入避险三宝';
+  const sub = '每周五 14:45 机械扫描 10 只核心 ETF，顺风锁定最强龙头，逆风自动切入防御护盾';
   const chip = isPublic ? '免费公开原理图' : '全自动纪律引擎';
 
   return '<div class="dy-pipe-header">' +
@@ -4502,7 +4503,7 @@ function buildStrategyPipelineHtml({ isPublic = false } = {}) {
         '<div class="dy-node-desc">按收盘趋势与风控指标扫描 10 只核心 ETF</div>' +
         '<div class="dy-mini-tags">' +
           '<span class="is-atk">7 进攻龙头</span>' +
-          '<span class="is-def">3 避险护盾</span>' +
+          '<span class="is-def">防御护盾</span>' +
         '</div>' +
       '</div>' +
       '<div class="dy-node dy-node-switch dy-pipe-branches">' +
@@ -4528,8 +4529,8 @@ function buildStrategyPipelineHtml({ isPublic = false } = {}) {
           '<div class="dy-branch-body">自动撤出股市，切入低波动避险资产护住本金</div>' +
           '<div class="dy-asset-pills">' +
             '<span>黄金 ETF</span>' +
-            '<span>豆粕 ETF</span>' +
             '<span>十年国债 ETF</span>' +
+            '<span>短融 ETF</span>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -5001,7 +5002,7 @@ function enhanceMobileTimelineAndGuides() {
       '</div>' +
       '<div class="mst-list" id="dyMstGuideList">' +
         '<div class="mst-item"><b>1</b><div><strong>每周只看 1 次</strong><span>每周最后交易日 14:45 提醒核对，14:55 信号定型。</span></div></div>' +
-        '<div class="mst-item"><b>2</b><div><strong>顺风追强、逆风避险</strong><span>行情好买最强 ETF 龙头，走弱自动切黄金/豆粕/国债护本金。</span></div></div>' +
+        '<div class="mst-item"><b>2</b><div><strong>顺风追强、逆风避险</strong><span>行情好买最强 ETF 龙头，走弱自动切入黄金与十年国债/短融防御护盾。</span></div></div>' +
         '<div class="mst-item"><b>3</b><div><strong>资金留在自己券商</strong><span>不绑银行卡、不要券商密码，系统算好整百股数，复制代码下单即可。</span></div></div>' +
       '</div>';
     const guideToggle = tldr.querySelector('.mst-toggle');
@@ -5360,7 +5361,7 @@ function applyPhase59VisualOverTextWave3() {
     const items = tldr.querySelectorAll('.mst-item');
     const visuals = [
       '<div class="mst-vis-week" aria-hidden="true"><i>一</i><i>二</i><i>三</i><i>四</i><i class="is-gold">★五</i></div>',
-      '<div class="mst-vis-split" aria-hidden="true"><span class="is-atk">↗ 进攻7虎</span><em>⇄</em><span class="is-def">🛡️ 避险3宝</span></div>',
+      '<div class="mst-vis-split" aria-hidden="true"><span class="is-atk">↗ 进攻7虎</span><em>⇄</em><span class="is-def">🛡️ 防御护盾</span></div>',
       '<div class="mst-vis-flow" aria-hidden="true"><span>鼎盈算股</span><em>→</em><span class="is-safe">🔒 自己券商下单</span></div>'
     ];
     items.forEach((el, idx) => {

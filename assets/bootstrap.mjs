@@ -808,7 +808,7 @@ function initRegimeMarkersR68() {
               </div>
               <div>
                 <div class="dy-mapp-sm-lbl">弱市防线</div>
-                <div class="dy-mapp-sm-val is-green">避险三宝</div>
+                <div class="dy-mapp-sm-val is-green">防御护盾</div>
               </div>
             </div>
             <div class="dy-mapp-cta-row">
@@ -1343,7 +1343,7 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
       const fmtRegimeZh = (raw) => {
         const r = String(raw || '').toUpperCase();
         if (r.includes('CRASH')) return '极端避险 · 危机护盾';
-        if (r.includes('SLOW_BEAR') || r.includes('BEAR')) return '慢熊防御 · 三宝护盾';
+        if (r.includes('SLOW_BEAR') || r.includes('BEAR')) return '慢熊防御 · 防御护盾';
         if (r.includes('CHOP') || r.includes('FAN')) return '震荡洗盘 · 分散趋势';
         if (r.includes('BULL')) return '主升趋势 · 龙头进攻';
         if (r.includes('CROSS')) return '跨市场轮动 · 活引擎';
@@ -4124,10 +4124,10 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const q = state.searchQ.trim().toLowerCase();
     const filtered = ETF_POOL.filter(e => !q || e.code.includes(q) || e.name.toLowerCase().includes(q) || e.cat.includes(q));
     const regUpI = String(state.liveState.regime || '').toUpperCase();
-    const rName = regUpI.includes('CRASH') ? '极端避险 · 危机护盾' : (regUpI.includes('BEAR') ? '慢熊防御 · 三宝护盾' : (regUpI.includes('BULL') ? '主升趋势 · 龙头进攻' : '活引擎轮动'));
+    const rName = regUpI.includes('CRASH') ? '极端避险 · 危机护盾' : (regUpI.includes('BEAR') ? '慢熊防御 · 防御护盾' : (regUpI.includes('BULL') ? '主升趋势 · 龙头进攻' : '活引擎轮动'));
     const newsHtml = (state.news.length ? state.news : [
       `${getFlagshipName()} 实时风控雷达在线：当前状态 ${rName}，严格执行周五 14:55 信号与 14:57 尾盘集合竞价。`,
-      '弱市防线已自动切换至高流动性避险资产（豆粕 / 国债 / 黄金），过滤盘中杂波与周一追高风险。'
+      '弱市防线已自动切换至高流动性避险资产（黄金 / 十年国债 / 短融），过滤盘中杂波与周一追高风险。'
     ]).map((t, i) => `
       <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12px;line-height:1.5;color:#D5DCE6;">
         <span style="color:#FCD535;font-weight:700;margin-right:6px;">0${i + 1}</span>${t}
@@ -4145,7 +4145,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       </section>
 
       <section class="ng22-card">
-        <div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:8px;">14 只核心 ETF 极速检索（点击看 K 线）</div>
+        <div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:8px;">15 只 ETF 极速检索（点击看 K 线）</div>
         <input id="ng22SearchInput" class="ng22-input" style="height:36px;font-size:13px;font-weight:500;" type="search" placeholder="输入代码或名称，如 513100 / 黄金..." value="${state.searchQ.replace(/"/g, '&quot;')}" />
         <div id="ng22SearchList" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;">
           ${filtered.map(e => `
@@ -4583,7 +4583,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function fmtRegime(raw) {
     const r = String(raw || '').toUpperCase();
     if (r.includes('CRASH')) return { label: '极端避险 · 危机护盾', tone: 'is-danger' };
-    if (r.includes('SLOW_BEAR') || r.includes('BEAR')) return { label: '慢熊防御 · 三宝护盾', tone: 'is-warn' };
+    if (r.includes('SLOW_BEAR') || r.includes('BEAR')) return { label: '慢熊防御 · 防御护盾', tone: 'is-warn' };
     if (r.includes('CHOP') || r.includes('FAN')) return { label: '震荡洗盘 · 分散趋势', tone: 'is-warn' };
     if (r.includes('BULL')) return { label: '主升趋势 · 龙头进攻', tone: '' };
     if (r.includes('CROSS')) return { label: '跨市场轮动 · 活引擎', tone: '' };
@@ -5785,7 +5785,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-20.3',
+    version: '2026-12-20.4',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode

@@ -2155,7 +2155,7 @@ html body #macroRadarCard .mr-mini-chip {
 }
 
 /* ===== Release 2026-12-20.2: Benchmark Truth, Disclosure & Mobile Polish ===== */
-html body #strategyChangeExplainCard {
+html body #tab-tdx > #strategyChangeExplainCard.card {
   margin: 0 0 12px !important;
   padding: 0 !important;
   border-color: rgba(229, 193, 88, 0.22) !important;

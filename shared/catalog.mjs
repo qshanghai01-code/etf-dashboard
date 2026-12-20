@@ -1,12 +1,12 @@
 export const RELEASE_VERSION = 'live';
-export const APP_RELEASE_VERSION = '2026-12-20.3';
+export const APP_RELEASE_VERSION = '2026-12-20.4';
 export const DEFAULT_PRESET = 'auto';
 export const STRATEGY_PRESETS = Object.freeze({
   auto: { id: 'auto', label: '智能自动（推荐）', mode: 'v4_auto', pool: 'AUTO', detail: '按资金体量自动匹配最优方案（≥3.5万稳健分仓 / <3.5万集中进攻）' },
   v4v: { id: 'v4v', label: '风控版', mode: 'v4_volctrl', pool: 'G6', detail: '动态控仓 + 黄金/豆粕/十年国债避险三宝 · 精选 7 大核心宽基/港股/跨境 ETF' },
   v4: { id: 'v4', label: '标准版', mode: 'v4_flagship', pool: 'G6', detail: '顺势集中持仓 + 弱市黄金/豆粕/十年国债避险三宝 · 精选 7 大核心 ETF' },
   v4m: { id: 'v4m', label: '医药增强版', mode: 'v4_flagship', pool: 'G7M', detail: '在 7 大核心 ETF 基础上纳入医药行业轮动' },
-  v4a: { id: 'v4a', label: 'AI 广度自适应版', mode: 'v4_adaptive', pool: 'G8A', detail: 'DY-Alpha 6.3 纯机构慢档 (DY63_INST_V1) · 月频 VAA/Faber + 波动率自动控仓 + 15% 换仓死区 + 滞胀三宝护盾' }
+  v4a: { id: 'v4a', label: 'AI 广度自适应版', mode: 'v4_adaptive', pool: 'G8A', detail: 'DY-Alpha 6.3 纯机构慢档 (DY63_INST_V1) · 月频 VAA/Faber + 波动率自动控仓 + 15% 换仓死区 + 黄金与十年国债/短融防御护盾' }
 });
 export const MODE_LABELS = {
   v4_auto: '智能自动（按体量适配）',
@@ -28,7 +28,7 @@ export const VARIANT_LABELS = {
   v4m: '医药增强版',
   v4v: '风控版',
   hs300: '沪深300（510300含分红前复权）',
-  core10Equal: '10 核心 ETF 等权（月度再平衡）'
+  core10Equal: '同池 10 核心 ETF 等权（月末再平衡）'
 };
 export const FLAGSHIP_VARIANT_KEY = 'v4a';
 export const FLAGSHIP_ENGINE = Object.freeze({

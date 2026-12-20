@@ -1056,7 +1056,7 @@ function initWorkspaceR2() {
     proofCard.innerHTML = `<div class="card-head">
         <div>
           <div class="card-title"><i class="fa-solid fa-award" aria-hidden="true"></i> 三轮极端行情真实答卷：涨时跟得上，跌时守得住</div>
-          <div class="card-sub">直接提取自上方同源前复权逐年成绩单（当前旗舰「${escapeHtml(leadLabel)}」· 已含分红与手续费）</div>
+          <div class="card-sub">直接提取自上方同源前复权逐年成绩单（当前旗舰「${escapeHtml(leadLabel)}」已含分红与双边 5bp 手续费；两项基准按收盘价直接计算、未计入 5bp 交易摩擦）</div>
         </div>
         <span class="pill pill-top">跨越完整牛熊周期</span>
       </div>
@@ -1069,11 +1069,11 @@ function initWorkspaceR2() {
           <h4>大盘普跌时，守住钱袋子</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(leadLabel)}</span><strong class="${directionClass(l22)}">${escapeHtml(formatPct(l22))}</strong></div>
-            <div><span>10核心ETF等权</span><strong class="${directionClass(y22.core10Equal)}">${escapeHtml(formatPct(y22.core10Equal))}</strong></div>
+            <div><span>同池10核心ETF等权（月末再平衡）</span><strong class="${directionClass(y22.core10Equal)}">${escapeHtml(formatPct(y22.core10Equal))}</strong></div>
             <div><span>沪深300（QFQ）</span><strong class="${directionClass(y22.hs300)}">${escapeHtml(formatPct(y22.hs300))}</strong></div>
           </div>
           ${mkBars(l22, Number(y22.hs300))}
-          <p>当多数权益资产单边下挫时，系统果断切入黄金、豆粕与国债避险，避免本金腰斩，大跌行情也能睡安稳觉。</p>
+          <p>当多数权益资产单边下挫时，系统果断切入黄金与十年国债/短融防御护盾，避免本金腰斩，大跌行情也能睡安稳觉。</p>
         </article>
         <article class="proof-era-card is-bull">
           <div class="era-badge-row">
@@ -1083,7 +1083,7 @@ function initWorkspaceR2() {
           <h4>风口来临时，紧跟领涨龙头</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(leadLabel)}</span><strong class="${directionClass(lBull)}">${escapeHtml(formatPct(lBull))}</strong></div>
-            <div><span>10核心ETF等权</span><strong class="${directionClass(core10Bull)}">${escapeHtml(formatPct(core10Bull))}</strong></div>
+            <div><span>同池10核心ETF等权（月末再平衡）</span><strong class="${directionClass(core10Bull)}">${escapeHtml(formatPct(core10Bull))}</strong></div>
             <div><span>沪深300（QFQ）</span><strong class="${directionClass(hsBull)}">${escapeHtml(formatPct(hsBull))}</strong></div>
           </div>
           ${mkBars(lBull, hsBull)}
@@ -1097,7 +1097,7 @@ function initWorkspaceR2() {
           <h4>市场转弱时，把利润留在账上</h4>
           <div class="era-nums">
             <div><span>${escapeHtml(leadLabel)}</span><strong class="${directionClass(lLatest)}">${escapeHtml(formatPct(lLatest))}</strong></div>
-            <div><span>10核心ETF等权</span><strong class="${directionClass(yLatest.core10Equal)}">${escapeHtml(formatPct(yLatest.core10Equal))}</strong></div>
+            <div><span>同池10核心ETF等权（月末再平衡）</span><strong class="${directionClass(yLatest.core10Equal)}">${escapeHtml(formatPct(yLatest.core10Equal))}</strong></div>
             <div><span>沪深300（QFQ）</span><strong class="${directionClass(yLatest.hs300)}">${escapeHtml(formatPct(yLatest.hs300))}</strong></div>
           </div>
           ${mkBars(lLatest, Number(yLatest.hs300))}

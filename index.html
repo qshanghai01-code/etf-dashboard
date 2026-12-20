@@ -1102,13 +1102,13 @@
   </div>
 
   <div id="tab-tdx" class="tab-panel">
+    <details class="card strategy-change-note" id="strategyChangeExplainCard" open>
+      <summary><span><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> DY-Alpha 6.2 → 6.3 策略变更说明</span><span class="pill pill-gold">2026-12-19 切换</span></summary>
+      <p>2026-12-19 起，系统正式放弃高换手快攻路线（DY-Alpha 6.2），切换为低换手、防过拟合的纯机构慢档全天候引擎（DY-Alpha 6.3）。收益预期更克制，换手与交易摩擦显著降低；回撤控制更依赖黄金与十年国债/短融防御护盾等分散配置，单边急涨阶段的跟涨速度可能弱于高换手路线。以下为历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
+    </details>
     <div id="vipTdxGate"></div>
     <div id="vipTdxContent" style="display:none;">
       <div class="page-intro"><div><strong>策略逻辑与近 6 年牛熊成绩单</strong><p>涨时如何跟上主升浪？跌时如何守住本金？用近 6 年跨越牛熊的真实复权数据说话。</p></div><div class="page-intro-actions"><button class="btn btn-primary btn-sm" onclick="switchTab('calc')">开启我的自动账本 →</button></div></div>
-      <details class="card strategy-change-note" id="strategyChangeExplainCard">
-        <summary><span><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> DY-Alpha 6.3 策略变更说明</span><span class="pill pill-gold">2026-12-19 切换</span></summary>
-        <p>2026-12-19 起，系统正式放弃高换手快攻路线（DY-Alpha 6.2），切换为低换手、防过拟合的纯机构慢档全天候引擎（DY-Alpha 6.3）。收益预期更克制，换手与交易摩擦显著降低；回撤控制更依赖债券、红利与商品等分散配置，单边急涨阶段的跟涨速度可能弱于高换手路线。以下为历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
-      </details>
       <div id="strategyVersionNotice" class="strategy-hero-wrap" role="status">正在加载近 6 年跨越牛熊的历史成绩单…</div>
 
       <!-- CLEARLY SEGREGATED HISTORICAL REFERENCE (MOVED ABOVE RULES FOR IMMEDIATE VISUAL PROOF) -->
@@ -1116,12 +1116,12 @@
         <div class="card-head">
           <div>
             <div class="card-title"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> 近 6 年跨越牛熊净值走势（10 万元起始模拟） <span class="pill pill-warn">历史样本内模拟参考</span></div>
-            <div class="card-sub">对比当前旗舰、10 核心 ETF 等权（月末再平衡）与沪深300（510300 含分红前复权 QFQ）表现（可点击右上角切换曲线或对数坐标，滑动查看任意日期资产金额）。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</div>
+            <div class="card-sub">对比当前旗舰、同池 10 核心 ETF 等权（月末再平衡）与沪深300（510300 含分红前复权 QFQ）表现（两项基准按收盘价直接计算、未计入 5bp 交易摩擦；可点击右上角切换曲线或对数坐标，滑动查看任意日期资产金额）。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</div>
             <div class="card-sub" id="refSystemVersionNote" style="margin-top:4px;"></div>
           </div>
           <div class="legend-row">
             <label class="legend-item" data-ref-legend="v4a"><input type="checkbox" checked onchange="toggleRefSeries('v4a', this.checked)"><span class="dot" style="background:#f59e0b"></span><span data-ref-flagship-name>DY-Alpha 6.3</span></label>
-            <label class="legend-item" data-ref-legend="core10Equal"><input type="checkbox" checked onchange="toggleRefSeries('core10Equal', this.checked)"><span class="dot" style="background:#38bdf8"></span>10 核心 ETF 等权</label>
+            <label class="legend-item" data-ref-legend="core10Equal"><input type="checkbox" checked onchange="toggleRefSeries('core10Equal', this.checked)"><span class="dot" style="background:#38bdf8"></span>同池 10 核心 ETF 等权（月末再平衡）</label>
             <label class="legend-item" data-ref-legend="hs300"><input type="checkbox" checked onchange="toggleRefSeries('hs300', this.checked)"><span class="dot" style="background:#94a3b8"></span>沪深300（QFQ）</label>
             <button class="chip-btn" onclick="toggleRefLogScale()" id="refScaleBtn">对数坐标（当前线性）</button>
             <button class="chip-btn" onclick="syncLatestBacktestFromServer(true)" id="btnSyncBacktest">同步最新数据</button>
@@ -1135,7 +1135,7 @@
         <div class="desktop-table-wrap" style="margin-top:14px;">
           <table class="table-fixed">
             <colgroup><col style="width:64px" /><col /><col /><col /></colgroup>
-            <thead id="refYearlyHead"><tr><th>年份</th><th data-ref-flagship-name>DY-Alpha 6.3</th><th>10 核心 ETF 等权</th><th>沪深300（QFQ）</th></tr></thead>
+            <thead id="refYearlyHead"><tr><th>年份</th><th data-ref-flagship-name>DY-Alpha 6.3</th><th>同池 10 核心 ETF 等权（月末再平衡）</th><th>沪深300（QFQ）</th></tr></thead>
             <tbody id="refYearlyBody"></tbody>
           </table>
         </div>
@@ -2226,7 +2226,7 @@ function renderBacktestRefChart() {
   const versionNote = document.getElementById("refSystemVersionNote");
   if (versionNote) {
     const cutoff = Array.isArray(refData.dates) && refData.dates.length ? refData.dates[refData.dates.length - 1] : "未知";
-    versionNote.textContent = `统计区间：${refData.dates[0]} 至 ${cutoff}（每日 15:15 收盘自动更新 · 起始模拟本金 10 万元 · 基准口径：沪深300为 510300 含分红前复权 QFQ，10 核心 ETF 等权为月末再平衡 QFQ · 15bp 较高摩擦口径下年化约 9.7%，样本内模拟 · 历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。）`;
+    versionNote.textContent = `统计区间：${refData.dates[0]} 至 ${cutoff}（每日 15:15 收盘自动更新 · 起始模拟本金 10 万元 · 基准口径：沪深300为 510300 含分红前复权 QFQ，同池 10 核心 ETF 等权（月末再平衡）为同池 10 只核心 ETF 等权、含分红前复权 QFQ；两项基准均按收盘价直接计算、未计入 5bp 交易摩擦（旗舰回测买卖双边各按 5bp 计费） · 15bp 较高摩擦口径下年化约 9.7%，样本内模拟 · 历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。）`;
   }
   // 手机端按容器宽度整体放大字号与坐标轴留白，否则 11px 的 SVG 文字缩放后会缩成个位数像素
   const cssW = Math.max(svg.clientWidth || 960, 300);
@@ -2254,7 +2254,7 @@ function renderBacktestRefChart() {
   });
   const allSeriesMeta = [
     ...strategyMeta,
-    { key: "core10Equal", name: "10 核心 ETF 等权（月末再平衡·QFQ）", color: "#38bdf8", w: 1.5 },
+    { key: "core10Equal", name: "同池 10 核心 ETF 等权（月末再平衡·QFQ）", color: "#38bdf8", w: 1.5 },
     { key: "hs300", name: "沪深300（510300含分红QFQ）", color: "#94a3b8", w: 1.5 }
   ].filter(s => Array.isArray(refData[s.key]) && refData[s.key].length === n);
   const seriesDef = allSeriesMeta.filter(s => refSeries[s.key]);
@@ -2338,7 +2338,7 @@ function renderBacktestRefChart() {
   };
   const refHead = document.getElementById("refYearlyHead");
   if (refHead) {
-    refHead.innerHTML = `<tr><th>年份</th><th>${escapeHtml(flagshipName)}模拟 <span class="pill pill-gold" style="font-size:10px;padding:1px 5px;margin-left:3px;">旗舰</span></th><th>10 核心 ETF 等权</th><th>沪深300（QFQ）</th></tr>`;
+    refHead.innerHTML = `<tr><th>年份</th><th>${escapeHtml(flagshipName)}模拟 <span class="pill pill-gold" style="font-size:10px;padding:1px 5px;margin-left:3px;">旗舰</span></th><th>同池 10 核心 ETF 等权（月末再平衡）</th><th>沪深300（QFQ）</th></tr>`;
   }
   const yearlyLabel = yr => yr;
   document.getElementById("refYearlyBody").innerHTML = refData.yearly.map(r => `<tr><td><strong>${yearlyLabel(String(r.yr))}</strong></td><td>${fmt(r[flagshipKey])}</td><td>${fmt(r.core10Equal)}</td><td>${fmt(r.hs300)}</td></tr>`).join("");
@@ -2348,7 +2348,7 @@ function renderBacktestRefChart() {
       <div class="etf-mcard">
         <div class="etf-mcard-top"><strong>${yearlyLabel(String(r.yr))} 年历史模拟</strong><span><small style="color:var(--muted);margin-right:6px;">旗舰 · ${escapeHtml(flagshipName)}</small>${fmt(r[flagshipKey])}</span></div>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:12px;">
-          <div><span style="color:var(--muted);display:block;">10 核心 ETF 等权</span>${fmt(r.core10Equal)}</div>
+          <div><span style="color:var(--muted);display:block;">同池 10 核心 ETF 等权（月末再平衡）</span>${fmt(r.core10Equal)}</div>
           <div><span style="color:var(--muted);display:block;">沪深300（QFQ）</span>${fmt(r.hs300)}</div>
         </div>
       </div>`).join("");

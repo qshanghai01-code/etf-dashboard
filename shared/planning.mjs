@@ -204,7 +204,7 @@ export function evaluateIntradayRiskGuard({
       actionHint = '保持冷静观察尾盘企稳情况';
     } else if (isSystemicPanic && holdingDefenseShielded) {
       headline = '股市大面积急跌 · 避险仓正在稳稳护盘';
-      detail = `${equityItems.length} 只股市宽基中有 ${equityDrop25.length} 只跌超 2.5%，但您当前持有的避险仓（${heldSummary || '避险三宝'}）未受重创。`;
+      detail = `${equityItems.length} 只股市宽基中有 ${equityDrop25.length} 只跌超 2.5%，但您当前持有的避险仓（${heldSummary || '防御护盾'}）未受重创。`;
       actionHint = '防守生效中，安心持有不用乱动';
     } else if (isHeldCrash) {
       headline = '在持品种急跌预警 · ' + worstHeld.shortName + ' ' + fmtChg(worstHeld.chgPct);

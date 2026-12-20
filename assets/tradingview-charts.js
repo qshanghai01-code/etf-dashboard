@@ -449,8 +449,16 @@
     else if (rangeKey === '3Y') targetStart = dateSubtractDays(last, 1096);
     else if (rangeKey === 'YTD') targetStart = last.slice(0, 4) + '-01-01';
     var fromIdx = 0;
-    for (var i = 0; i < allDates.length; i++) {
-      if (allDates[i] >= targetStart) { fromIdx = i; break; }
+    if (rangeKey === '1Y') {
+      // Take the last trading day on/before last-366 so the window always spans >= 1 calendar year;
+      // otherwise a holiday/weekend boundary shrinks it below 1 year and hides the annualized lead.
+      for (var k = 0; k < allDates.length; k++) {
+        if (allDates[k] <= targetStart) fromIdx = k; else break;
+      }
+    } else {
+      for (var i = 0; i < allDates.length; i++) {
+        if (allDates[i] >= targetStart) { fromIdx = i; break; }
+      }
     }
     if (fromIdx >= allDates.length - 2) fromIdx = Math.max(0, allDates.length - 5);
     return fromIdx;
@@ -465,18 +473,6 @@
   function fmtPp(v) {
     if (!Number.isFinite(v)) return '—';
     return (v >= 0 ? '+' : '') + v.toFixed(1) + 'pp';
-  }
-
-  function seriesWindowReturnPct(arr, startIdx, endIdx) {
-    if (!Array.isArray(arr) || !Number.isFinite(Number(arr[startIdx])) || !(Number(arr[startIdx]) > 0) || !Number.isFinite(Number(arr[endIdx]))) return NaN;
-    return (Number(arr[endIdx]) / Number(arr[startIdx]) - 1) * 100;
-  }
-
-  function annualizedReturnPct(returnPct, tradingDays) {
-    if (!Number.isFinite(returnPct) || !Number.isFinite(tradingDays) || tradingDays < 1) return NaN;
-    var ratio = 1 + returnPct / 100;
-    if (ratio <= 0) return -100;
-    return (Math.pow(ratio, 252 / tradingDays) - 1) * 100;
   }
 
   function seriesWindowMaxDrawdownPct(arr, startIdx, endIdx) {
@@ -495,22 +491,22 @@
     if (!refData || !Array.isArray(dates) || dates.length < 2) return '';
     var startIdx = rangeStartIndex(dates, rangeKey);
     var endIdx = dates.length - 1;
-    var tradingDays = Math.max(1, endIdx - startIdx);
     var flagshipArr = refData[flagshipKey];
     var hsArr = refData.hs300;
     if (!Array.isArray(flagshipArr) || !Array.isArray(hsArr)) return '';
-    var flagshipAnn = annualizedReturnPct(seriesWindowReturnPct(flagshipArr, startIdx, endIdx), tradingDays);
-    var hsAnn = annualizedReturnPct(seriesWindowReturnPct(hsArr, startIdx, endIdx), tradingDays);
-    if (!Number.isFinite(flagshipAnn) || !Number.isFinite(hsAnn)) return '';
-    var lead = flagshipAnn - hsAnn;
+    if (!window.DingyingBacktest || typeof window.DingyingBacktest.windowAnnualizedLeadPp !== 'function') return '';
+    var lead = window.DingyingBacktest.windowAnnualizedLeadPp(flagshipArr, hsArr, dates, startIdx, endIdx);
     var flagshipDd = seriesWindowMaxDrawdownPct(flagshipArr, startIdx, endIdx);
     var hsDd = seriesWindowMaxDrawdownPct(hsArr, startIdx, endIdx);
     var ddSaved = (Number.isFinite(flagshipDd) && Number.isFinite(hsDd)) ? (hsDd - flagshipDd) : NaN;
-    var leadText = lead >= 0 ? '年化领先 ' + fmtPp(lead) : '年化落后 ' + fmtPp(Math.abs(lead));
+    var leadText = '';
+    if (lead !== null && Number.isFinite(lead)) {
+      leadText = lead >= 0 ? '年化领先 ' + fmtPp(lead) : '年化较沪深300低 ' + Math.abs(lead).toFixed(1) + 'pp';
+    }
     var ddText = Number.isFinite(ddSaved)
-      ? (ddSaved >= 0 ? ' · 最大回撤少扛 ' + fmtPp(ddSaved) : ' · 最大回撤多 ' + fmtPp(Math.abs(ddSaved)))
+      ? (ddSaved >= 0 ? '最大回撤少扛 ' + fmtPp(ddSaved) : '最大回撤多 ' + fmtPp(Math.abs(ddSaved)))
       : '';
-    return leadText + ddText;
+    return [leadText, ddText].filter(Boolean).join(' · ');
   }
 
   function rangeDisplayLabel(rangeKey) {
@@ -657,7 +653,7 @@ function createBaseChart(stageEl, opts) {
       { key: flagshipKey, name: flagshipName, color: '#fbbf24' }
     ].filter(function (s) { return Array.isArray(refData[s.key]) && refData[s.key].length === n; });
     var visibleMeta = rawMeta.slice();
-    visibleMeta.push({ key: 'core10Equal', name: '10核心ETF等权', color: '#38bdf8', dashed: true });
+    visibleMeta.push({ key: 'core10Equal', name: '同池10核心ETF等权（月末再平衡）', color: '#38bdf8', dashed: true });
     visibleMeta.push({ key: 'hs300', name: '沪深300（QFQ）', color: '#8b909a', dashed: true });
     var activeFlags = window.refSeries || {};
     var shownSeries = visibleMeta.filter(function (s) {
@@ -1100,7 +1096,7 @@ function createBaseChart(stageEl, opts) {
           '<h3 class="dy-vip-gate-title" id="dyVipGateTitle">仅限 VIP 会员查看 K 线行情</h3>' +
           '<p class="dy-vip-gate-desc" id="dyVipGateDesc"></p>' +
           '<ul class="dy-vip-gate-list">' +
-            '<li>14 只监控池 ETF（10 核心 + 4 扩展）日/周 K 线与 MA30/MA10 生命线</li>' +
+            '<li>15 只监控池 ETF（8 大核心 + 4 避险 + 3 扩展）日/周 K 线与 MA30/MA10 生命线</li>' +
             '<li>DY-Alpha 历史买卖点标注与实盘持仓成本线</li>' +
             '<li>边缘聚合实时行情与 ETF 实时 IOPV 折溢价率</li>' +
             '<li>专业区间测距工具与黑金高清快照导出</li>' +
@@ -1661,7 +1657,7 @@ function createBaseChart(stageEl, opts) {
       mobSel.dataset.dyTvMobileEtfSelectBound = '1';
       var grpMeta = [
         { key: 'G8A', label: '核心进攻池 · G8A' },
-        { key: '避险', label: '避险三宝 · 防守' },
+        { key: '避险', label: '防御护盾 · 防守' },
         { key: '扩展', label: '扩展观察池' }
       ];
       var optHtml = '';
@@ -1690,7 +1686,7 @@ function createBaseChart(stageEl, opts) {
       if (ev && ev.code && (ev.type === 'BUY' || ev.type === 'SELL')) liveCodes.add(ev.code);
     });
     var groups = ['G8A', '避险', '扩展'];
-    var groupLabels = { G8A: '核心进攻池 · G8A', '避险': '避险三宝 · 防守', '扩展': '扩展观察池' };
+    var groupLabels = { G8A: '核心进攻池 · G8A', '避险': '防御护盾 · 防守', '扩展': '扩展观察池' };
     var html = '';
     groups.forEach(function (g) {
       html += '<div class="dy-tv-wl-grp">' + groupLabels[g] + '</div>';
@@ -1998,7 +1994,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.3';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.4';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2127,7 +2123,7 @@ try {
     var dates = ref.dates;
     var n = dates.length;
     var subEl = card.querySelector('#dyGuestBtSub');
-    if (subEl) subEl.textContent = '区间 ' + data.startDate + ' 至 ' + data.endDate + ' · 共 ' + n + ' 个交易日（可滚轮缩放、拖拽、悬停查看任意日期的收益与回撤对照；沪深300为 510300 含分红 QFQ）。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
+    if (subEl) subEl.textContent = '区间 ' + data.startDate + ' 至 ' + data.endDate + ' · 共 ' + n + ' 个交易日（可滚轮缩放、拖拽、悬停查看任意日期的收益与回撤对照；同池 10 核心 ETF 等权（月末再平衡）与沪深300（510300 含分红 QFQ）为基准，两项基准按收盘价直接计算、未计入 5bp 交易摩擦）。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
 
     var stageEl = card.querySelector('#dyGuestBtStage');
     var hudEl = card.querySelector('#dyGuestBtHud');
@@ -2144,7 +2140,7 @@ try {
       || 'DY-Alpha 6.3';
     var defs = [
       { key: flagshipKey, name: flagshipName, color: '#fbbf24', area: true },
-      { key: 'core10Equal', name: '10核心ETF等权', color: '#38bdf8', dashed: true },
+      { key: 'core10Equal', name: '同池10核心ETF等权（月末再平衡）', color: '#38bdf8', dashed: true },
       { key: 'hs300', name: '沪深300（QFQ）', color: '#8b909a', dashed: true }
     ].filter(function (d) { return Array.isArray(ref[d.key]) && ref[d.key].length === n; });
 
@@ -2473,7 +2469,7 @@ var isWeekly = terminalState.timeframe === '1W';
       var diff = b.close - a.close;
       var barsCnt = Math.abs((idxByDate.get(b.time) || 0) - (idxByDate.get(a.time) || 0));
       var calDays = Math.max(1, Math.round((Date.parse(b.time + 'T00:00:00Z') - Date.parse(a.time + 'T00:00:00Z')) / 86400000));
-      var ann = (calDays >= 14 && a.close > 0 && b.close > 0) ? (Math.pow(b.close / a.close, 365 / calDays) - 1) * 100 : null;
+      var ann = (calDays >= 14 && a.close > 0 && b.close > 0) ? (Math.pow(b.close / a.close, 365.25 / calDays) - 1) * 100 : null;
       var pClr = pct >= 0 ? '#f87171' : '#34d399';
       return '<div class="dy-tv-hud-measure">' +
         '<span>测距 ' + a.time + ' → ' + b.time + '</span>' +
@@ -2954,7 +2950,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-20.3',
+    version: '2026-12-20.4',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,

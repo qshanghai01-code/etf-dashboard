@@ -377,7 +377,7 @@ function renderOverviewCloudTrustRail() {
       <strong>三源行情交叉核验</strong>
       <span class="trust-tag">5% 熔断</span>
     </div>
-    <div class="trust-pill" title="每周五 15:15 云端复核，强牛满仓、弱市避险三宝护盘">
+    <div class="trust-pill" title="每周五 15:15 云端复核，强牛满仓、弱市切换防御护盾">
       <i class="fa-solid fa-microchip" aria-hidden="true"></i>
       <strong>云端 AI 自适应</strong>
       <span class="trust-tag">7×24</span>
@@ -439,8 +439,8 @@ function renderOverviewAutoMatrix() {
     ? formatPct(-ddTarget.maxDrawdownPct, false)
     : '核对中';
   const ddSub = bestVar && isNumber(bestVar.cagrPct)
-    ? `${bestLabel} 年化 ${formatPct(bestVar.cagrPct)} · 弱市避险三宝护航`
-    : '大跌自动刹车 · 黄金/豆粕/国债避险三宝';
+    ? `${bestLabel} 年化 ${formatPct(bestVar.cagrPct)} · 弱市防御护盾`
+    : '大跌自动刹车 · 黄金与十年国债/短融防御护盾';
 
   const _nextMatrixHtml = `<article class="telemetry-tile is-live">
       <span class="telemetry-k"><span class="pulse-dot" aria-hidden="true"></span>云端托管状态</span>
@@ -490,7 +490,7 @@ function updateOnboardingPreview() {
     v4a: `${window.DingyingCatalog?.FLAGSHIP_ENGINE?.label || 'AI 广度自适应版'}（强牛自动满仓 · 弱市自动控仓避险）`
   };
   const modeDesc = splitCapable
-    ? '支持股债动态控仓与黄金/豆粕/十年国债避险三宝护航，预计资金利用率 98%+'
+    ? '支持股债动态控仓，弱市切换黄金与十年国债/短融防御护盾，预计资金利用率 98%+'
     : '自动启用集中持仓模式（避开高价国债整手零头，让每一分本金都充分生息）';
   box.innerHTML = `<div><strong>建账预览 · ${escapeHtml(moneyText(cap))}</strong> · ${escapeHtml(presetNames[preset] || '智能自动')}</div>
     <small>${escapeHtml(modeDesc)}；开启后即刻按最新策略建仓，下次自动换仓：<strong>${escapeHtml(nextAuto.text)}</strong>。</small>`;
@@ -523,6 +523,9 @@ function renderPublicOverviewV2() {
   const delayed = publicLedgerVisibility.mode !== 'full', asOf = publicLedgerVisibility.asOf;
   const asOfWeekday = asOf ? new Date(asOf + 'T00:00:00Z').getUTCDay() : -1;
   const asOfIsWeekend = asOfWeekday === 0 || asOfWeekday === 6;
+  const asOfIsNonTradingDay = asOf
+    ? (window.DingyingCalendar?.isTradingDay ? !window.DingyingCalendar.isTradingDay(asOf) : asOfIsWeekend)
+    : false;
   kpis.dataset.publicDelayed = String(delayed);
   const cutoffQuoted = delayed && publicLedgerVisibility.valuationPolicy === 'cutoff-close' && !!publicLedgerCutoffQuotes;
   const ledger = loadPublicLiveLedger();
@@ -535,7 +538,7 @@ function renderPublicOverviewV2() {
     ...(pubSeries ? { dailyCloseByCode: pubSeries.dailyCloseByCode, benchmarkByDate: pubSeries.hs300ByDate } : {})
   });
   if (badge) badge.textContent = delayed ? '延迟 7 天公示（VIP 实时可见）' : (isAdminUser() ? '管理员实时视图' : 'VIP 实时视图');
-  if (status) { status.textContent = delayed ? `公示截止 ${asOf}${cutoffQuoted ? ' · 含截止日收盘估值' : ''}` : liveSpotStamp ? `行情 ${liveSpotStamp}` : '暂按记录价估值'; status.classList.toggle('ok', delayed || !!liveSpotStamp); }
+  if (status) { status.textContent = delayed ? `公示截止 ${asOf}${cutoffQuoted ? (asOfIsNonTradingDay ? ' · 按最近交易日收盘估值' : ' · 含截止日收盘估值') : ''}` : liveSpotStamp ? `行情 ${liveSpotStamp}` : '暂按记录价估值'; status.classList.toggle('ok', delayed || !!liveSpotStamp); }
   if (!m.valid) { kpis.innerHTML = ''; chart.innerHTML = ledgerErrorHtml(m.issues); list.innerHTML = '<p class="muted-copy">请管理员先核对账本。</p>'; return; }
   updateEmptyPublicPresentation(m);
   const returnValue = m.hasTrades && m.returnAvailable ? formatPct(m.liveTwrPct) : m.valuationBlocked ? '待截止日估值' : m.hasTrades ? '待估值核对' : '—';
@@ -549,10 +552,10 @@ function renderPublicOverviewV2() {
   const winMetricSub = publicWinSampleReady
     ? `盈利 ${m.winCount} / ${m.closedCount} 笔，含部分卖出；样本量已达 30 笔`
     : '累计达到 30 笔后再展示胜率，避免小样本误读';
-  const delayedCutoffTitle = asOfIsWeekend ? '公开延迟 7 天公示截止日（非交易日）' : '公开延迟 7 天公示截止日';
-  const delayedCutoffSub = `${asOfIsWeekend ? '该日为周末，按最近交易日收盘估值 · ' : ''}游客及非 VIP 延迟 7 天公示；VIP 实时可见`;
-  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）` : m.estimated ? '部分行情缺失，含最近成交价估值' : `实时跟随当前旗舰「${publicLedgerFlagshipName}」自动调仓`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
-    + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? `按 ${asOf} 收盘价核算` : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
+  const delayedCutoffTitle = asOfIsNonTradingDay ? '公开延迟 7 天公示截止日（非交易日）' : '公开延迟 7 天公示截止日';
+  const delayedCutoffSub = `${cutoffQuoted && asOfIsNonTradingDay ? (asOfIsWeekend ? '该日为周末，按最近交易日收盘估值 · ' : '该日为非交易日，按最近交易日收盘估值 · ') : ''}游客及非 VIP 延迟 7 天公示；VIP 实时可见`;
+  kpis.innerHTML = metricCard(delayed ? '截至公示日 · 净值收益率' : '实时跟踪 · 净值收益率', returnValue, delayed ? (cutoffQuoted ? (asOfIsNonTradingDay ? `统计截至 ${asOf} · 按最近交易日收盘估值（VIP 会员可实时查看）` : `统计截至 ${asOf} 当日收盘（VIP 会员可实时查看）`) : `统计截至 ${asOf}（VIP 会员可实时查看）`) : m.estimated ? '部分行情缺失，含最近成交价估值' : `实时跟随当前旗舰「${publicLedgerFlagshipName}」自动调仓`, { tone: m.returnAvailable && m.hasTrades ? directionClass(m.liveTwrPct) : '', small: !m.returnAvailable, badge: delayed ? '延迟 7 天' : 'VIP 实时' })
+    + metricCard(delayed && !m.returnAvailable ? '已公开卖出 · 已实现盈亏' : (delayed ? '截至公示日 · 累计盈亏' : '累计盈亏估算'), m.hasTrades ? signedMoneyText(pnlShown) : '—', delayed ? (m.returnAvailable ? (cutoffQuoted ? (asOfIsNonTradingDay ? `按最近交易日收盘估值（公示截至 ${asOf}）` : `按 ${asOf} 收盘价核算`) : `公示截至 ${asOf}`) : '只计截止日前已录入的卖出') : `现金 ${moneyText(m.cash)} · 净投入 ${moneyText(m.netInvested)}`, { tone: directionClass(pnlShown) })
     + metricCard(winMetricTitle, winMetricValue, winMetricSub, { small: !publicWinSampleReady })
     + metricCard(delayed ? delayedCutoffTitle : (m.drawdownMethod === 'daily-mtm' ? '逐日最大回撤' : '记账采样点回撤'), delayed ? asOf : m.hasTrades ? formatPct(isNumber(m.maxDDPct) ? -m.maxDDPct : null, false) : '—', delayed ? delayedCutoffSub : (m.drawdownMethod === 'daily-mtm' ? `区间收益差 ${formatPct(m.excessReturnPct)}` : '非逐日最大回撤，不能代替完整风险指标'), { small: delayed });
   if (!m.hasTrades) {
@@ -564,7 +567,7 @@ function renderPublicOverviewV2() {
     if (pendingRecent) {
       chart.innerHTML = `<div class="public-running-card">
         <h4><span class="pulse-dot" aria-hidden="true"></span>云端全自动模拟账本已建仓运行中 <span class="pill pill-ok">7 日防跟单保护期</span></h4>
-        <p>公开示范模拟账本已于 <strong>${escapeHtml(startD || '近期')}</strong> 启动全自动量化记账并完成建仓（累计自动执行 ${batches || 1} 个调仓批次）。为保护 VIP 会员实时信号权益，近 7 个自然日内的最新持仓与成交明细处于延迟锁定期，到期后自动按截止日收盘价公示模拟净值曲线。${publicLedgerAttribution}</p>
+        <p>公开示范模拟账本已于 <strong>${escapeHtml(startD || '近期')}</strong> 启动全自动量化记账并完成建仓（累计自动执行 ${batches || 1} 个调仓批次）。为保护 VIP 会员实时信号权益，近 7 个自然日内的最新持仓与成交明细处于延迟锁定期，到期后自动按最近交易日收盘价公示模拟净值曲线。${publicLedgerAttribution}</p>
         <div class="public-running-meta">
           <span>首期公开解锁日：<strong>${escapeHtml(unlockD || '满 7 天自动解锁')}</strong></span>
           <span>下次自动调仓：<strong>${escapeHtml(nextAuto.date)}（${escapeHtml(nextAuto.weekdayLabel)}）15:15</strong></span>
@@ -572,7 +575,7 @@ function renderPublicOverviewV2() {
         </div>
       </div>`;
     } else {
-      chart.innerHTML = `<div class="empty-live"><strong>${delayed ? '暂无已满七天公示期的成交记录' : '暂无公开模拟账本成交记录'}</strong><p>${delayed ? '近期成交仍在七天公示延迟保护期内，到期后自动按截止日收盘价展示模拟净值与收益；开通 VIP 会员可实时查看最新持仓与交易记录。' : '系统将在每周调仓日收盘后自动按最佳决策完成建仓与调仓。'}${publicLedgerAttribution}</p></div>`;
+      chart.innerHTML = `<div class="empty-live"><strong>${delayed ? '暂无已满七天公示期的成交记录' : '暂无公开模拟账本成交记录'}</strong><p>${delayed ? '近期成交仍在七天公示延迟保护期内，到期后自动按最近交易日收盘价展示模拟净值与收益；开通 VIP 会员可实时查看最新持仓与交易记录。' : '系统将在每周调仓日收盘后自动按最佳决策完成建仓与调仓。'}${publicLedgerAttribution}</p></div>`;
     }
   }
   else if (!m.returnAvailable) chart.innerHTML = `<div class="valuation-note"><span class="status-dot"></span><div><strong>先保持统计口径一致</strong><p>${escapeHtml(m.returnUnavailableReason)}</p></div></div>`;
@@ -602,7 +605,7 @@ function renderPublicOverviewV2() {
         const weightPct = m.totalEquity > 0 && isNumber(p.marketValue)
           ? ` · 占比 ${(p.marketValue / m.totalEquity * 100).toFixed(1)}%`
           : '';
-        const pxTag = delayed ? '截止收盘价' : (p.estimated ? '最近成交价' : (p.pricedByClose ? '收盘盯市价' : '实时盘口'));
+        const pxTag = delayed ? '最近交易日收盘价' : (p.estimated ? '最近成交价' : (p.pricedByClose ? '收盘盯市价' : '实时盘口'));
         const pnlText = isNumber(p.unrealizedPnl) ? signedMoneyText(p.unrealizedPnl) : '—';
         const pctPill = isNumber(p.unrealizedPct)
           ? `<span class="pos-ret-pill ${directionClass(p.unrealizedPct)}">${escapeHtml(formatPct(p.unrealizedPct))}</span>`
@@ -1231,7 +1234,7 @@ function updateStrategyNoticeV2() {
       const hsRetText = hsVar && isNumber(hsVar.totalReturnPct) ? formatPct(hsVar.totalReturnPct) : '—';
       const hsDdText = hsVar && isNumber(hsVar.maxDrawdownPct) ? formatPct(-hsVar.maxDrawdownPct, false) : '—';
       const annualizedLeadPp = isNumber(bestVar.cagrPct) && isNumber(hsVar?.cagrPct)
-        ? Number((bestVar.cagrPct - hsVar.cagrPct).toFixed(1))
+        ? (Math.round((bestVar.cagrPct - hsVar.cagrPct) * 100) / 100 || 0)
         : null;
       const drawdownSavedPp = isNumber(bestVar.maxDrawdownPct) && isNumber(hsVar?.maxDrawdownPct)
         ? Number((hsVar.maxDrawdownPct - bestVar.maxDrawdownPct).toFixed(1))
@@ -1249,6 +1252,8 @@ function updateStrategyNoticeV2() {
         return `<div class="strategy-benchmark-item"><span>${escapeHtml(label)}</span><strong class="${item ? directionClass(item.totalReturnPct) : ''}">${escapeHtml(total)}</strong><small>年化 ${escapeHtml(cagr)} · 最大回撤 ${escapeHtml(dd)}</small></div>`;
       };
       const methText = summary.methodology || '完整计入历年现金分红再投资并扣除双边交易佣金与滑点，起始模拟本金 100,000 元。';
+      const benchmarkNote = '基准口径：沪深300采用 510300 含分红前复权（QFQ）序列；同池 10 核心 ETF 等权（月末再平衡）采用同池 10 只核心 ETF 等权配置、含分红前复权（QFQ）序列；两项基准均按收盘价直接计算，未计入 5bp 交易摩擦（旗舰回测买卖双边各按 5bp 计费）。';
+      const methWithBenchmark = methText.includes('基准口径：') ? methText : `${methText} ${benchmarkNote}`;
       notice.innerHTML = `<div class="strategy-proof-grid" aria-label="近6年跨越牛熊核心成绩单">
           <article class="proof-tile is-accent">
             <span class="proof-tile-k"><i class="fa-solid fa-fire" aria-hidden="true"></i> 近 6 年历史模拟收益</span>
@@ -1263,7 +1268,7 @@ function updateStrategyNoticeV2() {
           <article class="proof-tile is-safe">
             <span class="proof-tile-k"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ${escapeHtml(bestLabel)} 最大回撤</span>
             <strong class="proof-tile-v down">${escapeHtml(isNumber(bestVar?.maxDrawdownPct) ? formatPct(-bestVar.maxDrawdownPct, false) : '—')}</strong>
-            <small class="proof-tile-s">沪深300 ${escapeHtml(hsDdText)} · ${escapeHtml(drawdownSavedText || '回撤已纳入统一口径')} · 避险三宝护航</small>
+            <small class="proof-tile-s">沪深300 ${escapeHtml(hsDdText)} · ${escapeHtml(drawdownSavedText || '回撤已纳入统一口径')} · 弱市防御护盾</small>
           </article>
           <article class="proof-tile">
             <span class="proof-tile-k"><i class="fa-solid fa-clock" aria-hidden="true"></i> 省心操作节奏</span>
@@ -1271,14 +1276,14 @@ function updateStrategyNoticeV2() {
             <small class="proof-tile-s">周五收盘自动换仓，平时安心工作告别盯盘焦虑</small>
           </article>
         </div>
-        <div class="strategy-benchmark-strip" aria-label="10核心ETF等权与沪深300客观基准对照">
-          ${benchmarkItem('10 核心 ETF 等权（月末再平衡·QFQ）', core10Var)}
+        <div class="strategy-benchmark-strip" aria-label="同池10核心ETF等权（月末再平衡）与沪深300客观基准对照">
+          ${benchmarkItem('同池 10 核心 ETF 等权（月末再平衡·QFQ）', core10Var)}
           ${benchmarkItem('沪深300（510300含分红QFQ）', hsVar)}
-          <p>基准口径：沪深300采用 510300 含分红前复权（QFQ）序列；10 核心 ETF 等权为月末再平衡、含分红前复权序列。15bp 较高摩擦口径下旗舰年化约 9.7%（样本内模拟）。</p>
+          <p>${escapeHtml(benchmarkNote)}15bp 较高摩擦口径下旗舰年化约 9.7%（样本内模拟）。</p>
         </div>
         <details class="methodology-drawer">
-          <summary><span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 真实核算口径与风险提示（截至 ${escapeHtml(summary.endDate)} · 分红与费用全计入）</span></summary>
-          <p>${escapeHtml(methText)} 基准口径：沪深300采用 510300 含分红前复权（QFQ）序列；10 核心 ETF 等权为月末再平衡、含分红前复权序列。15bp 较高摩擦口径下年化约 9.7%（样本内模拟）。系统每个交易日 15:05 收盘后自动更新曲线；模拟回测与模拟账本严格分账。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
+          <summary><span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 真实核算口径与风险提示（截至 ${escapeHtml(summary.endDate)} · 旗舰分红与费用全计入；两项基准未计入 5bp 交易摩擦）</span></summary>
+          <p>${escapeHtml(methWithBenchmark)} 15bp 较高摩擦口径下旗舰年化约 9.7%（样本内模拟）。系统每个交易日 15:05 收盘后自动更新曲线；模拟回测与模拟账本严格分账。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
         </details>`;
     } else {
       notice.innerHTML = '<div class="alert alert-info">正在加载近 6 年跨越牛熊的历史成绩单…</div>';
@@ -1363,7 +1368,7 @@ async function loadSummaryV2(force = false) {
     document.querySelectorAll('.vip-teaser-dynamic').forEach(box => {
       box.querySelector('.vip-teaser-win-label').textContent = `${label} · 历史模拟总收益（${s.startDate} — ${s.endDate} · 自动展示最优策略）`;
       const pct = box.querySelector('.vip-teaser-win-pct'); pct.textContent = formatPct(chosen.totalReturnPct); pct.className = 'vip-teaser-win-pct ' + directionClass(chosen.totalReturnPct);
-      box.querySelector('.vip-teaser-hs300-pct').innerHTML = `同期沪深300&nbsp;${escapeHtml(formatPct(benchmark?.totalReturnPct))} · 已计入历年分红与手续费`;
+      box.querySelector('.vip-teaser-hs300-pct').innerHTML = `同期沪深300&nbsp;${escapeHtml(formatPct(benchmark?.totalReturnPct))} · 510300 含分红前复权（QFQ），未计入 5bp 交易摩擦`;
       const risk = box.querySelector('.teaser-risk-values');
       if (risk) risk.innerHTML = `<div><span>年化收益</span><strong>${formatPct(chosen.cagrPct)}</strong></div><div><span>最大回撤</span><strong>${isNumber(chosen.maxDrawdownPct) ? formatPct(-chosen.maxDrawdownPct, false) : '—'}</strong></div>`;
       const note = box.querySelector('.teaser-risk-note');
@@ -2150,9 +2155,9 @@ function computeAutoReportHighlights(data) {
   if (!positions.length) {
     defenseStatus = '现金待命';
   } else if (!atkPos.length && defPos.length) {
-    defenseStatus = '避险三宝护盘（' + defPos.map(p => (p.name || p.code).replace(/ETF$/i, '')).join('+') + '）';
+    defenseStatus = '防御护盾生效（' + defPos.map(p => (p.name || p.code).replace(/ETF$/i, '')).join('+') + '）';
   } else if (atkPos.length && defPos.length) {
-    defenseStatus = '攻守兼备（主线+避险三宝）';
+    defenseStatus = '攻守兼备（主线+防御护盾）';
   } else {
     defenseStatus = '主线进攻（' + atkPos.map(p => (p.name || p.code).replace(/ETF$/i, '')).join('+') + '）';
   }

@@ -16,6 +16,27 @@ const roundPct = value => {
   return Object.is(r, -0) ? 0 : r;
 };
 
+// Same calendar-year CAGR caliber as summarizeBacktest, shared by slice/range legends so
+// windowed annualized leads match the overview simulator instead of 252/tradingDays row counts.
+// Sub-1-year windows return null like summarizeBacktest (annualizing them is misleading).
+export function windowCagrPct(values, dates, startIdx, endIdx) {
+  if (!Array.isArray(values) || !Array.isArray(dates)) return null;
+  if (!Number.isInteger(startIdx) || !Number.isInteger(endIdx) || startIdx < 0 || endIdx <= startIdx) return null;
+  if (endIdx >= values.length || endIdx >= dates.length) return null;
+  const start = Number(values[startIdx]), end = Number(values[endIdx]);
+  if (!(start > 0) || !(end > 0) || !Number.isFinite(start) || !Number.isFinite(end)) return null;
+  const years = (Date.parse(dates[endIdx] + 'T00:00:00Z') - Date.parse(dates[startIdx] + 'T00:00:00Z')) / (365.25 * 86400000);
+  if (!(years >= 1)) return null;
+  return roundPct((Math.pow(end / start, 1 / years) - 1) * 100);
+}
+
+export function windowAnnualizedLeadPp(strategyValues, benchmarkValues, dates, startIdx, endIdx) {
+  const strategyCagr = windowCagrPct(strategyValues, dates, startIdx, endIdx);
+  const benchmarkCagr = windowCagrPct(benchmarkValues, dates, startIdx, endIdx);
+  if (strategyCagr === null || benchmarkCagr === null) return null;
+  return roundPct(strategyCagr - benchmarkCagr);
+}
+
 export function deriveYearly(dates, series) {
   if (!Array.isArray(dates) || !dates.length || !series || typeof series !== 'object') return [];
   const groups = new Map();
