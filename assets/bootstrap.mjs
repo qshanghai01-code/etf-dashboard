@@ -32,7 +32,7 @@ function requestPublicLedgerCached(apiBase, forceRefresh = false) {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.4';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-21.1';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511360', '511010', '518880', '159985']);
 
@@ -1332,7 +1332,7 @@ if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'servic
       else home.appendChild(box);
     }
     try {
-      const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+      const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.cc.cd';
       const res = await Promise.resolve(new Response('{}', {status: 403}));
       const data = await res.json();
       const s = data && data.state;
@@ -1876,7 +1876,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       ptr.classList.add('is-loading');
       if (txt) txt.textContent = '正在同步最新实盘…';
       try {
-        const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+        const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.cc.cd';
         const res = await Promise.resolve(new Response('{}', {status: 403}));
         const data = await res.json();
         if (data && data.state && data.state.weights) {
@@ -3302,7 +3302,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
       home.prepend(root);
     }
 
-    const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+    const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.cc.cd';
     let pf = { total: 100000, totalPct: 0, posRatio: 87, holdings: [] };
     let regimeBadge = '稳健防御 · 仓位 87%';
     let ret6y = '+77.33%';
@@ -3929,7 +3929,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const btn = document.getElementById('ng22RefreshBtn');
     if (btn) btn.classList.add('ng22-spinning');
     detectUserRole();
-    const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+    const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.cc.cd';
     try {
       const [ledRes, stRes, hlRes] = await Promise.all([
         requestPublicLedgerCached(apiBase, forceRefresh).catch(() => null),
@@ -4242,7 +4242,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           <span class="ng22-pill-gold">${h.status || 'healthy'}</span>
         </div>
         <div class="ng22-kpis" style="margin-top:12px;">
-          <div><div class="ng22-kpi-l">线上版本</div><div class="ng22-kpi-v is-gold ng22-num" style="font-size:11.5px;">${h.appRelease || '2026-12-20.4'}</div></div>
+          <div><div class="ng22-kpi-l">线上版本</div><div class="ng22-kpi-v is-gold ng22-num" style="font-size:11.5px;">${h.appRelease || '2026-12-21.1'}</div></div>
           <div class="ng22-kpi-mid"><div class="ng22-kpi-l">最新交易日</div><div class="ng22-kpi-v ng22-num" style="font-size:11.5px;">${h.latestTradeDate || '实时'}</div></div>
           <div><div class="ng22-kpi-l">VIP 鉴权</div><div class="ng22-kpi-v is-green" style="font-size:11.5px;">401 正常</div></div>
         </div>
@@ -5785,7 +5785,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-20.4',
+    version: '2026-12-21.1',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode

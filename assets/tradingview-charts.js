@@ -1009,7 +1009,7 @@ function createBaseChart(stageEl, opts) {
 
   function getApiBaseR109() {
     var cfg = window.DINGYING_CONFIG || {};
-    var base = cfg.apiBase || cfg.apiUrl || 'https://api.dingying.ccwu.cc';
+    var base = cfg.apiBase || cfg.apiUrl || 'https://api.dingying.cc.cd';
     return String(base).replace(/\/+$/, '');
   }
 
@@ -1480,7 +1480,7 @@ function createBaseChart(stageEl, opts) {
       ctx.fillText('鼎盈 · DY-Alpha 6.3  |  ' + meta.name + ' (' + meta.code + ') · ' + (terminalState.timeframe === '1M' ? '分时 · VWAP' : (terminalState.timeframe === '1W' ? '周K' : '日K')), 16, 27);
       ctx.fillStyle = '#8b909a';
       ctx.font = '12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-      var stamp = new Date().toISOString().slice(0, 10) + '  dingying.ccwu.cc';
+      var stamp = new Date().toISOString().slice(0, 10) + '  dingying.cc.cd';
       var tw = ctx.measureText(stamp).width;
       ctx.fillText(stamp, Math.max(16, out.width - tw - 16), 27);
       ctx.drawImage(mainShot, 0, headerH);
@@ -1994,7 +1994,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.4';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-21.1';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2950,7 +2950,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-20.4',
+    version: '2026-12-21.1',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,

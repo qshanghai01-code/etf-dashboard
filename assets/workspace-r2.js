@@ -243,7 +243,7 @@ function initWorkspaceR2() {
         return AUTH_API_BASE.replace(/\/+$/, '');
       }
     } catch (_) {}
-    return 'https://api.dingying.ccwu.cc';
+    return 'https://api.dingying.cc.cd';
   }
 
   function escHtml(s) {
@@ -1438,14 +1438,14 @@ function initWorkspaceR2() {
       'END:STANDARD',
       'END:VTIMEZONE',
       'BEGIN:VEVENT',
-      `UID:dingying-friday-rebalance-1445@dingying.ccwu.cc`,
+      `UID:dingying-friday-rebalance-1445@dingying.cc.cd`,
       `DTSTAMP:${stamp}`,
       `DTSTART;TZID=Asia/Shanghai:${startYmd}T144500`,
       `DTEND;TZID=Asia/Shanghai:${startYmd}T145600`,
       'RRULE:FREQ=WEEKLY;BYDAY=FR',
       'SUMMARY:鼎盈量化 · 周五尾盘调仓窗口 (14:45-14:56)',
-      'DESCRIPTION:打开鼎盈终端核对本周调仓信号：\n1. 刷新实时行情并核对涨停熔断与高溢价提示\n2. 在 14:45-14:56 尾盘定型后按算股清单执行\n直达链接：https://dingying.ccwu.cc/',
-      'URL:https://dingying.ccwu.cc/',
+      'DESCRIPTION:打开鼎盈终端核对本周调仓信号：\n1. 刷新实时行情并核对涨停熔断与高溢价提示\n2. 在 14:45-14:56 尾盘定型后按算股清单执行\n直达链接：https://dingying.cc.cd/',
+      'URL:https://dingying.cc.cd/',
       'BEGIN:VALARM',
       'TRIGGER:-PT5M',
       'ACTION:DISPLAY',

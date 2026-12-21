@@ -1024,7 +1024,7 @@ function initLedgerWorkbenchUi() {}
         </div>
         <div class="dy-inst-footer-bottom">
           <span>风险提示：本系统仅提供量化模型跟踪与个人账本记录工具，不构成个体投资建议。市场有风险，投资需谨慎。</span>
-          <span class="dy-inst-ver-pill">版本 ${(window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.4'} · 全天候巡航</span>
+          <span class="dy-inst-ver-pill">版本 ${(window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-21.1'} · 全天候巡航</span>
         </div>`;
 
       footer.querySelectorAll('[data-dy-ft-tab]').forEach(btn => {
@@ -1730,7 +1730,7 @@ function initLedgerWorkbenchUi() {}
   if (typeof window === 'undefined') return;
   function warm19() {
     try {
-      var apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+      var apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.cc.cd';
       if (!localStorage.getItem('dy_macro_radar_cache_v1')) {
         fetch(apiBase + '/api/macro-radar', { mode: 'cors', credentials: 'omit' }).catch(function () {});
       }

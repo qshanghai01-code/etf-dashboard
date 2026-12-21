@@ -1,14 +1,14 @@
 window.DINGYING_CONFIG = {
-  apiBase: 'https://api.dingying.ccwu.cc',
-  alphaRuntimeApi: 'https://alpha.dingying.ccwu.cc/api/dy-alpha/live',
-  alphaBriefApi: 'https://alpha.dingying.ccwu.cc/api/dy-alpha/brief',
+  apiBase: 'https://api.dingying.cc.cd',
+  alphaRuntimeApi: 'https://alpha.dingying.cc.cd/api/dy-alpha/live',
+  alphaBriefApi: 'https://alpha.dingying.cc.cd/api/dy-alpha/brief',
   supportUrl: '',
   supportLabel: '联系管理员了解开通方式',
   membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 6.3 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-20.4'
+  release: '2026-12-21.1'
 };
 // 2026-12-14.1: Evict any pre-DY-Alpha-6.2 cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -600,7 +600,7 @@ try {
   var RECENT_KEYS = {};
 
   function getEndpoint() {
-    var base = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc';
+    var base = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.cc.cd';
     return String(base).replace(/\/+$/, '') + '/api/telemetry/client';
   }
 
@@ -616,7 +616,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-20.4',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-21.1',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,
@@ -657,7 +657,7 @@ try {
     window.__dyOrigFetch = origFetch;
     window.fetch = function (input, init) {
       var rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
-      var apiBase = String((window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.ccwu.cc').replace(/\/+$/, '');
+      var apiBase = String((window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.cc.cd').replace(/\/+$/, '');
       var isApiCall = rawUrl.indexOf(apiBase) === 0 && rawUrl.indexOf('/api/telemetry/client') === -1;
       if (!isApiCall) return origFetch(input, init);
       var t0 = Date.now();

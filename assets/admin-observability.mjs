@@ -4,7 +4,7 @@
  * Design: Single responsive layout powered by assets/tokens.css (zero mobile-shell double wrapping)
  */
 
-export const ADMIN_OBS_MODULE_VERSION = '2026-12-20.4';
+export const ADMIN_OBS_MODULE_VERSION = '2026-12-21.1';
 
 const CHANNEL_TYPE_LABELS = {
   wecom: '企业微信',
@@ -24,7 +24,7 @@ function esc(s) {
 
 function getApiBase() {
   const cfg = (typeof window !== 'undefined' && window.DINGYING_CONFIG) || {};
-  return String(cfg.apiBase || 'https://api.dingying.ccwu.cc').replace(/\/+$/, '');
+  return String(cfg.apiBase || 'https://api.dingying.cc.cd').replace(/\/+$/, '');
 }
 
 function getAuthToken() {

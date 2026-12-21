@@ -5965,7 +5965,7 @@ if (typeof window !== 'undefined') {
       });
     }
     lines.push('');
-    lines.push('查看实时示范账本：https://dingying.ccwu.cc/');
+    lines.push('查看实时示范账本：https://dingying.cc.cd/');
     return lines.join('\n');
   }
 
