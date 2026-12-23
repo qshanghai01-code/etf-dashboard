@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.50
+   Release: 2026-12-23.51
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -247,12 +247,20 @@ html:root body .dy-cmdk-head-r87 input.dy-cmdk-input-r87 {
   padding: 2px 0 !important;
 }
 
-/* News ticker ribbon */
+/* News ticker ribbon & Champagne Gold kicker pill */
 html:root body .obs-ticker-bar,
 html:root body .intel-ticker-bar {
   background: rgba(18, 22, 32, 0.92) !important;
   border-color: var(--dy-border-default) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+}
+html:root body .obs-ticker-bar .obs-kicker {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(212, 175, 55, 0.36) !important;
+  color: #f5c84c !important;
+}
+html:root body .obs-ticker-bar .obs-kicker i {
+  color: #f5c84c !important;
 }
 
 /* Global tabular-nums across charts, KPIs, macro cards, holdings, trades, wealth sim & calculator */
@@ -652,6 +660,24 @@ html:root body [class*="strategy-change"] {
   border-color: var(--dy-border-default) !important;
   border-left: 2px solid rgba(212, 175, 55, 0.65) !important;
 }
+html:root body #mobileStrategyTldrCard.card {
+  border-color: var(--dy-border-default) !important;
+}
+html:root body #tab-tdx .dy-node {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+html:root body #tab-tdx .dy-node-kicker {
+  color: #f5c84c !important;
+}
+html:root body #tab-tdx .dy-pipe-chip,
+html:root body #tab-tdx .dy-loop-pill {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(212, 175, 55, 0.34) !important;
+  color: #f5c84c !important;
+}
+html:root body #tab-tdx .dy-loop-pill i {
+  color: #f5c84c !important;
+}
 
 /* Market Intel News Flow density & Institutional Macro Cards */
 html:root body .intel-timeline-card .intel-item,
@@ -692,6 +718,18 @@ html:root body #marketIntelHost .intel-sent-pill.is-bear.is-active {
   background: var(--dy-down-bg) !important;
   border-color: rgba(52, 211, 153, 0.42) !important;
   color: #6ee7b7 !important;
+}
+html:root body #marketIntelHost .news-impact-pill.is-neutral {
+  background: rgba(148, 163, 184, 0.12) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #cbd5e1 !important;
+}
+html:root body #marketIntelHost .intel-chevron {
+  color: #8b95a5 !important;
+}
+html:root body #marketIntelHost .intel-item:hover .intel-chevron,
+html:root body #marketIntelHost .intel-tl-card:hover .intel-chevron {
+  color: #f5c84c !important;
 }
 html:root body #marketIntelHost .intel-filter-empty {
   background: rgba(16, 20, 29, 0.72) !important;
