@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
-   Release: 2026-12-23.12
+   Release: 2026-12-23.13
    ========================================================================== */
 
 :root {
@@ -121,7 +121,7 @@
 }
 
 /* ==========================================================================
-   Release 2026-12-23.1 ~ 2026-12-23.12: Dual-End Visual Audit & TradingView Terminal Polish
+   Release 2026-12-23.1 ~ 2026-12-23.13: Dual-End Visual Audit & TradingView Terminal Polish
    ========================================================================== */
 
 @keyframes dySkelPulse {
@@ -632,5 +632,78 @@ html:root body #marketIntelHost .intel-time-badge {
     padding: 0 12px !important;
     font-size: 12px !important;
     border-radius: 8px !important;
+  }
+}
+
+/* ============================================================================
+ * Release 2026-12-23.13 (Round 12 — Account Forms, Rebalance Orphan Fix & Chart Footer Polish)
+ * ============================================================================ */
+
+/* R12-1. 账号与会员表单（双端）：TradingView 机构级内凹输入框与金环聚焦态 */
+html:root body #tab-account input[type="text"],
+html:root body #tab-account input[type="password"],
+html:root body #authModal input[type="text"],
+html:root body #authModal input[type="password"] {
+  background: #0b0f17 !important;
+  border: 1px solid #2b3244 !important;
+  border-radius: 9px !important;
+  color: #eef2f7 !important;
+  font-size: 14px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36) !important;
+}
+html:root body #tab-account input:focus,
+html:root body #authModal input:focus {
+  border-color: rgba(224, 184, 76, 0.72) !important;
+  box-shadow: 0 0 0 2px rgba(224, 184, 76, 0.15) !important;
+  outline: none !important;
+}
+html:root body #tab-account input::placeholder,
+html:root body #authModal input::placeholder {
+  color: #6b7486 !important;
+  font-size: 13px !important;
+}
+
+/* R12-2. 策略曲线卡片底部 VIP 提示条：去除双层金边嵌套，改用 TradingView 暗色内嵌底栏突出金色主按钮 */
+html:root body #dyGuestBtPreviewCardR113 .dy-guest-bt-cta,
+html:root body #dyGuestBtPreviewCardR113 .vip-cta-strip,
+html:root body #tab-tdx .dy-guest-bt-card > div:last-child {
+  background: #141925 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* R12-3. 右下角返回顶部悬浮按钮：TradingView 黑曜石细边圆钮 */
+html:root body #backToTopBtn,
+html:root body .back-to-top,
+html:root body [id*="backTop"],
+html:root body [class*="back-top"] {
+  background: #171c28 !important;
+  border: 1px solid #2e3547 !important;
+  color: #cbd5e1 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+html:root body #backToTopBtn:hover,
+html:root body .back-to-top:hover {
+  border-color: rgba(212, 175, 55, 0.55) !important;
+  color: #f5c84c !important;
+}
+
+/* R12-4. 手机端 360px 调仓页：消除「资金留在您自己券商」单字「商」折行 + 收口刷新按钮尺寸 + 「我的」列表细分隔线 */
+@media (max-width: 768px) {
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .dy-a4-rebal-head p,
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .card:first-of-type .sub,
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .card:first-of-type p {
+    font-size: 11.5px !important;
+    line-height: 1.45 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .card:first-of-type button {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+    flex-shrink: 0 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-menu-row,
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-tool-row {
+    border-bottom-color: rgba(255, 255, 255, 0.055) !important;
   }
 }
