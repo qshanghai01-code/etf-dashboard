@@ -8,29 +8,51 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-23.58'
+  release: '2026-12-23.59'
 };
-// R52 (Release 2026-12-23.58): Restore original classic blue-white Dingying logo synchronously before first paint
-(function restoreClassicDingyingLogo() {
-  var CLASSIC_LOGO_URI = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLpvI7nm4jlm77moIciPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNiODJmNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFkNGVkOCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2cpIi8+PHJlY3QgeD0iMTMuNSIgeT0iMTMuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIvPjxwYXRoIGQ9Ik0xOS41IDM5IDI3LjcgMzAuOCAzMy41IDM2IDQ0IDIzLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzcuNSAyMy41SDQ0djYuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+';
-  function applyClassicLogo() {
+// R53 (Release 2026-12-23.59): Restore gold-on-obsidian Dingying logo synchronously before first paint
+(function restoreGoldObsidianLogo() {
+  var GOLD_OBSIDIAN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="鼎盈决策系统">' +
+    '<defs>' +
+      '<linearGradient id="dyBg" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="#171d2b"/>' +
+        '<stop offset="100%" stop-color="#090c12"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="dyGold" x1="0" y1="1" x2="1" y2="0">' +
+        '<stop offset="0%" stop-color="#a87e22"/>' +
+        '<stop offset="52%" stop-color="#e5c158"/>' +
+        '<stop offset="100%" stop-color="#faecc4"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="dyArea" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#e5c158" stop-opacity="0.28"/>' +
+        '<stop offset="100%" stop-color="#e5c158" stop-opacity="0"/>' +
+      '</linearGradient>' +
+    '</defs>' +
+    '<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#dyBg)" stroke="url(#dyGold)" stroke-width="2.2"/>' +
+    '<path d="M14 45 L24 37 L32 41 L48 21 L48 48 L14 48 Z" fill="url(#dyArea)"/>' +
+    '<path d="M14 44 L24 36 L32 40 L48 20" fill="none" stroke="url(#dyGold)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M40.5 20 H48.5 V28" fill="none" stroke="#faecc4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="14" cy="44" r="2.2" fill="#e5c158"/>' +
+  '</svg>';
+  var GOLD_OBSIDIAN_LOGO_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(GOLD_OBSIDIAN_SVG);
+  function applyGoldObsidianLogo() {
     try {
       if (typeof document === 'undefined') return;
       var links = document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]');
       for (var i = 0; i < links.length; i++) {
-        if (links[i].getAttribute('href') !== CLASSIC_LOGO_URI) links[i].setAttribute('href', CLASSIC_LOGO_URI);
+        if (links[i].getAttribute('href') !== GOLD_OBSIDIAN_LOGO_URI) links[i].setAttribute('href', GOLD_OBSIDIAN_LOGO_URI);
       }
       var imgs = document.querySelectorAll('img.brand-logo');
       for (var j = 0; j < imgs.length; j++) {
-        if (imgs[j].getAttribute('src') !== CLASSIC_LOGO_URI) imgs[j].setAttribute('src', CLASSIC_LOGO_URI);
+        if (imgs[j].getAttribute('src') !== GOLD_OBSIDIAN_LOGO_URI) imgs[j].setAttribute('src', GOLD_OBSIDIAN_LOGO_URI);
       }
     } catch (_) {}
   }
-  applyClassicLogo();
+  applyGoldObsidianLogo();
   if (typeof document !== 'undefined' && document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyClassicLogo, { once: true });
+    document.addEventListener('DOMContentLoaded', applyGoldObsidianLogo, { once: true });
   }
-  if (typeof window !== 'undefined') window.__dyRestoreClassicLogo = applyClassicLogo;
+  if (typeof window !== 'undefined') window.__dyRestoreGoldObsidianLogo = applyGoldObsidianLogo;
 })();
 // 2026-12-14.1: Evict any pre-DY-Alpha-6.2 cached SWR snapshots before workspace-r2 hydrates
 try {
@@ -641,7 +663,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-23.58',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-23.59',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,
@@ -1326,7 +1348,7 @@ try {
   var pending = false;
   function applySync() {
     pending = false;
-    if (typeof window.__dyRestoreClassicLogo === 'function') window.__dyRestoreClassicLogo();
+    if (typeof window.__dyRestoreGoldObsidianLogo === 'function') window.__dyRestoreGoldObsidianLogo();
     var info = getActiveRegimeInfo();
     syncWeightsOneDecimal(document);
     syncR48LayoutAndCopy(info);
