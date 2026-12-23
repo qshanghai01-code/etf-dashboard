@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
-   Release: 2026-12-23.1
+   Release: 2026-12-23.2
    ========================================================================== */
 
 :root {
@@ -121,13 +121,28 @@
 }
 
 /* ==========================================================================
-   Release 2026-12-23.1: Dual-End Visual Audit Layout Invariants (Rounds 1-3)
+   Release 2026-12-23.1 & 2026-12-23.2: Dual-End Visual Audit & TradingView Terminal Polish
    ========================================================================== */
 
 /* R1-1. 登录弹窗遮罩高于顶栏、二级导航栏与断网提示条，彻底消除穿透 */
 html:root body #authModal.modal-backdrop,
 html:root body #authModal {
   z-index: 100100 !important;
+}
+
+/* TV-1. TradingView 终端级等宽数字防抖动：十字光标与 KPI 数值零水平跳动 */
+html:root body .chart-legend,
+html:root body .chart-legend *,
+html:root body .kpi-val,
+html:root body .dy-tv-legend,
+html:root body .dy-tv-legend * {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* TV-2. TradingView 暗黑画布层级与边界对比 */
+html:root body .chart-wrap {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 28px -18px rgba(0, 0, 0, 0.85) !important;
 }
 
 @media (min-width: 769px) {
@@ -181,6 +196,16 @@ html:root body #authModal {
     display: flex !important;
     flex-direction: column !important;
   }
+
+  /* TV-3. 电脑端图表工具栏对齐 TradingView 28px 极简分段控件 */
+  html:root body .chart-toolbar button {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    border-radius: 6px !important;
+    line-height: 26px !important;
+  }
 }
 
 @media (max-width: 768px) {
@@ -218,14 +243,18 @@ html:root body #authModal {
     padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* R2-1. 修复手机端 `?` 帮助按钮被全局 44px 触控规则撑成巨型圆圈 */
-  html:root body .plain-help-btn,
-  html:root body button.plain-help-btn {
+  /* R2-1 (R5 高特异性根治). 修复手机端 `?` 帮助按钮被全局 44px 触控规则撑成巨型圆圈 */
+  html.dy-app4-root body.dy-app4-on .kpi-label > button.plain-help-btn,
+  html.dy-app4-root body.dy-app4-on button.plain-help-btn,
+  html:root body .kpi-label > button.plain-help-btn {
     width: 20px !important;
     height: 20px !important;
     min-width: 20px !important;
     min-height: 20px !important;
+    max-width: 20px !important;
+    max-height: 20px !important;
     padding: 0 !important;
+    margin: 0 4px !important;
     font-size: 11px !important;
     line-height: 18px !important;
     border-radius: 50% !important;
@@ -241,21 +270,47 @@ html:root body #authModal {
     line-height: 1.3 !important;
   }
 
-  /* R3-1 & R3-2. 手机端策略曲线页：控件统一 32px 紧凑高度并释放图表高度 */
-  html:root body .chart-toolbar button,
-  html:root body .chart-wrap button {
-    height: 32px !important;
-    min-height: 32px !important;
+  /* R3-1 & TV-4. 手机端策略曲线页：TradingView 紧凑 30px 控件 + 压缩图例释放主图高度 */
+  html.dy-app4-root body.dy-app4-on .chart-toolbar button,
+  html.dy-app4-root body.dy-app4-on .chart-wrap button {
+    height: 30px !important;
+    min-height: 30px !important;
     padding: 0 10px !important;
     font-size: 12px !important;
-    border-radius: 8px !important;
+    border-radius: 7px !important;
   }
-  html:root body .chart-wrap {
-    min-height: 240px !important;
+  html.dy-app4-root body.dy-app4-on .chart-legend {
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
+    gap: 4px 8px !important;
+  }
+  html.dy-app4-root body.dy-app4-on .chart-wrap {
+    min-height: 250px !important;
   }
 
-  /* R3-3. 手机端盘面情报：奇数末张 ETF 热度卡跨满通栏，消除 2/3 死黑空洞 */
-  html:root body .intel-heat-chip:last-child:nth-child(3n + 1) {
+  /* R3-3 (R5 精确命中). 手机端盘面情报“进攻 7 虎”末张卡横跨全行，消除 2/3 死黑空洞 */
+  html.dy-app4-root body.dy-app4-on .intel-heat-strip.is-zone-7 > .intel-heat-chip:last-child {
     grid-column: 1 / -1 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 48px !important;
+    height: auto !important;
+    padding: 10px 14px !important;
+  }
+
+  /* R5-2. 手机端盘面情报搜索框防 360px 截断 + 筛选胶囊统一 30px 紧凑高度 */
+  html.dy-app4-root body.dy-app4-on .intel-search-input {
+    font-size: 13px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+  html.dy-app4-root body.dy-app4-on .intel-sentiment-pills > button.intel-sent-pill {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
   }
 }
