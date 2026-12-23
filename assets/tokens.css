@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.47
+   Release: 2026-12-23.48
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -138,10 +138,35 @@
 /* --------------------------------------------------------------------------
    3. INSTITUTIONAL SURFACE, TYPOGRAPHY & MOTION SYSTEM
    -------------------------------------------------------------------------- */
-/* Auth modal above header, secondary nav & offline banner */
+/* Auth & VIP K-line modals: stacking, background scroll-lock, bullet alignment & symmetric 44px actions */
 html:root body #authModal.modal-backdrop,
 html:root body #authModal {
   z-index: 100100 !important;
+}
+html:has(#dyVipKlineGateModal.is-open),
+body:has(#dyVipKlineGateModal.is-open) {
+  overflow: hidden !important;
+}
+html:root body .dy-vip-gate-card .dy-vip-gate-list li {
+  align-items: flex-start !important;
+}
+html:root body .dy-vip-gate-card .dy-vip-gate-list li::before {
+  margin-top: 6px !important;
+  flex-shrink: 0 !important;
+}
+html:root body .dy-vip-gate-card .dy-vip-gate-cta,
+html:root body .dy-vip-gate-card .dy-vip-gate-cancel {
+  height: 44px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html:root body .dy-vip-gate-card :focus-visible,
+html:root body #authModal :focus-visible {
+  outline: 2px solid #f59e0b !important;
+  outline-offset: 2px !important;
 }
 
 /* Restrained institutional transitions (respect prefers-reduced-motion) */
@@ -912,22 +937,23 @@ html:root body #publicLiveLedgerView table td {
     max-height: 88dvh !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
     box-shadow: 0 -14px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-    padding-top: 20px !important;
+    padding-top: 26px !important;
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
   }
   html:root body .dy-vip-gate-card::before,
   html:root body #authModal .modal-card::before {
     content: "" !important;
     position: absolute !important;
-    top: 8px !important;
+    top: 10px !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     width: 36px !important;
     height: 4px !important;
     border-radius: 999px !important;
-    background: rgba(255, 255, 255, 0.22) !important;
+    background: rgba(255, 255, 255, 0.24) !important;
   }
   html:root body .dy-vip-gate-card button[onclick*="close"],
   html:root body .dy-vip-gate-card .dy-vip-gate-close,
