@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.39
+   Release: 2026-12-23.40
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -925,19 +925,24 @@ html:root body #publicLiveLedgerView table td {
   }
   html:root.dy-app4-root body.dy-app4-on .dy-tv-stage > .dy-tv-hud {
     position: absolute !important;
-    top: 6px !important;
+    top: 5px !important;
     left: 8px !important;
     right: auto !important;
-    max-width: calc(100% - 76px) !important;
-    padding: 5px 8px !important;
-    border-radius: 6px !important;
-    background: rgba(12, 16, 24, 0.74) !important;
-    -webkit-backdrop-filter: blur(4px) !important;
-    backdrop-filter: blur(4px) !important;
-    font-size: 10.5px !important;
-    line-height: 1.38 !important;
+    max-width: calc(100% - 74px) !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    font-size: 10px !important;
+    line-height: 1.32 !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.96), 0 0 2px rgba(0, 0, 0, 0.9) !important;
     pointer-events: none !important;
     z-index: 5 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-tv-stage > .dy-tv-hud .dy-tv-hud-row {
+    gap: 2px 8px !important;
+    margin-top: 1px !important;
   }
   html:root body .dy-tv-wrap .tv-lightweight-charts,
   html:root body .dy-tv-wrap canvas {
