@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.25
+   Release: 2026-12-23.26
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -613,6 +613,16 @@ html:root body #publicLiveLedgerView table td {
     flex-direction: column !important;
   }
 
+  /* Symmetrical single-line footnotes on Overview Hero Bento tiles */
+  html:root body #overviewAutoMatrix article.telemetry-tile small.telemetry-s {
+    font-size: 11px !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.45 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
   /* Compact 28px TradingView chart toolbar controls */
   html:root body .dy-tv-bar .dy-tv-btn,
   html:root body .dy-tv-bar .dy-tv-chip {
@@ -711,6 +721,40 @@ html:root body #publicLiveLedgerView table td {
   html:root body #authModal input[type="password"] {
     height: 40px !important;
     min-height: 40px !important;
+  }
+
+  /* Home summary note & Strategy header single-line alignment (zero orphan wraps / broken pills) */
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-performance .dy-a4-summary-note {
+    font-size: 10px !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.4 !important;
+    white-space: nowrap !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #dyAlphaBannerR85 .dy-alpha-banner-right-r85 {
+    font-size: 10.5px !important;
+    letter-spacing: -0.025em !important;
+    line-height: 1.4 !important;
+    white-space: nowrap !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #strategyChangeExplainCard > summary {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #strategyChangeExplainCard > summary > span:first-child {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.02em !important;
+    white-space: nowrap !important;
+    min-width: 0 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #strategyChangeExplainCard > summary > .pill {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    font-size: 10.5px !important;
+    padding: 3px 8px !important;
+    line-height: 1.3 !important;
   }
 
   /* Home 4-tile elevated obsidian grid */
