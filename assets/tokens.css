@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
-   Release: 2026-12-23.7
+   Release: 2026-12-23.8
    ========================================================================== */
 
 :root {
@@ -121,7 +121,7 @@
 }
 
 /* ==========================================================================
-   Release 2026-12-23.1 ~ 2026-12-23.7: Dual-End Visual Audit & TradingView Terminal Polish
+   Release 2026-12-23.1 ~ 2026-12-23.8: Dual-End Visual Audit & TradingView Terminal Polish
    ========================================================================== */
 
 /* R1-1. 登录弹窗遮罩高于顶栏、二级导航栏与断网提示条，彻底消除穿透 */
@@ -130,14 +130,26 @@ html:root body #authModal {
   z-index: 100100 !important;
 }
 
-/* TV-1. TradingView 终端级等宽数字防抖动：十字光标与 KPI 数值零水平跳动 */
+/* TV-1 & R7-2. TradingView 终端级等宽数字防抖动：图表、账本表格、手数计算器全量启用 tabular-nums */
 html:root body .chart-legend,
 html:root body .chart-legend *,
 html:root body .kpi-val,
 html:root body .dy-tv-legend,
 html:root body .dy-tv-legend *,
-html:root body .dy-tv-wrap * {
+html:root body .dy-tv-wrap *,
+html:root body #publicLedgerCard table td,
+html:root body #publicLiveLedgerView table td,
+html:root body #myPersonalLedger table td,
+html:root body #dyLotCalcCardR61 input,
+html:root body #dyLotCalcCardR61 .kpi-val {
   font-variant-numeric: tabular-nums !important;
+}
+
+/* R7-3. 公开账本与我的账本明细表表头防窄屏折行挤压，配合横向滚动保持对齐 */
+html:root body #publicLedgerCard table th,
+html:root body #publicLiveLedgerView table th,
+html:root body #myPersonalLedger table th {
+  white-space: nowrap !important;
 }
 
 /* TV-2. TradingView 暗黑画布层级、边界对比与按钮交互质感 */
@@ -300,7 +312,8 @@ html:root body .dy-tv-bar .dy-tv-btn.is-active {
     border-radius: 8px !important;
   }
 
-  /* R5-4 & R6-1 & R6-2 (救回 360px 策略 6 年曲线底部 + 消除与下方 VIP CTA 卡重叠) */
+  /* R5-4 & R6-1 & R7-1 (:has 父容器自适应). 保证 360px 策略 6 年曲线完整露出且与下方 VIP CTA 卡 100% 零重叠 */
+  html:root body :has(> .dy-tv-wrap),
   html:root.dy-app4-root body.dy-app4-on #dyGuestBtPreviewCardR113 [id*="Chart"],
   html:root.dy-app4-root body.dy-app4-on #dyGuestBtPreviewCardR113 .dy-tv-wrap,
   html:root body .dy-tv-wrap,
@@ -313,7 +326,7 @@ html:root body .dy-tv-bar .dy-tv-btn.is-active {
     flex-direction: column !important;
   }
   html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap {
-    margin-bottom: 12px !important;
+    margin-bottom: 14px !important;
   }
   html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap > div,
   html:root body .dy-tv-wrap .tv-lightweight-charts {
