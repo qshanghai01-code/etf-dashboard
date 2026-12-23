@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.34
+   Release: 2026-12-23.35
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -621,6 +621,30 @@ html:root body #publicLiveLedgerView table td {
     text-overflow: ellipsis;
     white-space: nowrap;
     vertical-align: bottom;
+  }
+
+  /* Single-row AI Autopilot Strip down to 1024px tablets (zero orphan countdown wrap) */
+  html:root body #aiAutopilotOverviewBar.ai-autopilot-strip {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  html:root body #aiAutopilotOverviewBar .ai-ap-left {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+  }
+  html:root body #aiAutopilotOverviewBar .ai-ap-left > *:first-child,
+  html:root body #aiAutopilotOverviewBar .ai-ap-meta {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+  html:root body #aiAutopilotOverviewBar .ai-ap-left > *:not(:first-child) {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
   }
 
   /* Equal-height 3-column strategy principle cards */
