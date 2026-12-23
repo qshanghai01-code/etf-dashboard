@@ -8,8 +8,30 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-21.1'
+  release: '2026-12-23.58'
 };
+// R52 (Release 2026-12-23.58): Restore original classic blue-white Dingying logo synchronously before first paint
+(function restoreClassicDingyingLogo() {
+  var CLASSIC_LOGO_URI = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLpvI7nm4jlm77moIciPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNiODJmNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFkNGVkOCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2cpIi8+PHJlY3QgeD0iMTMuNSIgeT0iMTMuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIvPjxwYXRoIGQ9Ik0xOS41IDM5IDI3LjcgMzAuOCAzMy41IDM2IDQ0IDIzLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMzcuNSAyMy41SDQ0djYuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+';
+  function applyClassicLogo() {
+    try {
+      if (typeof document === 'undefined') return;
+      var links = document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]');
+      for (var i = 0; i < links.length; i++) {
+        if (links[i].getAttribute('href') !== CLASSIC_LOGO_URI) links[i].setAttribute('href', CLASSIC_LOGO_URI);
+      }
+      var imgs = document.querySelectorAll('img.brand-logo');
+      for (var j = 0; j < imgs.length; j++) {
+        if (imgs[j].getAttribute('src') !== CLASSIC_LOGO_URI) imgs[j].setAttribute('src', CLASSIC_LOGO_URI);
+      }
+    } catch (_) {}
+  }
+  applyClassicLogo();
+  if (typeof document !== 'undefined' && document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyClassicLogo, { once: true });
+  }
+  if (typeof window !== 'undefined') window.__dyRestoreClassicLogo = applyClassicLogo;
+})();
 // 2026-12-14.1: Evict any pre-DY-Alpha-6.2 cached SWR snapshots before workspace-r2 hydrates
 try {
   var _cutoffTs = 1797210000000;
@@ -619,7 +641,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-21.1',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-23.58',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,
@@ -1304,6 +1326,7 @@ try {
   var pending = false;
   function applySync() {
     pending = false;
+    if (typeof window.__dyRestoreClassicLogo === 'function') window.__dyRestoreClassicLogo();
     var info = getActiveRegimeInfo();
     syncWeightsOneDecimal(document);
     syncR48LayoutAndCopy(info);
