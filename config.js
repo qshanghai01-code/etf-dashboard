@@ -767,3 +767,73 @@ try {
     hydrateUnavailableCards();
   }
 })();
+/* ============================================================================
+ * Release 2026-12-23.14: Multi-Endpoint API Auto-Failover
+ * Primary: https://api.dingying.cc.cd
+ * Fallbacks (same live etf-membership-api Worker & D1):
+ *   1) https://etf-membership-api.dingying.workers.dev (non-.cc.cd)
+ *   2) https://api.dywin.cc.cd (secondary custom domain)
+ * Transparently retries network errors (Failed to fetch) on login & API calls.
+ * ============================================================================ */
+(function () {
+  if (typeof window === 'undefined' || typeof window.fetch !== 'function') return;
+  if (window.__DY_API_FAILOVER_INSTALLED__) return;
+  window.__DY_API_FAILOVER_INSTALLED__ = true;
+
+  var PRIMARY = String((window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.cc.cd').replace(/\/+$/, '');
+  var FALLBACKS = [
+    'https://etf-membership-api.dingying.workers.dev',
+    'https://api.dywin.cc.cd'
+  ];
+  if (window.DINGYING_CONFIG) {
+    window.DINGYING_CONFIG.apiFallbacks = FALLBACKS.slice();
+  }
+
+  var pinnedBase = null;
+  try {
+    var saved = sessionStorage.getItem('dy_active_api_base_v1');
+    if (saved && (saved === PRIMARY || FALLBACKS.indexOf(saved) !== -1)) pinnedBase = saved;
+  } catch (_) {}
+
+  var baseFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
+    var matchedBase = null;
+    if (rawUrl.indexOf(PRIMARY) === 0) matchedBase = PRIMARY;
+    else {
+      for (var k = 0; k < FALLBACKS.length; k++) {
+        if (rawUrl.indexOf(FALLBACKS[k]) === 0) { matchedBase = FALLBACKS[k]; break; }
+      }
+    }
+    if (!matchedBase) return baseFetch(input, init);
+
+    var pathAndQuery = rawUrl.slice(matchedBase.length);
+    var candidates = [];
+    if (pinnedBase) candidates.push(pinnedBase);
+    if (candidates.indexOf(PRIMARY) === -1) candidates.push(PRIMARY);
+    for (var i = 0; i < FALLBACKS.length; i++) {
+      if (candidates.indexOf(FALLBACKS[i]) === -1) candidates.push(FALLBACKS[i]);
+    }
+
+    function attempt(idx) {
+      var targetBase = candidates[idx];
+      var targetUrl = targetBase + pathAndQuery;
+      var nextInput = (typeof input === 'string') ? targetUrl : new Request(targetUrl, input);
+      return baseFetch(nextInput, init).then(function (res) {
+        if (targetBase !== pinnedBase) {
+          pinnedBase = targetBase;
+          try { sessionStorage.setItem('dy_active_api_base_v1', targetBase); } catch (_) {}
+        }
+        return res;
+      }, function (err) {
+        var isAbort = err && (err.name === 'AbortError' || /aborted/i.test(String(err.message || '')));
+        if (!isAbort && idx + 1 < candidates.length) {
+          return attempt(idx + 1);
+        }
+        throw err;
+      });
+    }
+
+    return attempt(0);
+  };
+})();
