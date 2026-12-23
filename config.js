@@ -819,6 +819,54 @@ try {
           touched = true;
         }
       }
+      var heroMatrix = document.getElementById('overviewAutoMatrix');
+      if (heroMatrix) {
+        var tiles = heroMatrix.querySelectorAll('article.telemetry-tile');
+        for (var t = 0; t < tiles.length; t++) {
+          var vEl = tiles[t].querySelector('strong.telemetry-v');
+          var sEl = tiles[t].querySelector('small.telemetry-s');
+          var vTxt = vEl ? (vEl.textContent || '').trim() : '';
+          if (vEl && (vTxt === '加载中…' || vTxt === '加载中...' || vTxt === '暂不可用')) {
+            vEl.textContent = data.total;
+            vEl.classList.remove('dy-skel-r87');
+            vEl.setAttribute('data-hydrated-from', 'curve-banner');
+            if (sEl && ((sEl.textContent || '').indexOf('正在读取') !== -1 || (sEl.textContent || '').indexOf('加载中') !== -1)) {
+              sEl.textContent = '同源 6 年复权 · 年化 ' + data.cagr + (data.calmar ? ' · 卡玛 ' + data.calmar : '');
+            }
+            touched = true;
+          } else if (vEl && (vTxt === '核对中' || vTxt === '等待核对')) {
+            vEl.textContent = data.maxdd;
+            vEl.classList.remove('dy-skel-r87');
+            vEl.setAttribute('data-hydrated-from', 'curve-banner');
+            if (sEl && ((sEl.textContent || '').indexOf('正在读取') !== -1 || (sEl.textContent || '').indexOf('核对中') !== -1)) {
+              sEl.textContent = '近 6 年样本内同源最大回撤';
+            }
+            touched = true;
+          }
+        }
+      }
+      var mHero = document.querySelector('#dyMobileAppHomeR70 .dy-mapp-account-hero');
+      if (mHero) {
+        var mBig = mHero.querySelector('.dy-mapp-big-val');
+        if (mBig && ((mBig.textContent || '').trim() === '加载中…' || (mBig.textContent || '').trim() === '加载中...')) {
+          mBig.textContent = data.total;
+          mBig.classList.remove('dy-skel-r87');
+          mBig.setAttribute('data-hydrated-from', 'curve-banner');
+          touched = true;
+        }
+        var mSmVals = mHero.querySelectorAll('.dy-mapp-submetrics .dy-mapp-sm-val');
+        for (var ms = 0; ms < mSmVals.length; ms++) {
+          if ((mSmVals[ms].textContent || '').trim() === '核对中') {
+            var lblTxt = mSmVals[ms].parentElement ? (mSmVals[ms].parentElement.textContent || '') : '';
+            if (lblTxt.indexOf('年化') !== -1) mSmVals[ms].textContent = data.cagr;
+            else if (lblTxt.indexOf('卡玛') !== -1 && data.calmar) mSmVals[ms].textContent = data.calmar;
+            else mSmVals[ms].textContent = data.maxdd;
+            mSmVals[ms].classList.remove('dy-skel-r87');
+            mSmVals[ms].setAttribute('data-hydrated-from', 'curve-banner');
+            touched = true;
+          }
+        }
+      }
       if (runs >= 2) {
         if (mountWealthSimFallback(data)) touched = true;
       }

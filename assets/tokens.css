@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.24
+   Release: 2026-12-23.25
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -993,22 +993,28 @@ html:root body #publicLiveLedgerView table td {
     white-space: nowrap !important;
   }
 
-  /* Mobile Rebalance single-line header (including classless <p> in top card), Account compact badges & list dividers */
+  /* Mobile Rebalance single-line header (#dyApp4TradeHead), Account compact badges & list dividers */
+  html:root.dy-app4-root body.dy-app4-on #dyApp4TradeHead {
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #dyApp4TradeHead > div {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #dyApp4TradeHead > div > p,
   html:root.dy-app4-root body.dy-app4-on .dy-a4-card .dy-a4-sub,
   html:root.dy-app4-root body.dy-app4-on .dy-a4-rebal-head p,
-  html:root.dy-app4-root body.dy-app4-on .dy-a4-page-head p,
-  html:root.dy-app4-root body.dy-app4-on .dy-a4-card > div > div > p,
-  html:root.dy-app4-root body.dy-app4-on [class*="dy-a4-"] > div > p {
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-page-head p {
     font-size: 10.5px !important;
     letter-spacing: -0.02em !important;
     line-height: 1.4 !important;
     white-space: nowrap !important;
   }
-  html:root.dy-app4-root body.dy-app4-on .dy-a4-card > div > button,
-  html:root.dy-app4-root body.dy-app4-on [class*="dy-a4-"] > button.btn,
+  html:root.dy-app4-root body.dy-app4-on #dyApp4TradeHead > button.dy-app4-top-btn,
   html:root.dy-app4-root body.dy-app4-on .dy-a4-page-head button {
-    height: 34px !important;
-    min-height: 34px !important;
+    height: 32px !important;
+    min-height: 32px !important;
     padding: 0 10px !important;
     font-size: 12px !important;
     flex-shrink: 0 !important;
