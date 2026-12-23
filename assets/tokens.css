@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
-   Release: 2026-12-11.12
+   Release: 2026-12-23.1
    ========================================================================== */
 
 :root {
@@ -86,10 +86,10 @@
   box-shadow: none !important;
 }
 
-/* Global Layout Invariant 2: Stationary ticker edge fade mask (18px safe fade) */
+/* Global Layout Invariant 2: Stationary ticker edge fade mask (28px right safe fade) */
 .obs-ticker-viewport {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 28px), transparent 100%);
 }
 
 /* Global Layout Invariant 3: Mobile #calc hint single-line & active ratio button highlight */
@@ -118,4 +118,144 @@
   border-radius: 0;
   z-index: 1150;
   box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Release 2026-12-23.1: Dual-End Visual Audit Layout Invariants (Rounds 1-3)
+   ========================================================================== */
+
+/* R1-1. 登录弹窗遮罩高于顶栏、二级导航栏与断网提示条，彻底消除穿透 */
+html:root body #authModal.modal-backdrop,
+html:root body #authModal {
+  z-index: 100100 !important;
+}
+
+@media (min-width: 769px) {
+  /* R1-2. 电脑端顶栏右侧按钮与胶囊统一 34px 高度与垂直居中 */
+  html:root body #dyFridayWindowPill,
+  html:root body #dyTvTopbarLaunchBtn,
+  html:root body #dyCmdkTriggerR65,
+  html:root body .top-btn,
+  html:root body .top-btn-white,
+  html:root body .top-btn-gold {
+    height: 34px !important;
+    min-height: 34px !important;
+    line-height: 32px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+
+  /* R1-3. 盘面情报跑马灯单条标题最大宽度限制，防长标题霸屏 */
+  html:root body .obs-ticker-title {
+    max-width: 420px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
+  /* R1-4. 策略说明页 3 列原理卡等高 + 底部徽章水平基线对齐 */
+  html:root body #tab-tdx .mst-list > .mst-item,
+  html:root body #mobileStrategyTldrCard .mst-list > .mst-item {
+    height: 100% !important;
+    align-self: stretch !important;
+  }
+  html:root body #tab-tdx .mst-list > .mst-item > div,
+  html:root body #mobileStrategyTldrCard .mst-list > .mst-item > div {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html:root body #tab-tdx .mst-list > .mst-item .mst-vis-wrap,
+  html:root body #mobileStrategyTldrCard .mst-list > .mst-item .mst-vis-wrap {
+    margin-top: auto !important;
+    padding-top: 10px !important;
+  }
+
+  /* R2-6. 电脑端账号与会员页：登录与注册双卡底部主按钮齐平 */
+  html:root body #tab-account .grid > .card {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* R1-5. 手机端断网横幅压为单行紧凑布局，释放首屏高度 */
+  html:root body #dyNetBannerR61 {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 6px 12px !important;
+    min-height: 38px !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+  }
+  html:root body #dyNetBannerR61 #dyNetRetryR61 {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    flex-shrink: 0 !important;
+  }
+  html:root body #dyNetBannerR61 #dyNetCloseR61 {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* R1-5b. 手机端主滚动区底部留足安全距离，防底栏裁切最后一行卡片 */
+  html:root.dy-app4-root body.dy-app4-on .dy-app4-main,
+  html:root.dy-app4-root body.dy-app4-on main {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* R2-1. 修复手机端 `?` 帮助按钮被全局 44px 触控规则撑成巨型圆圈 */
+  html:root body .plain-help-btn,
+  html:root body button.plain-help-btn {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+    padding: 0 !important;
+    font-size: 11px !important;
+    line-height: 18px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* R2-2. 修复 360px 窄屏 `样本积累中（3 笔）` 被截断丢失笔数 */
+  html:root body #publicLiveKpis > .kpi .kpi-val.kpi-text {
+    font-size: clamp(13.5px, 3.85vw, 16px) !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.3 !important;
+  }
+
+  /* R3-1 & R3-2. 手机端策略曲线页：控件统一 32px 紧凑高度并释放图表高度 */
+  html:root body .chart-toolbar button,
+  html:root body .chart-wrap button {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+  }
+  html:root body .chart-wrap {
+    min-height: 240px !important;
+  }
+
+  /* R3-3. 手机端盘面情报：奇数末张 ETF 热度卡跨满通栏，消除 2/3 死黑空洞 */
+  html:root body .intel-heat-chip:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1 !important;
+  }
 }
