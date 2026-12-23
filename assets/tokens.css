@@ -1,30 +1,38 @@
 /* ==========================================================================
-   鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
-   Release: 2026-12-23.13
+   鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
+   Release: 2026-12-23.15
+   Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
+   1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
+   4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
    ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS
+   -------------------------------------------------------------------------- */
 :root {
-  /* Core Obsidian Surfaces */
+  /* 3-Tier Obsidian Surface Hierarchy */
   --dy-bg-base: #0b0d11;
   --dy-bg-surface: #111318;
-  --dy-bg-elevated: #171a21;
+  --dy-bg-elevated: #161b26;
+  --dy-bg-recessed: #0b0f17;
   --dy-bg-overlay: rgba(17, 19, 24, 0.92);
 
-  /* Borders & Hairlines */
+  /* Crisp 1px Hairlines */
   --dy-border-subtle: rgba(255, 255, 255, 0.07);
-  --dy-border-default: rgba(255, 255, 255, 0.12);
-  --dy-border-gold: rgba(245, 158, 11, 0.38);
+  --dy-border-default: rgba(46, 52, 66, 0.85);
+  --dy-border-input: #2b3244;
+  --dy-border-gold: rgba(212, 175, 55, 0.36);
 
-  /* Institutional Amber Gold Accent */
+  /* Champagne / Amber Gold Accent */
   --dy-accent-gold: #f59e0b;
   --dy-accent-gold-bright: #fbbf24;
   --dy-accent-gold-soft: rgba(245, 158, 11, 0.14);
   --dy-accent-gold-text: #0b0d11;
 
   /* Text Hierarchy */
-  --dy-text-primary: #f3f4f6;
-  --dy-text-secondary: #9ca3af;
-  --dy-text-muted: #6b7280;
+  --dy-text-primary: #f3f5f8;
+  --dy-text-secondary: #9ba3b4;
+  --dy-text-muted: #6b7486;
 
   /* A-Share Semantic Colors (Red Up / Green Down) */
   --dy-up: #f87171;
@@ -33,17 +41,17 @@
   --dy-down-bg: rgba(52, 211, 153, 0.14);
   --dy-warn: #fbbf24;
 
-  /* Typography & Radii */
+  /* Typography, Radii, Elevation & Restrained Motion */
   --dy-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
   --dy-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --dy-radius-sm: 8px;
   --dy-radius-md: 12px;
   --dy-radius-lg: 16px;
   --dy-shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --dy-shadow-card: 0 8px 24px -16px rgba(0, 0, 0, 0.65);
+  --dy-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 24px rgba(0, 0, 0, 0.24);
   --dy-gold-hairline: rgba(245, 158, 11, 0.42);
   --dy-gold-glow: rgba(245, 158, 11, 0.18);
-  --dy-focus-ring: rgba(245, 158, 11, 0.55);
+  --dy-focus-ring: rgba(224, 184, 76, 0.16);
   --dy-container-max: 1320px;
   --dy-space-section: 16px;
   --dy-space-strip: 8px;
@@ -55,9 +63,9 @@
   --dy-text-lg: 16px;
   --dy-text-xl: 20px;
   --dy-text-2xl: 26px;
-  --dy-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dy-ease-out: cubic-bezier(0.2, 0, 0, 1);
   --dy-dur-fast: 140ms;
-  --dy-dur-base: 200ms;
+  --dy-dur-base: 150ms;
   --dy-cta-bg: linear-gradient(180deg, #f7c552 0%, #e5a017 100%);
   --dy-cta-bg-hover: linear-gradient(180deg, #fcd36a 0%, #f0ad24 100%);
   --dy-cta-ink: #0b0d11;
@@ -74,7 +82,15 @@
   :root { --dy-touch-target: 44px; }
 }
 
-/* Global Layout Invariant 1: Protect TradingView Lightweight Charts time axis from global table padding */
+@keyframes dySkelPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* --------------------------------------------------------------------------
+   2. GLOBAL LAYOUT INVARIANTS (PROTECTED CONTRACTS)
+   -------------------------------------------------------------------------- */
+/* Invariant 1: Protect TradingView Lightweight Charts time axis from global table padding */
 .tv-lightweight-charts table,
 .tv-lightweight-charts tr,
 .tv-lightweight-charts th,
@@ -86,19 +102,18 @@
   box-shadow: none !important;
 }
 
-/* Global Layout Invariant 2: Stationary ticker edge fade mask (28px right safe fade) */
+/* Invariant 2: Stationary ticker edge fade mask (28px right safe fade) */
 .obs-ticker-viewport {
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 28px), transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 28px), transparent 100%);
 }
 
-/* Global Layout Invariant 3: Mobile #calc hint single-line & active ratio button highlight */
+/* Invariant 3: Mobile #calc hint single-line & active ratio highlight */
 #dyLotCodeHintR61 {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .dy-ratio-btn[data-ratio].active,
 .dy-ratio-btn[data-ratio].is-active {
   background: var(--dy-accent-gold-soft);
@@ -106,7 +121,7 @@
   color: var(--dy-accent-gold-bright);
 }
 
-/* Global Layout Invariant 4: Offline network banner full-width sticky alignment (zero !important) */
+/* Invariant 4: Offline network banner full-width sticky alignment (zero !important) */
 #dyNetBannerR61 {
   position: sticky;
   top: 0;
@@ -120,22 +135,76 @@
   box-sizing: border-box;
 }
 
-/* ==========================================================================
-   Release 2026-12-23.1 ~ 2026-12-23.13: Dual-End Visual Audit & TradingView Terminal Polish
-   ========================================================================== */
-
-@keyframes dySkelPulse {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* R1-1. 登录弹窗遮罩高于顶栏、二级导航栏与断网提示条，彻底消除穿透 */
+/* --------------------------------------------------------------------------
+   3. INSTITUTIONAL SURFACE, TYPOGRAPHY & MOTION SYSTEM
+   -------------------------------------------------------------------------- */
+/* Auth modal above header, secondary nav & offline banner */
 html:root body #authModal.modal-backdrop,
 html:root body #authModal {
   z-index: 100100 !important;
 }
 
-/* TV-1 & R7-2. TradingView 终端级等宽数字防抖动：图表、账本表格、手数计算器全量启用 tabular-nums */
+/* Restrained institutional transitions (respect prefers-reduced-motion) */
+html:root body button,
+html:root body .tab-btn,
+html:root body .dy-tv-btn,
+html:root body .dy-tv-chip,
+html:root body .dy-a4-tile,
+html:root body input {
+  transition: background-color var(--dy-dur-base) var(--dy-ease-out),
+              border-color var(--dy-dur-base) var(--dy-ease-out),
+              color var(--dy-dur-base) var(--dy-ease-out),
+              box-shadow var(--dy-dur-base) var(--dy-ease-out),
+              transform var(--dy-dur-fast) var(--dy-ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root body *,
+  html:root body *::before,
+  html:root body *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* 3-tier obsidian card elevation with surgical gold restraint */
+html:root body .card {
+  background: linear-gradient(180deg, rgba(21, 26, 37, 0.94) 0%, rgba(15, 19, 28, 0.97) 100%) !important;
+  border-color: var(--dy-border-default) !important;
+  box-shadow: var(--dy-shadow-card) !important;
+}
+html:root body .overview-next.card {
+  background: linear-gradient(180deg, rgba(26, 29, 40, 0.96) 0%, rgba(16, 20, 29, 0.98) 100%) !important;
+  border-color: var(--dy-border-gold) !important;
+  box-shadow: inset 0 1px 0 rgba(245, 200, 76, 0.10), 0 12px 32px rgba(0, 0, 0, 0.30) !important;
+}
+html:root body #overviewDailyCheckupCard.card,
+html:root body #dyLotCalcCardR61 {
+  border-color: rgba(52, 59, 75, 0.88) !important;
+}
+
+/* Command palette trigger: recessed dark TradingView pill */
+html:root body #dyCmdkTriggerR65 {
+  background: var(--dy-bg-elevated) !important;
+  border: 1px solid #2c3344 !important;
+  color: #d1d4dc !important;
+  font-weight: 500 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html:root body #dyCmdkTriggerR65:hover {
+  background: #1e2536 !important;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+  color: var(--dy-text-primary) !important;
+}
+
+/* News ticker ribbon */
+html:root body .obs-ticker-bar,
+html:root body .intel-ticker-bar {
+  background: rgba(18, 22, 32, 0.92) !important;
+  border-color: var(--dy-border-default) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+}
+
+/* Global tabular-nums across charts, KPIs, ledger tables & calculator */
 html:root body .chart-legend,
 html:root body .chart-legend *,
 html:root body .kpi-val,
@@ -146,35 +215,85 @@ html:root body #publicLedgerCard table td,
 html:root body #publicLiveLedgerView table td,
 html:root body #myPersonalLedger table td,
 html:root body #dyLotCalcCardR61 input,
-html:root body #dyLotCalcCardR61 .kpi-val {
+html:root body #dyLotCalcCardR61 .kpi-val,
+html:root body #marketIntelHost .intel-tl-time,
+html:root body #marketIntelHost .intel-time-badge {
   font-variant-numeric: tabular-nums !important;
 }
 
-/* R7-3. 公开账本与我的账本明细表表头防窄屏折行挤压，配合横向滚动保持对齐 */
+/* Keep ledger table headers single-line for clean horizontal scroll */
 html:root body #publicLedgerCard table th,
 html:root body #publicLiveLedgerView table th,
 html:root body #myPersonalLedger table th {
   white-space: nowrap !important;
 }
 
-/* TV-2 & TV-5. TradingView 暗黑画布层级、公开账本净值图边界对比与按钮交互质感 */
+/* Refresh button FontAwesome icon contrast */
+html:root body #btnPublicLiveSpot i,
+html:root body #btnPublicLiveSpot .fa-solid,
+html:root body #publicLedgerCard button i {
+  color: currentColor !important;
+}
+
+/* Floating back-to-top obsidian control */
+html:root body #backToTopBtn,
+html:root body .back-to-top,
+html:root body [id*="backTop"],
+html:root body [class*="back-top"] {
+  background: #171c28 !important;
+  border: 1px solid #2e3547 !important;
+  color: #cbd5e1 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+html:root body #backToTopBtn:hover,
+html:root body .back-to-top:hover {
+  border-color: rgba(212, 175, 55, 0.55) !important;
+  color: #f5c84c !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. TRADINGVIEW CHARTS, ORDER PANEL, STRATEGY & NEWS FLOW, AUTH FORMS
+   -------------------------------------------------------------------------- */
+/* Recessed dark chart frame & toolbar */
 html:root body .chart-wrap,
-html:root body .dy-tv-wrap,
 html:root body #publicLedgerCard .chart-wrap,
 html:root body #publicLiveLedgerView .chart-wrap {
   border-color: rgba(255, 255, 255, 0.09) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 28px -18px rgba(0, 0, 0, 0.85) !important;
 }
+html:root body .dy-tv-wrap {
+  background: #0c1018 !important;
+  border: 1px solid #252b3b !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 28px -18px rgba(0, 0, 0, 0.85) !important;
+}
+html:root body .dy-tv-bar {
+  border-bottom: 1px solid rgba(42, 47, 61, 0.78) !important;
+}
+html:root body .dy-tv-bar .dy-tv-btn {
+  color: var(--dy-text-secondary) !important;
+  font-weight: 500 !important;
+}
 html:root body .dy-tv-bar .dy-tv-btn:hover,
 html:root body .dy-tv-bar .dy-tv-chip:hover {
   background: rgba(255, 255, 255, 0.07) !important;
+  color: var(--dy-text-primary) !important;
 }
 html:root body .dy-tv-bar .dy-tv-btn.is-active {
-  background: rgba(245, 158, 11, 0.14) !important;
-  color: #fbbf24 !important;
+  background: var(--dy-accent-gold-soft) !important;
+  color: #f5c84c !important;
+  font-weight: 600 !important;
 }
 
-/* TV-6 (R8). 复利收益试算加载态骨架呼吸占位，消除大面积死黑空屏 */
+/* Single-gold chart footer strip (eliminate double nested amber frames) */
+html:root body #dyGuestBtPreviewCardR113 .dy-guest-bt-cta,
+html:root body #dyGuestBtPreviewCardR113 .vip-cta-strip,
+html:root body #tab-tdx .dy-guest-bt-card > div:last-child {
+  background: #141925 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Wealth simulator skeleton placeholder */
 html:root body #overviewWealthSimCard .sim-loading-hint,
 html:root body #overviewWealthSimCard [class*="loading"]:empty,
 html:root body #overviewWealthSimCard .wealth-sim-body:empty {
@@ -186,11 +305,35 @@ html:root body #overviewWealthSimCard .wealth-sim-body:empty {
   animation: dySkelPulse 1.8s ease-in-out infinite !important;
 }
 
-/* TV-7 (R8). 自动量化舱手数计算器（对标 TradingView 下单面板）：焦点光环与 28px 档位胶囊 */
-html:root body #dyLotCalcCardR61 input:focus {
-  border-color: rgba(245, 158, 11, 0.65) !important;
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22) !important;
+/* Order panel (Lot Calculator) & Auth form inputs */
+html:root body #dyLotCalcCardR61 input[type="number"],
+html:root body #dyLotCalcCardR61 input[type="text"],
+html:root body #tab-account input[type="text"],
+html:root body #tab-account input[type="password"],
+html:root body #authModal input[type="text"],
+html:root body #authModal input[type="password"] {
+  background: var(--dy-bg-recessed) !important;
+  border: 1px solid var(--dy-border-input) !important;
+  border-radius: 9px !important;
+  color: #eef2f7 !important;
+  font-size: 14px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36) !important;
+}
+html:root body #dyLotCalcCardR61 input[type="number"],
+html:root body #dyLotCalcCardR61 input[type="text"] {
+  font-weight: 600 !important;
+}
+html:root body #dyLotCalcCardR61 input:focus,
+html:root body #tab-account input:focus,
+html:root body #authModal input:focus {
+  border-color: rgba(224, 184, 76, 0.72) !important;
+  box-shadow: 0 0 0 2px var(--dy-focus-ring) !important;
   outline: none !important;
+}
+html:root body #tab-account input::placeholder,
+html:root body #authModal input::placeholder {
+  color: var(--dy-text-muted) !important;
+  font-size: 13px !important;
 }
 html:root body #dyLotCalcCardR61 .dy-ratio-btn,
 html:root body #dyLotCalcCardR61 .chip-btn {
@@ -200,9 +343,68 @@ html:root body #dyLotCalcCardR61 .chip-btn {
   font-size: 12px !important;
   border-radius: 6px !important;
 }
+html:root body #dyLotCalcCardR61 .lot-out-item,
+html:root body #dyLotCalcCardR61 .kpi,
+html:root body #dyLotCalcCardR61 [class*="result"] > div {
+  background: var(--dy-bg-elevated) !important;
+  border-color: var(--dy-border-subtle) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
 
+/* Strategy page hierarchy & TradingView changelog card */
+html:root body #tab-tdx > .card,
+html:root body #tab-tdx > div > .card {
+  margin-bottom: 16px !important;
+}
+html:root body #tab-tdx .card h2,
+html:root body #tab-tdx .card h3,
+html:root body #tab-tdx .card-title {
+  color: var(--dy-text-primary) !important;
+  letter-spacing: -0.01em !important;
+}
+html:root body #tab-tdx .card p,
+html:root body #tab-tdx .card .muted,
+html:root body #tab-tdx .card .sub {
+  color: #8b95a5 !important;
+  line-height: 1.58 !important;
+}
+html:root body #dyStrategyChangeCard,
+html:root body [id*="StrategyChange"],
+html:root body [class*="strategy-change"] {
+  border-color: var(--dy-border-default) !important;
+  border-left: 2px solid rgba(212, 175, 55, 0.65) !important;
+}
+
+/* Market Intel News Flow density */
+html:root body .intel-timeline-card .intel-item,
+html:root body .intel-timeline-card .intel-news-item,
+html:root body #marketIntelHost .intel-item,
+html:root body #marketIntelHost .intel-tl-card {
+  background: linear-gradient(180deg, rgba(22, 27, 38, 0.90) 0%, rgba(16, 20, 29, 0.94) 100%) !important;
+  border-color: rgba(46, 52, 66, 0.82) !important;
+  padding: 12px 14px !important;
+  border-radius: 10px !important;
+}
+html:root body #marketIntelHost .intel-tl-title,
+html:root body #marketIntelHost .intel-item-title,
+html:root body .intel-timeline-card .intel-title {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.48 !important;
+  color: #e6eaf2 !important;
+  letter-spacing: -0.005em !important;
+}
+html:root body #marketIntelHost .intel-tl-time,
+html:root body #marketIntelHost .intel-time-badge {
+  font-size: 11px !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. DESKTOP TERMINAL LAYOUT (>= 769px)
+   -------------------------------------------------------------------------- */
 @media (min-width: 769px) {
-  /* R1-2. 电脑端顶栏右侧按钮与胶囊统一 34px 高度与垂直居中 */
+  /* Unified 34px topbar controls */
   html:root body #dyFridayWindowPill,
   html:root body #dyTvTopbarLaunchBtn,
   html:root body #dyCmdkTriggerR65,
@@ -220,7 +422,7 @@ html:root body #dyLotCalcCardR61 .chip-btn {
     box-sizing: border-box !important;
   }
 
-  /* R1-3. 盘面情报跑马灯单条标题最大宽度限制，防长标题霸屏 */
+  /* Ticker single-headline width cap */
   html:root body .obs-ticker-title {
     max-width: 420px;
     overflow: hidden;
@@ -229,7 +431,7 @@ html:root body #dyLotCalcCardR61 .chip-btn {
     vertical-align: bottom;
   }
 
-  /* R1-4. 策略说明页 3 列原理卡等高 + 底部徽章水平基线对齐 */
+  /* Equal-height 3-column strategy principle cards */
   html:root body #tab-tdx .mst-list > .mst-item,
   html:root body #mobileStrategyTldrCard .mst-list > .mst-item {
     height: 100% !important;
@@ -247,13 +449,13 @@ html:root body #dyLotCalcCardR61 .chip-btn {
     padding-top: 10px !important;
   }
 
-  /* R2-6. 电脑端账号与会员页：登录与注册双卡底部主按钮齐平 */
+  /* Equal baseline login/register dual cards */
   html:root body #tab-account .grid > .card {
     display: flex !important;
     flex-direction: column !important;
   }
 
-  /* TV-3. 电脑端 TradingView 图表工具栏统一 28px 极简专业分段控件 */
+  /* Compact 28px TradingView chart toolbar controls */
   html:root body .dy-tv-bar .dy-tv-btn,
   html:root body .dy-tv-bar .dy-tv-chip {
     height: 28px !important;
@@ -266,8 +468,11 @@ html:root body #dyLotCalcCardR61 .chip-btn {
   }
 }
 
+/* --------------------------------------------------------------------------
+   6. MOBILE TRADINGVIEW APP LAYOUT FRAMEWORK (<= 768px)
+   -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
-  /* R1-5. 手机端断网横幅压为单行紧凑布局，释放首屏高度 */
+  /* Compact single-row offline banner (38px) */
   html:root body #dyNetBannerR61 {
     display: flex !important;
     flex-direction: row !important;
@@ -295,64 +500,63 @@ html:root body #dyLotCalcCardR61 .chip-btn {
     flex-shrink: 0 !important;
   }
 
-  /* R1-5b. 手机端主滚动区底部留足安全距离，防底栏裁切最后一行卡片 */
+  /* Bottom navigation & safe-area clearance */
   html:root body.dy-app4-on .dy-app4-main,
   html:root body.dy-app4-on main {
     padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
   }
+  html:root.dy-app4-root body.dy-app4-on .dy-app4-tabbar,
+  html:root.dy-app4-root body.dy-app4-on #dyApp4TabBar {
+    background: rgba(11, 14, 20, 0.96) !important;
+    border-top: 1px solid var(--dy-border-default) !important;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45) !important;
+  }
 
-  /* TV-8 (R8). 手机端 K 线与登录底部抽屉补足 Home Indicator 底部安全区 */
+  /* Native TradingView bottom sheets: top Grabber + 30px close pill + safe area */
   html:root body .dy-modal-backdrop-r61 > div,
+  html:root body .dy-vip-gate-card,
   html:root body #authModal .modal-card {
-    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    position: relative !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow: 0 -14px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    padding-top: 20px !important;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
   }
-
-  /* R2-2. 修复 360px 窄屏 `样本积累中（3 笔）` 被截断丢失笔数 */
-  html:root body #publicLiveKpis > .kpi .kpi-val.kpi-text {
-    font-size: clamp(13.5px, 3.85vw, 16px) !important;
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    line-height: 1.3 !important;
+  html:root body .dy-vip-gate-card::before,
+  html:root body #authModal .modal-card::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 8px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 36px !important;
+    height: 4px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.22) !important;
   }
-
-  /* R5-1. 手机端 `?` 帮助图标恢复 20x20 精致小圆标 */
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis .kpi-label > button.plain-help-btn,
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis button.plain-help-btn {
-    width: 20px !important;
-    height: 20px !important;
-    min-width: 20px !important;
-    min-height: 20px !important;
-    max-width: 20px !important;
-    max-height: 20px !important;
-    flex: 0 0 20px !important;
-    padding: 0 !important;
-    margin: 0 4px !important;
-    font-size: 11px !important;
-    line-height: 18px !important;
-    border-radius: 50% !important;
-  }
-
-  /* R5-2. 手机端公开示范账本页隐藏下方重复免责声明黄框 */
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard .public-ledger-disclosure {
-    display: none !important;
-  }
-
-  /* R5-3. 手机端 360px 盘面情报搜索框 13px 防占位符截断 + 情绪筛选胶囊 32px */
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost input.intel-search-input {
-    font-size: 13px !important;
-    height: 36px !important;
-    min-height: 36px !important;
-  }
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-sentiment-pills > button.intel-sent-pill {
-    height: 32px !important;
-    min-height: 32px !important;
+  html:root body .dy-vip-gate-card button[onclick*="close"],
+  html:root body .dy-vip-gate-card .dy-vip-gate-close,
+  html:root body #dyVipKlineGateModal .dy-vip-gate-card > div:first-child button {
+    height: 30px !important;
+    min-height: 30px !important;
+    min-width: auto !important;
     padding: 0 12px !important;
     font-size: 12px !important;
     border-radius: 8px !important;
   }
 
-  /* R5-4 & R6-1 & R9-2 (1~2层祖先容器全自动撑开，彻底解除 360px 策略图与下方 VIP CTA 文案重叠) */
+  /* Home 4-tile elevated obsidian grid */
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-tile {
+    background: linear-gradient(180deg, #161c28 0%, #111622 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.22) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-tile:active {
+    transform: scale(0.985) !important;
+    border-color: rgba(212, 175, 55, 0.36) !important;
+  }
+
+  /* Mobile TradingView Chart: auto-height expansion (zero CTA overlap) + single-row swipeable toolbar + gesture isolation */
   html:root body .card :has(> .dy-tv-wrap),
   html:root body .card :has(> * > .dy-tv-wrap),
   html:root body :has(> .dy-tv-wrap),
@@ -374,10 +578,36 @@ html:root body #dyLotCalcCardR61 .chip-btn {
   html:root body .dy-tv-wrap .tv-lightweight-charts {
     overflow: visible !important;
   }
+  html:root body .dy-tv-wrap .tv-lightweight-charts,
+  html:root body .dy-tv-wrap canvas {
+    touch-action: pan-y pinch-zoom !important;
+  }
   html:root.dy-app4-root body.dy-app4-on .dy-tv-bar,
   html:root body .dy-tv-bar {
-    gap: 5px 4px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 6px !important;
     padding: 6px 10px !important;
+    min-height: 42px !important;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 16px), transparent 100%) !important;
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 16px), transparent 100%) !important;
+  }
+  html:root body .dy-tv-bar::-webkit-scrollbar {
+    display: none !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-tv-bar .dy-tv-group,
+  html:root body .dy-tv-bar .dy-tv-group {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
+    gap: 4px !important;
   }
   html:root.dy-app4-root body.dy-app4-on .dy-tv-bar .dy-tv-group .dy-tv-btn,
   html:root.dy-app4-root body.dy-app4-on .dy-tv-bar .dy-tv-group .dy-tv-chip {
@@ -388,6 +618,8 @@ html:root body #dyLotCalcCardR61 .chip-btn {
     font-size: 12px !important;
     border-radius: 7px !important;
     line-height: 1 !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
   }
   html:root.dy-app4-root body.dy-app4-on .dy-tv-bar .dy-tv-group .dy-tv-chip {
     background: rgba(255, 255, 255, 0.05) !important;
@@ -403,142 +635,9 @@ html:root body #dyLotCalcCardR61 .chip-btn {
     line-height: 1.35 !important;
   }
 
-  /* R9-1. 手机端公开自动成交流水卡片：紧凑行距让首批实盘流水卡片尽快进入可视区 */
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard p {
-    font-size: 12px !important;
-    line-height: 1.5 !important;
-    margin-bottom: 8px !important;
-  }
-
-  /* R6-fix. 保证第 7 张热度卡文字保持横排不竖排 */
-  html:root body #tab-news .intel-heat-strip.is-zone-7 > .intel-heat-chip:last-child {
-    flex-direction: column !important;
-    white-space: nowrap !important;
-  }
-}
-
-/* ============================================================================
- * Release 2026-12-23.11 (Round 10 — TradingView Pro Terminal Aesthetic Pass)
- * 配色层级 · 留白节奏 · 字体层级 · 卡片质感 · 图表精致度 · 动效克制
- * ============================================================================ */
-
-/* TV-A1. 克制机构级动效（仅过渡颜色/边框/极微按压，尊重系统减弱动效） */
-html:root body button,
-html:root body .tab-btn,
-html:root body .dy-tv-btn,
-html:root body .dy-tv-chip,
-html:root body .dy-a4-tile,
-html:root body input {
-  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1),
-              border-color 150ms cubic-bezier(0.2, 0, 0, 1),
-              color 150ms cubic-bezier(0.2, 0, 0, 1),
-              box-shadow 150ms cubic-bezier(0.2, 0, 0, 1),
-              transform 140ms cubic-bezier(0.2, 0, 0, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  html:root body *,
-  html:root body *::before,
-  html:root body *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-
-/* TV-A2. 三层黑曜石表面层级（#0b0e14 画布 -> #131722 主卡片 -> #171c28 抬升控件）与金边克制 */
-html:root body .card {
-  background: linear-gradient(180deg, rgba(21, 26, 37, 0.94) 0%, rgba(15, 19, 28, 0.97) 100%) !important;
-  border-color: rgba(46, 52, 66, 0.85) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 24px rgba(0, 0, 0, 0.24) !important;
-}
-html:root body .overview-next.card {
-  background: linear-gradient(180deg, rgba(26, 29, 40, 0.96) 0%, rgba(16, 20, 29, 0.98) 100%) !important;
-  border-color: rgba(212, 175, 55, 0.34) !important;
-  box-shadow: inset 0 1px 0 rgba(245, 200, 76, 0.10), 0 12px 32px rgba(0, 0, 0, 0.30) !important;
-}
-html:root body #overviewDailyCheckupCard.card {
-  border-color: rgba(52, 59, 75, 0.88) !important;
-}
-
-/* TV-A3. 顶栏「快捷跳转」命令触发器改用 TradingView 暗色内凹搜索胶囊，消除浅灰突兀色块 */
-html:root body #dyCmdkTriggerR65 {
-  background: #161b26 !important;
-  border: 1px solid #2c3344 !important;
-  color: #d1d4dc !important;
-  font-weight: 500 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
-}
-html:root body #dyCmdkTriggerR65:hover {
-  background: #1e2536 !important;
-  border-color: rgba(212, 175, 55, 0.45) !important;
-  color: #f3f5f8 !important;
-}
-
-/* TV-A4. 桌面端盘面情报滚动条：TradingView 暗色快讯带质感 */
-html:root body .obs-ticker-bar,
-html:root body .intel-ticker-bar {
-  background: rgba(18, 22, 32, 0.92) !important;
-  border-color: rgba(46, 52, 66, 0.85) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
-}
-
-/* TV-A5. 实盘调仓手数计算器：TradingView 下单面板（内凹输入框 + 抬升结果瓦片） */
-html:root body #dyLotCalcCardR61 {
-  border-color: rgba(46, 52, 66, 0.90) !important;
-}
-html:root body #dyLotCalcCardR61 input[type="number"],
-html:root body #dyLotCalcCardR61 input[type="text"] {
-  background: #0b0f17 !important;
-  border: 1px solid #2a3040 !important;
-  border-radius: 8px !important;
-  color: #eef2f7 !important;
-  font-weight: 600 !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
-}
-html:root body #dyLotCalcCardR61 input[type="number"]:focus,
-html:root body #dyLotCalcCardR61 input[type="text"]:focus {
-  border-color: rgba(224, 184, 76, 0.72) !important;
-  box-shadow: 0 0 0 2px rgba(224, 184, 76, 0.14) !important;
-}
-html:root body #dyLotCalcCardR61 .lot-out-item,
-html:root body #dyLotCalcCardR61 .kpi,
-html:root body #dyLotCalcCardR61 [class*="result"] > div {
-  background: #161b26 !important;
-  border-color: rgba(255, 255, 255, 0.07) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
-}
-
-/* TV-A6. TradingView 图表内凹画框与工具栏精修 */
-html:root body .dy-tv-wrap {
-  background: #0c1018 !important;
-  border: 1px solid #252b3b !important;
-  border-radius: 10px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
-}
-html:root body .dy-tv-bar {
-  border-bottom: 1px solid rgba(42, 47, 61, 0.78) !important;
-}
-html:root body .dy-tv-bar .dy-tv-btn {
-  color: #9ba3b4 !important;
-  font-weight: 500 !important;
-}
-html:root body .dy-tv-bar .dy-tv-btn:hover {
-  color: #f3f5f8 !important;
-}
-html:root body .dy-tv-bar .dy-tv-btn.is-active {
-  color: #f5c84c !important;
-  font-weight: 600 !important;
-}
-
-/* TV-A7. 移动端专业终端质感：4宫格微光阶梯 + 公开账本脚注降噪与按钮精修 */
-@media (max-width: 768px) {
-  html:root.dy-app4-root body.dy-app4-on .dy-a4-tile {
-    background: linear-gradient(180deg, #161c28 0%, #111622 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.22) !important;
-  }
-  html:root.dy-app4-root body.dy-app4-on .dy-a4-tile:active {
-    transform: scale(0.985) !important;
-    border-color: rgba(212, 175, 55, 0.36) !important;
+  /* Public ledger mobile view: calm footnote, 38px actions, 20px help icon, non-truncating KPI */
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard .public-ledger-disclosure {
+    display: none !important;
   }
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard p {
     font-size: 11.5px !important;
@@ -554,76 +653,47 @@ html:root body .dy-tv-bar .dy-tv-btn.is-active {
     font-weight: 600 !important;
     border-radius: 9px !important;
   }
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard button svg {
-    stroke: currentColor !important;
-  }
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis > .kpi {
     background: #141925 !important;
     border-color: rgba(255, 255, 255, 0.075) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
   }
-}
-/* ============================================================================
- * Release 2026-12-23.12 (Round 11 — Refresh Icon Contrast, Strategy & News Flow Polish)
- * ============================================================================ */
+  html:root body #publicLiveKpis > .kpi .kpi-val.kpi-text {
+    font-size: clamp(13.5px, 3.85vw, 16px) !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.3 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis .kpi-label > button.plain-help-btn,
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis button.plain-help-btn {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+    max-width: 20px !important;
+    max-height: 20px !important;
+    flex: 0 0 20px !important;
+    padding: 0 !important;
+    margin: 0 4px !important;
+    font-size: 11px !important;
+    line-height: 18px !important;
+    border-radius: 50% !important;
+  }
 
-/* R11-1. 修复手机端公开示范账本「刷新最新净值」按钮 FontAwesome 刷新图标暗色对比度 */
-html:root body #btnPublicLiveSpot i,
-html:root body #btnPublicLiveSpot .fa-solid,
-html:root body #publicLedgerCard button i {
-  color: currentColor !important;
-}
-
-/* R11-2. 策略说明页：卡片间距节奏、标题层级与变更说明卡克制左侧金线（TradingView Changelog 质感） */
-html:root body #tab-tdx > .card,
-html:root body #tab-tdx > div > .card {
-  margin-bottom: 16px !important;
-}
-html:root body #tab-tdx .card h2,
-html:root body #tab-tdx .card h3,
-html:root body #tab-tdx .card-title {
-  color: #f3f5f8 !important;
-  letter-spacing: -0.01em !important;
-}
-html:root body #tab-tdx .card p,
-html:root body #tab-tdx .card .muted,
-html:root body #tab-tdx .card .sub {
-  color: #8b95a5 !important;
-  line-height: 1.58 !important;
-}
-html:root body #dyStrategyChangeCard,
-html:root body [id*="StrategyChange"],
-html:root body [class*="strategy-change"] {
-  border-color: rgba(46, 52, 66, 0.85) !important;
-  border-left: 2px solid rgba(212, 175, 55, 0.65) !important;
-}
-
-/* R11-3. 盘面情报信息流：TradingView News Flow 排版密度、时间徽章等宽与移动端刷新按钮齐平 */
-html:root body .intel-timeline-card .intel-item,
-html:root body .intel-timeline-card .intel-news-item,
-html:root body #marketIntelHost .intel-item,
-html:root body #marketIntelHost .intel-tl-card {
-  background: linear-gradient(180deg, rgba(22, 27, 38, 0.90) 0%, rgba(16, 20, 29, 0.94) 100%) !important;
-  border-color: rgba(46, 52, 66, 0.82) !important;
-  padding: 12px 14px !important;
-  border-radius: 10px !important;
-}
-html:root body #marketIntelHost .intel-tl-title,
-html:root body #marketIntelHost .intel-item-title,
-html:root body .intel-timeline-card .intel-title {
-  font-size: 13.5px !important;
-  font-weight: 500 !important;
-  line-height: 1.48 !important;
-  color: #e6eaf2 !important;
-  letter-spacing: -0.005em !important;
-}
-html:root body #marketIntelHost .intel-tl-time,
-html:root body #marketIntelHost .intel-time-badge {
-  font-variant-numeric: tabular-nums !important;
-  font-size: 11px !important;
-  letter-spacing: 0.02em !important;
-}
-@media (max-width: 768px) {
+  /* Market Intel mobile view: 36px search, 32px sentiment pills, 30px refresh button, horizontal 7th chip */
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost input.intel-search-input {
+    font-size: 13px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-sentiment-pills > button.intel-sent-pill {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+  }
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-exec-card .intel-exec-head button,
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-exec-card button.intel-refresh-btn,
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost #btnRefreshIntel {
@@ -633,62 +703,12 @@ html:root body #marketIntelHost .intel-time-badge {
     font-size: 12px !important;
     border-radius: 8px !important;
   }
-}
+  html:root body #tab-news .intel-heat-strip.is-zone-7 > .intel-heat-chip:last-child {
+    flex-direction: column !important;
+    white-space: nowrap !important;
+  }
 
-/* ============================================================================
- * Release 2026-12-23.13 (Round 12 — Account Forms, Rebalance Orphan Fix & Chart Footer Polish)
- * ============================================================================ */
-
-/* R12-1. 账号与会员表单（双端）：TradingView 机构级内凹输入框与金环聚焦态 */
-html:root body #tab-account input[type="text"],
-html:root body #tab-account input[type="password"],
-html:root body #authModal input[type="text"],
-html:root body #authModal input[type="password"] {
-  background: #0b0f17 !important;
-  border: 1px solid #2b3244 !important;
-  border-radius: 9px !important;
-  color: #eef2f7 !important;
-  font-size: 14px !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36) !important;
-}
-html:root body #tab-account input:focus,
-html:root body #authModal input:focus {
-  border-color: rgba(224, 184, 76, 0.72) !important;
-  box-shadow: 0 0 0 2px rgba(224, 184, 76, 0.15) !important;
-  outline: none !important;
-}
-html:root body #tab-account input::placeholder,
-html:root body #authModal input::placeholder {
-  color: #6b7486 !important;
-  font-size: 13px !important;
-}
-
-/* R12-2. 策略曲线卡片底部 VIP 提示条：去除双层金边嵌套，改用 TradingView 暗色内嵌底栏突出金色主按钮 */
-html:root body #dyGuestBtPreviewCardR113 .dy-guest-bt-cta,
-html:root body #dyGuestBtPreviewCardR113 .vip-cta-strip,
-html:root body #tab-tdx .dy-guest-bt-card > div:last-child {
-  background: #141925 !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-/* R12-3. 右下角返回顶部悬浮按钮：TradingView 黑曜石细边圆钮 */
-html:root body #backToTopBtn,
-html:root body .back-to-top,
-html:root body [id*="backTop"],
-html:root body [class*="back-top"] {
-  background: #171c28 !important;
-  border: 1px solid #2e3547 !important;
-  color: #cbd5e1 !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
-}
-html:root body #backToTopBtn:hover,
-html:root body .back-to-top:hover {
-  border-color: rgba(212, 175, 55, 0.55) !important;
-  color: #f5c84c !important;
-}
-
-/* R12-4. 手机端 360px 调仓页：消除「资金留在您自己券商」单字「商」折行 + 收口刷新按钮尺寸 + 「我的」列表细分隔线 */
-@media (max-width: 768px) {
+  /* Rebalance & Account mobile views */
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .dy-a4-rebal-head p,
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .card:first-of-type .sub,
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .card:first-of-type p {
