@@ -956,3 +956,189 @@ try {
     return attempt(0);
   };
 })();
+
+
+// __DY_REGIME_SSOT_V1__: Frontend 3-View Display SSOT (Home / Rebalance / Ledger)
+// Read-only display sync ONLY — never mutates ledger holdings, D1, or backend state.
+(function initDyRegimeSsotV1() {
+  if (window.__DY_REGIME_SSOT_V1__) return;
+  window.__DY_REGIME_SSOT_V1__ = true;
+
+  function mapRegime(raw) {
+    var r = String(raw || '').toUpperCase();
+    if (!r) return null;
+    if (r.indexOf('CRASH') >= 0 || r.indexOf('极端避险') >= 0 || r.indexOf('危机护盾') >= 0) {
+      return { key: 'CRASH', label: '极端避险 · 危机护盾', zone: '极端避险', cls: 'is-def', tone: 'is-safe', icon: 'fa-shield-halved', needle: '#34d399', isDefensive: true };
+    }
+    if (r.indexOf('SLOW_BEAR') >= 0 || r.indexOf('BEAR') >= 0 || r.indexOf('慢熊防御') >= 0 || r.indexOf('防御护盾') >= 0) {
+      return { key: 'SLOW_BEAR', label: '慢熊防御 · 防御护盾', zone: '慢熊防御', cls: 'is-def', tone: 'is-safe', icon: 'fa-shield-halved', needle: '#34d399', isDefensive: true };
+    }
+    if (r.indexOf('CHOP') >= 0 || r.indexOf('FAN') >= 0 || r.indexOf('震荡洗盘') >= 0) {
+      return { key: 'CHOP', label: '震荡洗盘 · 分散趋势', zone: '震荡洗盘', cls: 'is-mid', tone: 'is-balanced', icon: 'fa-scale-balanced', needle: '#f5c84c', isDefensive: false };
+    }
+    if (r.indexOf('BULL') >= 0 || r.indexOf('主升趋势') >= 0 || r.indexOf('龙头进攻') >= 0) {
+      return { key: 'BULL', label: '主升趋势 · 龙头进攻', zone: '主升趋势', cls: 'is-high', tone: 'is-attack', icon: 'fa-fire', needle: '#f87171', isDefensive: false };
+    }
+    if (r.indexOf('CROSS') >= 0 || r.indexOf('跨市场轮动') >= 0) {
+      return { key: 'CROSS', label: '跨市场轮动 · 活引擎', zone: '跨市场轮动', cls: 'is-mid', tone: 'is-balanced', icon: 'fa-scale-balanced', needle: '#f5c84c', isDefensive: false };
+    }
+    return null;
+  }
+
+  function recordRegimeFromPayload(data) {
+    if (!data || typeof data !== 'object') return;
+    var raw = (
+      (data.state && data.state.regime) ||
+      (data.liveState && data.liveState.regime) ||
+      (data.marketRegime && data.marketRegime.regime) ||
+      (data.decision && data.decision.marketRegime && data.decision.marketRegime.regime) ||
+      (data.decision && data.decision.regime) ||
+      data.regime || ''
+    );
+    var info = mapRegime(raw);
+    if (info) {
+      window.__dyAlphaLiveRegime = info.key;
+      window.__dyAlphaLiveRegimeInfo = info;
+    }
+    var w = (data.state && data.state.weights) || (data.liveState && data.liveState.weights) || data.targetWeights || data.weights;
+    if (w && typeof w === 'object') {
+      window.__dyAlphaLiveWeights = w;
+    }
+  }
+
+  // Passive fetch observer (clone only for state/decision endpoints)
+  if (typeof window.fetch === 'function') {
+    var prevFetch = window.fetch;
+    window.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+      var shouldPeek = /\/api\/(dy-alpha5\/live-state|dy-alpha\/live|decision|vip-data)/.test(url);
+      var p = prevFetch.apply(this, arguments);
+      if (shouldPeek && p && typeof p.then === 'function') {
+        p.then(function (res) {
+          try {
+            if (res && res.ok && typeof res.clone === 'function') {
+              res.clone().json().then(function (j) {
+                recordRegimeFromPayload(j);
+                scheduleSync();
+              }).catch(function () {});
+            }
+          } catch (_) {}
+        }).catch(function () {});
+      }
+      return p;
+    };
+  }
+
+  function getActiveRegimeInfo() {
+    if (window.__dyAlphaLiveRegimeInfo) return window.__dyAlphaLiveRegimeInfo;
+    var fromGlobal = mapRegime(
+      window.__dyAlphaLiveRegime ||
+      (window.__dyAlpha5LiveState && window.__dyAlpha5LiveState.regime) ||
+      (window.__DY_ALPHA_STATE__ && window.__DY_ALPHA_STATE__.regime) ||
+      ''
+    );
+    if (fromGlobal) return fromGlobal;
+    var homeTag = document.querySelector('.dy-mpro-h-tag');
+    if (homeTag && homeTag.textContent) {
+      var fromHome = mapRegime(homeTag.textContent);
+      if (fromHome) return fromHome;
+    }
+    return null;
+  }
+
+  function syncWeightsOneDecimal(root) {
+    var wNodes = root.querySelectorAll('.dy-mpro-h-pct, .dy-mpro-h-row span:last-child, .exec-tag');
+    for (var i = 0; i < wNodes.length; i++) {
+      var el = wNodes[i];
+      if (!el || el.children.length > 0) continue;
+      var txt = el.textContent || '';
+      if (/\d+\.\d{2}%/.test(txt)) {
+        el.textContent = txt.replace(/(\d+\.\d{2})%/g, function (_, n) {
+          return Number(n).toFixed(1) + '%';
+        });
+      }
+    }
+  }
+
+  function syncRebalanceBadge(info) {
+    if (!info) return;
+    var chips = document.querySelectorAll('.intel-micro-strip .intel-chip');
+    if (!chips.length) return;
+    for (var i = 0; i < chips.length; i++) {
+      var c = chips[i];
+      var t = (c.textContent || '').trim();
+      if (/^(稳健轮动|高置信度|防守护盾|多头共振|慢熊防御|极端避险|震荡洗盘|主升趋势|跨市场轮动)/.test(t)) {
+        if (t !== info.label) {
+          c.className = 'intel-chip ' + info.cls;
+          c.innerHTML = '<i class="fa-solid ' + info.icon + '" aria-hidden="true"></i>' + info.label;
+        }
+      }
+    }
+  }
+
+  function syncLedgerCard(info) {
+    if (!info) return;
+    var strip = document.getElementById('myCockpitRegimeStrip');
+    if (strip) {
+      var rawText = strip.textContent || '';
+      var isLegacyAttackCopy = /顺风主线进攻期|集中火力紧跟|攻守兼备控仓期/.test(rawText);
+      if (info.isDefensive && isLegacyAttackCopy) {
+        strip.className = 'cockpit-regime-strip ' + info.tone + ' is-stale-legacy';
+        var pill = strip.querySelector('.regime-pill');
+        var strong = strip.querySelector('.regime-title-row strong');
+        var desc = strip.querySelector('.regime-copy p');
+        if (pill) pill.innerHTML = '<i class="fa-solid ' + info.icon + '" aria-hidden="true"></i> ' + info.label;
+        if (strong) strong.textContent = '引擎当前为「' + info.label + '」，账本仍为 12-18 旧版持仓';
+        if (desc) desc.textContent = '个人账本为 2026-12-18 旧版引擎遗留仓位，将于本周五调仓自动更新为 DY-Alpha 6.3 目标配置；更新前请勿照账本跟单。';
+      } else if (!strip.classList.contains('is-stale-legacy')) {
+        var pill2 = strip.querySelector('.regime-pill');
+        if (pill2 && pill2.textContent.trim() !== info.label && /进攻|控仓|护本金|避险/.test(pill2.textContent)) {
+          pill2.innerHTML = '<i class="fa-solid ' + info.icon + '" aria-hidden="true"></i> ' + info.label;
+        }
+      }
+    }
+    var gauge = document.querySelector('.posture-gauge-box');
+    if (gauge && info.isDefensive) {
+      var lbls = gauge.querySelectorAll('text, .pg-zone, .posture-zone');
+      for (var j = 0; j < lbls.length; j++) {
+        var lt = (lbls[j].textContent || '').trim();
+        if (/顺风进攻中|攻守平衡中/.test(lt)) {
+          lbls[j].textContent = info.zone;
+          if (lbls[j].tagName && lbls[j].tagName.toLowerCase() === 'text') {
+            lbls[j].setAttribute('fill', info.needle);
+          }
+        }
+      }
+    }
+  }
+
+  var pending = false;
+  function applySync() {
+    pending = false;
+    var info = getActiveRegimeInfo();
+    syncWeightsOneDecimal(document);
+    if (info) {
+      syncRebalanceBadge(info);
+      syncLedgerCard(info);
+    }
+  }
+
+  function scheduleSync() {
+    if (pending) return;
+    pending = true;
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(applySync);
+    else setTimeout(applySync, 16);
+  }
+
+  if (typeof MutationObserver === 'function') {
+    var startObs = function () {
+      if (!document.body) return;
+      var obs = new MutationObserver(scheduleSync);
+      obs.observe(document.body, { childList: true, subtree: true });
+      scheduleSync();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startObs);
+    else startObs();
+  }
+  window.__dySyncRegimeSsotV1 = applySync;
+})();
