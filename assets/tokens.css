@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.38
+   Release: 2026-12-23.37
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -915,13 +915,6 @@ html:root body #publicLiveLedgerView table td {
     overflow: visible !important;
   }
   html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap > div:not(.dy-tv-bar):not(.dy-tv-legend) {
-    height: auto !important;
-    min-height: 0 !important;
-    flex: 0 0 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-  }
-  html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap > div:not(.dy-tv-bar):not(.dy-tv-legend) > div:not(.dy-tv-legend) {
     height: 260px !important;
     min-height: 260px !important;
     max-height: 260px !important;
