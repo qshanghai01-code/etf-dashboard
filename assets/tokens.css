@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.55
+   Release: 2026-12-23.56
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -306,33 +306,117 @@ html:root body #myPersonalLedger > #myLedgerFeedback { order: 7 !important; }
 html:root body #myPersonalLedger > .ledger-storage-note { order: 8 !important; }
 html:root body #myPersonalLedger .dy-dup-hidden { display: none !important; }
 
-/* R48: Rebalance tab hierarchy (target allocation first, remove duplicate AI cruise card) */
+/* R48/R49: Rebalance 3-row target list, standalone Home personal ledger card & countdown pill */
 html:root body #dyCalcGuardStripR89 { display: none !important; }
-html:root body #tab-calc .dy-rebal-target-list {
+html:root body .dy-rebal-target-list {
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
-  margin: 10px 0 4px !important;
+  margin: 10px 0 12px !important;
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+  background: rgba(8, 10, 15, 0.62) !important;
+  border: 1px solid rgba(229, 193, 88, 0.18) !important;
 }
-html:root body #tab-calc .dy-rebal-target-row {
+html:root body .dy-rebal-target-head {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 10px !important;
-  padding: 9px 12px !important;
-  border-radius: 9px !important;
-  background: rgba(255, 255, 255, 0.03) !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
-  font-size: 13px !important;
-}
-html:root body #tab-calc .dy-rebal-target-row .dy-rt-name {
-  color: #f3f5f8 !important;
-  font-weight: 600 !important;
-}
-html:root body #tab-calc .dy-rebal-target-row .dy-rt-pct {
-  color: #f5c84c !important;
+  gap: 8px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
+  color: #cbd5e1 !important;
+  padding-bottom: 6px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+html:root body .dy-rebal-target-row {
+  display: grid !important;
+  grid-template-columns: minmax(110px, 1.4fr) minmax(80px, 1.5fr) 64px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 6px 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+}
+html:root body .dy-rebal-target-row:last-child { border-bottom: none !important; padding-bottom: 0 !important; }
+html:root body .dy-rebal-target-name {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #f8fafc !important;
+  min-width: 0 !important;
+}
+html:root body .dy-rebal-target-code {
+  font-size: 11px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  color: #94a3b8 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  padding: 1px 6px !important;
+  border-radius: 5px !important;
+}
+html:root body .dy-rebal-bar-track {
+  height: 6px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  overflow: hidden !important;
+}
+html:root body .dy-rebal-bar-fill {
+  display: block !important;
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #c9a23f, #f3d77d) !important;
+}
+html:root body .dy-rebal-target-pct {
+  text-align: right !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: #f3d77d !important;
   font-variant-numeric: tabular-nums !important;
+}
+html:root body .dy-a4-personal-ledger-card {
+  border-color: rgba(229, 193, 88, 0.24) !important;
+  background: linear-gradient(180deg, rgba(229, 193, 88, 0.055), rgba(14, 19, 27, 0.96)) !important;
+  padding: 13px 14px !important;
+}
+html:root body .dy-a4-pl-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+}
+html:root body .dy-a4-pl-kicker {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #f3d77d !important;
+  letter-spacing: 0.02em !important;
+}
+html:root body .dy-a4-pl-tag {
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  color: #94a3b8 !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  white-space: nowrap !important;
+}
+html:root body .dy-a4-personal-ledger-card .dy-a4-personal-chip {
+  width: 100% !important;
+  margin: 0 !important;
+  justify-content: space-between !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  background: rgba(8, 10, 15, 0.72) !important;
+  border: 1px solid rgba(229, 193, 88, 0.22) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html:root body #dyApp4Home .dy-a4-fri-chip {
+  font-size: 10px !important;
+  padding: 4px 8px !important;
+  white-space: nowrap !important;
+  letter-spacing: -0.01em !important;
 }
 
 /* R48: Account/Me page secondary admin button & duplicate suppression */
