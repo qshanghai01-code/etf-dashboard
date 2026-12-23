@@ -194,7 +194,7 @@
             '#accountPanelBody .grid-2{align-items:start;}',
       '#accountPanelBody .grid-2>.card{display:flex!important;flex-direction:column!important;height:auto!important;}',
       '#accountPanelBody .grid-2>.card>button[data-auth-action]{margin-top:14px!important;width:100%!important;}',
-      '#accountPanelBody button[data-auth-action="login"],#accountPanelBody button[data-auth-action="register"],#authModal button[data-auth-action="login"],#authModal button[data-auth-action="register"]{background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 100%)!important;background-color:#f59e0b!important;color:#0b0d11!important;border:1px solid rgba(251,191,36,0.55)!important;font-weight:800!important;box-shadow:0 4px 14px rgba(245,158,11,0.22)!important;}',
+      '#accountPanelBody button[data-auth-action="login"],#accountPanelBody button[data-auth-action="register"],#authModal button[data-auth-action="login"],#authModal button[data-auth-action="register"]{background:linear-gradient(135deg,#f5d88d 0%,#e0ae48 56%,#ce9730 100%)!important;background-color:#e0ae48!important;color:#090b10!important;border:1px solid rgba(245,216,141,0.55)!important;font-weight:700!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.42),0 8px 20px -8px rgba(224,174,72,0.48)!important;}',
       '#accountPanelBody button[data-auth-action="login"]:hover,#accountPanelBody button[data-auth-action="register"]:hover,#authModal button[data-auth-action="login"]:hover,#authModal button[data-auth-action="register"]:hover{filter:brightness(1.06);}',
       '.dy-vip-gate-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;}',
       '@media(max-width:768px){.dy-tv-topbar-right{gap:6px;flex-wrap:nowrap;}.dy-fri-pill{padding:5px 8px;min-height:32px;font-size:11px;}.dy-tv-launch-btn{padding:5px 9px;min-height:32px;font-size:11.5px;}#accountPanelBody .grid-2{gap:14px;}#accountPanelBody .grid-2>.card{height:auto;}}',
@@ -224,36 +224,38 @@
     document.head.appendChild(st);
   }
 
-  /* 大厂视觉统一：收敛刺眼纯白/亮绿主按钮至鼎盈黑曜石黑金规范 + 修正账号页表单留白 */
+  /* 大厂视觉统一：收敛刺眼纯白/亮绿主按钮至鼎盈曜石鎏金规范 + 修正账号页表单留白 */
   function polishHostDesignSystem() {
     try {
       var allBtns = document.querySelectorAll('button, a, input[type="submit"], [role="button"]');
       for (var i = 0; i < allBtns.length; i++) {
         var b = allBtns[i];
-        if (!b || b.closest('#dyTvTerminalModal') || b.classList.contains('dy-tv-btn') || b.classList.contains('dy-tv-chip')) continue;
+        if (!b || b.__dyPolished61 || b.closest('#dyTvTerminalModal') || b.classList.contains('dy-tv-btn') || b.classList.contains('dy-tv-chip')) continue;
         var txt = (b.textContent || b.value || '').replace(/\s+/g, ' ').trim();
         if (!txt || txt.length > 28) continue;
         if (/(查看\s*VIP\s*权益|立即登录|创建账号|开通\s*VIP|去开通)/.test(txt)) {
-          b.style.setProperty('background', 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)', 'important');
-          b.style.setProperty('background-color', '#f59e0b', 'important');
-          b.style.setProperty('background-image', 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)', 'important');
-          b.style.setProperty('color', '#0b0d11', 'important');
-          b.style.setProperty('border', '1px solid rgba(251, 191, 36, 0.55)', 'important');
-          b.style.setProperty('box-shadow', '0 4px 14px rgba(245, 158, 11, 0.22)', 'important');
-          b.style.setProperty('font-weight', '800', 'important');
+          b.style.setProperty('background', 'linear-gradient(135deg, #f5d88d 0%, #e0ae48 56%, #ce9730 100%)', 'important');
+          b.style.setProperty('background-color', '#e0ae48', 'important');
+          b.style.setProperty('background-image', 'linear-gradient(135deg, #f5d88d 0%, #e0ae48 56%, #ce9730 100%)', 'important');
+          b.style.setProperty('color', '#090b10', 'important');
+          b.style.setProperty('border', '1px solid rgba(245, 216, 141, 0.55)', 'important');
+          b.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 8px 20px -8px rgba(224, 174, 72, 0.48)', 'important');
+          b.style.setProperty('font-weight', '700', 'important');
+          b.__dyPolished61 = true;
         } else if (/刷新最新净值/.test(txt)) {
           b.style.setProperty('background', 'rgba(251, 191, 36, 0.14)', 'important');
           b.style.setProperty('background-image', 'none', 'important');
-          b.style.setProperty('color', '#FCD535', 'important');
-          b.style.setProperty('border', '1px solid rgba(251, 191, 36, 0.42)', 'important');
-          b.style.setProperty('font-weight', '700', 'important');
-          b.style.setProperty('box-shadow', 'none', 'important');
+          b.style.setProperty('color', '#f4d78f', 'important');
+          b.style.setProperty('border', '1px solid rgba(229, 190, 103, 0.36)', 'important');
+          b.style.setProperty('font-weight', '600', 'important');
+          b.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255, 255, 255, 0.08)', 'important');
+          b.__dyPolished61 = true;
         }
       }
-      var links = document.querySelectorAll('a, button, span, div');
+      var links = document.querySelectorAll('#tab-account a, #tab-account button, #authModal a, #authModal button');
       for (var j = 0; j < links.length; j++) {
         var lk = links[j];
-        if (!lk || lk.children.length > 0 || lk.closest('#dyTvTerminalModal')) continue;
+        if (!lk || lk.__dyPolished61 || lk.children.length > 0) continue;
         var ltxt = (lk.textContent || '').trim();
         if (ltxt === '忘记密码？' || ltxt === '忘记密码?') {
           lk.style.setProperty('display', 'inline-block', 'important');
@@ -263,10 +265,11 @@
           lk.style.setProperty('text-decoration-line', 'none', 'important');
           lk.style.setProperty('border-bottom', 'none', 'important');
           lk.style.setProperty('box-shadow', 'none', 'important');
-          lk.style.setProperty('color', '#fbbf24', 'important');
+          lk.style.setProperty('color', '#e5be67', 'important');
           lk.style.setProperty('font-size', '12.5px', 'important');
           lk.style.setProperty('line-height', '1.5', 'important');
           lk.style.setProperty('opacity', '0.92', 'important');
+          lk.__dyPolished61 = true;
           if (lk.parentElement && lk.parentElement.children.length <= 2) {
             lk.parentElement.style.setProperty('margin-bottom', '12px', 'important');
           }

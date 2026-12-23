@@ -1816,3 +1816,742 @@ html:root body #publicLiveLedgerView table td {
     line-height: 1.4 !important;
   }
 }
+
+/* ==========================================================================
+   7. FLAGSHIP OBSIDIAN PRIVATE WEALTH AESTHETIC REDESIGN (Release 2026-12-23.61)
+   Unified Desktop Terminal & Mobile Native App Visual Language + 60fps Motion
+   ========================================================================== */
+:root {
+  --dy-bg-base: #06080d;
+  --dy-bg-surface: #0e121b;
+  --dy-bg-elevated: #141926;
+  --dy-bg-recessed: #080b12;
+  --dy-bg-overlay: rgba(8, 11, 17, 0.92);
+
+  --dy-border-subtle: rgba(255, 255, 255, 0.062);
+  --dy-border-default: rgba(255, 255, 255, 0.078);
+  --dy-border-input: rgba(255, 255, 255, 0.11);
+  --dy-border-gold: rgba(229, 190, 103, 0.30);
+
+  --dy-accent-gold: #e5be67;
+  --dy-accent-gold-bright: #f4d78f;
+  --dy-accent-gold-soft: rgba(229, 190, 103, 0.13);
+  --dy-accent-gold-text: #090b10;
+
+  --dy-text-primary: #f2f5fa;
+  --dy-text-secondary: #98a4bc;
+  --dy-text-muted: #67738a;
+
+  --dy-up: #f46a76;
+  --dy-up-bg: rgba(244, 106, 118, 0.13);
+  --dy-down: #2dd4a0;
+  --dy-down-bg: rgba(45, 212, 160, 0.12);
+  --dy-warn: #e5be67;
+
+  --dy-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -14px rgba(0, 0, 0, 0.62);
+  --dy-gold-hairline: rgba(229, 190, 103, 0.38);
+  --dy-gold-glow: rgba(229, 190, 103, 0.16);
+  --dy-focus-ring: rgba(229, 190, 103, 0.22);
+  --dy-cta-bg: linear-gradient(135deg, #f5d88d 0%, #e0ae48 56%, #ce9730 100%);
+  --dy-cta-bg-hover: linear-gradient(135deg, #fae3a4 0%, #eab954 56%, #d9a23b 100%);
+  --dy-cta-ink: #090b10;
+  --dy-cta-border: rgba(245, 216, 141, 0.55);
+  --dy-cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 8px 20px -8px rgba(224, 174, 72, 0.48);
+}
+
+/* --- 7.1 Deep Obsidian Canvas with Subtle Architectural Ambient Crown --- */
+html:root,
+html:root body {
+  background-color: #06080d !important;
+  color: var(--dy-text-primary) !important;
+}
+html:root body {
+  background-image:
+    radial-gradient(ellipse 85% 400px at 50% -80px, rgba(229, 190, 103, 0.068) 0%, rgba(37, 68, 128, 0.028) 46%, transparent 76%) !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+}
+
+/* --- 7.2 Critical Visual Bug Eradication (Desktop & Mobile) --- */
+/* Bug Fix A: Eliminate 420px empty black void inside news rows (.intel-row-detail) */
+html:root body #tab-news .intel-row-detail,
+html:root body #marketIntelHost .intel-row-detail {
+  content-visibility: visible !important;
+  contain-intrinsic-size: none !important;
+}
+html:root body #marketIntelHost .intel-row-detail:empty {
+  display: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+/* Bug Fix B: Eliminate stray floating yellow line above .vip-gate-card */
+html:root body .vip-gate-card {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 18px !important;
+  background:
+    radial-gradient(ellipse 70% 180px at 18% 0%, rgba(229, 190, 103, 0.08), transparent 68%),
+    linear-gradient(180deg, rgba(19, 24, 37, 0.94) 0%, rgba(11, 14, 22, 0.97) 100%) !important;
+  border: 1px solid rgba(229, 190, 103, 0.24) !important;
+  box-shadow: var(--dy-shadow-card) !important;
+}
+html:root body .vip-gate-card::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 14% !important;
+  right: 14% !important;
+  width: auto !important;
+  height: 1px !important;
+  border-radius: 0 !important;
+  background: linear-gradient(90deg, transparent 0%, rgba(229, 190, 103, 0.65) 50%, transparent 100%) !important;
+  pointer-events: none !important;
+}
+html:root body .vip-gate-card .vip-blur-box {
+  background: rgba(10, 14, 22, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.068) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045) !important;
+}
+html:root body .vip-gate-card .member-benefits > div {
+  background: rgba(255, 255, 255, 0.022) !important;
+  border: 1px solid rgba(255, 255, 255, 0.052) !important;
+  border-radius: 12px !important;
+  padding: 12px 13px !important;
+}
+html:root body .vip-gate-card .member-benefits b {
+  color: var(--dy-accent-gold) !important;
+  font-family: var(--dy-font-mono) !important;
+}
+
+/* Bug Fix C: Remove clashing neon-green border on Public Ledger Refresh button */
+html:root body #btnPublicLiveSpot,
+html:root body #btnCopyPublicSnapshot,
+html:root body #publicLedgerCard .btn-ghost,
+html:root body #publicLedgerCard .chip-btn {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.115) !important;
+  color: #e4eaf3 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+html:root body #btnPublicLiveSpot:hover,
+html:root body #btnCopyPublicSnapshot:hover {
+  background: rgba(229, 190, 103, 0.10) !important;
+  border-color: rgba(229, 190, 103, 0.42) !important;
+  color: var(--dy-accent-gold-bright) !important;
+}
+
+/* --- 7.3 Unified 3-Tier Obsidian Surface & Refined Brushed Champagne CTAs --- */
+html:root body .card {
+  background: linear-gradient(180deg, rgba(18, 23, 35, 0.92) 0%, rgba(11, 14, 22, 0.96) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.068) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--dy-shadow-card) !important;
+}
+
+/* Brushed Champagne Gold Primary CTAs (Calm Metallic Luxury — Zero Harsh Orange) */
+html:root body .btn-gold,
+html:root body .btn-primary,
+html:root body .top-btn-gold,
+html:root body .dy-a4-cta,
+html:root body #tab-account button[data-auth-action],
+html:root body #authModal button[data-auth-action] {
+  background: var(--dy-cta-bg) !important;
+  color: var(--dy-cta-ink) !important;
+  border: 1px solid var(--dy-cta-border) !important;
+  box-shadow: var(--dy-cta-shadow) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  border-radius: 10px !important;
+}
+html:root body .btn-gold:hover,
+html:root body .btn-primary:hover,
+html:root body .top-btn-gold:hover,
+html:root body .dy-a4-cta:hover,
+html:root body #tab-account button[data-auth-action]:hover,
+html:root body #authModal button[data-auth-action]:hover {
+  background: var(--dy-cta-bg-hover) !important;
+  color: var(--dy-cta-ink) !important;
+  transform: translateY(-1px) !important;
+}
+html:root body .btn-gold:active,
+html:root body .btn-primary:active,
+html:root body .top-btn-gold:active,
+html:root body .dy-a4-cta:active {
+  transform: scale(0.985) !important;
+}
+
+/* Calm Obsidian Secondary / Ghost Buttons */
+html:root body .btn-ghost,
+html:root body .top-btn-white,
+html:root body .top-btn-ghost {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #e4eaf3 !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html:root body .btn-ghost:hover,
+html:root body .top-btn-white:hover,
+html:root body .top-btn-ghost:hover {
+  background: rgba(229, 190, 103, 0.10) !important;
+  border-color: rgba(229, 190, 103, 0.38) !important;
+  color: var(--dy-accent-gold-bright) !important;
+}
+
+/* Refined Pill Tags */
+html:root body .vip-tag.active,
+html:root body .pill-gold {
+  background: rgba(229, 190, 103, 0.14) !important;
+  border: 1px solid rgba(229, 190, 103, 0.32) !important;
+  color: var(--dy-accent-gold-bright) !important;
+  font-weight: 700 !important;
+}
+
+/* --- 7.4 Wealth Simulator & Luxury Champagne Pillar Comparison --- */
+html:root body #overviewWealthSimCard.wealth-sim-card {
+  position: relative !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(ellipse 60% 200px at 88% 0%, rgba(229, 190, 103, 0.075), transparent 65%),
+    linear-gradient(180deg, rgba(18, 23, 35, 0.94) 0%, rgba(11, 14, 22, 0.97) 100%) !important;
+  border: 1px solid rgba(229, 190, 103, 0.22) !important;
+}
+html:root body #overviewWealthSimCard .wealth-sim-controls {
+  background: rgba(8, 11, 18, 0.66) !important;
+  border: 1px solid rgba(255, 255, 255, 0.062) !important;
+  border-radius: 12px !important;
+}
+html:root body #overviewWealthSimCard .wealth-sim-chips .chip-btn {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.085) !important;
+  color: #aeb8cc !important;
+  border-radius: 8px !important;
+}
+html:root body #overviewWealthSimCard .wealth-sim-chips .chip-btn.is-selected {
+  background: rgba(229, 190, 103, 0.16) !important;
+  border-color: rgba(229, 190, 103, 0.52) !important;
+  color: var(--dy-accent-gold-bright) !important;
+}
+html:root body #overviewWealthSimCard .sim-result-box {
+  background: linear-gradient(180deg, rgba(21, 27, 41, 0.72) 0%, rgba(14, 18, 28, 0.88) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.068) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+html:root body #overviewWealthSimCard .sim-result-box.is-hero {
+  border-color: rgba(229, 190, 103, 0.30) !important;
+  background:
+    radial-gradient(ellipse 90% 100px at 50% 0%, rgba(229, 190, 103, 0.08), transparent 72%),
+    linear-gradient(180deg, rgba(22, 28, 42, 0.84) 0%, rgba(13, 17, 26, 0.94) 100%) !important;
+}
+html:root body #overviewWealthSimCard .dy-vduet-card {
+  background: rgba(9, 13, 21, 0.76) !important;
+  border: 1px solid rgba(255, 255, 255, 0.065) !important;
+  border-radius: 14px !important;
+  padding: 16px 18px !important;
+}
+html:root body #overviewWealthSimCard .dy-vduet-title i {
+  color: var(--dy-accent-gold) !important;
+}
+html:root body #overviewWealthSimCard .dy-vduet-badge.is-hot {
+  background: rgba(229, 190, 103, 0.14) !important;
+  border: 1px solid rgba(229, 190, 103, 0.36) !important;
+  color: var(--dy-accent-gold-bright) !important;
+}
+html:root body #overviewWealthSimCard .dy-vduet-badge.is-safe {
+  background: rgba(45, 212, 160, 0.12) !important;
+  border: 1px solid rgba(45, 212, 160, 0.30) !important;
+  color: #6ee7b7 !important;
+}
+/* Replace garish red-orange-yellow bar with Brushed Champagne Gold luxury pillar */
+html:root body #overviewWealthSimCard .dy-pillar-bar.is-strat {
+  background: linear-gradient(180deg, #f6dc95 0%, #dba843 52%, #b57e22 100%) !important;
+  border: 1px solid rgba(250, 230, 175, 0.55) !important;
+  border-bottom: none !important;
+  border-radius: 8px 8px 2px 2px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 -4px 20px -4px rgba(229, 190, 103, 0.34) !important;
+}
+html:root body #overviewWealthSimCard .dy-pillar-bar.is-bench {
+  background: linear-gradient(180deg, #4b5972 0%, #263042 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  border-bottom: none !important;
+  border-radius: 8px 8px 2px 2px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+html:root body #overviewWealthSimCard .dy-pillar-val.is-accent {
+  color: var(--dy-accent-gold-bright) !important;
+}
+html:root body #overviewWealthSimCard .dy-pit-bar.is-strat-pit {
+  background: linear-gradient(180deg, rgba(45, 212, 160, 0.42) 0%, rgba(45, 212, 160, 0.14) 100%) !important;
+  border: 1px solid rgba(45, 212, 160, 0.44) !important;
+  border-top: none !important;
+  border-radius: 0 0 8px 8px !important;
+  color: #a7f3d0 !important;
+}
+html:root body #overviewWealthSimCard .dy-pit-bar.is-bench-pit {
+  background: linear-gradient(180deg, rgba(244, 106, 118, 0.24) 0%, rgba(71, 85, 105, 0.22) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  border-top: none !important;
+  border-radius: 0 0 8px 8px !important;
+  color: #cbd5e1 !important;
+}
+
+/* --- 7.5 Market Intel: Symmetrical ETF Heat Matrix & Editorial Timeline --- */
+html:root body #tab-news .intel-heat-chip,
+html:root body #marketIntelHost .intel-heat-chip {
+  background: linear-gradient(180deg, rgba(21, 27, 41, 0.78) 0%, rgba(14, 18, 28, 0.90) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.068) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045) !important;
+  transition: transform var(--dy-dur-fast) var(--dy-ease-out), border-color var(--dy-dur-fast) var(--dy-ease-out) !important;
+}
+html:root body #tab-news .intel-heat-chip.is-bull {
+  border-top: 2px solid rgba(244, 106, 118, 0.72) !important;
+  background: linear-gradient(180deg, rgba(244, 106, 118, 0.09) 0%, rgba(14, 18, 28, 0.92) 72%) !important;
+}
+html:root body #tab-news .intel-heat-chip.is-bear {
+  border-top: 2px solid rgba(45, 212, 160, 0.68) !important;
+  background: linear-gradient(180deg, rgba(45, 212, 160, 0.08) 0%, rgba(14, 18, 28, 0.92) 72%) !important;
+}
+html:root body #tab-news .intel-heat-chip.is-neutral {
+  border-top: 2px solid rgba(229, 190, 103, 0.45) !important;
+}
+html:root body #tab-news .intel-heat-chip:hover {
+  transform: translateY(-1px) !important;
+  border-color: rgba(229, 190, 103, 0.38) !important;
+}
+html:root body #marketIntelHost .intel-row {
+  background: rgba(16, 20, 31, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.055) !important;
+  border-radius: 12px !important;
+  margin-bottom: 8px !important;
+  transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+html:root body #marketIntelHost .intel-row:hover {
+  background: rgba(22, 28, 43, 0.88) !important;
+  border-color: rgba(229, 190, 103, 0.24) !important;
+}
+
+/* --- 7.6 Order Ticket (#dyLotCalcCardR61) & Strategy / Account Polish --- */
+html:root body #dyLotCalcCardR61 {
+  background:
+    radial-gradient(ellipse 55% 160px at 10% 0%, rgba(229, 190, 103, 0.065), transparent 68%),
+    linear-gradient(180deg, rgba(18, 23, 35, 0.94) 0%, rgba(11, 14, 22, 0.97) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.075) !important;
+  border-radius: 16px !important;
+}
+html:root body #dyLotCalcCardR61 .dy-lot-kpi-val-r61,
+html:root body #dyLotCalcCardR61 .lot-out-item strong {
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.02em !important;
+}
+html:root body #tab-account #membershipInfo .benefits-table {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.068) !important;
+}
+html:root body #tab-account #membershipInfo .benefits-table th {
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: #98a4bc !important;
+  font-weight: 600 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075) !important;
+}
+html:root body #tab-account #membershipInfo .benefits-table td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.048) !important;
+}
+
+/* --- 7.7 DESKTOP TERMINAL ELEVATION (>= 769px) --- */
+@media (min-width: 769px) {
+  /* Frosted Obsidian Topbar & Refined Underline Tab Navigation */
+  html:root body .topbar {
+    background: rgba(7, 9, 14, 0.88) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.068) !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.36) !important;
+  }
+  html:root body .tabs-wrap {
+    background: rgba(8, 11, 17, 0.84) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.058) !important;
+  }
+  html:root body .tabs {
+    background: transparent !important;
+    padding: 6px 0 !important;
+    gap: 4px !important;
+  }
+  html:root body .tabs .tab-btn {
+    color: #8b97b0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 9px !important;
+    padding: 7px 14px !important;
+  }
+  html:root body .tabs .tab-btn:hover {
+    color: #edf2f9 !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+  }
+  html:root body .tabs .tab-btn.active {
+    color: var(--dy-accent-gold-bright) !important;
+    background: rgba(229, 190, 103, 0.10) !important;
+    border-color: rgba(229, 190, 103, 0.28) !important;
+    box-shadow: inset 0 -2px 0 var(--dy-accent-gold) !important;
+  }
+
+  /* Overview De-cluttering: Calm Whisper-Quiet Auxiliary Strips so Hero Commands the Stage */
+  html:root body #aiAutopilotOverviewBar.ai-autopilot-strip,
+  html:root body .obs-ticker-bar,
+  html:root body #overviewDailyCheckupCard.card,
+  html:root body #overviewTrustRail .trust-pill {
+    background: rgba(15, 19, 30, 0.62) !important;
+    border-color: rgba(255, 255, 255, 0.058) !important;
+    box-shadow: none !important;
+  }
+  html:root body #overviewTrustRail .trust-pill {
+    border-radius: 12px !important;
+  }
+
+  /* Hero Command Card: Museum-Grade Obsidian & Champagne Focal Point */
+  html:root body .overview-next.card {
+    position: relative !important;
+    overflow: hidden !important;
+    background:
+      radial-gradient(ellipse 65% 240px at 14% 0%, rgba(229, 190, 103, 0.095), transparent 66%),
+      linear-gradient(180deg, rgba(21, 26, 40, 0.94) 0%, rgba(12, 15, 24, 0.98) 100%) !important;
+    border: 1px solid rgba(229, 190, 103, 0.28) !important;
+    border-radius: 18px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 44px -18px rgba(0, 0, 0, 0.72) !important;
+  }
+  html:root body .overview-next.card::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 10% !important;
+    right: 10% !important;
+    height: 1px !important;
+    background: linear-gradient(90deg, transparent 0%, rgba(229, 190, 103, 0.68) 50%, transparent 100%) !important;
+    pointer-events: none !important;
+  }
+  html:root body #overviewNextTitle {
+    font-size: clamp(25px, 2.5vw, 32px) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    line-height: 1.24 !important;
+    color: #f8fafc !important;
+  }
+  html:root body #overviewAutoMatrix article.telemetry-tile {
+    background: linear-gradient(180deg, rgba(22, 28, 43, 0.76) 0%, rgba(13, 17, 27, 0.90) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.072) !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    transition: transform 140ms var(--dy-ease-out), border-color 140ms ease !important;
+  }
+  html:root body #overviewAutoMatrix article.telemetry-tile:hover {
+    transform: translateY(-1px) !important;
+    border-color: rgba(229, 190, 103, 0.34) !important;
+  }
+
+  /* Strategy Page De-clutter: Calm Top Banners so 6Y Chart & Return Numbers Stand Out */
+  html:root body #dyAlphaBannerR85,
+  html:root body #strategyChangeExplainCard {
+    background: rgba(14, 18, 28, 0.78) !important;
+    border-color: rgba(255, 255, 255, 0.068) !important;
+    border-radius: 14px !important;
+  }
+  html:root body #strategyChangeExplainCard {
+    border-left: 2px solid rgba(229, 190, 103, 0.55) !important;
+  }
+}
+
+/* --- 7.8 MOBILE NATIVE FLAGSHIP APP ELEVATION (<= 768px) --- */
+@media (max-width: 768px) {
+  /* Native Frosted Topbar & Sub-Page Bar */
+  html:root.dy-app4-root body.dy-app4-on .topbar {
+    background: rgba(7, 9, 14, 0.90) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.062) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #dyApp4SubBar {
+    background: rgba(7, 9, 14, 0.92) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.068) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-app4-top-btn {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    color: #e6ecf5 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-app4-top-btn.is-gold {
+    background: rgba(229, 190, 103, 0.14) !important;
+    border-color: rgba(229, 190, 103, 0.44) !important;
+    color: var(--dy-accent-gold-bright) !important;
+  }
+
+  /* Native Frosted Bottom 4-Tab Dock with Champagne Active Glow */
+  html:root.dy-app4-root body.dy-app4-on:not(.dy-app4-sub) #dyApp4Nav {
+    background: rgba(8, 11, 17, 0.92) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.56) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #dyApp4Nav .dy-app4-tab {
+    position: relative !important;
+    color: #7c879e !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #dyApp4Nav .dy-app4-tab.active {
+    color: var(--dy-accent-gold-bright) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #dyApp4Nav .dy-app4-tab.active::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 24px !important;
+    height: 2.5px !important;
+    border-radius: 0 0 999px 999px !important;
+    background: linear-gradient(90deg, #e0ae48, #fae09b) !important;
+    box-shadow: 0 2px 10px rgba(229, 190, 103, 0.65) !important;
+  }
+
+  /* Mobile Home Flagship Hero Card (Weekly Holdings) */
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-card.dy-a4-hero {
+    position: relative !important;
+    overflow: hidden !important;
+    background:
+      radial-gradient(ellipse 85% 150px at 50% -20px, rgba(229, 190, 103, 0.13), transparent 72%),
+      linear-gradient(180deg, rgba(22, 27, 40, 0.96) 0%, rgba(12, 15, 23, 0.98) 100%) !important;
+    border: 1px solid rgba(229, 190, 103, 0.30) !important;
+    border-radius: 18px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 36px -14px rgba(0, 0, 0, 0.72) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-card.dy-a4-hero::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 16% !important;
+    right: 16% !important;
+    height: 1px !important;
+    background: linear-gradient(90deg, transparent 0%, rgba(244, 215, 143, 0.72) 50%, transparent 100%) !important;
+    pointer-events: none !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-cta {
+    min-height: 46px !important;
+    border-radius: 12px !important;
+    font-size: 14.5px !important;
+  }
+
+  /* Mobile Home 6Y Return Showcase Card */
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-card.dy-a4-performance {
+    background: linear-gradient(180deg, rgba(18, 23, 35, 0.94) 0%, rgba(11, 14, 22, 0.97) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.072) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--dy-shadow-card) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-performance .dy-a4-hero-val {
+    font-size: 38px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+    color: var(--dy-up) !important;
+    text-shadow: 0 4px 20px rgba(244, 106, 118, 0.22) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-performance .dy-a4-kpis {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    border-top: none !important;
+    padding-top: 6px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-performance .dy-a4-kpi {
+    background: rgba(9, 13, 21, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.055) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.055) !important;
+    border-radius: 11px !important;
+    padding: 9px 8px !important;
+    text-align: center !important;
+  }
+
+  /* Mobile Home 4-Tile App Entry Grid */
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-tile {
+    background: linear-gradient(180deg, rgba(20, 26, 40, 0.90) 0%, rgba(13, 17, 26, 0.96) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.072) !important;
+    border-radius: 16px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 8px 22px -10px rgba(0, 0, 0, 0.52) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-tile:active {
+    transform: scale(0.975) !important;
+    border-color: rgba(229, 190, 103, 0.42) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-tile-ico {
+    border-radius: 11px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  }
+
+  /* Mobile Guest Ledger Hero: Calm Obsidian-Emerald Luxury (Goodbye Neon Green Box) */
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-guest-hero {
+    position: relative !important;
+    overflow: hidden !important;
+    background:
+      radial-gradient(ellipse 85% 140px at 50% -20px, rgba(45, 212, 160, 0.11), transparent 72%),
+      linear-gradient(180deg, rgba(18, 24, 36, 0.96) 0%, rgba(11, 14, 22, 0.98) 100%) !important;
+    border: 1px solid rgba(45, 212, 160, 0.24) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--dy-shadow-card) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-guest-hero::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 16% !important;
+    right: 16% !important;
+    height: 1px !important;
+    background: linear-gradient(90deg, transparent 0%, rgba(45, 212, 160, 0.58) 50%, transparent 100%) !important;
+    pointer-events: none !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-card {
+    background: linear-gradient(180deg, rgba(18, 23, 35, 0.92) 0%, rgba(11, 14, 22, 0.96) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.068) !important;
+    border-radius: 16px !important;
+  }
+
+  /* Round 2/3 Mobile Parity: 2-ID specificity lock beats late-loaded upgrade.css & runtime bootstrap styles */
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="home"] #dyApp4Home .dy-a4-cta,
+  html:root.dy-app4-root body.dy-app4-on #dyApp4GuestLedger .dy-a4-cta,
+  html:root.dy-app4-root body.dy-app4-on #tab-account #accountPanelBody button[data-auth-action],
+  html:root.dy-app4-root body.dy-app4-on #tab-account #accountPanelBody .btn-primary,
+  html:root.dy-app4-root body.dy-app4-on #tab-account #accountPanelBody .btn-success,
+  html:root.dy-app4-root body.dy-app4-on #tab-tdx #dyGuestBtPreviewCardR113 .btn,
+  html:root.dy-app4-root body.dy-app4-on #tab-tdx .dy-guest-bt-cta .btn {
+    background: var(--dy-cta-bg) !important;
+    color: var(--dy-cta-ink) !important;
+    border: 1px solid var(--dy-cta-border) !important;
+    box-shadow: var(--dy-cta-shadow) !important;
+  }
+
+  /* Round 3 Mobile Public Ledger: 2-ID specificity lock eliminates bright green border on #btnPublicLiveSpot */
+  html:root.dy-app4-root body.dy-app4-on #publicLedgerCard #btnPublicLiveSpot,
+  html:root.dy-app4-root body.dy-app4-on #publicLedgerCard #btnCopyPublicSnapshot {
+    background: rgba(255, 255, 255, 0.048) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #e6ecf5 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  }
+
+  /* Round 3 Mobile Market News: ensure news timeline paints immediately with zero offscreen blank voids */
+  html:root.dy-app4-root body.dy-app4-on #tab-news .market-news-card,
+  html:root.dy-app4-root body.dy-app4-on #tab-news .intel-timeline {
+    content-visibility: visible !important;
+    contain-intrinsic-size: none !important;
+  }
+}
+
+/* --- 7.9 Round 2/3 Cross-Device Visual Harmony Refinements --- */
+/* Unify desktop & mobile primary CTAs to brushed champagne gold (2-ID lock beats late-loaded upgrade.css) */
+html:root body #tab-account #accountPanelBody button[data-auth-action],
+html:root body #tab-account #accountPanelBody .btn-primary,
+html:root body #tab-account #accountPanelBody .btn-success,
+html:root body #tab-overview .overview-next #overviewPrimaryAction,
+html:root body #tab-overview .overview-next .btn-gold,
+html:root body #tab-overview .overview-next .btn-primary,
+html:root body #tab-tdx #dyGuestBtPreviewCardR113 .btn,
+html:root body #tab-tdx .dy-guest-bt-cta .btn,
+html:root body #publicLedgerCard #btnPublicLiveSpot.btn-primary {
+  font-weight: 700 !important;
+}
+html:root body #tab-account #accountPanelBody button[data-auth-action],
+html:root body #tab-account #accountPanelBody .btn-primary,
+html:root body #tab-account #accountPanelBody .btn-success,
+html:root body #tab-overview .overview-next #overviewPrimaryAction,
+html:root body #tab-overview .overview-next .btn-gold,
+html:root body #tab-overview .overview-next .btn-primary,
+html:root body #tab-tdx #dyGuestBtPreviewCardR113 .btn,
+html:root body #tab-tdx .dy-guest-bt-cta .btn {
+  background: var(--dy-cta-bg) !important;
+  color: var(--dy-cta-ink) !important;
+  border: 1px solid var(--dy-cta-border) !important;
+  box-shadow: var(--dy-cta-shadow) !important;
+}
+html:root body #publicLedgerCard #btnPublicLiveSpot {
+  background: rgba(255, 255, 255, 0.048) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e6ecf5 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Wealth Simulator: replace rainbow horizontal bar with Brushed Champagne Gold & unify #simHeroMult pill */
+html:root body #overviewWealthSimCard #simRatioBar .srb-track {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-radius: 999px !important;
+}
+html:root body #overviewWealthSimCard #simRatioBar .srb-fill.is-champion {
+  background: linear-gradient(90deg, #c68e2e 0%, #e5be67 55%, #f7dfa0 100%) !important;
+  box-shadow: 0 0 14px rgba(229, 190, 103, 0.34) !important;
+}
+html:root body #overviewWealthSimCard #simRatioBar .srb-fill.is-bench {
+  background: linear-gradient(90deg, #334155 0%, #52627b 100%) !important;
+}
+html:root body #overviewWealthSimCard #simHeroMult {
+  background: rgba(229, 190, 103, 0.14) !important;
+  border: 1px solid rgba(229, 190, 103, 0.34) !important;
+  color: var(--dy-accent-gold-bright) !important;
+}
+
+/* Compact, sleek guest-blurred causal preview in Market Intel (kills 480px tall blurry wall on mobile) */
+html:root body #marketIntelHost .causal-metro-flow.is-blurred-sample {
+  max-height: 112px !important;
+  overflow: hidden !important;
+  margin-bottom: 6px !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 32%, transparent 100%) !important;
+  mask-image: linear-gradient(180deg, #000 32%, transparent 100%) !important;
+}
+
+@media (min-width: 769px) {
+  /* Symmetrical 10-ETF Bloomberg Heatmap Grid on Desktop Market Intel (7 attack + 3 defense = full width) */
+  html:root body #tab-news .intel-heat-zones {
+    display: grid !important;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr) !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+  }
+  html:root body #tab-news .intel-heat-strip.is-zone-7 {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  html:root body #tab-news .intel-heat-strip.is-zone-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  html:root body #tab-news .intel-heat-chip {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 10px 9px !important;
+  }
+
+  /* Compact desktop Overview auxiliary strips so Hero + 6Y Wealth Simulator flow seamlessly */
+  html:root body #overviewDailyCheckupCard.overview-checkup-card {
+    padding: 10px 16px !important;
+    margin-bottom: 10px !important;
+  }
+  html:root body #overviewDailyCheckupCard .dy-checkup-head {
+    margin-bottom: 4px !important;
+  }
+  html:root body #aiAutopilotOverviewBar.ai-autopilot-strip,
+  html:root body .obs-ticker-bar,
+  html:root body #overviewTrustRail {
+    margin-bottom: 10px !important;
+  }
+
+  /* Strategy page cards: calm cohesive obsidian panels */
+  html:root body #tab-tdx .mst-item > div,
+  html:root body #tab-tdx #strategyDecisionFlowCard .dy-flow-step {
+    background: rgba(14, 18, 28, 0.84) !important;
+    border-color: rgba(255, 255, 255, 0.068) !important;
+    border-radius: 14px !important;
+  }
+}

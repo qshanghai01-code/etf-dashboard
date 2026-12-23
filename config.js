@@ -8,9 +8,9 @@ window.DINGYING_CONFIG = {
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-23.60'
+  release: '2026-12-21.1'
 };
-// R53/R54 (Release 2026-12-23.60): Restore gold-on-obsidian Dingying logo & bust stale immutable tokens.css?v=2026-12-11.12 cache synchronously
+// R53/R61 (Release 2026-12-23.61): Restore gold-on-obsidian Dingying logo & keep deploy-fingerprinted tokens.css single-fetch
 (function restoreGoldObsidianLogoAndFreshTokens() {
   var GOLD_OBSIDIAN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="鼎盈决策系统">' +
     '<defs>' +
@@ -41,8 +41,8 @@ window.DINGYING_CONFIG = {
       var sheets = document.querySelectorAll('link[rel="stylesheet"][href*="tokens.css"]');
       for (var s = 0; s < sheets.length; s++) {
         var href = sheets[s].getAttribute('href') || '';
-        if (href.indexOf('2026-12-23.60') === -1) {
-          sheets[s].setAttribute('href', './assets/tokens.css?v=2026-12-23.60');
+        if (!/[?&]v=(?:[0-9a-f]{8}|2026-12-23\.61)(?:&|$)/i.test(href)) {
+          sheets[s].setAttribute('href', './assets/tokens.css?v=2026-12-23.61');
         }
       }
     } catch (_) {}
@@ -204,10 +204,10 @@ try {
     var st = document.createElement('style');
     st.id = 'dyEnterpriseStylesR89';
     st.textContent =
-      'body *:not(.modal):not(.modal-backdrop):not(.dy-modal-backdrop):not(.dy-cmdk-backdrop-r87){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' +
       '.card,.panel,.section-card,.metric-card,.kpi-card,.vip-card,.rule-box,.dy-mapp-card,.telemetry-card{' +
-        'box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 20px rgba(0,0,0,.28)!important;' +
-        'border-color:rgba(255,255,255,.085);contain:layout style;transition:border-color .16s ease,transform .14s ease}' +
+        'backdrop-filter:none;-webkit-backdrop-filter:none;' +
+        'box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.32)!important;' +
+        'border-color:rgba(255,255,255,.075);contain:layout style;transition:border-color .16s ease,transform .14s ease}' +
       '.telemetry-card:hover,.metric-card:hover,.kpi-card:hover{border-color:rgba(229,193,88,.24)}' +
       '#myPersonalLedger,.backtest-section,.history-section{content-visibility:auto;contain-intrinsic-size:auto 460px}' +
       '[class*="watermark"],[id*="watermark"]{will-change:transform;transform:translateZ(0);pointer-events:none}' +
@@ -482,13 +482,17 @@ try {
       var el = nodes[i];
       if (el.children && el.children.length > 0) continue;
       var t = el.textContent;
-      if (!t || t.length > 96) continue;
-      if (t.indexOf('广度自适应') === -1 && t.indexOf('云端自动巡航中') === -1 && t.indexOf('策略逻辑与近 6 年') === -1 && t.indexOf('DY-Alpha 4.0') === -1 && t.indexOf('DY-Alpha 5.0') === -1 && t.indexOf('鼎盈 V4+ · r7') === -1) continue;
+      if (!t || t.length > 96 || el.__dyR89Text === t) continue;
+      if (t.indexOf('广度自适应') === -1 && t.indexOf('云端自动巡航中') === -1 && t.indexOf('策略逻辑与近 6 年') === -1 && t.indexOf('DY-Alpha 4.0') === -1 && t.indexOf('DY-Alpha 5.0') === -1 && t.indexOf('鼎盈 V4+ · r7') === -1) {
+        el.__dyR89Text = t;
+        continue;
+      }
       var next = t;
       for (var k = 0; k < REPLACERS.length; k++) {
         if (next.indexOf(REPLACERS[k][0]) !== -1) next = next.split(REPLACERS[k][0]).join(REPLACERS[k][1]);
       }
       if (next !== t) el.textContent = next;
+      el.__dyR89Text = next;
     }
   }
 
@@ -680,7 +684,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-23.60',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-21.1',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,
@@ -841,13 +845,15 @@ try {
     try {
       var teasers = document.querySelectorAll('.vip-teaser-win-pct');
       for (var i = 0; i < teasers.length; i++) {
-        if ((teasers[i].textContent || '').trim() === '暂不可用') {
+        var tPct = (teasers[i].textContent || '').trim();
+        if (tPct === '暂不可用' || tPct === '读取中') {
           teasers[i].textContent = data.total;
+          teasers[i].classList.remove('dy-skel-r87');
           teasers[i].setAttribute('data-hydrated-from', 'curve-banner');
           var box = teasers[i].parentElement;
           if (box) {
-            var note = box.querySelector('p, .muted, .sub, div:last-child');
-            if (note && note !== teasers[i] && (note.textContent || '').indexOf('未用旧数字替代') !== -1) {
+            var note = box.querySelector('.vip-teaser-hs300-pct, p, .muted, .sub, div:last-child');
+            if (note && note !== teasers[i] && ((note.textContent || '').indexOf('未用旧数字替代') !== -1 || (note.textContent || '').indexOf('正在读取真实复权成绩单') !== -1)) {
               note.textContent = '与 6 年逐日曲线同源 · 年化 ' + data.cagr + ' · 最大回撤 ' + data.maxdd;
             }
           }
@@ -856,8 +862,9 @@ try {
       }
       var riskVals = document.querySelectorAll('.teaser-risk-values');
       for (var r = 0; r < riskVals.length; r++) {
-        if ((riskVals[r].textContent || '').indexOf('等待同源数据核对') !== -1) {
-          riskVals[r].textContent = '年化 ' + data.cagr + ' · 最大回撤 ' + data.maxdd + (data.calmar ? ' · 卡玛 ' + data.calmar : '');
+        var rvTxt = (riskVals[r].textContent || '');
+        if (rvTxt.indexOf('等待同源数据核对') !== -1 || rvTxt.indexOf('年化与回撤底线加载中') !== -1) {
+          riskVals[r].innerHTML = '<div><span>年化收益</span><strong>' + data.cagr + '</strong></div><div><span>最大回撤</span><strong>' + data.maxdd + '</strong></div>';
           riskVals[r].setAttribute('data-hydrated-from', 'curve-banner');
           touched = true;
         }
@@ -942,8 +949,16 @@ try {
   var timer = setInterval(function () {
     runs += 1;
     hydrateUnavailableCards();
-    if (runs >= 12) clearInterval(timer);
+    if (runs >= 10) clearInterval(timer);
   }, 800);
+  window.addEventListener('dy-public-summary-loaded', function () {
+    setTimeout(hydrateUnavailableCards, 60);
+  });
+  document.addEventListener('click', function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('.tab-btn, [data-a4-tab], [data-a4-go]')) {
+      setTimeout(hydrateUnavailableCards, 120);
+    }
+  }, { passive: true });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', hydrateUnavailableCards, { once: true });
   } else {
@@ -1322,7 +1337,7 @@ try {
       var el = textNodes[i];
       if (!el || el.children.length > 0) continue;
       var t = el.textContent || '';
-      if (!t || t.length > 260) continue;
+      if (!t || t.length > 260 || el.__dyR48CleanText === t) continue;
       var next = t;
       // Remove false news-driven avoidance claim (DY-Alpha 6.3 is pure price/vol)
       if (next.indexOf('消息面偏弱') >= 0 && next.indexOf('自动回避') >= 0) {
@@ -1359,12 +1374,13 @@ try {
           .replace(/(\d[\d,]*)\s*股/g, '$1 份');
       }
       if (next !== t) el.textContent = next;
+      el.__dyR48CleanText = next;
     }
   }
 
-  var pending = false;
+  var pendingTimer = null;
   function applySync() {
-    pending = false;
+    pendingTimer = null;
     if (typeof window.__dyRestoreGoldObsidianLogo === 'function') window.__dyRestoreGoldObsidianLogo();
     var info = getActiveRegimeInfo();
     syncWeightsOneDecimal(document);
@@ -1376,10 +1392,16 @@ try {
   }
 
   function scheduleSync() {
-    if (pending) return;
-    pending = true;
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(applySync);
-    else setTimeout(applySync, 16);
+    if (pendingTimer) return;
+    pendingTimer = setTimeout(function () {
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(applySync, { timeout: 220 });
+      } else if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(applySync);
+      } else {
+        applySync();
+      }
+    }, 110);
   }
 
   if (typeof MutationObserver === 'function') {
