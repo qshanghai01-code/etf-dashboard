@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.22
+   Release: 2026-12-23.23
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -209,7 +209,7 @@ html:root body .intel-ticker-bar {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
 }
 
-/* Global tabular-nums across charts, KPIs, macro cards, holdings, trades & calculator */
+/* Global tabular-nums across charts, KPIs, macro cards, holdings, trades, wealth sim & calculator */
 html:root body .chart-legend,
 html:root body .chart-legend *,
 html:root body .kpi-val,
@@ -226,6 +226,9 @@ html:root body .holding-item *,
 html:root body .trade-item *,
 html:root body #dyLotCalcCardR61 input,
 html:root body #dyLotCalcCardR61 .kpi-val,
+html:root body #overviewWealthSimCard input,
+html:root body #overviewWealthSimCard strong,
+html:root body #overviewWealthSimCard .kpi-val,
 html:root body #macroRadarCard .mr-kpi *,
 html:root body #macroRadarCard .mr-stage-bar *,
 html:root body .teaser-risk-values,
@@ -322,9 +325,11 @@ html:root body #overviewWealthSimCard:not(:has(input, button, canvas, table))::a
   animation: dySkelPulse 1.8s ease-in-out infinite !important;
 }
 
-/* Order panel (Lot Calculator) & Auth form inputs */
+/* Order panel (Lot Calculator), Wealth Simulator & Auth form inputs */
 html:root body #dyLotCalcCardR61 input[type="number"],
 html:root body #dyLotCalcCardR61 input[type="text"],
+html:root body #overviewWealthSimCard input[type="number"],
+html:root body #overviewWealthSimCard input[type="text"],
 html:root body #tab-account input[type="text"],
 html:root body #tab-account input[type="password"],
 html:root body #authModal input[type="text"],
@@ -337,10 +342,13 @@ html:root body #authModal input[type="password"] {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36) !important;
 }
 html:root body #dyLotCalcCardR61 input[type="number"],
-html:root body #dyLotCalcCardR61 input[type="text"] {
+html:root body #dyLotCalcCardR61 input[type="text"],
+html:root body #overviewWealthSimCard input[type="number"],
+html:root body #overviewWealthSimCard input[type="text"] {
   font-weight: 600 !important;
 }
 html:root body #dyLotCalcCardR61 input:focus,
+html:root body #overviewWealthSimCard input:focus,
 html:root body #tab-account input:focus,
 html:root body #authModal input:focus {
   border-color: rgba(224, 184, 76, 0.72) !important;
@@ -569,11 +577,14 @@ html:root body #publicLiveLedgerView table td {
     box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45) !important;
   }
 
-  /* Native TradingView bottom sheets: top Grabber + 30px close pill + safe area */
+  /* Native TradingView bottom sheets: top Grabber + 30px close pill + safe area + 88dvh cap */
   html:root body .dy-modal-backdrop-r61 > div,
   html:root body .dy-vip-gate-card,
   html:root body #authModal .modal-card {
     position: relative !important;
+    max-height: 88dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
     border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
     box-shadow: 0 -14px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
     padding-top: 20px !important;
@@ -593,13 +604,20 @@ html:root body #publicLiveLedgerView table td {
   }
   html:root body .dy-vip-gate-card button[onclick*="close"],
   html:root body .dy-vip-gate-card .dy-vip-gate-close,
-  html:root body #dyVipKlineGateModal .dy-vip-gate-card > div:first-child button {
+  html:root body #dyVipKlineGateModal .dy-vip-gate-card > div:first-child button,
+  html:root body #authModal .modal-close,
+  html:root body #authModal button[onclick*="close"] {
     height: 30px !important;
     min-height: 30px !important;
     min-width: auto !important;
     padding: 0 12px !important;
     font-size: 12px !important;
     border-radius: 8px !important;
+  }
+  html:root body #authModal input[type="text"],
+  html:root body #authModal input[type="password"] {
+    height: 40px !important;
+    min-height: 40px !important;
   }
 
   /* Home 4-tile elevated obsidian grid */
@@ -613,14 +631,17 @@ html:root body #publicLiveLedgerView table td {
     border-color: rgba(212, 175, 55, 0.36) !important;
   }
 
-  /* Mobile TradingView Order Ticket (#dyLotCalcCardR61): compact 32px chips & 38px inputs */
+  /* Mobile TradingView Order Ticket (#dyLotCalcCardR61) & Wealth Simulator (#overviewWealthSimCard) */
   html:root.dy-app4-root body.dy-app4-on #dyLotCalcCardR61 input[type="number"],
-  html:root.dy-app4-root body.dy-app4-on #dyLotCalcCardR61 input[type="text"] {
+  html:root.dy-app4-root body.dy-app4-on #dyLotCalcCardR61 input[type="text"],
+  html:root.dy-app4-root body.dy-app4-on #overviewWealthSimCard input[type="number"],
+  html:root.dy-app4-root body.dy-app4-on #overviewWealthSimCard input[type="text"] {
     height: 38px !important;
     min-height: 38px !important;
     padding: 0 12px !important;
   }
-  html:root.dy-app4-root body.dy-app4-on #dyLotCalcCardR61 button:not([id*="Copy"]):not(.btn-primary) {
+  html:root.dy-app4-root body.dy-app4-on #dyLotCalcCardR61 button:not([id*="Copy"]):not(.btn-primary),
+  html:root.dy-app4-root body.dy-app4-on #overviewWealthSimCard button:not(.btn-primary) {
     height: 32px !important;
     min-height: 32px !important;
     padding: 0 10px !important;
@@ -881,10 +902,24 @@ html:root body #publicLiveLedgerView table td {
 
   /* Mobile Rebalance single-line header, Account compact badges & list dividers */
   html:root.dy-app4-root body.dy-app4-on .dy-a4-card .dy-a4-sub,
-  html:root.dy-app4-root body.dy-app4-on .dy-a4-rebal-head p {
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-rebal-head p,
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-page-head p,
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-page-head .sub,
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-page-head .muted,
+  html:root.dy-app4-root body.dy-app4-on [class*="dy-a4-"] > div > p,
+  html:root.dy-app4-root body.dy-app4-on [class*="dy-a4-"] > div > .muted,
+  html:root.dy-app4-root body.dy-app4-on [class*="dy-a4-"] > div > .sub {
     font-size: 11px !important;
-    letter-spacing: -0.015em !important;
-    line-height: 1.42 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.4 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on [class*="dy-a4-"] > button.btn,
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-page-head button {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+    flex-shrink: 0 !important;
   }
   html:root.dy-app4-root body.dy-app4-on #tab-account .card-head > .pill,
   html:root.dy-app4-root body.dy-app4-on #tab-account .card-head > .badge,
