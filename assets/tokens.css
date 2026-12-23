@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.42
+   Release: 2026-12-23.43
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -1128,7 +1128,12 @@ html:root body #publicLiveLedgerView table td {
     white-space: nowrap !important;
   }
 
-  /* Market Intel & Institutional Macro mobile view: 36px search, 32px pills, 30px #btnRefreshMarketNews pill, 34px swipeable #macroRadarCard tabs & zero-truncation 2-col KPI chip grid */
+  /* Market Intel & Institutional Macro mobile view: static filter toolbar (zero empty-state overlap), 36px search, 32px pills, 30px #btnRefreshMarketNews pill, 34px swipeable #macroRadarCard tabs & zero-truncation 2-col KPI chip grid */
+  html:root.dy-app4-root body.dy-app4-on #marketIntelHost .intel-filter-toolbar {
+    position: static !important;
+    top: auto !important;
+    z-index: auto !important;
+  }
   html:root.dy-app4-root body.dy-app4-on #marketIntelHost input.intel-search-input {
     font-size: 13px !important;
     height: 36px !important;
