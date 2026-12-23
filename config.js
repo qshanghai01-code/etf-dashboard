@@ -4,7 +4,7 @@ window.DINGYING_CONFIG = {
   alphaBriefApi: 'https://alpha.dingying.cc.cd/api/dy-alpha/brief',
   supportUrl: '',
   supportLabel: '联系管理员了解开通方式',
-  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 6.3 个人全自动复利账本、每周调仓底牌与券商跟单精确算股；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
+  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 6.3 个人全自动复利账本、每周调仓底牌与券商跟单精确算份；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
@@ -46,7 +46,7 @@ window.__DY_ALPHA_STATE__ = {
   effectiveCapPct: 100,
   statusLight: 'green',
   statusLabel: '状态良好 · 在线巡航',
-  plainSummaryZh: 'DY-Alpha 6.3 纯机构慢档引擎在线巡航中：以月频 VAA/Faber 慢档与波动率控仓为核心，按周五 14:55 收盘窗口稳健执行，实时标的与权重请登录有效 VIP 账号查看。',
+  plainSummaryZh: 'DY-Alpha 6.3 纯机构慢档引擎在线巡航中：以月频 VAA/Faber 慢档与波动率控仓为核心，每周五 14:45–14:56 尾盘换仓，实时标的与权重请登录有效 VIP 账号查看。',
   epochNo: 10,
   lastTrainedAt: '2026-12-19',
   corpusDays: 1388,
@@ -232,7 +232,7 @@ try {
     var isAdmin = typeof window.isAdminUser === 'function' && window.isAdminUser();
     var cmds = [
       { title: '总览 · 今日操作与 6 年表现', sub: '首页看板', kw: '总览 首页 信号 overview', run: function () { safeGoTab('overview'); } },
-      { title: '自动量化舱 · 跟单算股', sub: '精确买卖股数', kw: '量化 账本 算股 手数 calc ledger', run: function () { safeGoTab('calc'); } },
+      { title: '自动量化舱 · 跟单算份', sub: '精确买卖份数', kw: '量化 账本 算股 手数 calc ledger', run: function () { safeGoTab('calc'); } },
       { title: '盘面情报 · 今日消息与持仓体检', sub: '市场资讯', kw: '情报 新闻 资讯 体检 news', run: function () { safeGoTab('news'); } },
       { title: 'DY-Alpha 6.3 策略说明', sub: '牛熊成绩单', kw: '策略 回测 说明 dy-alpha tdx', run: function () { safeGoTab('tdx'); } },
       { title: '账号与会员中心', sub: '权益与安全', kw: '账号 会员 密码 vip account', run: function () { safeGoTab('account'); } },
@@ -432,6 +432,9 @@ try {
   }
 
   function renderCalcGuardStrip(state) {
+    var oldStrip = document.getElementById('dyCalcGuardStripR89');
+    if (oldStrip && oldStrip.parentNode) oldStrip.parentNode.removeChild(oldStrip);
+    return;
     var host = document.getElementById('planSummary');
     if (!host || !host.parentNode) return;
     var strip = document.getElementById('dyCalcGuardStripR89');
@@ -448,7 +451,7 @@ try {
       '<span class="dy-alpha-dot-r85' + dotCls + '"></span>' +
       '<span>' + esc(VER) + ' 实时护航：' + esc(state.statusLabel || '状态良好') + '（安全仓位上限 ' + cap + '%）</span>' +
       '</div>' +
-      '<div class="dy-calc-guard-msg-r89">' + esc(state.plainSummaryZh || '大盘平稳，按周五 14:55 窗口执行即可。') + '</div>';
+      '<div class="dy-calc-guard-msg-r89">' + esc(state.plainSummaryZh || '大盘平稳，每周五 14:45–14:56 尾盘换仓。') + '</div>';
   }
 
   function renderBanner(state) {
@@ -470,7 +473,7 @@ try {
         '</div>' +
         '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 77.33).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 10.54).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -10.43).toFixed(2) + '%</div>' +
         '</div>' +
-        '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，按周五 14:55 信号窗口稳健执行即可。') + '</div>';
+        '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，每周五 14:45–14:56 尾盘换仓。') + '</div>';
     }
     renderCalcGuardStrip(state);
   }
@@ -1112,11 +1115,81 @@ try {
     }
   }
 
+  function syncR48LayoutAndCopy() {
+    // 1. Deduplicate weekly rhythm rails & redundant '今天不用操作' banners inside personal ledger
+    var rails = document.querySelectorAll('#myPersonalLedger .weekly-rhythm-box, #tab-calc .weekly-rhythm-box');
+    for (var r = 1; r < rails.length; r++) rails[r].classList.add('dy-dup-hidden');
+
+    var calmHits = 0;
+    var ledgerCards = document.querySelectorAll('#myPersonalLedger > div, #myPersonalLedger .alert, #myPersonalLedger .trade-assist-bar');
+    for (var l = 0; l < ledgerCards.length; l++) {
+      var lc = ledgerCards[l];
+      if (!lc || lc.id === 'myCockpitRegimeStrip' || lc.id === 'myLiveKpis' || lc.id === 'myLiveChartAndList') continue;
+      if ((lc.textContent || '').indexOf('今天不用操作') >= 0) {
+        calmHits += 1;
+        if (calmHits > 1) lc.classList.add('dy-dup-hidden');
+      }
+    }
+
+    // 2. Account/Me page: keep only 1 admin console entry button
+    var adminBtns = document.querySelectorAll('#tab-account button[onclick*="switchTab(\'admin\')"]');
+    for (var a = 0; a < adminBtns.length; a++) {
+      if (a === 0) adminBtns[a].classList.add('dy-admin-entry-secondary');
+      else {
+        var holder = adminBtns[a].closest('.card, .admin-entry-card') || adminBtns[a];
+        holder.classList.add('dy-dup-admin-entry');
+      }
+    }
+
+    // 3. Rebalance tab: elevate target allocation (#planSummary) above non-target cards
+    var tabCalc = document.getElementById('tab-calc');
+    var planSum = document.getElementById('planSummary');
+    if (tabCalc && planSum && !planSum.getAttribute('data-r48-lifted')) {
+      var subBar = document.getElementById('calcSubViewBar');
+      if (subBar && subBar.parentNode === planSum.parentNode && subBar.nextSibling !== planSum) {
+        subBar.parentNode.insertBefore(planSum, subBar.nextSibling);
+        planSum.setAttribute('data-r48-lifted', '1');
+      }
+    }
+
+    // 4. Unify rebalance time copy, strip misleading news-avoidance claim (6.3 doesn't read news), and standardize ETF unit -> 份
+    var textNodes = document.querySelectorAll('p, span, small, strong, li, button, h2, h3, h4, td, th, div.dy-alpha-plain-r87, div.card-sub');
+    for (var i = 0; i < textNodes.length; i++) {
+      var el = textNodes[i];
+      if (!el || el.children.length > 0) continue;
+      var t = el.textContent || '';
+      if (!t || t.length > 240) continue;
+      var next = t;
+      // Remove false news-driven avoidance claim (DY-Alpha 6.3 is pure price/vol)
+      if (next.indexOf('消息面偏弱') >= 0 && next.indexOf('自动回避') >= 0) {
+        next = next.replace(/[^。；\n]*消息面偏弱[^。；\n]*自动回避[^。；\n]*[。；]?/g, '').trim();
+      }
+      // Unify 5 rebalance time phrasings -> 每周五 14:45–14:56 尾盘换仓
+      if (/14:45|14:55|15:15|14:45[–-]14:56/.test(next) && /换仓|调仓|窗口|集合竞价/.test(next)) {
+        next = next
+          .replace(/每周五\s*14:45\s*[–-]\s*14:56\s*(?:收盘窗口|尾盘定型|尾盘换仓|统一换仓)?/g, '每周五 14:45–14:56 尾盘换仓')
+          .replace(/(?:每)?周五\s*14:55\s*(?:收盘窗口|信号窗口|信号与\s*14:57\s*尾盘集合竞价|尾盘)?/g, '每周五 14:45–14:56 尾盘换仓')
+          .replace(/(?:每)?周五\s*14:45\s*(?:统一换仓|按收盘趋势|尾盘)?/g, '每周五 14:45–14:56 尾盘换仓')
+          .replace(/15:15\s*后账本自动复利记账/g, '每周五 14:45–14:56 尾盘换仓后自动复利记账');
+      }
+      // ETF unit: 股 -> 份 (preserve A股/股市/股债/持股)
+      if (/股/.test(next) && !/A股|股市|股债|持股|股票|股息|港股|美股/.test(next)) {
+        next = next
+          .replace(/买卖股数/g, '买卖份数')
+          .replace(/精确算股/g, '精确算份')
+          .replace(/跟单算股/g, '跟单算份')
+          .replace(/(\d[\d,]*)\s*股/g, '$1 份');
+      }
+      if (next !== t) el.textContent = next;
+    }
+  }
+
   var pending = false;
   function applySync() {
     pending = false;
     var info = getActiveRegimeInfo();
     syncWeightsOneDecimal(document);
+    syncR48LayoutAndCopy();
     if (info) {
       syncRebalanceBadge(info);
       syncLedgerCard(info);

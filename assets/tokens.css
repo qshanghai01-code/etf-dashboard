@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.54
+   Release: 2026-12-23.55
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -287,6 +287,79 @@ html:root body #myCockpitRegimeStrip.is-stale-legacy .regime-pill {
   background: rgba(245, 158, 11, 0.14) !important;
   border-color: rgba(212, 175, 55, 0.42) !important;
   color: #f5c84c !important;
+}
+
+/* R48: Personal Ledger hierarchy (KPI equity/PnL on top, single status card, deduplicated week rail) */
+html:root body #myPersonalLedger {
+  display: flex !important;
+  flex-direction: column !important;
+}
+html:root body #myPersonalLedger > .card-head { order: 0 !important; }
+html:root body #myPersonalLedger > #myLiveKpis { order: 1 !important; margin-top: 4px !important; }
+html:root body #myPersonalLedger > #myCockpitRegimeStrip { order: 2 !important; }
+html:root body #myPersonalLedger > #myAutoPilotBar,
+html:root body #myPersonalLedger > #myLedgerOnboarding { order: 3 !important; }
+html:root body #myPersonalLedger > #myCashFormWrap { order: 4 !important; }
+html:root body #myPersonalLedger > #myWealthPulse { order: 5 !important; }
+html:root body #myPersonalLedger > #myLiveChartAndList { order: 6 !important; }
+html:root body #myPersonalLedger > #myLedgerFeedback { order: 7 !important; }
+html:root body #myPersonalLedger > .ledger-storage-note { order: 8 !important; }
+html:root body #myPersonalLedger .dy-dup-hidden { display: none !important; }
+
+/* R48: Rebalance tab hierarchy (target allocation first, remove duplicate AI cruise card) */
+html:root body #dyCalcGuardStripR89 { display: none !important; }
+html:root body #tab-calc .dy-rebal-target-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 10px 0 4px !important;
+}
+html:root body #tab-calc .dy-rebal-target-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 9px 12px !important;
+  border-radius: 9px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  font-size: 13px !important;
+}
+html:root body #tab-calc .dy-rebal-target-row .dy-rt-name {
+  color: #f3f5f8 !important;
+  font-weight: 600 !important;
+}
+html:root body #tab-calc .dy-rebal-target-row .dy-rt-pct {
+  color: #f5c84c !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* R48: Account/Me page secondary admin button & duplicate suppression */
+html:root body #tab-account .dy-admin-entry-secondary,
+html:root body #tab-account button[onclick*="switchTab('admin')"] {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #cbd5e1 !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+html:root body #tab-account button[onclick*="switchTab('admin')"]:hover {
+  border-color: rgba(212, 175, 55, 0.45) !important;
+  color: #f5c84c !important;
+}
+html:root body #tab-account .dy-dup-admin-entry { display: none !important; }
+
+/* R48: Posture gauge enlarged readable labels (防守 / 平衡 / 进攻) & gold balanced accent */
+html:root body .posture-gauge-svg text {
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+}
+html:root body .posture-gauge-svg path[stroke*="56,189,248"] {
+  stroke: rgba(245, 200, 76, 0.78) !important;
+}
+html:root body .posture-gauge-svg text[fill="#7dd3fc"] {
+  fill: #f5c84c !important;
 }
 
 /* Global tabular-nums across charts, KPIs, macro cards, holdings, trades, wealth sim & calculator */
