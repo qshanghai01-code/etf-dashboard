@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.20
+   Release: 2026-12-23.21
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -218,6 +218,7 @@ html:root body .dy-tv-legend *,
 html:root body .dy-tv-wrap *,
 html:root body #publicLedgerCard table td,
 html:root body #publicLiveLedgerView table td,
+html:root body #publicLiveLedgerView .closed-record *,
 html:root body #myPersonalLedger table td,
 html:root body #publicLiveHoldings *,
 html:root body #publicLiveTrades *,
@@ -439,6 +440,7 @@ html:root body .teaser-risk-values {
 /* Public ledger holdings, trade item cards & detail tables */
 html:root body #publicLiveHoldings > div,
 html:root body #publicLiveTrades > div,
+html:root body #publicLiveLedgerView .closed-record,
 html:root body .holding-item,
 html:root body .trade-item {
   background: #141925 !important;
@@ -707,7 +709,7 @@ html:root body #publicLiveLedgerView table td {
     line-height: 1.35 !important;
   }
 
-  /* Public ledger mobile view: calm footnote, compact trade log intro, 38px actions, 20px help icon, non-truncating KPI, clean detail table */
+  /* Public ledger mobile view: calm footnote, compact trade log intro, 38px actions, 20px help icon, non-truncating KPI, clean detail table & closed-record cards */
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard p,
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] .card-sub {
     font-size: 11.5px !important;
@@ -749,6 +751,40 @@ html:root body #publicLiveLedgerView table td {
     font-size: 11px !important;
     line-height: 18px !important;
     border-radius: 50% !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .scope-note {
+    margin: 4px 0 10px !important;
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    color: #848e9c !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 8px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .closed-record {
+    padding: 10px !important;
+    gap: 6px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .closed-record > div:first-child {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .closed-record > div:first-child > div:last-child {
+    font-size: 10.5px !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.35 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .closed-record > div:last-child {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .closed-record > div:last-child > div:last-child {
+    font-size: 10.5px !important;
+    letter-spacing: -0.01em !important;
   }
   html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .table-wrap,
   html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView > div:has(> table) {
