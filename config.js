@@ -1256,7 +1256,7 @@ try {
     }
 
     // 6. Unify rebalance time copy, strip misleading news-avoidance claim (6.3 doesn't read news), and standardize ETF unit -> 份
-    var textNodes = document.querySelectorAll('p, span, small, strong, li, button, h2, h3, h4, td, th, div.dy-alpha-plain-r87, div.card-sub, div.dy-lot-kpi-label-r61, div.dy-lot-kpi-val-r61, div.dy-ng21-fri-d, div.ng22-fri-d');
+    var textNodes = document.querySelectorAll('p, span, small, strong, li, button, h2, h3, h4, td, th, div.dy-alpha-plain-r87, div.card-sub, div.dy-lot-kpi-label-r61, div.dy-lot-kpi-val-r61, div.dy-ng21-fri-d, div.ng22-fri-d, div.dy-node-main');
     for (var i = 0; i < textNodes.length; i++) {
       var el = textNodes[i];
       if (!el || el.children.length > 0) continue;
@@ -1277,7 +1277,8 @@ try {
           .replace(/(?:每)?周五\s*14:45\s*[–-]\s*14:56\s*(?:收盘窗口|尾盘定型|尾盘换仓|统一换仓)?/g, '每周五 14:45–14:56 尾盘换仓')
           .replace(/(?:每)?周五\s*14:55\s*(?:收盘窗口|信号窗口|窗口核对|实时信号|信号与\s*14:57\s*尾盘集合竞价|尾盘|执行)?/g, '每周五 14:45–14:56 尾盘换仓')
           .replace(/(?:每)?周五\s*14:45(?!\s*[–-]\s*14:56)\s*(?:统一换仓|按收盘趋势|尾盘)?/g, '每周五 14:45–14:56 尾盘换仓')
-          .replace(/15:15\s*后账本自动复利记账/g, '每周五 14:45–14:56 尾盘换仓后自动复利记账');
+          .replace(/15:15\s*后账本自动复利记账/g, '每周五 14:45–14:56 尾盘换仓后自动复利记账')
+          .replace(/15:15\s*复利/g, '尾盘换仓复利');
       }
       // ETF unit: 股 -> 份 (targeted replacements so A股/股市/股债/持股/股票/股息/港股/美股 are never harmed)
       if (/股/.test(next)) {
@@ -1290,6 +1291,7 @@ try {
           .replace(/先卖后买算股/g, '先卖后买算份')
           .replace(/鼎盈算股/g, '鼎盈算份')
           .replace(/作算股辅助/g, '作算份辅助')
+          .replace(/算股/g, '算份')
           .replace(/(\d[\d,]*)\s*股/g, '$1 份');
       }
       if (next !== t) el.textContent = next;
