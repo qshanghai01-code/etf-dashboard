@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.52
+   Release: 2026-12-23.54
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -260,6 +260,32 @@ html:root body .obs-kicker {
   color: #f5c84c !important;
 }
 html:root body .obs-kicker i {
+  color: #f5c84c !important;
+}
+html:root body .obs-ticker-dot.is-neutral {
+  background: #8b95a5 !important;
+}
+html:root body .tab-btn.active::after {
+  background: linear-gradient(90deg, #f5c84c, rgba(245, 158, 11, 0.55)) !important;
+}
+
+/* Opaque institutional topbar (eliminate scrolled body text bleed-through) */
+html:root body .topbar,
+html:root.dy-app4-root body.dy-app4-on .topbar {
+  background: rgba(8, 10, 15, 0.97) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Ledger 6.3 legacy-holding deviation notice (no align button; auto-updates Friday) */
+html:root body #myCockpitRegimeStrip.is-stale-legacy {
+  border-color: rgba(245, 158, 11, 0.42) !important;
+  background: linear-gradient(180deg, rgba(34, 28, 18, 0.92) 0%, rgba(16, 20, 29, 0.96) 100%) !important;
+}
+html:root body #myCockpitRegimeStrip.is-stale-legacy .regime-pill {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(212, 175, 55, 0.42) !important;
   color: #f5c84c !important;
 }
 
@@ -671,6 +697,14 @@ html:root body #tab-tdx .dy-node.dy-node-switch {
 html:root body #tab-tdx .dy-node::before {
   background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.45), transparent) !important;
 }
+html:root body #tab-tdx .dy-node-trigger::after,
+html:root body #tab-tdx .dy-node-compound::after {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.58), rgba(148, 163, 184, 0.22)) !important;
+}
+html:root body #tab-tdx .dy-branch-tag {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
 html:root body #tab-tdx .dy-node-kicker {
   color: #f5c84c !important;
 }
@@ -747,8 +781,22 @@ html:root body #marketIntelHost .news-etf-tag {
 html:root body #marketIntelHost .intel-mobile-tap-cue {
   color: #f5c84c !important;
 }
+html:root body #marketIntelHost .intel-timeline::before {
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.42), rgba(148, 163, 184, 0.14)) !important;
+}
+html:root body #marketIntelHost .intel-row.is-neutral::before {
+  background: #94a3b8 !important;
+  box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.22) !important;
+}
+html:root body #marketIntelHost .intel-row.is-neutral.is-open::before {
+  background: #f5c84c !important;
+  box-shadow: 0 0 0 2px rgba(245, 200, 76, 0.28) !important;
+}
 html:root body #marketIntelHost .causal-metro-flow {
   border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html:root body #marketIntelHost .cm-node.is-step-1 {
+  border-left-color: rgba(212, 175, 55, 0.50) !important;
 }
 html:root body #marketIntelHost .intel-filter-empty {
   background: rgba(16, 20, 29, 0.72) !important;
