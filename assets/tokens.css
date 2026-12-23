@@ -2948,3 +2948,28 @@ html:root body #authModal .auth-switch .auth-sw-btn.active {
   border-color: rgba(229, 190, 103, 0.26) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
 }
+
+/* 5. Lock Cmd+K Palette, Plan Summary & Guard Strips to Pure Matte Carbon (zero blue bleed) */
+html:root body .dy-cmdk-backdrop-r87,
+html:root body .dy-cmdk-backdrop-r65 {
+  background: rgba(0, 0, 0, 0.76) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+html:root body .dy-cmdk-box-r87,
+html:root body .dy-cmdk-box-r65 {
+  background: #141416 !important;
+  border-color: rgba(229, 190, 103, 0.28) !important;
+  color: #f4f4f5 !important;
+}
+html:root body .plan-summary {
+  background:
+    radial-gradient(ellipse 60% 180px at 8% 0%, rgba(229, 190, 103, 0.085), transparent 68%),
+    linear-gradient(180deg, #18181b 0%, #111113 100%) !important;
+  border-color: rgba(229, 190, 103, 0.26) !important;
+}
+html:root body #dyCalcGuardStripR89,
+html:root body #dyNetToastR86 {
+  background: #141416 !important;
+  border-color: rgba(229, 190, 103, 0.24) !important;
+}

@@ -519,7 +519,15 @@
   function applyRange(chart, allDates, rangeKey, subChart) {
     if (!chart || !allDates || allDates.length < 2) return;
     if (rangeKey === 'ALL' || rangeKey === '2Y') {
-      fitContentWithLeftMargin(chart);
+      try {
+        var total = allDates.length;
+        chart.timeScale().setVisibleLogicalRange({
+          from: -Math.max(4, total * 0.03),
+          to: total - 1 + 6
+        });
+      } catch (_) {
+        fitContentWithLeftMargin(chart);
+      }
       syncSubToMain(chart, subChart);
       return;
     }
@@ -544,11 +552,6 @@
     try {
       var ts = chart.timeScale();
       ts.fitContent();
-      var lr = ts.getVisibleLogicalRange();
-      if (lr && Number.isFinite(lr.from) && Number.isFinite(lr.to)) {
-        var span = Math.max(10, lr.to - lr.from);
-        ts.setVisibleLogicalRange({ from: lr.from - Math.max(4, span * 0.035), to: lr.to });
-      }
     } catch (_) {}
   }
 
