@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.15
+   Release: 2026-12-23.16
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -293,10 +293,14 @@ html:root body #tab-tdx .dy-guest-bt-card > div:last-child {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
-/* Wealth simulator skeleton placeholder */
+/* Wealth simulator skeleton placeholder (including unmounted body state) */
 html:root body #overviewWealthSimCard .sim-loading-hint,
 html:root body #overviewWealthSimCard [class*="loading"]:empty,
-html:root body #overviewWealthSimCard .wealth-sim-body:empty {
+html:root body #overviewWealthSimCard .wealth-sim-body:empty,
+html:root body #overviewWealthSimCard:not(:has(input, button, canvas, table))::after {
+  content: "";
+  display: block;
+  margin-top: 12px;
   min-height: 180px !important;
   border-radius: 12px !important;
   border: 1px solid var(--dy-empty-border) !important;
@@ -556,7 +560,7 @@ html:root body #marketIntelHost .intel-time-badge {
     border-color: rgba(212, 175, 55, 0.36) !important;
   }
 
-  /* Mobile TradingView Chart: auto-height expansion (zero CTA overlap) + single-row swipeable toolbar + gesture isolation */
+  /* Mobile TradingView Chart: auto-height expansion (zero CTA overlap) + true single-row 42px toolbar + gesture isolation */
   html:root body .card :has(> .dy-tv-wrap),
   html:root body .card :has(> * > .dy-tv-wrap),
   html:root body :has(> .dy-tv-wrap),
@@ -582,46 +586,48 @@ html:root body #marketIntelHost .intel-time-badge {
   html:root body .dy-tv-wrap canvas {
     touch-action: pan-y pinch-zoom !important;
   }
-  html:root.dy-app4-root body.dy-app4-on .dy-tv-bar,
-  html:root body .dy-tv-bar {
+  html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap > .dy-tv-bar,
+  html:root.dy-app4-root body.dy-app4-on #dyGuestBtPreviewCardR113 .dy-tv-wrap > .dy-tv-bar,
+  html:root body .dy-tv-wrap > .dy-tv-bar {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
-    justify-content: flex-start !important;
+    justify-content: space-between !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch !important;
     scrollbar-width: none !important;
-    gap: 6px !important;
-    padding: 6px 10px !important;
+    gap: 4px !important;
+    padding: 6px 8px !important;
+    height: 42px !important;
     min-height: 42px !important;
-    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 16px), transparent 100%) !important;
-    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 16px), transparent 100%) !important;
+    max-height: 44px !important;
   }
-  html:root body .dy-tv-bar::-webkit-scrollbar {
+  html:root body .dy-tv-wrap > .dy-tv-bar::-webkit-scrollbar {
     display: none !important;
   }
-  html:root.dy-app4-root body.dy-app4-on .dy-tv-bar .dy-tv-group,
-  html:root body .dy-tv-bar .dy-tv-group {
+  html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap > .dy-tv-bar > .dy-tv-group,
+  html:root body .dy-tv-wrap > .dy-tv-bar > .dy-tv-group {
     display: inline-flex !important;
     flex-wrap: nowrap !important;
     flex-shrink: 0 !important;
-    gap: 4px !important;
+    gap: 3px !important;
+    width: auto !important;
   }
-  html:root.dy-app4-root body.dy-app4-on .dy-tv-bar .dy-tv-group .dy-tv-btn,
-  html:root.dy-app4-root body.dy-app4-on .dy-tv-bar .dy-tv-group .dy-tv-chip {
-    height: 30px !important;
-    min-height: 30px !important;
+  html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap > .dy-tv-bar .dy-tv-btn,
+  html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap > .dy-tv-bar .dy-tv-chip {
+    height: 28px !important;
+    min-height: 28px !important;
     min-width: auto !important;
-    padding: 0 9px !important;
-    font-size: 12px !important;
-    border-radius: 7px !important;
+    padding: 0 7px !important;
+    font-size: 11.5px !important;
+    border-radius: 6px !important;
     line-height: 1 !important;
     flex-shrink: 0 !important;
     white-space: nowrap !important;
   }
-  html:root.dy-app4-root body.dy-app4-on .dy-tv-bar .dy-tv-group .dy-tv-chip {
+  html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap > .dy-tv-bar .dy-tv-chip {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.10) !important;
   }
@@ -708,19 +714,11 @@ html:root body #marketIntelHost .intel-time-badge {
     white-space: nowrap !important;
   }
 
-  /* Rebalance & Account mobile views */
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .dy-a4-rebal-head p,
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .card:first-of-type .sub,
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .card:first-of-type p {
+  /* Mobile Rebalance header & Account list dividers */
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-card .dy-a4-sub,
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-rebal-head p {
     font-size: 11.5px !important;
     line-height: 1.45 !important;
-  }
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="rebal"] .card:first-of-type button {
-    height: 32px !important;
-    min-height: 32px !important;
-    padding: 0 11px !important;
-    font-size: 12px !important;
-    flex-shrink: 0 !important;
   }
   html:root.dy-app4-root body.dy-app4-on .dy-a4-menu-row,
   html:root.dy-app4-root body.dy-app4-on .dy-a4-tool-row {
