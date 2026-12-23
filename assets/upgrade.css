@@ -13138,10 +13138,8 @@ textarea:focus {
   cursor: pointer; transition: transform .14s ease, background-color .14s ease, border-color .14s ease, color .14s ease;
 }
 .dy-admin-subbtn-16 > span:last-child { display: none; }
-#tab-admin[data-admin-view="duel"] > :not(#dyAdminSubNav16):not(#dyDuelArena),
-#tab-admin:not([data-admin-view="duel"]) > #dyDuelArena { display: none !important; }
 @media (max-width: 680px) {
-  #dyAdminSubNav16 { display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr 1fr; gap: 2px; padding: 3px; }
+  #dyAdminSubNav16 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3px; }
   #dyAdminSubNav16 button { min-width: 44px; min-height: 44px; padding: 0; font-size: 13px; }
   .dy-admin-subbtn-16 > span:first-child { display: none; }
   .dy-admin-subbtn-16 > span:last-child { display: inline; }
@@ -16025,61 +16023,6 @@ body.dy-app4-on #dyApp4Nav .dy-app4-tab i { width: 20px; height: 20px; }
     padding: 14px !important;
     row-gap: 9px !important;
   }
-}
-
-/* Administrator paper accounts */
-#dyDuelArena {
-  --du-line: #2c3543;
-  padding: clamp(12px,2vw,24px);
-  margin: 0 0 16px;
-  border: 1px solid var(--du-line);
-  border-radius: 18px;
-  background: linear-gradient(135deg,#182231,#10151e 42%);
-  color: #e9eef7;
-  font: 14px/1.55 system-ui,sans-serif;
-  font-variant-numeric: tabular-nums;
-  min-width: 0;
-  box-sizing: border-box;
-}
-#dyDuelArena h2 { margin: 0; font-size: 20px; color: #f8fafc; }
-#dyDuelArena h3 { margin: 0 0 8px; font-size: 15px; color: #edf2fa; }
-#dyDuelArena small, #dyDuelArena p { color: #adbbcd; font-size: 12px; }
-#dyDuelArena p { margin: 8px 0 12px; }
-#dyDuelArena .du-head,#dyDuelArena .du-dates,#dyDuelArena .du-check,#dyDuelArena .du-card div {
-  display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap;
-}
-#dyDuelArena button, #dyDuelArena summary {
-  cursor: pointer; min-height: 44px; color: #cad5e6;
-  font-size: 14px; font-weight: 600;
-}
-#dyDuelArena button { border: 1px solid #374459; border-radius: 10px; background: #1c2636; padding: 0 14px; }
-#dyDuelArena button[aria-pressed="true"] { background: #f4bd42; border-color: #f4bd42; color: #181b22; }
-#dyDuelArena summary { line-height: 44px; }
-#dyDuelArena .du-switch { display:flex; gap:6px; margin:16px 0 12px; }
-#dyDuelArena .du-switch button { flex:1; max-width:180px; }
-#dyDuelArena .du-cards, #dyDuelArena .du-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-#dyDuelArena .du-card { background:#101722; border:1px solid var(--du-line); padding:14px; border-radius:12px; }
-#dyDuelArena .du-card strong { display:block; margin:6px 0; font-size:clamp(17px,2.4vw,26px); }
-#dyDuelArena .du-card div { color:#adbbcd; font-size:13px; }
-#dyDuelArena .du-card div b { color:#f2f5fa; }
-#dyDuelArena .du-DY62 { color:#ffcc5d; }
-#dyDuelArena .du-R1 { color:#5eead4; }
-#dyDuelArena .du-plot { display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 10px; margin:18px 0 10px; color:#adbbcd; font-size:11px; }
-#dyDuelArena .du-scale { display:flex; flex-direction:column; justify-content:space-between; }
-#dyDuelArena .du-plot svg { width:100%; height:190px; }
-#dyDuelArena .du-dates { grid-column:2; }
-#dyDuelArena .du-columns, #dyDuelArena .du-progress { border-top:1px solid var(--du-line); margin-top:16px; padding-top:16px; gap:24px; }
-#dyDuelArena .du-row { display:grid; grid-template-columns:1.35fr 1fr 1fr 1fr; gap:2px; font-size:13px; text-align:right; padding:8px 0; border-bottom:1px solid var(--du-line); }
-#dyDuelArena .du-row > :first-child { text-align:left; }
-#dyDuelArena .du-weeks { max-height:240px; overflow:auto; }
-#dyDuelArena progress { display:block; width:100%; height:9px; accent-color:#5eead4; margin-top:8px; }
-#dyDuelArena .du-check { padding:5px 0; border-top:1px solid var(--du-line); }
-@media(max-width:800px) {
-  #dyDuelArena .du-columns { grid-template-columns:minmax(0,1fr); gap:18px; }
-  #dyDuelArena .du-cards { gap:6px; }
-  #dyDuelArena .du-card { padding:9px; font-size:12px; }
-  #dyDuelArena .du-card div, #dyDuelArena .du-row { font-size:11px; }
-  #dyDuelArena .du-card strong { font-size:clamp(14px,4.2vw,19px); }
 }
 
 /* ===== Release 2026-12-19.7: Low-Cost Composite & Offscreen Rendering ===== */

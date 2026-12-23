@@ -1367,16 +1367,6 @@ html body button:disabled {
   box-shadow: none;
 }
 
-/* 5. Tablet and narrow desktop: keep the Duel Arena summary and lower panels readable */
-@media (min-width: 769px) and (max-width: 1024px) {
-  html body #dyDuelArena .du-pk-bar {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-  html body #dyDuelArena .du-lower-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
-
 /* ===== Release 2026-12-18.30: Final Cold-Blue Holdouts (Trust Tags, Intel Causal Box, Footer Icons) & Admin Obs Responsive Polish ===== */
 
 /* 1. Overview trust-pill tags: lift readability and replace the remaining cold-blue pills */
@@ -1763,7 +1753,6 @@ html body .chart-wrap,
 html body .tdx-card,
 html body .evolution-radar-card,
 html body #dyAdminObsModule .dy-obs-card,
-html body #dyDuelArena .du-card,
 html body .dy-lot-calc-r61,
 html body details.advanced-settings,
 html body details.plan-notes {
@@ -1836,8 +1825,7 @@ html body .tab-panel .grid > .market-news-card,
 html body .tab-panel .grid > .evolution-radar-card,
 html body .tab-panel .kpi-row > .kpi,
 html body .tab-panel .auto-telemetry-grid > .telemetry-tile,
-html body #dyAdminObsModule .dy-obs-kpis > .dy-obs-kpi,
-html body #dyDuelArena .du-cards > .du-card {
+html body #dyAdminObsModule .dy-obs-kpis > .dy-obs-kpi {
   margin-bottom: 0 !important;
 }
 
@@ -1863,7 +1851,6 @@ html body #tab-tdx .kpi,
 html body #tab-account .kpi,
 html body #tab-admin .kpi,
 html body #calcViewWorkbench .exec-card,
-html body #dyDuelArena .du-card,
 html body #dyAdminObsModule .dy-obs-kpi,
 html body #overviewDailyCheckupCard .dy-checkup-light {
   box-sizing: border-box !important;
@@ -1929,9 +1916,7 @@ html body .tab-panel .kpi-row,
 html body .tab-panel .auto-telemetry-grid,
 html body .tab-panel .telemetry-grid,
 html body .tab-panel .intel-briefing-grid,
-html body #dyAdminObsModule .dy-obs-kpis,
-html body #dyDuelArena .du-cards,
-html body #dyDuelArena .du-columns {
+html body #dyAdminObsModule .dy-obs-kpis {
   gap: 14px !important;
   align-items: stretch !important;
 }
@@ -1945,9 +1930,7 @@ html body .tab-panel .kpi-row > *,
 html body .tab-panel .auto-telemetry-grid > *,
 html body .tab-panel .telemetry-grid > *,
 html body .tab-panel .intel-briefing-grid > *,
-html body #dyAdminObsModule .dy-obs-kpis > *,
-html body #dyDuelArena .du-cards > *,
-html body #dyDuelArena .du-columns > * {
+html body #dyAdminObsModule .dy-obs-kpis > * {
   min-width: 0 !important;
 }
 
@@ -1989,9 +1972,7 @@ html body #dyDuelArena .du-columns > * {
   html body .tab-panel .auto-telemetry-grid,
   html body .tab-panel .telemetry-grid,
   html body .tab-panel .intel-briefing-grid,
-  html body #dyAdminObsModule .dy-obs-kpis,
-  html body #dyDuelArena .du-cards,
-  html body #dyDuelArena .du-columns {
+  html body #dyAdminObsModule .dy-obs-kpis {
     gap: 12px !important;
   }
 }

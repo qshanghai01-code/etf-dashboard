@@ -5087,7 +5087,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const adminRow = auth.isAdmin
       ? `<button type="button" class="dy-a4-menu-row" data-a4-menu="sub-admin">
           <span class="dy-a4-menu-left"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>管理后台</span></span>
-          <span class="dy-a4-menu-right">双引擎竞技场与运维 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+          <span class="dy-a4-menu-right">系统运维 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
         </button>`
       : '';
     replaceShellMarkup(menu, `

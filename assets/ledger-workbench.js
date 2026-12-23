@@ -415,8 +415,7 @@ function initLedgerWorkbenchUi() {}
       const tabAdmin = document.getElementById('tab-admin');
       const isAdminOpsActive = Boolean(
         tabAdmin &&
-        tabAdmin.classList.contains('active') &&
-        tabAdmin.dataset.adminView !== 'duel'
+        tabAdmin.classList.contains('active')
       );
       if (!isAdminOpsActive) return;
       if (existing) return;
@@ -885,8 +884,7 @@ function initLedgerWorkbenchUi() {}
       const tabAdmin = document.getElementById('tab-admin');
       const isAdminOpsActive = Boolean(
         tabAdmin &&
-        tabAdmin.classList.contains('active') &&
-        tabAdmin.dataset.adminView !== 'duel'
+        tabAdmin.classList.contains('active')
       );
       if (!isAdminOpsActive) return;
       if (existing) return;
@@ -1576,11 +1574,13 @@ function initLedgerWorkbenchUi() {}
     { id: 'ops', label: '运维巡检', short: '运维' },
     { id: 'members', label: '会员与风控', short: '会员' },
     { id: 'codes', label: '卡密管理', short: '卡密' },
-    { id: 'duel', label: '双引擎竞技场', short: '竞技场' },
     { id: 'all', label: '全部平铺', short: '全部' }
   ];
   var activeAdminTab = (function () {
-    try { return sessionStorage.getItem('dy_admin_subtab_16') || 'ops'; } catch (_) { return 'ops'; }
+    try {
+      var saved = sessionStorage.getItem('dy_admin_subtab_16') || 'ops';
+      return ADMIN_TABS.some(function (t) { return t.id === saved; }) ? saved : 'ops';
+    } catch (_) { return 'ops'; }
   })();
 
   function classifyAdminCard(el) {
@@ -1605,7 +1605,6 @@ function initLedgerWorkbenchUi() {}
       return;
     }
     if (!panel.classList.contains('active')) {
-      if (activeAdminTab === 'duel') activeAdminTab = 'ops';
       delete panel.dataset.adminView;
       return;
     }
@@ -1622,7 +1621,7 @@ function initLedgerWorkbenchUi() {}
         var btn = ev.target.closest('[data-admin-sub]');
         if (!btn) return;
         activeAdminTab = btn.getAttribute('data-admin-sub') || 'ops';
-        try { sessionStorage.setItem('dy_admin_subtab_16', activeAdminTab === 'duel' ? 'ops' : activeAdminTab); } catch (_) {}
+        try { sessionStorage.setItem('dy_admin_subtab_16', activeAdminTab); } catch (_) {}
         applyAdminSubTab();
       });
       // Keep navigation outside the member list, which is rebuilt on refresh.
@@ -1634,7 +1633,6 @@ function initLedgerWorkbenchUi() {}
       b.classList.toggle('is-active', selected);
       b.setAttribute('aria-pressed', String(selected));
     });
-    if (activeAdminTab === 'duel') return;
     Array.prototype.forEach.call(host.children, function (child) {
       var grp = classifyAdminCard(child);
       child.style.display = (activeAdminTab === 'all' || grp === activeAdminTab) ? '' : 'none';

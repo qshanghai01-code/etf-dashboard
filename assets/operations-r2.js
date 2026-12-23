@@ -18,7 +18,7 @@ let publicLedgerValuationSeries = null;
 
 function isAdminOpsTabActive() {
   const tab = typeof byId === 'function' ? byId('tab-admin') : document.getElementById('tab-admin');
-  return Boolean(tab && tab.classList.contains('active') && tab.dataset.adminView !== 'duel');
+  return Boolean(tab && tab.classList.contains('active'));
 }
 
 function mergeClientMarketBarsIntoSeries(series) {
