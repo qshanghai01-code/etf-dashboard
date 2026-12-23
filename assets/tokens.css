@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
-   Release: 2026-12-23.9
+   Release: 2026-12-23.10
    ========================================================================== */
 
 :root {
@@ -121,7 +121,7 @@
 }
 
 /* ==========================================================================
-   Release 2026-12-23.1 ~ 2026-12-23.9: Dual-End Visual Audit & TradingView Terminal Polish
+   Release 2026-12-23.1 ~ 2026-12-23.10: Dual-End Visual Audit & TradingView Terminal Polish
    ========================================================================== */
 
 @keyframes dySkelPulse {
@@ -352,7 +352,9 @@ html:root body #dyLotCalcCardR61 .chip-btn {
     border-radius: 8px !important;
   }
 
-  /* R5-4 & R6-1 & R7-1 (:has 父容器自适应). 保证 360px 策略 6 年曲线完整露出且与下方 VIP CTA 卡 100% 零重叠 */
+  /* R5-4 & R6-1 & R9-2 (1~2层祖先容器全自动撑开，彻底解除 360px 策略图与下方 VIP CTA 文案重叠) */
+  html:root body .card :has(> .dy-tv-wrap),
+  html:root body .card :has(> * > .dy-tv-wrap),
   html:root body :has(> .dy-tv-wrap),
   html:root.dy-app4-root body.dy-app4-on #dyGuestBtPreviewCardR113 [id*="Chart"],
   html:root.dy-app4-root body.dy-app4-on #dyGuestBtPreviewCardR113 .dy-tv-wrap,
@@ -399,6 +401,13 @@ html:root body #dyLotCalcCardR61 .chip-btn {
     padding: 6px 10px !important;
     font-size: 11px !important;
     line-height: 1.35 !important;
+  }
+
+  /* R9-1. 手机端公开自动成交流水卡片：紧凑行距让首批实盘流水卡片尽快进入可视区 */
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard p {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    margin-bottom: 8px !important;
   }
 
   /* R6-fix. 保证第 7 张热度卡文字保持横排不竖排 */
