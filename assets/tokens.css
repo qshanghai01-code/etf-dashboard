@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
-   Release: 2026-12-23.8
+   Release: 2026-12-23.9
    ========================================================================== */
 
 :root {
@@ -121,8 +121,13 @@
 }
 
 /* ==========================================================================
-   Release 2026-12-23.1 ~ 2026-12-23.8: Dual-End Visual Audit & TradingView Terminal Polish
+   Release 2026-12-23.1 ~ 2026-12-23.9: Dual-End Visual Audit & TradingView Terminal Polish
    ========================================================================== */
+
+@keyframes dySkelPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
 
 /* R1-1. 登录弹窗遮罩高于顶栏、二级导航栏与断网提示条，彻底消除穿透 */
 html:root body #authModal.modal-backdrop,
@@ -152,9 +157,11 @@ html:root body #myPersonalLedger table th {
   white-space: nowrap !important;
 }
 
-/* TV-2. TradingView 暗黑画布层级、边界对比与按钮交互质感 */
+/* TV-2 & TV-5. TradingView 暗黑画布层级、公开账本净值图边界对比与按钮交互质感 */
 html:root body .chart-wrap,
-html:root body .dy-tv-wrap {
+html:root body .dy-tv-wrap,
+html:root body #publicLedgerCard .chart-wrap,
+html:root body #publicLiveLedgerView .chart-wrap {
   border-color: rgba(255, 255, 255, 0.09) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 28px -18px rgba(0, 0, 0, 0.85) !important;
 }
@@ -165,6 +172,33 @@ html:root body .dy-tv-bar .dy-tv-chip:hover {
 html:root body .dy-tv-bar .dy-tv-btn.is-active {
   background: rgba(245, 158, 11, 0.14) !important;
   color: #fbbf24 !important;
+}
+
+/* TV-6 (R8). 复利收益试算加载态骨架呼吸占位，消除大面积死黑空屏 */
+html:root body #overviewWealthSimCard .sim-loading-hint,
+html:root body #overviewWealthSimCard [class*="loading"]:empty,
+html:root body #overviewWealthSimCard .wealth-sim-body:empty {
+  min-height: 180px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--dy-empty-border) !important;
+  background: linear-gradient(90deg, var(--dy-skel-base) 25%, var(--dy-skel-shine) 50%, var(--dy-skel-base) 75%) !important;
+  background-size: 200% 100% !important;
+  animation: dySkelPulse 1.8s ease-in-out infinite !important;
+}
+
+/* TV-7 (R8). 自动量化舱手数计算器（对标 TradingView 下单面板）：焦点光环与 28px 档位胶囊 */
+html:root body #dyLotCalcCardR61 input:focus {
+  border-color: rgba(245, 158, 11, 0.65) !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22) !important;
+  outline: none !important;
+}
+html:root body #dyLotCalcCardR61 .dy-ratio-btn,
+html:root body #dyLotCalcCardR61 .chip-btn {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  border-radius: 6px !important;
 }
 
 @media (min-width: 769px) {
@@ -265,6 +299,12 @@ html:root body .dy-tv-bar .dy-tv-btn.is-active {
   html:root body.dy-app4-on .dy-app4-main,
   html:root body.dy-app4-on main {
     padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* TV-8 (R8). 手机端 K 线与登录底部抽屉补足 Home Indicator 底部安全区 */
+  html:root body .dy-modal-backdrop-r61 > div,
+  html:root body #authModal .modal-card {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   /* R2-2. 修复 360px 窄屏 `样本积累中（3 笔）` 被截断丢失笔数 */
