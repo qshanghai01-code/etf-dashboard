@@ -603,7 +603,7 @@ function createBaseChart(stageEl, opts) {
         borderColor: DY_BORDER,
         timeVisible: false,
         rightOffset: 6,
-        minBarSpacing: 0.5,
+        minBarSpacing: isPrice ? 0.5 : 0.12,
         visible: isSub ? true : (opts && opts.hideTimeAxis ? false : true)
       },
       localization: {
@@ -2134,7 +2134,8 @@ try {
     destroyChartFor('guestBacktestChart');
     var chart = createBaseChart(stageEl, { isLive: false });
     dismissStaleOfflineBannerR114();
-    chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.18, bottom: 0.08 } });
+    var guestTopMargin = (typeof window !== 'undefined' && window.innerWidth <= 768) ? 0.31 : 0.18;
+    chart.priceScale('right').applyOptions({ scaleMargins: { top: guestTopMargin, bottom: 0.08 } });
 
     var catalog = window.DingyingCatalog || {};
     var flagshipKey = catalog.FLAGSHIP_VARIANT_KEY || (catalog.FLAGSHIP_ENGINE && catalog.FLAGSHIP_ENGINE.key) || 'v4a';

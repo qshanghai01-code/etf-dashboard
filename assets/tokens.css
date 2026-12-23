@@ -2810,3 +2810,141 @@ html:root body #marketIntelHost .causal-metro-flow.is-blurred-sample {
     margin-bottom: 10px !important;
   }
 }
+
+/* --- 7.10 Deep Layout & Micro-Aesthetic Polish (Release 2026-12-23.63) --- */
+/* 1. Wealth Simulator: prevent orphan unit wrap ("倍）"), neutralize blue waterline & balance 3 result boxes */
+html:root body #overviewWealthSimCard #simRatioBar .srb-meta {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+html:root body #overviewWealthSimCard #simRatioBar .srb-meta > span:last-child {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+html:root body #overviewWealthSimCard .dy-pit-waterline {
+  color: #a1a1aa !important;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.22) !important;
+}
+html:root body #overviewWealthSimCard .dy-pit-track {
+  background: #141416 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html:root body #overviewWealthSimCard .sim-result-grid {
+  align-items: stretch !important;
+}
+html:root body #overviewWealthSimCard .sim-result-box {
+  justify-content: space-between !important;
+}
+
+/* 2. Public Ledger: single-row chart toolbar (no lonely 1.0x wrap), champagne holding accent & calm cutoff pill */
+html:root body #publicLedgerCard .dy-tv-bar-r65 {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 6px 8px !important;
+  background: #141416 !important;
+  border-color: rgba(255, 255, 255, 0.075) !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+html:root body #publicLedgerCard .dy-tv-bar-r65::-webkit-scrollbar {
+  display: none !important;
+}
+html:root body #publicLedgerCard .dy-tv-bar-r65 .dy-tv-left {
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+html:root body #publicLedgerCard .dy-tv-bar-r65 .dy-tv-btns {
+  width: auto !important;
+  flex: 1 1 auto !important;
+  justify-content: flex-end !important;
+  gap: 4px !important;
+  padding: 0 !important;
+}
+html:root body #publicLedgerCard .dy-tv-bar-r65 .dy-tv-btn-r65 {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 9px !important;
+  font-size: 11.5px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  color: #a1a1aa !important;
+}
+html:root body #publicLedgerCard .dy-tv-bar-r65 .dy-tv-btn-r65.active {
+  background: rgba(229, 190, 103, 0.14) !important;
+  border-color: rgba(229, 190, 103, 0.42) !important;
+  color: var(--dy-accent-gold-bright) !important;
+}
+html:root body .position-row {
+  border-left: 3px solid rgba(229, 190, 103, 0.72) !important;
+}
+html:root body #publicSpotStatus.spot-status.ok {
+  background: rgba(45, 212, 160, 0.08) !important;
+  border: 1px solid rgba(45, 212, 160, 0.24) !important;
+  color: #86efac !important;
+  font-size: 11.5px !important;
+  padding: 5px 12px !important;
+  min-height: 30px !important;
+}
+
+/* 3. Overview VIP Showcase & Ticker: neutralize leftover cyan-blue chips, dots & arrows */
+html:root body #overviewVipShowcaseCard .vs-card p {
+  color: #a1a1aa !important;
+}
+html:root body #overviewVipShowcaseCard .vsm-baro-track .b2 {
+  background: #e5be67 !important;
+}
+html:root body #overviewVipShowcaseCard .vsm-metro span {
+  background: #1a1a1e !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e4e4e7 !important;
+}
+html:root body #overviewVipShowcaseCard .vsm-metro span.is-hi {
+  background: rgba(45, 212, 160, 0.10) !important;
+  border-color: rgba(45, 212, 160, 0.36) !important;
+  color: #6ee7b7 !important;
+}
+html:root body #overviewVipShowcaseCard .vsm-dots i {
+  background: #202024 !important;
+  color: #a1a1aa !important;
+}
+html:root body #overviewVipShowcaseCard .vsm-dots i.on {
+  background: #e5be67 !important;
+  color: #0b0a08 !important;
+}
+html:root body .obs-ticker-tag {
+  background: rgba(229, 190, 103, 0.11) !important;
+  border: 1px solid rgba(229, 190, 103, 0.28) !important;
+  color: var(--dy-accent-gold-bright) !important;
+}
+html:root body .obs-ticker-dot {
+  background: #e5be67 !important;
+}
+html:root body .obs-ticker-item:hover .obs-ticker-title,
+html:root body .obs-ticker-item:hover strong {
+  color: var(--dy-accent-gold-bright) !important;
+}
+
+/* 4. Auth Modal Segmented Switch: recessed carbon track + satin elevated active tab */
+html:root body #authModal .auth-switch {
+  background: #0d0d0f !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 11px !important;
+  padding: 3px !important;
+}
+html:root body #authModal .auth-switch .auth-sw-btn {
+  background: transparent !important;
+  color: #9e9ea7 !important;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+}
+html:root body #authModal .auth-switch .auth-sw-btn.active {
+  background: #232327 !important;
+  color: var(--dy-accent-gold-bright) !important;
+  border-color: rgba(229, 190, 103, 0.26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
