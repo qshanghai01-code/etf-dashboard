@@ -714,6 +714,62 @@ try {
     return null;
   }
 
+  function mountWealthSimFallback(data) {
+    var card = document.getElementById('overviewWealthSimCard');
+    if (!card || card.querySelector('input, button, canvas, table')) return false;
+    var totalNum = parseFloat(String(data.total || '').replace('%', ''));
+    if (!isFinite(totalNum)) return false;
+    var sub = card.querySelector('p, .card-sub, .muted');
+    if (sub && (sub.textContent || '').indexOf('正在读取') !== -1) {
+      sub.textContent = '基于 DY-Alpha 6.3 近 6 年历史样本内同源累计收益（' + data.total + '）测算；不代表未来收益，市场有风险，投资需谨慎。';
+    }
+    var wrap = document.createElement('div');
+    wrap.className = 'dy-wsim-wrap';
+    wrap.innerHTML =
+      '<div class="dy-wsim-ctrl">' +
+        '<div class="dy-wsim-input-box"><label for="dyWsimInput">模拟本金（元）</label><input id="dyWsimInput" type="number" min="1000" step="10000" value="100000" /></div>' +
+        '<div class="dy-wsim-chips">' +
+          '<button type="button" class="dy-wsim-chip" data-amt="50000">5万</button>' +
+          '<button type="button" class="dy-wsim-chip is-active" data-amt="100000">10万</button>' +
+          '<button type="button" class="dy-wsim-chip" data-amt="200000">20万</button>' +
+          '<button type="button" class="dy-wsim-chip" data-amt="500000">50万</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dy-wsim-grid">' +
+        '<div class="dy-wsim-kpi is-primary"><div class="dy-wsim-kpi-lbl">6 年模拟期末资产</div><div class="dy-wsim-kpi-val is-gold" data-wsim-final>—</div></div>' +
+        '<div class="dy-wsim-kpi"><div class="dy-wsim-kpi-lbl">6 年模拟累计盈亏</div><div class="dy-wsim-kpi-val is-up" data-wsim-profit>—</div></div>' +
+        '<div class="dy-wsim-kpi"><div class="dy-wsim-kpi-lbl">模拟年化收益率</div><div class="dy-wsim-kpi-val is-up">' + data.cagr + '</div></div>' +
+        '<div class="dy-wsim-kpi"><div class="dy-wsim-kpi-lbl">历史最大回撤</div><div class="dy-wsim-kpi-val is-down">' + data.maxdd + '</div></div>' +
+      '</div>';
+    card.appendChild(wrap);
+    var inp = wrap.querySelector('#dyWsimInput');
+    var finalEl = wrap.querySelector('[data-wsim-final]');
+    var profitEl = wrap.querySelector('[data-wsim-profit]');
+    var chips = wrap.querySelectorAll('.dy-wsim-chip');
+    function fmtYuan(n) {
+      return '¥' + Math.round(n).toLocaleString('zh-CN');
+    }
+    function update(amt) {
+      var p = Math.max(0, Number(amt) || 0);
+      var prof = p * (totalNum / 100);
+      finalEl.textContent = fmtYuan(p + prof);
+      profitEl.textContent = (prof >= 0 ? '+' : '') + fmtYuan(prof);
+      for (var c = 0; c < chips.length; c++) {
+        chips[c].classList.toggle('is-active', Number(chips[c].getAttribute('data-amt')) === p);
+      }
+    }
+    inp.addEventListener('input', function () { update(inp.value); });
+    for (var c = 0; c < chips.length; c++) {
+      chips[c].addEventListener('click', function () {
+        var v = Number(this.getAttribute('data-amt')) || 100000;
+        inp.value = String(v);
+        update(v);
+      });
+    }
+    update(100000);
+    return true;
+  }
+
   function hydrateUnavailableCards() {
     var data = parseLoadedSummary();
     if (!data) return false;
@@ -762,6 +818,9 @@ try {
           if (kpis[2] && data.calmar && (kpis[2].textContent || '').trim() === '—') kpis[2].textContent = data.calmar;
           touched = true;
         }
+      }
+      if (runs >= 2) {
+        if (mountWealthSimFallback(data)) touched = true;
       }
     } catch (_) {}
     return touched;
