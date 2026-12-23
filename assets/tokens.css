@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.21
+   Release: 2026-12-23.22
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -770,9 +770,9 @@ html:root body #publicLiveLedgerView table td {
     min-width: 0 !important;
     flex: 1 1 auto !important;
   }
-  html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .closed-record > div:first-child > div:last-child {
-    font-size: 10.5px !important;
-    letter-spacing: -0.015em !important;
+  html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .closed-record small {
+    font-size: 10px !important;
+    letter-spacing: -0.02em !important;
     line-height: 1.35 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -781,10 +781,6 @@ html:root body #publicLiveLedgerView table td {
   html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .closed-record > div:last-child {
     flex-shrink: 0 !important;
     white-space: nowrap !important;
-  }
-  html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .closed-record > div:last-child > div:last-child {
-    font-size: 10.5px !important;
-    letter-spacing: -0.01em !important;
   }
   html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .table-wrap,
   html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView > div:has(> table) {
@@ -883,11 +879,21 @@ html:root body #publicLiveLedgerView table td {
     white-space: nowrap !important;
   }
 
-  /* Mobile Rebalance header & Account list dividers */
+  /* Mobile Rebalance single-line header, Account compact badges & list dividers */
   html:root.dy-app4-root body.dy-app4-on .dy-a4-card .dy-a4-sub,
   html:root.dy-app4-root body.dy-app4-on .dy-a4-rebal-head p {
-    font-size: 11.5px !important;
-    line-height: 1.45 !important;
+    font-size: 11px !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.42 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #tab-account .card-head > .pill,
+  html:root.dy-app4-root body.dy-app4-on #tab-account .card-head > .badge,
+  html:root.dy-app4-root body.dy-app4-on #tab-account .card-head > .tag,
+  html:root.dy-app4-root body.dy-app4-on #tab-account .card-head > span:last-child {
+    width: auto !important;
+    max-width: fit-content !important;
+    align-self: flex-start !important;
+    display: inline-flex !important;
   }
   html:root.dy-app4-root body.dy-app4-on .dy-a4-menu-row,
   html:root.dy-app4-root body.dy-app4-on .dy-a4-tool-row {

@@ -742,6 +742,10 @@ try {
           touched = true;
         }
       }
+      var retries = document.querySelectorAll('button.member-retry');
+      for (var k = 0; k < retries.length; k++) {
+        retries[k].style.display = 'none';
+      }
       var perfCards = document.querySelectorAll('.dy-a4-performance');
       for (var j = 0; j < perfCards.length; j++) {
         var card = perfCards[j];
