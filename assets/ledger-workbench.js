@@ -330,11 +330,12 @@ function initLedgerWorkbenchUi() {}
         bodyEl.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:10px 0;">近 7 天暂无非管理员登录审计记录。</div>';
         return;
       }
-      const rowsHtml = items.map(it => `
+      const rowsHtml = items.map(it => {
+        const uidAttr = it.userId != null && it.userId !== '' ? ` title="ID: ${esc(it.userId)}" data-user-id="${esc(it.userId)}"` : '';
+        return `
         <tr style="border-top:1px solid rgba(148,163,184,0.12);">
           <td style="padding:8px 6px;white-space:nowrap;">
-            <span style="font-weight:600;color:#f8fafc;">${esc(it.username)}</span>
-            ${it.userId != null && it.userId !== '' ? '<span style="font-size:11px;color:#94a3b8;margin-left:4px;">#' + it.userId + '</span>' : ''}
+            <span style="font-weight:600;color:#f8fafc;"${uidAttr}>${esc(it.username)}</span>
             ${it.isVip ? '<span style="margin-left:4px;font-size:10px;padding:1px 5px;border-radius:4px;background:rgba(212,175,55,0.18);color:#f5d996;">VIP</span>' : ''}
           </td>
           <td style="padding:8px 6px;">${riskBadgeHtml(it.riskLevel)}</td>
@@ -344,9 +345,10 @@ function initLedgerWorkbenchUi() {}
           <td style="padding:8px 6px;text-align:center;font-variant-numeric:tabular-nums;">${it.activeSessions}</td>
           <td style="padding:8px 6px;white-space:nowrap;color:#94a3b8;font-size:11px;">${fmtBjShort(it.lastSeenAt)}</td>
           <td style="padding:8px 6px;text-align:right;">
-            <button type="button" data-dy-revoke-uid="${it.userId}" data-dy-revoke-name="${esc(it.username)}" style="padding:4px 9px;border-radius:7px;border:1px solid rgba(248,113,113,0.38);background:rgba(248,113,113,0.1);color:#fecaca;font-size:11px;cursor:pointer;">强制下线</button>
+            <button type="button" data-dy-revoke-uid="${esc(it.userId)}" data-dy-revoke-name="${esc(it.username)}" style="padding:4px 9px;border-radius:7px;border:1px solid rgba(248,113,113,0.38);background:rgba(248,113,113,0.1);color:#fecaca;font-size:11px;cursor:pointer;">强制下线</button>
           </td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
       bodyEl.innerHTML = `
         <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
           <table style="width:100%;border-collapse:collapse;font-size:12px;color:#e2e8f0;min-width:560px;">
