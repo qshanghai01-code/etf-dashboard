@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.51
+   Release: 2026-12-23.52
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -254,12 +254,12 @@ html:root body .intel-ticker-bar {
   border-color: var(--dy-border-default) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
 }
-html:root body .obs-ticker-bar .obs-kicker {
+html:root body .obs-kicker {
   background: rgba(245, 158, 11, 0.14) !important;
   border-color: rgba(212, 175, 55, 0.36) !important;
   color: #f5c84c !important;
 }
-html:root body .obs-ticker-bar .obs-kicker i {
+html:root body .obs-kicker i {
   color: #f5c84c !important;
 }
 
@@ -663,8 +663,13 @@ html:root body [class*="strategy-change"] {
 html:root body #mobileStrategyTldrCard.card {
   border-color: var(--dy-border-default) !important;
 }
-html:root body #tab-tdx .dy-node {
+html:root body #tab-tdx .dy-node,
+html:root body #tab-tdx .dy-node.dy-node-switch {
+  background: linear-gradient(180deg, rgba(22, 27, 38, 0.94) 0%, rgba(15, 19, 28, 0.96) 100%) !important;
   border-color: rgba(255, 255, 255, 0.09) !important;
+}
+html:root body #tab-tdx .dy-node::before {
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.45), transparent) !important;
 }
 html:root body #tab-tdx .dy-node-kicker {
   color: #f5c84c !important;
@@ -730,6 +735,20 @@ html:root body #marketIntelHost .intel-chevron {
 html:root body #marketIntelHost .intel-item:hover .intel-chevron,
 html:root body #marketIntelHost .intel-tl-card:hover .intel-chevron {
   color: #f5c84c !important;
+}
+html:root body #marketIntelHost .intel-row.is-neutral.is-open {
+  border-color: rgba(212, 175, 55, 0.34) !important;
+}
+html:root body #marketIntelHost .news-etf-tag {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #cbd5e1 !important;
+}
+html:root body #marketIntelHost .intel-mobile-tap-cue {
+  color: #f5c84c !important;
+}
+html:root body #marketIntelHost .causal-metro-flow {
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 html:root body #marketIntelHost .intel-filter-empty {
   background: rgba(16, 20, 29, 0.72) !important;
