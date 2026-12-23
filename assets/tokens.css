@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.27
+   Release: 2026-12-23.28
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -723,12 +723,23 @@ html:root body #publicLiveLedgerView table td {
     min-height: 40px !important;
   }
 
-  /* Home summary note & Strategy header single-line alignment (zero orphan wraps / broken pills) */
+  /* Home summary note, Strategy TLDR toggle (30px pill) & Strategy header single-line alignment */
   html:root.dy-app4-root body.dy-app4-on .dy-a4-performance .dy-a4-summary-note {
     font-size: 10px !important;
     letter-spacing: -0.02em !important;
     line-height: 1.4 !important;
     white-space: nowrap !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #tab-tdx #mobileStrategyTldrCard button.mst-toggle {
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    min-width: auto !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+    line-height: 28px !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
   }
   html:root.dy-app4-root body.dy-app4-on #dyAlphaBannerR85 .dy-alpha-banner-right-r85 {
     font-size: 10.5px !important;
@@ -955,7 +966,7 @@ html:root body #publicLiveLedgerView table td {
     white-space: nowrap !important;
   }
 
-  /* Market Intel & Institutional Macro mobile view: 36px search, 32px pills, 30px refresh pill, 34px swipeable #macroRadarCard tabs & zero-truncation 2-col KPI chip grid */
+  /* Market Intel & Institutional Macro mobile view: 36px search, 32px pills, 30px #btnRefreshMarketNews pill, 34px swipeable #macroRadarCard tabs & zero-truncation 2-col KPI chip grid */
   html:root.dy-app4-root body.dy-app4-on #marketIntelHost input.intel-search-input {
     font-size: 13px !important;
     height: 36px !important;
@@ -968,14 +979,14 @@ html:root body #publicLiveLedgerView table td {
     font-size: 12px !important;
     border-radius: 8px !important;
   }
-  html:root.dy-app4-root body.dy-app4-on #tab-news .card-head button,
-  html:root.dy-app4-root body.dy-app4-on #marketIntelHost .intel-exec-head button,
-  html:root.dy-app4-root body.dy-app4-on #marketIntelHost button.intel-refresh-btn,
-  html:root.dy-app4-root body.dy-app4-on #btnRefreshIntel {
+  html:root.dy-app4-root body.dy-app4-on #tab-news #marketIntelHost #btnRefreshMarketNews.btn,
+  html:root.dy-app4-root body.dy-app4-on #tab-news #marketIntelHost .news-head-actions button.btn {
     height: 30px !important;
     min-height: 30px !important;
+    max-height: 30px !important;
     padding: 0 12px !important;
     font-size: 12px !important;
+    line-height: 28px !important;
     border-radius: 8px !important;
   }
   html:root.dy-app4-root body.dy-app4-on #macroRadarCard .mr-tabs {
