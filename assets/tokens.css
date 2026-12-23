@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.26
+   Release: 2026-12-23.27
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -740,10 +740,10 @@ html:root body #publicLiveLedgerView table td {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 6px !important;
+    gap: 8px !important;
   }
   html:root.dy-app4-root body.dy-app4-on #strategyChangeExplainCard > summary > span:first-child {
-    font-size: 13px !important;
+    font-size: 12px !important;
     line-height: 1.35 !important;
     letter-spacing: -0.02em !important;
     white-space: nowrap !important;
@@ -752,8 +752,8 @@ html:root body #publicLiveLedgerView table td {
   html:root.dy-app4-root body.dy-app4-on #strategyChangeExplainCard > summary > .pill {
     flex-shrink: 0 !important;
     white-space: nowrap !important;
-    font-size: 10.5px !important;
-    padding: 3px 8px !important;
+    font-size: 10px !important;
+    padding: 2px 6px !important;
     line-height: 1.3 !important;
   }
 
@@ -955,22 +955,23 @@ html:root body #publicLiveLedgerView table td {
     white-space: nowrap !important;
   }
 
-  /* Market Intel & Institutional Macro mobile view: 36px search, 32px pills, 34px swipeable #macroRadarCard tabs & zero-truncation 2-col KPI chip grid */
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost input.intel-search-input {
+  /* Market Intel & Institutional Macro mobile view: 36px search, 32px pills, 30px refresh pill, 34px swipeable #macroRadarCard tabs & zero-truncation 2-col KPI chip grid */
+  html:root.dy-app4-root body.dy-app4-on #marketIntelHost input.intel-search-input {
     font-size: 13px !important;
     height: 36px !important;
     min-height: 36px !important;
   }
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-sentiment-pills > button.intel-sent-pill {
+  html:root.dy-app4-root body.dy-app4-on #marketIntelHost .intel-sentiment-pills > button.intel-sent-pill {
     height: 32px !important;
     min-height: 32px !important;
     padding: 0 12px !important;
     font-size: 12px !important;
     border-radius: 8px !important;
   }
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-exec-card .intel-exec-head button,
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-exec-card button.intel-refresh-btn,
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost #btnRefreshIntel {
+  html:root.dy-app4-root body.dy-app4-on #tab-news .card-head button,
+  html:root.dy-app4-root body.dy-app4-on #marketIntelHost .intel-exec-head button,
+  html:root.dy-app4-root body.dy-app4-on #marketIntelHost button.intel-refresh-btn,
+  html:root.dy-app4-root body.dy-app4-on #btnRefreshIntel {
     height: 30px !important;
     min-height: 30px !important;
     padding: 0 12px !important;
