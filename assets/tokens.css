@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.30
+   Release: 2026-12-23.31
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -273,6 +273,22 @@ html:root body #backToTopBtn:hover,
 html:root body .back-to-top:hover {
   border-color: rgba(212, 175, 55, 0.55) !important;
   color: #f5c84c !important;
+}
+
+/* Floating toast notification (Institutional Obsidian & Champagne Gold) */
+html:root body #appToast,
+html:root body .app-toast {
+  background: rgba(18, 23, 34, 0.96) !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  color: #eef2f7 !important;
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  font-size: 12.5px !important;
+  line-height: 1.48 !important;
+  letter-spacing: -0.005em !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -657,6 +673,21 @@ html:root body #publicLiveLedgerView table td {
     font-size: 12px !important;
     border-radius: 6px !important;
     line-height: 1 !important;
+  }
+
+  /* Symmetrical 2x2 KPI mini-chip grid inside Desktop Macro Radar (#macroRadarCard) */
+  html:root body #macroRadarCard .mr-kpi .mr-chip-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+  html:root body #macroRadarCard .mr-kpi .mr-mini-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 3px 6px !important;
+    white-space: nowrap !important;
   }
 }
 
@@ -1102,6 +1133,13 @@ html:root body #publicLiveLedgerView table td {
     line-height: 30px !important;
     border-radius: 8px !important;
     flex-shrink: 0 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #tab-account #membershipInfo .dy-a4-benefits-toggle {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 14px !important;
+    font-size: 12.5px !important;
+    border-radius: 9px !important;
   }
   html:root.dy-app4-root body.dy-app4-on #tab-account .card-head > .pill,
   html:root.dy-app4-root body.dy-app4-on #tab-account .card-head > .badge,
