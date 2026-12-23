@@ -15,8 +15,8 @@ window.DINGYING_CONFIG = {
   var GOLD_OBSIDIAN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="鼎盈决策系统">' +
     '<defs>' +
       '<linearGradient id="dyBg" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0%" stop-color="#171d2b"/>' +
-        '<stop offset="100%" stop-color="#090c12"/>' +
+        '<stop offset="0%" stop-color="#1d1c19"/>' +
+        '<stop offset="100%" stop-color="#0b0b0c"/>' +
       '</linearGradient>' +
       '<linearGradient id="dyGold" x1="0" y1="1" x2="1" y2="0">' +
         '<stop offset="0%" stop-color="#a87e22"/>' +
