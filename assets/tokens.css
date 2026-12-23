@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.49
+   Release: 2026-12-23.50
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -216,6 +216,13 @@ html:root body #dyLotCalcCardR61 {
 /* Hide duplicate disclosure box in Public Ledger (same text already in intro paragraph above) */
 html:root body #publicLedgerCard .public-ledger-disclosure {
   display: none !important;
+}
+
+/* Unify legacy icy-blue .pill.pill-top badges to Institutional Champagne Gold across Desktop & Mobile */
+html:root body .pill.pill-top {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  color: #f5c84c !important;
 }
 
 /* Command palette trigger & borderless Spotlight input */
