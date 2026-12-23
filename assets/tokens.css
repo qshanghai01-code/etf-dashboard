@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
-   Release: 2026-12-23.6
+   Release: 2026-12-23.7
    ========================================================================== */
 
 :root {
@@ -121,7 +121,7 @@
 }
 
 /* ==========================================================================
-   Release 2026-12-23.1 ~ 2026-12-23.6: Dual-End Visual Audit & TradingView Terminal Polish
+   Release 2026-12-23.1 ~ 2026-12-23.7: Dual-End Visual Audit & TradingView Terminal Polish
    ========================================================================== */
 
 /* R1-1. 登录弹窗遮罩高于顶栏、二级导航栏与断网提示条，彻底消除穿透 */
@@ -300,9 +300,9 @@ html:root body .dy-tv-bar .dy-tv-btn.is-active {
     border-radius: 8px !important;
   }
 
-  /* R5-4 & R6-1 (救回 360px 策略 6 年曲线底部 0% 轴、沪深 300 线与 X 轴时间刻度).
-     解除外层 .dy-tv-wrap / .chart-wrap 固定高度与 overflow:hidden 裁切，让图例 + 完整主图 + 时间轴全量呈现 */
-  html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap,
+  /* R5-4 & R6-1 & R6-2 (救回 360px 策略 6 年曲线底部 + 消除与下方 VIP CTA 卡重叠) */
+  html:root.dy-app4-root body.dy-app4-on #dyGuestBtPreviewCardR113 [id*="Chart"],
+  html:root.dy-app4-root body.dy-app4-on #dyGuestBtPreviewCardR113 .dy-tv-wrap,
   html:root body .dy-tv-wrap,
   html:root.dy-app4-root body.dy-app4-on .chart-wrap.dy-tv-active,
   html:root body .chart-wrap.dy-tv-active {
@@ -311,6 +311,9 @@ html:root body .dy-tv-bar .dy-tv-btn.is-active {
     overflow: visible !important;
     display: flex !important;
     flex-direction: column !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap {
+    margin-bottom: 12px !important;
   }
   html:root.dy-app4-root body.dy-app4-on .dy-tv-wrap > div,
   html:root body .dy-tv-wrap .tv-lightweight-charts {
