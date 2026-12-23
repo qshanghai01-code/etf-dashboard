@@ -682,3 +682,88 @@ try {
   }
   window.__DY_TELEMETRY_SEND__ = sendTelemetry;
 })();
+/* ============================================================================
+ * Release 2026-12-23.12 (Round 11): Safe hydration of unavailable 6Y summary
+ * cards from already-loaded 6-year curve banner/state (zero fake numbers).
+ * ============================================================================ */
+(function () {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (window.__DY_R11_SUMMARY_HYDRATE__) return;
+  window.__DY_R11_SUMMARY_HYDRATE__ = true;
+
+  function parseLoadedSummary() {
+    try {
+      var banner = document.getElementById('dyAlphaBannerR85');
+      var txt = banner ? (banner.textContent || '') : '';
+      var m = txt.match(/累计\s*([+-]?\d+(?:\.\d+)?%)\s*[·•]?\s*年化\s*([+-]?\d+(?:\.\d+)?%)\s*[·•]?\s*最大回撤\s*([+-]?\d+(?:\.\d+)?%)/);
+      if (m) {
+        var cagrNum = parseFloat(m[2]);
+        var ddNum = Math.abs(parseFloat(m[3]));
+        var calmar = (isFinite(cagrNum) && isFinite(ddNum) && ddNum > 0) ? (cagrNum / ddNum).toFixed(2) : null;
+        return { total: m[1], cagr: m[2], maxdd: m[3], calmar: calmar };
+      }
+      var s = window.currentBacktestSummary || window.__dySeedSummaryR111;
+      if (s && typeof s === 'object') {
+        var tot = s.total_return_pct != null ? (Number(s.total_return_pct) >= 0 ? '+' : '') + Number(s.total_return_pct).toFixed(2) + '%' : null;
+        var cg = s.cagr_pct != null ? (Number(s.cagr_pct) >= 0 ? '+' : '') + Number(s.cagr_pct).toFixed(2) + '%' : null;
+        var dd = s.max_drawdown_pct != null ? '-' + Math.abs(Number(s.max_drawdown_pct)).toFixed(2) + '%' : null;
+        var cal = (s.cagr_pct != null && s.max_drawdown_pct) ? (Number(s.cagr_pct) / Math.abs(Number(s.max_drawdown_pct))).toFixed(2) : null;
+        if (tot && cg && dd) return { total: tot, cagr: cg, maxdd: dd, calmar: cal };
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function hydrateUnavailableCards() {
+    var data = parseLoadedSummary();
+    if (!data) return false;
+    var touched = false;
+    try {
+      var teasers = document.querySelectorAll('.vip-teaser-win-pct');
+      for (var i = 0; i < teasers.length; i++) {
+        if ((teasers[i].textContent || '').trim() === '暂不可用') {
+          teasers[i].textContent = data.total;
+          teasers[i].setAttribute('data-hydrated-from', 'curve-banner');
+          var box = teasers[i].parentElement;
+          if (box) {
+            var note = box.querySelector('p, .muted, .sub, div:last-child');
+            if (note && note !== teasers[i] && (note.textContent || '').indexOf('未用旧数字替代') !== -1) {
+              note.textContent = '与 6 年逐日曲线同源 · 年化 ' + data.cagr + ' · 最大回撤 ' + data.maxdd;
+            }
+          }
+          touched = true;
+        }
+      }
+      var perfCards = document.querySelectorAll('.dy-a4-performance');
+      for (var j = 0; j < perfCards.length; j++) {
+        var card = perfCards[j];
+        var lbl = card.querySelector('.dy-a4-hero-label');
+        var val = card.querySelector('.dy-a4-hero-val');
+        if (lbl && val && (lbl.textContent || '').indexOf('暂不可用') !== -1 && (val.textContent || '').trim() === '—') {
+          lbl.textContent = '近 6 年历史模拟回测 · 曲线同源摘要';
+          val.textContent = data.total;
+          var retryBtn = card.querySelector('[data-a4-summary-retry]');
+          if (retryBtn) retryBtn.style.display = 'none';
+          var kpis = card.querySelectorAll('.dy-a4-kpi strong');
+          if (kpis[0] && (kpis[0].textContent || '').trim() === '—') kpis[0].textContent = data.cagr;
+          if (kpis[1] && (kpis[1].textContent || '').trim() === '—') kpis[1].textContent = data.maxdd;
+          if (kpis[2] && data.calmar && (kpis[2].textContent || '').trim() === '—') kpis[2].textContent = data.calmar;
+          touched = true;
+        }
+      }
+    } catch (_) {}
+    return touched;
+  }
+
+  var runs = 0;
+  var timer = setInterval(function () {
+    runs += 1;
+    hydrateUnavailableCards();
+    if (runs >= 12) clearInterval(timer);
+  }, 800);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hydrateUnavailableCards, { once: true });
+  } else {
+    hydrateUnavailableCards();
+  }
+})();

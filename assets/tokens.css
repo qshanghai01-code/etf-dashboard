@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
-   Release: 2026-12-23.11
+   Release: 2026-12-23.12
    ========================================================================== */
 
 :root {
@@ -121,7 +121,7 @@
 }
 
 /* ==========================================================================
-   Release 2026-12-23.1 ~ 2026-12-23.11: Dual-End Visual Audit & TradingView Terminal Polish
+   Release 2026-12-23.1 ~ 2026-12-23.12: Dual-End Visual Audit & TradingView Terminal Polish
    ========================================================================== */
 
 @keyframes dySkelPulse {
@@ -561,5 +561,76 @@ html:root body .dy-tv-bar .dy-tv-btn.is-active {
     background: #141925 !important;
     border-color: rgba(255, 255, 255, 0.075) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  }
+}
+/* ============================================================================
+ * Release 2026-12-23.12 (Round 11 — Refresh Icon Contrast, Strategy & News Flow Polish)
+ * ============================================================================ */
+
+/* R11-1. 修复手机端公开示范账本「刷新最新净值」按钮 FontAwesome 刷新图标暗色对比度 */
+html:root body #btnPublicLiveSpot i,
+html:root body #btnPublicLiveSpot .fa-solid,
+html:root body #publicLedgerCard button i {
+  color: currentColor !important;
+}
+
+/* R11-2. 策略说明页：卡片间距节奏、标题层级与变更说明卡克制左侧金线（TradingView Changelog 质感） */
+html:root body #tab-tdx > .card,
+html:root body #tab-tdx > div > .card {
+  margin-bottom: 16px !important;
+}
+html:root body #tab-tdx .card h2,
+html:root body #tab-tdx .card h3,
+html:root body #tab-tdx .card-title {
+  color: #f3f5f8 !important;
+  letter-spacing: -0.01em !important;
+}
+html:root body #tab-tdx .card p,
+html:root body #tab-tdx .card .muted,
+html:root body #tab-tdx .card .sub {
+  color: #8b95a5 !important;
+  line-height: 1.58 !important;
+}
+html:root body #dyStrategyChangeCard,
+html:root body [id*="StrategyChange"],
+html:root body [class*="strategy-change"] {
+  border-color: rgba(46, 52, 66, 0.85) !important;
+  border-left: 2px solid rgba(212, 175, 55, 0.65) !important;
+}
+
+/* R11-3. 盘面情报信息流：TradingView News Flow 排版密度、时间徽章等宽与移动端刷新按钮齐平 */
+html:root body .intel-timeline-card .intel-item,
+html:root body .intel-timeline-card .intel-news-item,
+html:root body #marketIntelHost .intel-item,
+html:root body #marketIntelHost .intel-tl-card {
+  background: linear-gradient(180deg, rgba(22, 27, 38, 0.90) 0%, rgba(16, 20, 29, 0.94) 100%) !important;
+  border-color: rgba(46, 52, 66, 0.82) !important;
+  padding: 12px 14px !important;
+  border-radius: 10px !important;
+}
+html:root body #marketIntelHost .intel-tl-title,
+html:root body #marketIntelHost .intel-item-title,
+html:root body .intel-timeline-card .intel-title {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.48 !important;
+  color: #e6eaf2 !important;
+  letter-spacing: -0.005em !important;
+}
+html:root body #marketIntelHost .intel-tl-time,
+html:root body #marketIntelHost .intel-time-badge {
+  font-variant-numeric: tabular-nums !important;
+  font-size: 11px !important;
+  letter-spacing: 0.02em !important;
+}
+@media (max-width: 768px) {
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-exec-card .intel-exec-head button,
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost .intel-exec-card button.intel-refresh-btn,
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost #btnRefreshIntel {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
   }
 }
