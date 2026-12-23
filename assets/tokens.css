@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.40
+   Release: 2026-12-23.41
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -535,6 +535,43 @@ html:root body #marketIntelHost .intel-time-badge {
   font-size: 11px !important;
   letter-spacing: 0.02em !important;
 }
+html:root body #marketIntelHost .intel-sent-pill.is-active {
+  background: var(--dy-accent-gold-soft) !important;
+  border-color: var(--dy-border-gold) !important;
+  color: #f5c84c !important;
+  font-weight: 600 !important;
+}
+html:root body #marketIntelHost .intel-sent-pill.is-bull.is-active {
+  background: var(--dy-up-bg) !important;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+  color: #fca5a5 !important;
+}
+html:root body #marketIntelHost .intel-sent-pill.is-bear.is-active {
+  background: var(--dy-down-bg) !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
+  color: #6ee7b7 !important;
+}
+html:root body #marketIntelHost .intel-filter-empty {
+  background: rgba(16, 20, 29, 0.72) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+  color: #9ba3b4 !important;
+}
+html:root body #marketIntelHost .intel-filter-empty button {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  background: rgba(245, 158, 11, 0.12) !important;
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+  color: #f5c84c !important;
+}
+html:root body #marketIntelHost .intel-filter-empty button:hover {
+  background: rgba(245, 158, 11, 0.20) !important;
+  border-color: rgba(245, 200, 76, 0.65) !important;
+}
 
 /* Institutional Macro Radar (#macroRadarCard) surface & Strategy teaser risk metrics */
 html:root body #macroRadarCard .mr-kpi {
@@ -1023,6 +1060,12 @@ html:root body #publicLiveLedgerView table td {
     background: #141925 !important;
     border-color: rgba(255, 255, 255, 0.075) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis .kpi .kpi-sub,
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis .kpi small {
+    font-size: 10.5px !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.4 !important;
   }
   html:root body #publicLiveKpis > .kpi .kpi-val.kpi-text {
     font-size: clamp(13.5px, 3.85vw, 16px) !important;
