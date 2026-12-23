@@ -1115,7 +1115,97 @@ try {
     }
   }
 
-  function syncR48LayoutAndCopy() {
+  var R49_ETF_NAMES = {
+    '511260': '十年国债ETF', '510880': '红利ETF', '159981': '能源化工ETF',
+    '518880': '黄金ETF', '511360': '短融ETF', '510300': '沪深300ETF',
+    '513100': '纳指ETF', '588000': '科创50ETF', '159915': '创业板ETF',
+    '512480': '半导体ETF', '512880': '证券ETF', '512010': '医药ETF',
+    '512660': '军工ETF', '159995': '芯片ETF', '513050': '中概互联ETF',
+    '513180': '恒生科技ETF'
+  };
+
+  function syncHomeStandaloneLedger() {
+    var perfCard = document.querySelector('#dyApp4Home .dy-a4-performance, .dy-a4-performance');
+    if (!perfCard || !perfCard.parentNode) return;
+    var chip = perfCard.querySelector('.dy-a4-personal-chip');
+    if (!chip) return;
+    var standalone = perfCard.parentNode.querySelector('.dy-a4-personal-ledger-card[data-r49-standalone="1"]');
+    if (!standalone) {
+      standalone = document.createElement('section');
+      standalone.className = 'dy-a4-card dy-a4-personal-ledger-card';
+      standalone.setAttribute('data-r49-standalone', '1');
+      standalone.innerHTML =
+        '<div class="dy-a4-pl-head">' +
+          '<span class="dy-a4-pl-kicker">个人模拟账本</span>' +
+          '<span class="dy-a4-pl-tag">独立于历史回测</span>' +
+        '</div>';
+      perfCard.parentNode.insertBefore(standalone, perfCard);
+    }
+    var oldChip = standalone.querySelector('.dy-a4-personal-chip');
+    if (oldChip && oldChip !== chip) oldChip.parentNode.removeChild(oldChip);
+    standalone.appendChild(chip);
+  }
+
+  function syncRebalanceTargetList(info) {
+    var planSum = document.getElementById('planSummary');
+    if (!planSum) return;
+    var items = [];
+    var wObj = window.__dyAlphaLiveWeights;
+    if (wObj && typeof wObj === 'object') {
+      var ks = Object.keys(wObj);
+      for (var k = 0; k < ks.length; k++) {
+        var code = ks[k];
+        var val = Number(wObj[code]);
+        if (isFinite(val) && val > 0.001) {
+          var pct = val <= 1.05 ? val * 100 : val;
+          items.push({ code: code, name: R49_ETF_NAMES[code] || ('ETF ' + code), pct: pct });
+        }
+      }
+      items.sort(function (a, b) { return b.pct - a.pct; });
+    }
+    var h2 = planSum.querySelector('.summary-heading h2');
+    if (!items.length && h2) {
+      var h2Txt = h2.textContent || '';
+      var re = /([\u4e00-\u9fa5A-Za-z0-9]{2,12})\s*(?:[\(（](\d{6})[\)）])?\s*(\d{1,3}(?:\.\d{1,2})?)%/g;
+      var m;
+      while ((m = re.exec(h2Txt)) !== null) {
+        var pNum = parseFloat(m[3]);
+        if (isFinite(pNum) && pNum > 0 && pNum <= 100) {
+          items.push({ code: m[2] || '', name: m[1], pct: pNum });
+        }
+      }
+    }
+    if (!items.length) return;
+    var sig = items.map(function (it) { return it.name + ':' + it.code + ':' + it.pct.toFixed(1); }).join('|');
+    var listEl = planSum.querySelector('.dy-rebal-target-list');
+    if (!listEl || listEl.getAttribute('data-r49-sig') !== sig) {
+      if (!listEl) {
+        listEl = document.createElement('div');
+        listEl.className = 'dy-rebal-target-list';
+        var heading = planSum.querySelector('.summary-heading');
+        if (heading && heading.nextSibling) planSum.insertBefore(listEl, heading.nextSibling);
+        else planSum.appendChild(listEl);
+      }
+      listEl.setAttribute('data-r49-sig', sig);
+      var rowsHtml = items.map(function (it) {
+        var pctStr = it.pct.toFixed(1) + '%';
+        var barW = Math.max(6, Math.min(100, it.pct)).toFixed(1);
+        var codeHtml = it.code ? '<span class="dy-rebal-target-code">' + it.code + '</span>' : '';
+        return '<div class="dy-rebal-target-row">' +
+          '<div class="dy-rebal-target-name"><span>' + it.name + '</span>' + codeHtml + '</div>' +
+          '<div class="dy-rebal-bar-track"><span class="dy-rebal-bar-fill" style="width:' + barW + '%"></span></div>' +
+          '<div class="dy-rebal-target-pct">' + pctStr + '</div>' +
+        '</div>';
+      }).join('');
+      var regimeTag = info ? '<span style="color:#f3d77d;font-weight:600">' + info.label + '</span>' : '';
+      listEl.innerHTML = '<div class="dy-rebal-target-head"><span>本周目标配置（' + items.length + ' 只标的）</span>' + regimeTag + '</div>' + rowsHtml;
+    }
+    if (h2 && /%/.test(h2.textContent || '') && (h2.textContent || '').length > 18) {
+      h2.textContent = '本周目标配置';
+    }
+  }
+
+  function syncR48LayoutAndCopy(info) {
     // 1. Deduplicate weekly rhythm rails & redundant '今天不用操作' banners inside personal ledger
     var rails = document.querySelectorAll('#myPersonalLedger .weekly-rhythm-box, #tab-calc .weekly-rhythm-box');
     for (var r = 1; r < rails.length; r++) rails[r].classList.add('dy-dup-hidden');
@@ -1141,7 +1231,7 @@ try {
       }
     }
 
-    // 3. Rebalance tab: elevate target allocation (#planSummary) above non-target cards
+    // 3. Rebalance tab: elevate target allocation (#planSummary) above non-target cards & render 3-row list
     var tabCalc = document.getElementById('tab-calc');
     var planSum = document.getElementById('planSummary');
     if (tabCalc && planSum && !planSum.getAttribute('data-r48-lifted')) {
@@ -1151,33 +1241,55 @@ try {
         planSum.setAttribute('data-r48-lifted', '1');
       }
     }
+    syncRebalanceTargetList(info);
 
-    // 4. Unify rebalance time copy, strip misleading news-avoidance claim (6.3 doesn't read news), and standardize ETF unit -> 份
-    var textNodes = document.querySelectorAll('p, span, small, strong, li, button, h2, h3, h4, td, th, div.dy-alpha-plain-r87, div.card-sub');
+    // 4. Home page: separate '我的账本' out of the historical backtest card
+    syncHomeStandaloneLedger();
+
+    // 5. Mobile Home countdown pill: unify 周五 14:55 · ... -> 每周五 14:45–14:56 尾盘换仓
+    var friChips = document.querySelectorAll('.dy-a4-fri-chip');
+    for (var fc = 0; fc < friChips.length; fc++) {
+      var ft = (friChips[fc].textContent || '').trim();
+      if (ft && ft.indexOf('每周五 14:45–14:56 尾盘换仓') === -1 && /14:55|14:45/.test(ft)) {
+        friChips[fc].textContent = '每周五 14:45–14:56 尾盘换仓';
+      }
+    }
+
+    // 6. Unify rebalance time copy, strip misleading news-avoidance claim (6.3 doesn't read news), and standardize ETF unit -> 份
+    var textNodes = document.querySelectorAll('p, span, small, strong, li, button, h2, h3, h4, td, th, div.dy-alpha-plain-r87, div.card-sub, div.dy-lot-kpi-label-r61, div.dy-lot-kpi-val-r61, div.dy-ng21-fri-d, div.ng22-fri-d');
     for (var i = 0; i < textNodes.length; i++) {
       var el = textNodes[i];
       if (!el || el.children.length > 0) continue;
       var t = el.textContent || '';
-      if (!t || t.length > 240) continue;
+      if (!t || t.length > 260) continue;
       var next = t;
       // Remove false news-driven avoidance claim (DY-Alpha 6.3 is pure price/vol)
       if (next.indexOf('消息面偏弱') >= 0 && next.indexOf('自动回避') >= 0) {
         next = next.replace(/[^。；\n]*消息面偏弱[^。；\n]*自动回避[^。；\n]*[。；]?/g, '').trim();
       }
-      // Unify 5 rebalance time phrasings -> 每周五 14:45–14:56 尾盘换仓 (strictly idempotent)
-      if (next.indexOf('每周五 14:45–14:56 尾盘换仓') === -1 && /14:45|14:55|15:15/.test(next) && /换仓|调仓|窗口|集合竞价/.test(next)) {
+      // Unify all rebalance time phrasings -> 每周五 14:45–14:56 尾盘换仓 (strictly idempotent)
+      if (next.indexOf('每周五 14:45–14:56 尾盘换仓') === -1 && /14:45|14:55|15:15/.test(next)) {
         next = next
+          .replace(/每周最后交易日\s*14:45\s*提醒核对[，,]?\s*14:55\s*信号定型/g, '每周五 14:45–14:56 尾盘换仓')
+          .replace(/周五\s*14:55\s*实时信号定型[，,]?\s*14:55\s*[–-]\s*14:56\s*下单打入\s*14:57\s*收盘集合竞价/g, '每周五 14:45–14:56 尾盘换仓')
+          .replace(/周五\s*14:55\s*信号定型[，,]?\s*14:55\s*[–-]\s*14:56\s*下单打入\s*14:57\s*收盘集合竞价/g, '每周五 14:45–14:56 尾盘换仓')
+          .replace(/14:55\s*实时信号\s*→\s*14:57\s*集合竞价\s*→\s*15:05\s*同步/g, '每周五 14:45–14:56 尾盘换仓')
           .replace(/(?:每)?周五\s*14:45\s*[–-]\s*14:56\s*(?:收盘窗口|尾盘定型|尾盘换仓|统一换仓)?/g, '每周五 14:45–14:56 尾盘换仓')
-          .replace(/(?:每)?周五\s*14:55\s*(?:收盘窗口|信号窗口|信号与\s*14:57\s*尾盘集合竞价|尾盘)?/g, '每周五 14:45–14:56 尾盘换仓')
+          .replace(/(?:每)?周五\s*14:55\s*(?:收盘窗口|信号窗口|窗口核对|实时信号|信号与\s*14:57\s*尾盘集合竞价|尾盘|执行)?/g, '每周五 14:45–14:56 尾盘换仓')
           .replace(/(?:每)?周五\s*14:45(?!\s*[–-]\s*14:56)\s*(?:统一换仓|按收盘趋势|尾盘)?/g, '每周五 14:45–14:56 尾盘换仓')
           .replace(/15:15\s*后账本自动复利记账/g, '每周五 14:45–14:56 尾盘换仓后自动复利记账');
       }
-      // ETF unit: 股 -> 份 (preserve A股/股市/股债/持股)
-      if (/股/.test(next) && !/A股|股市|股债|持股|股票|股息|港股|美股/.test(next)) {
+      // ETF unit: 股 -> 份 (targeted replacements so A股/股市/股债/持股/股票/股息/港股/美股 are never harmed)
+      if (/股/.test(next)) {
         next = next
+          .replace(/建议买入股数/g, '建议买入份数')
           .replace(/买卖股数/g, '买卖份数')
+          .replace(/整百股数/g, '整百份数')
           .replace(/精确算股/g, '精确算份')
           .replace(/跟单算股/g, '跟单算份')
+          .replace(/先卖后买算股/g, '先卖后买算份')
+          .replace(/鼎盈算股/g, '鼎盈算份')
+          .replace(/作算股辅助/g, '作算份辅助')
           .replace(/(\d[\d,]*)\s*股/g, '$1 份');
       }
       if (next !== t) el.textContent = next;
@@ -1189,7 +1301,7 @@ try {
     pending = false;
     var info = getActiveRegimeInfo();
     syncWeightsOneDecimal(document);
-    syncR48LayoutAndCopy();
+    syncR48LayoutAndCopy(info);
     if (info) {
       syncRebalanceBadge(info);
       syncLedgerCard(info);
