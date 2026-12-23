@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.18
+   Release: 2026-12-23.19
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -225,8 +225,9 @@ html:root body .holding-item *,
 html:root body .trade-item *,
 html:root body #dyLotCalcCardR61 input,
 html:root body #dyLotCalcCardR61 .kpi-val,
-html:root body #tab-news .macro-kpi,
-html:root body #tab-news .macro-kpi *,
+html:root body #macroRadarCard .mr-kpi *,
+html:root body #macroRadarCard .mr-stage-bar *,
+html:root body .teaser-risk-values,
 html:root body #marketIntelHost .intel-tl-time,
 html:root body #marketIntelHost .intel-time-badge {
   font-variant-numeric: tabular-nums !important;
@@ -413,6 +414,26 @@ html:root body #marketIntelHost .intel-tl-time,
 html:root body #marketIntelHost .intel-time-badge {
   font-size: 11px !important;
   letter-spacing: 0.02em !important;
+}
+
+/* Institutional Macro Radar (#macroRadarCard) surface & Strategy teaser risk metrics */
+html:root body #macroRadarCard .mr-kpi {
+  background: #121722 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+}
+html:root body #macroRadarCard .mr-kpi.is-accent {
+  border-color: var(--dy-border-gold) !important;
+}
+html:root body #macroRadarCard .mr-mini-chip {
+  background: #0c1018 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html:root body .teaser-risk-values {
+  color: #e2e8f0 !important;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+  letter-spacing: -0.005em !important;
 }
 
 /* Public ledger holdings & trade item cards */
@@ -721,7 +742,7 @@ html:root body .trade-item {
     border-radius: 50% !important;
   }
 
-  /* Market Intel & Institutional Macro mobile view: 36px search, 32px pills, 30px swipeable macro tabs */
+  /* Market Intel & Institutional Macro mobile view: 36px search, 32px pills, 34px swipeable #macroRadarCard tabs & 2-col KPI chip grid */
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] #marketIntelHost input.intel-search-input {
     font-size: 13px !important;
     height: 36px !important;
@@ -743,25 +764,50 @@ html:root body .trade-item {
     font-size: 12px !important;
     border-radius: 8px !important;
   }
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] .macro-tabs,
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] [class*="macro-tab-bar"],
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] [class*="inst-tabs"] {
+  html:root.dy-app4-root body.dy-app4-on #macroRadarCard .mr-tabs {
     display: flex !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch !important;
     scrollbar-width: none !important;
-    gap: 6px !important;
+    gap: 4px !important;
+    padding-right: 16px !important;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 20px), transparent 100%);
   }
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] .macro-tabs button,
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] [class*="macro-tab-bar"] button,
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-news"] [class*="inst-tabs"] button {
-    height: 30px !important;
-    min-height: 30px !important;
+  html:root.dy-app4-root body.dy-app4-on #macroRadarCard .mr-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #macroRadarCard .mr-tab {
+    height: 34px !important;
+    min-height: 34px !important;
     padding: 0 10px !important;
     font-size: 12px !important;
+    line-height: 32px !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi {
+    padding: 10px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi .mr-chip-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    margin-top: 6px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #macroRadarCard .mr-kpi .mr-mini-chip {
+    font-size: 10.5px !important;
+    line-height: 1.25 !important;
+    padding: 3px 4px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #macroRadarCard .mr-stage-bar > span {
+    font-size: 11px !important;
+    line-height: 1.4 !important;
   }
   html:root body #tab-news .intel-heat-strip.is-zone-7 > .intel-heat-chip:last-child {
     flex-direction: column !important;

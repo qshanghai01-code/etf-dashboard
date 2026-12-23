@@ -734,6 +734,14 @@ try {
           touched = true;
         }
       }
+      var riskVals = document.querySelectorAll('.teaser-risk-values');
+      for (var r = 0; r < riskVals.length; r++) {
+        if ((riskVals[r].textContent || '').indexOf('等待同源数据核对') !== -1) {
+          riskVals[r].textContent = '年化 ' + data.cagr + ' · 最大回撤 ' + data.maxdd + (data.calmar ? ' · 卡玛 ' + data.calmar : '');
+          riskVals[r].setAttribute('data-hydrated-from', 'curve-banner');
+          touched = true;
+        }
+      }
       var perfCards = document.querySelectorAll('.dy-a4-performance');
       for (var j = 0; j < perfCards.length; j++) {
         var card = perfCards[j];
