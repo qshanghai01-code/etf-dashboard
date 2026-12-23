@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.16
+   Release: 2026-12-23.17
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -182,6 +182,11 @@ html:root body #dyLotCalcCardR61 {
   border-color: rgba(52, 59, 75, 0.88) !important;
 }
 
+/* Hide duplicate disclosure box in Public Ledger (same text already in intro paragraph above) */
+html:root body #publicLedgerCard .public-ledger-disclosure {
+  display: none !important;
+}
+
 /* Command palette trigger: recessed dark TradingView pill */
 html:root body #dyCmdkTriggerR65 {
   background: var(--dy-bg-elevated) !important;
@@ -204,7 +209,7 @@ html:root body .intel-ticker-bar {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
 }
 
-/* Global tabular-nums across charts, KPIs, ledger tables & calculator */
+/* Global tabular-nums across charts, KPIs, macro cards, ledger tables & calculator */
 html:root body .chart-legend,
 html:root body .chart-legend *,
 html:root body .kpi-val,
@@ -216,6 +221,8 @@ html:root body #publicLiveLedgerView table td,
 html:root body #myPersonalLedger table td,
 html:root body #dyLotCalcCardR61 input,
 html:root body #dyLotCalcCardR61 .kpi-val,
+html:root body #tab-news .macro-kpi,
+html:root body #tab-news .macro-kpi *,
 html:root body #marketIntelHost .intel-tl-time,
 html:root body #marketIntelHost .intel-time-badge {
   font-variant-numeric: tabular-nums !important;
@@ -560,6 +567,21 @@ html:root body #marketIntelHost .intel-time-badge {
     border-color: rgba(212, 175, 55, 0.36) !important;
   }
 
+  /* Mobile TradingView Order Ticket (#dyLotCalcCardR61): compact 32px chips & 38px inputs */
+  html:root.dy-app4-root body.dy-app4-on #dyLotCalcCardR61 input[type="number"],
+  html:root.dy-app4-root body.dy-app4-on #dyLotCalcCardR61 input[type="text"] {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 12px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #dyLotCalcCardR61 button:not([id*="Copy"]):not(.btn-primary) {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    border-radius: 7px !important;
+  }
+
   /* Mobile TradingView Chart: auto-height expansion (zero CTA overlap) + true single-row 42px toolbar + gesture isolation */
   html:root body .card :has(> .dy-tv-wrap),
   html:root body .card :has(> * > .dy-tv-wrap),
@@ -642,9 +664,6 @@ html:root body #marketIntelHost .intel-time-badge {
   }
 
   /* Public ledger mobile view: calm footnote, 38px actions, 20px help icon, non-truncating KPI */
-  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard .public-ledger-disclosure {
-    display: none !important;
-  }
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard p {
     font-size: 11.5px !important;
     line-height: 1.52 !important;
