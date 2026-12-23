@@ -504,7 +504,7 @@ function renderPublicOverviewV2() {
   if (!kpis || !chart || !list) return;
   const status = byId('publicSpotStatus'), badge = byId('publicScopeBadge');
   const publicLedgerFlagshipName = strategyDisplayName(resolveFlagshipKeySafe(currentBacktestSummary()));
-  const publicLedgerBackfillNote = `2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 ${publicLedgerFlagshipName} 业绩；旧版 6.2 已于 2026-12-19 升级为 ${publicLedgerFlagshipName}。`;
+  const publicLedgerBackfillNote = `2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 ${publicLedgerFlagshipName} 业绩；旧版 6.2 已于 2026-12-19 升级为 6.3，并于 2026-12-23 升级为 ${publicLedgerFlagshipName}。`;
   const publicLedgerDisclosureEl = byId('publicLedgerDisclosure');
   if (publicLedgerDisclosureEl) publicLedgerDisclosureEl.innerHTML = `<i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>${escapeHtml(publicLedgerBackfillNote + '历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。')}</span>`;
   const retry = '<button class="btn btn-ghost btn-sm" onclick="refreshPublicLiveValuation(false)">重新同步</button>';
@@ -1279,11 +1279,11 @@ function updateStrategyNoticeV2() {
         <div class="strategy-benchmark-strip" aria-label="同池10核心ETF等权（月末再平衡）与沪深300客观基准对照">
           ${benchmarkItem('同池 10 核心 ETF 等权（月末再平衡·QFQ）', core10Var)}
           ${benchmarkItem('沪深300（510300含分红QFQ）', hsVar)}
-          <p>${escapeHtml(benchmarkNote)}15bp 较高摩擦口径下旗舰年化约 9.7%（样本内模拟）。</p>
+          <p>${escapeHtml(benchmarkNote)}15bp 较高摩擦口径下旗舰年化约 14.7%（样本内模拟）。</p>
         </div>
         <details class="methodology-drawer">
           <summary><span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 真实核算口径与风险提示（截至 ${escapeHtml(summary.endDate)} · 旗舰分红与费用全计入；两项基准未计入 5bp 交易摩擦）</span></summary>
-          <p>${escapeHtml(methWithBenchmark)} 15bp 较高摩擦口径下旗舰年化约 9.7%（样本内模拟）。系统每个交易日 15:05 收盘后自动更新曲线；模拟回测与模拟账本严格分账。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
+          <p>${escapeHtml(methWithBenchmark)} 15bp 较高摩擦口径下旗舰年化约 14.7%（样本内模拟）。系统每个交易日 15:05 收盘后自动更新曲线；模拟回测与模拟账本严格分账。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
         </details>`;
     } else {
       notice.innerHTML = '<div class="alert alert-info">正在加载近 6 年跨越牛熊的历史成绩单…</div>';

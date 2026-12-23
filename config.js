@@ -4,11 +4,11 @@ window.DINGYING_CONFIG = {
   alphaBriefApi: 'https://alpha.dingying.cc.cd/api/dy-alpha/brief',
   supportUrl: '',
   supportLabel: '联系管理员了解开通方式',
-  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 6.3 个人全自动复利账本、每周调仓底牌与券商跟单精确算份；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
+  membershipTerms: '开通 VIP 后即可解锁 DY-Alpha 6.4 个人全自动复利账本、每周调仓底牌与券商跟单精确算份；请先免费注册账号并复制用户名，通过已确认的管理员渠道开通。',
   preview: false,
   modelName: 'DingYing-Alpha',
   modelShort: 'DY-Alpha',
-  release: '2026-12-21.1'
+  release: '2026-12-23.65'
 };
 // R53/R61 (Release 2026-12-23.61): Restore gold-on-obsidian Dingying logo & keep deploy-fingerprinted tokens.css single-fetch
 (function restoreGoldObsidianLogoAndFreshTokens() {
@@ -67,9 +67,9 @@ window.DINGYING_CONFIG = {
   }
   if (typeof window !== 'undefined') window.__dyRestoreGoldObsidianLogo = applyGoldObsidianLogo;
 })();
-// 2026-12-14.1: Evict any pre-DY-Alpha-6.2 cached SWR snapshots before workspace-r2 hydrates
+// 2026-12-23.65: Evict any pre-DY-Alpha-6.4 cached SWR snapshots before workspace-r2 hydrates
 try {
-  var _cutoffTs = 1797210000000;
+  var _cutoffTs = 1798032000000;
   var _swrRaw = localStorage.getItem('dy_public_bt_summary_swr_v1');
   if (_swrRaw) {
     var _swrObj = JSON.parse(_swrRaw);
@@ -94,35 +94,36 @@ window.__DY_ALPHA_STATE__ = {
   modelName: 'DingYing-Alpha',
   displayName: '鼎盈·Alpha',
   shortName: 'DY-Alpha',
-  activeVersion: 'DY-Alpha 6.3',
+  activeVersion: 'DY-Alpha 6.4',
   activeStrategyKey: 'v4a',
-  regimeLabel: 'DY-Alpha 6.3 纯机构慢档引擎 · 在线巡航',
-  totalRet: 77.33,
-  cagr: 10.54,
-  maxDd: -10.43,
+  regimeLabel: 'DY-Alpha 6.4 纯机构慢档引擎 · 在线巡航',
+  totalRet: 128.51,
+  cagr: 15.51,
+  maxDd: -9.55,
   effectiveCapPct: 100,
   statusLight: 'green',
   statusLabel: '状态良好 · 在线巡航',
-  plainSummaryZh: 'DY-Alpha 6.3 纯机构慢档引擎在线巡航中：以月频 VAA/Faber 慢档与波动率控仓为核心，每周五 14:45–14:56 尾盘换仓，实时标的与权重请登录有效 VIP 账号查看。',
-  epochNo: 10,
-  lastTrainedAt: '2026-12-19',
-  corpusDays: 1388,
+  plainSummaryZh: 'DY-Alpha 6.4 纯机构慢档引擎在线巡航中：以月频波动率管理 VAA/Faber 慢档与逆波动风险平价为核心，每周五 14:45–14:56 尾盘换仓，实时标的与权重请登录有效 VIP 账号查看。',
+  epochNo: 11,
+  lastTrainedAt: '2026-12-23',
+  corpusDays: 1391,
   radarDays: 105,
-  corpusRange: ['2021-03-31', '2026-12-18'],
-  oosRange: ['2025-03-31', '2026-12-18'],
-  candidatesTested: 248,
-  decision: 'PROMOTE_DY63_INST_V1',
-  fullMetrics: { totalRet: 77.33, cagr: 10.54, maxDd: -10.43, calmar: 1.01, sharpe: 0.86 },
-  oosMetrics: { totalRet: 22.6, cagr: 13.04, maxDd: -9.02, calmar: 1.45, sharpe: 0.82 },
+  corpusRange: ['2021-03-31', '2026-12-23'],
+  oosRange: ['2025-03-31', '2026-12-23'],
+  candidatesTested: 257,
+  decision: 'PROMOTE_DY64_INST_V1',
+  fullMetrics: { totalRet: 128.51, cagr: 15.51, maxDd: -9.55, calmar: 1.62, sharpe: 1.28 },
+  oosMetrics: { totalRet: 41.85, cagr: 22.39, maxDd: -9.55, calmar: 2.34, sharpe: 1.36 },
   metrics21Y: null,
   shadowLeaderboard: [
-    { id: 'DY63', name: 'DY-Alpha 6.3 Pure Institutional Slow-Gear Engine (DY63_INST_V1)', oosRet: 22.6, oosCagr: 13.04, oosMaxDd: -9.02, oosCalmar: 1.45, oosSharpe: 0.82, fullCalmar: 1.01, status: 'PROMOTED_ACTIVE' },
+    { id: 'DY64', name: 'DY-Alpha 6.4 Pure Institutional Slow-Gear Engine · Vol-Managed VAA (DY64_INST_V1)', oosRet: 41.85, oosCagr: 22.39, oosMaxDd: -9.55, oosCalmar: 2.34, oosSharpe: 1.36, fullCalmar: 1.62, status: 'PROMOTED_ACTIVE' },
+    { id: 'DY63', name: 'DY-Alpha 6.3 Pure Institutional Slow-Gear Engine (DY63_INST_V1)', oosRet: 22.6, oosCagr: 13.04, oosMaxDd: -9.02, oosCalmar: 1.45, oosSharpe: 0.82, fullCalmar: 1.01, status: 'SUPERSEDED_BY_DY64' },
     { id: 'DY62', name: 'DY-Alpha 6.2 Universal Engine (DY62_UNIVERSAL_V1)', oosRet: 138.61, oosCagr: 66.92, oosMaxDd: -10.49, oosCalmar: 6.38, oosSharpe: 2.17, fullCalmar: 4.29, status: 'SUPERSEDED_BY_DY63' },
     { id: 'LE5', name: 'DY-Alpha 5.0 Living Engine (DY5_LIVING_V1)', oosRet: 138.61, oosCagr: 66.92, oosMaxDd: -10.49, oosCalmar: 6.38, oosSharpe: 2.17, fullCalmar: 5.00, status: 'SUPERSEDED_BY_DY62' },
     { id: 'C148', name: 'DY-Alpha 5.0 Legacy (C148_SM06_20)', oosRet: 126.51, oosCagr: 61.88, oosMaxDd: -10.49, oosCalmar: 5.90, oosSharpe: 2.06, fullCalmar: 4.53, status: 'ARCHIVED' },
     { id: 'G06', name: 'DY-Alpha-M06 (70/30/0)', oosRet: 116.38, oosCagr: 57.14, oosMaxDd: -10.87, oosCalmar: 5.26, oosSharpe: 1.90, fullCalmar: 3.62, status: 'REJECTED_FULL_CALMAR' }
   ],
-  evolutionLog: 'Release 2026-12-19.4 · DY-Alpha 6.3 纯机构慢档引擎 (DY63_INST_V1 · 纯 E_INST + 15% 换仓死区) 受控迁移上线；A 股近 6 年历史样本内 +77.33% (年化 10.54% / 回撤 -10.43% / Cal 1.01 / Sharpe 0.86)，样本外 +22.60% (Cal 1.45)，293 个调仓日与候选 6 权重 MaxDiff=0.00000000。'
+  evolutionLog: 'Release 2026-12-23.65 · DY-Alpha 6.4 波动率管理 VAA 纯机构慢档引擎 (DY64_INST_V1 · 零新增参数，复用 vol60 与 10% 下限实现风险调整动量排序与逆波动风险平价配仓) 定型上线；A 股近 6 年历史样本内 +128.51% (年化 15.51% / 回撤 -9.55% / Cal 1.62 / Sharpe 1.28)，样本外 +41.85% (Cal 2.34)，全球 8 大真实市场（含 3 大封存盲测箱）7 胜 1 平，前缀截断 MaxDiff=0.00e+0。'
 };
 try {
   if (typeof __dySeedSummaryR111 === 'object' && __dySeedSummaryR111) {
@@ -136,7 +137,7 @@ try {
   if (typeof window === 'undefined' || window.__dyEnterpriseR89) return;
   window.__dyEnterpriseR89 = true;
 
-  var VER = (window.__DY_ALPHA_STATE__ && window.__DY_ALPHA_STATE__.activeVersion) || 'DY-Alpha 6.3';
+  var VER = (window.__DY_ALPHA_STATE__ && window.__DY_ALPHA_STATE__.activeVersion) || 'DY-Alpha 6.4';
 
   function patchCatalog(cat) {
     if (!cat || typeof cat !== 'object' || cat.__dyPatchedR89) return cat;
@@ -295,7 +296,7 @@ try {
       { title: '总览 · 今日操作与 6 年表现', sub: '首页看板', kw: '总览 首页 信号 overview', run: function () { safeGoTab('overview'); } },
       { title: '自动量化舱 · 跟单算份', sub: '精确买卖份数', kw: '量化 账本 算股 手数 calc ledger', run: function () { safeGoTab('calc'); } },
       { title: '盘面情报 · 今日消息与持仓体检', sub: '市场资讯', kw: '情报 新闻 资讯 体检 news', run: function () { safeGoTab('news'); } },
-      { title: 'DY-Alpha 6.3 策略说明', sub: '牛熊成绩单', kw: '策略 回测 说明 dy-alpha tdx', run: function () { safeGoTab('tdx'); } },
+      { title: 'DY-Alpha 6.4 策略说明', sub: '牛熊成绩单', kw: '策略 回测 说明 dy-alpha tdx', run: function () { safeGoTab('tdx'); } },
       { title: '账号与会员中心', sub: '权益与安全', kw: '账号 会员 密码 vip account', run: function () { safeGoTab('account'); } },
       { title: '返回页面顶部', sub: '一键回顶', kw: '顶部 top scroll', run: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); } }
     ];
@@ -536,7 +537,7 @@ try {
         '<span>' + esc(state.displayName || '鼎盈·Alpha') + ' 智能引擎</span>' +
         '<span class="dy-alpha-badge-r85"><span class="dy-alpha-dot-r85' + dotCls + '"></span>' + esc(state.statusLabel || (VER + ' 运行中')) + '</span>' +
         '</div>' +
-        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 77.33).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 10.54).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -10.43).toFixed(2) + '%</div>' +
+        '<div class="dy-alpha-banner-right-r85">近 6 年模拟累计 <strong>+' + Number(state.totalRet || 128.51).toFixed(2) + '%</strong> · 年化 <strong>+' + Number(state.cagr || 15.51).toFixed(2) + '%</strong> · 最大回撤 ' + Number(state.maxDd || -9.55).toFixed(2) + '%</div>' +
         '</div>' +
         '<div class="dy-alpha-plain-r87">' + esc(state.plainSummaryZh || '大盘环境平稳，当前持仓暂无明显利空冲击，每周五 14:45–14:56 尾盘换仓。') + '</div>';
     }
@@ -684,7 +685,7 @@ try {
       SENT_COUNT += 1;
       var body = JSON.stringify({
         kind: kind,
-        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-21.1',
+        release: (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-23.65',
         page: String((window.location && window.location.hash) || '#overview').slice(0, 48),
         message: msg,
         endpoint: ep,
@@ -789,7 +790,7 @@ try {
     if (!isFinite(totalNum)) return false;
     var sub = card.querySelector('p, .card-sub, .muted');
     if (sub && (sub.textContent || '').indexOf('正在读取') !== -1) {
-      sub.textContent = '基于 DY-Alpha 6.3 近 6 年历史样本内同源累计收益（' + data.total + '）测算；不代表未来收益，市场有风险，投资需谨慎。';
+      sub.textContent = '基于 DY-Alpha 6.4 近 6 年历史样本内同源累计收益（' + data.total + '）测算；不代表未来收益，市场有风险，投资需谨慎。';
     }
     var wrap = document.createElement('div');
     wrap.className = 'dy-wsim-wrap';
@@ -1168,7 +1169,7 @@ try {
         var desc = strip.querySelector('.regime-copy p');
         if (pill) pill.innerHTML = '<i class="fa-solid ' + info.icon + '" aria-hidden="true"></i> ' + info.label;
         if (strong) strong.textContent = '引擎当前为「' + info.label + '」，账本仍为 12-18 旧版持仓';
-        if (desc) desc.textContent = '个人账本为 2026-12-18 旧版引擎遗留仓位，将于本周五调仓自动更新为 DY-Alpha 6.3 目标配置；更新前请勿照账本跟单。';
+        if (desc) desc.textContent = '个人账本为 2026-12-18 旧版引擎遗留仓位，将于本周五调仓自动更新为 DY-Alpha 6.4 目标配置；更新前请勿照账本跟单。';
       } else if (!strip.classList.contains('is-stale-legacy')) {
         var pill2 = strip.querySelector('.regime-pill');
         if (pill2 && pill2.textContent.trim() !== info.label && /进攻|控仓|护本金|避险/.test(pill2.textContent)) {

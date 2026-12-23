@@ -1026,7 +1026,7 @@ function initWorkspaceR2() {
 
     const catalog = window.DingyingCatalog;
     const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
-    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.4';
     const leadKey = catalog?.FLAGSHIP_VARIANT_KEY || flagshipEngine.key || 'v4a';
     const leadLabel = flagshipName;
 
@@ -1110,7 +1110,7 @@ function initWorkspaceR2() {
     const duet = document.getElementById('simVisualDuet');
     if (!duet) return;
     const flagshipEngine = window.DingyingCatalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
-    const flagshipName = window.DingyingCatalog?.getFlagshipName?.() || flagshipEngine.name || 'DY-Alpha 6.3';
+    const flagshipName = window.DingyingCatalog?.getFlagshipName?.() || flagshipEngine.name || 'DY-Alpha 6.4';
     const correctLabel = '鼎盈 · ' + flagshipName;
     const lbls = duet.querySelectorAll('.dy-pillar-stage .dy-pillar-lbl');
     if (lbls.length >= 2) {

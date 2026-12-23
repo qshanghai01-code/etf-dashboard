@@ -1008,7 +1008,7 @@ function initLedgerWorkbenchUi() {}
           </div>
           <div>
             <h5>数据与核算口径</h5>
-            <p>历史回测严格计入现金分红再投资与双边交易摩擦成本，公开示范模拟账本与历史回测独立分账；2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 DY-Alpha 6.3 业绩；旧版 6.2 已于 2026-12-19 升级为 6.3。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
+            <p>历史回测严格计入现金分红再投资与双边交易摩擦成本，公开示范模拟账本与历史回测独立分账；2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 DY-Alpha 6.4 业绩；旧版 6.2 已于 2026-12-19 升级为 6.3，并于 2026-12-23 升级为 DY-Alpha 6.4。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
           </div>
           <div>
             <h5>快捷导航</h5>
@@ -1024,7 +1024,7 @@ function initLedgerWorkbenchUi() {}
         </div>
         <div class="dy-inst-footer-bottom">
           <span>风险提示：本系统仅提供量化模型跟踪与个人账本记录工具，不构成个体投资建议。市场有风险，投资需谨慎。</span>
-          <span class="dy-inst-ver-pill">版本 ${(window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-21.1'} · 全天候巡航</span>
+          <span class="dy-inst-ver-pill">版本 ${(window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-23.65'} · 全天候巡航</span>
         </div>`;
 
       footer.querySelectorAll('[data-dy-ft-tab]').forEach(btn => {

@@ -1104,7 +1104,7 @@ function renderOverviewWealthSimulator(opts = {}) {
   const s = typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null;
   const catalog = window.DingyingCatalog;
   const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a', label: 'AI 广度自适应版' };
-  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.4';
   const flagshipBadge = catalog?.getFlagshipBadge?.() || `${flagshipName}（${catalog?.FLAGSHIP_ENGINE?.badgeSuffix || '旗舰稳健'}）`;
   const resolvedFlagshipKey = catalog?.resolveFlagshipKey
     ? catalog.resolveFlagshipKey(s)
@@ -1220,7 +1220,7 @@ function renderOverviewWealthSimulator(opts = {}) {
       </div>
       <div class="dy-app4-sim-section">03 · 资产与风险对比</div>
       <div id="simRatioBar" class="sim-ratio-bar" aria-label="复利资产规模直观比例对比"></div>
-      <div class="wealth-sim-foot">提示：以上为历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。基准口径：沪深300采用 510300 含分红前复权（QFQ），同池 10 核心 ETF 等权（月末再平衡）采用同池 10 只核心 ETF 等权配置、含分红前复权（QFQ）；两项基准均按收盘价直接计算，未计入 5bp 交易摩擦（旗舰回测买卖双边各按 5bp 计费）；15bp 较高摩擦口径下旗舰年化约 9.7%（样本内模拟）。测算与公开示范模拟账本严格分账。</div>`;
+      <div class="wealth-sim-foot">提示：以上为历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。基准口径：沪深300采用 510300 含分红前复权（QFQ），同池 10 核心 ETF 等权（月末再平衡）采用同池 10 只核心 ETF 等权配置、含分红前复权（QFQ）；两项基准均按收盘价直接计算，未计入 5bp 交易摩擦（旗舰回测买卖双边各按 5bp 计费）；15bp 较高摩擦口径下旗舰年化约 14.7%（样本内模拟）。测算与公开示范模拟账本严格分账。</div>`;
     host.dataset.simSkeleton = '1';
   }
 
@@ -1352,7 +1352,7 @@ function renderStrategyMarketProofAndFaq() {
   if (y22 && y24 && y25 && yLatest) {
     const catalog = window.DingyingCatalog;
     const flagshipKey = catalog?.FLAGSHIP_VARIANT_KEY || catalog?.FLAGSHIP_ENGINE?.key || 'v4a';
-    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.4';
     const bullFlagship = ((1 + Number(y24[flagshipKey]) / 100) * (1 + Number(y25[flagshipKey]) / 100) - 1) * 100;
     const bullCore10 = ((1 + Number(y24.core10Equal) / 100) * (1 + Number(y25.core10Equal) / 100) - 1) * 100;
     const bullHs = ((1 + Number(y24.hs300) / 100) * (1 + Number(y25.hs300) / 100) - 1) * 100;
@@ -1708,7 +1708,7 @@ function enhancePublicRunningCard() {
   const pEl = card.querySelector('p');
   if (pEl && vis?.ledgerStartDate) {
     const publicFlagshipName = window.DingyingCatalog?.getFlagshipName?.() || window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || '旗舰引擎';
-    pEl.innerHTML = '公开示范模拟账本已于 <strong>' + escapeHtml(vis.ledgerStartDate) + '</strong> 按策略完成建仓并逐日盯市跟踪。2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 ' + escapeHtml(publicFlagshipName) + ' 业绩；旧版 6.2 已于 2026-12-19 升级为 ' + escapeHtml(publicFlagshipName) + '。为保护 VIP 会员的先发跟单权益，近 7 天内的最新持仓与买卖明细仅对 VIP 实时开放，满 7 天后自动公开完整模拟净值走势。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
+    pEl.innerHTML = '公开示范模拟账本已于 <strong>' + escapeHtml(vis.ledgerStartDate) + '</strong> 按策略完成建仓并逐日盯市跟踪。2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 ' + escapeHtml(publicFlagshipName) + ' 业绩；旧版 6.2 已于 2026-12-19 升级为 6.3，并于 2026-12-23 升级为 ' + escapeHtml(publicFlagshipName) + '。为保护 VIP 会员的先发跟单权益，近 7 天内的最新持仓与买卖明细仅对 VIP 实时开放，满 7 天后自动公开完整模拟净值走势。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。';
   }
 
   if (!hasVipAccess()) {
@@ -1864,7 +1864,7 @@ function computeInvestorPlanRecommendation() {
   const { capTier, riskPref } = investorPlanMatcherState;
   const catalog = window.DingyingCatalog;
   const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: catalog?.FLAGSHIP_VARIANT_KEY || 'v4a' };
-  const flagshipName = catalog?.getFlagshipName?.() || flagshipEngine.name || 'DY-Alpha 6.3';
+  const flagshipName = catalog?.getFlagshipName?.() || flagshipEngine.name || 'DY-Alpha 6.4';
   if (capTier === 'small') {
     return {
       presetId: 'auto',
@@ -2025,7 +2025,7 @@ function renderYearlyWinbarStrip() {
   const summary = (fullRef && window.DingyingBacktest?.summarizeBacktest) ? window.DingyingBacktest.summarizeBacktest(fullRef) : (typeof currentBacktestSummary === 'function' ? currentBacktestSummary() : null);
   const catalog = window.DingyingCatalog;
   const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
-  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.4';
   const leadKey = catalog?.FLAGSHIP_VARIANT_KEY || flagshipEngine.key || 'v4a';
   const leadLabel = flagshipName;
 
@@ -2559,7 +2559,7 @@ function mountAndRenderRefSliceControls(fullRef, sliceInfo) {
     const m = sliceInfo.metrics;
     const catalog = window.DingyingCatalog;
     const flagshipKey = catalog?.FLAGSHIP_VARIANT_KEY || catalog?.FLAGSHIP_ENGINE?.key || 'v4a';
-    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+    const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.4';
     const topKeys = [flagshipKey].filter(k => m[k] && isNumber(m[k].retPct));
     const leadKey = flagshipKey;
     const core10Ret = m.core10Equal?.retPct;
@@ -4167,7 +4167,7 @@ function renderOverviewSimVisualDuet() {
   if (!s?.variants) return;
   const catalog = window.DingyingCatalog;
   const flagshipEngine = catalog?.FLAGSHIP_ENGINE || { key: 'v4a' };
-  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+  const flagshipName = catalog?.getFlagshipName?.() || catalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.4';
   const simVariantKeys = [flagshipEngine.key];
   const variantKey = (typeof overviewWealthSimState === 'object' && simVariantKeys.includes(overviewWealthSimState?.variant)) ? overviewWealthSimState.variant : flagshipEngine.key;
   const strat = s.variants[variantKey];
@@ -5952,7 +5952,7 @@ if (typeof window !== 'undefined') {
     const spot = document.getElementById('publicSpotStatus')?.textContent?.trim();
     if (spot) lines.push('净值状态：' + spot);
     const publicFlagshipName = window.DingyingCatalog?.getFlagshipName?.() || window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || '旗舰引擎';
-    lines.push('归属说明：2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 ' + publicFlagshipName + ' 业绩；旧版 6.2 已于 2026-12-19 升级为 ' + publicFlagshipName + '。');
+    lines.push('归属说明：2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 ' + publicFlagshipName + ' 业绩；旧版 6.2 已于 2026-12-19 升级为 6.3，并于 2026-12-23 升级为 ' + publicFlagshipName + '。');
     lines.push('风险提示：历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。');
 
     const kpis = Array.from(document.querySelectorAll('#publicLiveKpis .kpi, #publicLiveKpis .kpi-card'));

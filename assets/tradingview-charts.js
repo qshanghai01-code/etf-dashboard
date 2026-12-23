@@ -654,7 +654,7 @@ function createBaseChart(stageEl, opts) {
     var flagshipKey = catalog.FLAGSHIP_VARIANT_KEY || (catalog.FLAGSHIP_ENGINE && catalog.FLAGSHIP_ENGINE.key) || 'v4a';
     var flagshipName = (typeof catalog.getFlagshipName === 'function' && catalog.getFlagshipName())
       || (catalog.FLAGSHIP_ENGINE && catalog.FLAGSHIP_ENGINE.name)
-      || 'DY-Alpha 6.3';
+      || 'DY-Alpha 6.4';
     var rawMeta = [
       { key: flagshipKey, name: flagshipName, color: '#fbbf24' }
     ].filter(function (s) { return Array.isArray(refData[s.key]) && refData[s.key].length === n; });
@@ -1483,7 +1483,7 @@ function createBaseChart(stageEl, opts) {
       var meta = ETF_BY_CODE[terminalState.code] || { code: terminalState.code, name: '' };
       ctx.fillStyle = '#fbbf24';
       ctx.font = 'bold 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-      ctx.fillText('鼎盈 · DY-Alpha 6.3  |  ' + meta.name + ' (' + meta.code + ') · ' + (terminalState.timeframe === '1M' ? '分时 · VWAP' : (terminalState.timeframe === '1W' ? '周K' : '日K')), 16, 27);
+      ctx.fillText('鼎盈 · DY-Alpha 6.4  |  ' + meta.name + ' (' + meta.code + ') · ' + (terminalState.timeframe === '1M' ? '分时 · VWAP' : (terminalState.timeframe === '1W' ? '周K' : '日K')), 16, 27);
       ctx.fillStyle = '#8b909a';
       ctx.font = '12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
       var stamp = new Date().toISOString().slice(0, 10) + '  dingying.cc.cd';
@@ -2000,7 +2000,7 @@ if (subWrap) subWrap.style.display = 'none';
   
   function syncFooterAndNetBannerR114() {
     try {
-      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-21.1';
+      var rel = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-23.65';
       var pills = document.querySelectorAll('.dy-inst-ver-pill');
       for (var i = 0; i < pills.length; i++) {
         pills[i].textContent = '版本 ' + rel + ' · 全天候巡航';
@@ -2144,7 +2144,7 @@ try {
     var flagshipKey = catalog.FLAGSHIP_VARIANT_KEY || (catalog.FLAGSHIP_ENGINE && catalog.FLAGSHIP_ENGINE.key) || 'v4a';
     var flagshipName = (typeof catalog.getFlagshipName === 'function' && catalog.getFlagshipName())
       || (catalog.FLAGSHIP_ENGINE && catalog.FLAGSHIP_ENGINE.name)
-      || 'DY-Alpha 6.3';
+      || 'DY-Alpha 6.4';
     var defs = [
       { key: flagshipKey, name: flagshipName, color: '#fbbf24', area: true },
       { key: 'core10Equal', name: '同池10核心ETF等权（月末再平衡）', color: '#38bdf8', dashed: true },
@@ -2957,7 +2957,7 @@ var isWeekly = terminalState.timeframe === '1W';
   }
 
   window.DingyingTradingViewCharts = {
-    version: '2026-12-21.1',
+    version: '2026-12-23.65',
     watchlist: WATCHLIST_ETFS,
     renderRefBacktestTv: renderRefBacktestTv,
     renderLiveTv: renderLiveTv,

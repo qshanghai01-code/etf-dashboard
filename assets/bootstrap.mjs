@@ -14,7 +14,7 @@ Object.assign(window, {
   DingyingWorkbench: Workbench,
   DingyingCalendar: Calendar
 });
-const getFlagshipName = () => window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.3';
+const getFlagshipName = () => window.DingyingCatalog?.FLAGSHIP_ENGINE?.name || 'DY-Alpha 6.4';
 function requestPublicLedgerCached(apiBase, forceRefresh = false) {
   if (typeof window.apiRequest === 'function') {
     return window.apiRequest('/api/public-ledger' + (forceRefresh ? '?refresh=1' : ''), {
@@ -32,7 +32,7 @@ function requestPublicLedgerCached(apiBase, forceRefresh = false) {
 function initRegimeMarkersR68() {
   if (typeof window === 'undefined' || window.__dyRegimeMarkersR68Init) return;
   window.__dyRegimeMarkersR68Init = true;
-  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-21.1';
+  window.__dyReleaseVersion = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.release) || '2026-12-23.65';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HEDGE_CODES = new Set(['511260', '511360', '511010', '518880', '159985']);
 
@@ -3305,9 +3305,9 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const apiBase = (window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.cc.cd';
     let pf = { total: 100000, totalPct: 0, posRatio: 87, holdings: [] };
     let regimeBadge = '稳健防御 · 仓位 87%';
-    let ret6y = '+77.33%';
-    let cagr6y = '+10.54%';
-    let dd6y = '10.43%';
+    let ret6y = '+128.51%';
+    let cagr6y = '+15.51%';
+    let dd6y = '9.55%';
 
     try {
       const [ledRes, stRes] = await Promise.all([
@@ -3976,7 +3976,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   function getRet6y() {
     const eq = Number(state.liveState && state.liveState.equity_6y);
     if (Number.isFinite(eq) && eq > 100000) return '+' + (((eq - 100000) / 100000) * 100).toFixed(2) + '%';
-    return '+77.33%';
+    return '+128.51%';
   }
 
   function renderHome() {
@@ -4028,8 +4028,8 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         </div>
         <div class="ng22-kpis">
           <div><div class="ng22-kpi-l">6年累计收益</div><div class="ng22-kpi-v is-gold ng22-num">${getRet6y()}</div></div>
-          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+10.54%</div></div>
-          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.43%</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+15.51%</div></div>
+          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">9.55%</div></div>
         </div>
         <div class="ng22-spark">${buildSparkSvg()}</div>
         <div class="ng22-ctas">
@@ -4161,21 +4161,21 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
 
   function renderStrategy() {
     const years = [
-      { y: '2026 YTD', ret: '+5.74%', dd: '-9.02%', tag: '纯机构慢档 · 防御控仓' },
-      { y: '2025', ret: '+22.47%', dd: '-10.43%', tag: 'VAA/Faber 慢档' },
-      { y: '2024', ret: '+13.46%', dd: '-4.19%', tag: '低换手稳健跟随' },
-      { y: '2023', ret: '+5.73%', dd: '-3.78%', tag: '弱市防守优先' },
-      { y: '2022', ret: '-2.60%', dd: '-7.96%', tag: '熊市防守控回撤' },
-      { y: '2021', ret: '+17.19%', dd: '-6.77%', tag: '慢档建仓期' }
+      { y: '2026 YTD', ret: '+10.83%', dd: '-9.55%', tag: '波动率管理 VAA · 防御控仓' },
+      { y: '2025', ret: '+41.71%', dd: '-6.66%', tag: '逆波动 VAA/Faber 慢档' },
+      { y: '2024', ret: '+23.86%', dd: '-3.77%', tag: '低换手稳健跟随' },
+      { y: '2023', ret: '+7.15%', dd: '-3.39%', tag: '弱市防守优先' },
+      { y: '2022', ret: '-1.94%', dd: '-6.97%', tag: '熊市防守控回撤' },
+      { y: '2021', ret: '+11.79%', dd: '-4.87%', tag: '慢档建仓期' }
     ];
     return `
       <section class="ng22-hero" style="padding:15px;">
         <div style="font-size:14px;font-weight:800;color:#fff;">${getFlagshipName()} · 纯机构慢档引擎</div>
-        <div style="font-size:11px;color:#9BA3B0;margin-top:3px;">8 大核心池 · 月频 VAA/Faber + 周频风控 · 15% 换仓死区</div>
+        <div style="font-size:11px;color:#9BA3B0;margin-top:3px;">8 大核心池 · 月频波动率管理 VAA/Faber + 周频风控 · 15% 换仓死区</div>
         <div class="ng22-kpis">
           <div><div class="ng22-kpi-l">6年累计收益</div><div class="ng22-kpi-v is-gold ng22-num">${getRet6y()}</div></div>
-          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+10.54%</div></div>
-          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">10.43%</div></div>
+          <div class="ng22-kpi-mid"><div class="ng22-kpi-l">复合年化</div><div class="ng22-kpi-v ng22-num">+15.51%</div></div>
+          <div><div class="ng22-kpi-l">最大回撤</div><div class="ng22-kpi-v is-green ng22-num">9.55%</div></div>
         </div>
       </section>
 
@@ -4242,7 +4242,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
           <span class="ng22-pill-gold">${h.status || 'healthy'}</span>
         </div>
         <div class="ng22-kpis" style="margin-top:12px;">
-          <div><div class="ng22-kpi-l">线上版本</div><div class="ng22-kpi-v is-gold ng22-num" style="font-size:11.5px;">${h.appRelease || '2026-12-21.1'}</div></div>
+          <div><div class="ng22-kpi-l">线上版本</div><div class="ng22-kpi-v is-gold ng22-num" style="font-size:11.5px;">${h.appRelease || '2026-12-23.65'}</div></div>
           <div class="ng22-kpi-mid"><div class="ng22-kpi-l">最新交易日</div><div class="ng22-kpi-v ng22-num" style="font-size:11.5px;">${h.latestTradeDate || '实时'}</div></div>
           <div><div class="ng22-kpi-l">VIP 鉴权</div><div class="ng22-kpi-v is-green" style="font-size:11.5px;">401 正常</div></div>
         </div>
@@ -5048,7 +5048,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
             <div><div style="font-size:11px;color:#848E9C;">公开示范模拟账本累计收益</div><div style="font-size:24px;font-weight:800;color:#F6465D;font-variant-numeric:tabular-nums;">${pub.ret}</div></div>
             <div style="text-align:right;"><div style="font-size:11px;color:#848E9C;">公开累计盈亏</div><div style="font-size:16px;font-weight:700;color:#EAECEF;font-variant-numeric:tabular-nums;">${pub.eq}</div></div>
           </div>
-          <p style="margin:0 0 10px;font-size:11.5px;line-height:1.55;color:#94A3B8;">2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 DY-Alpha 6.3 业绩；旧版 6.2 已于 2026-12-19 升级为 6.3。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
+          <p style="margin:0 0 10px;font-size:11.5px;line-height:1.55;color:#94A3B8;">2026-11-06 至 2026-12-11 为旧版 4.1 P60 历史回填，不计作当前旗舰 DY-Alpha 6.4 业绩；旧版 6.2 已于 2026-12-19 升级为 6.3，并于 2026-12-23 升级为 DY-Alpha 6.4。历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</p>
           <button type="button" class="dy-app4-top-btn" style="width:100%;height:38px;border-radius:11px;" data-a4-go="sub-public">查看公开示范账本与流水 ›</button>
         </section>`
       : `<section class="dy-a4-card">
@@ -5785,7 +5785,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   window.DingyingMobileApp4 = {
-    version: '2026-12-21.1',
+    version: '2026-12-23.65',
     navigate,
     goBack: goBackFromSub,
     switchToClassicMode
