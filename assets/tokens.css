@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.29
+   Release: 2026-12-23.30
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -540,12 +540,22 @@ html:root body .teaser-risk-values {
   letter-spacing: -0.005em !important;
 }
 
-/* Public ledger KPI footnotes, holdings, trade item cards & detail tables */
+/* Public ledger KPI footnotes, shared obsidian scope-note callout, holdings, trade item cards & detail tables */
 html:root body #publicLiveKpis .kpi .kpi-sub,
 html:root body #publicLiveKpis .kpi small {
   font-size: 11.5px !important;
   line-height: 1.42 !important;
   letter-spacing: -0.01em !important;
+}
+html:root body #publicLiveLedgerView .scope-note {
+  margin: 4px 0 10px !important;
+  padding: 8px 11px !important;
+  font-size: 11.5px !important;
+  line-height: 1.48 !important;
+  color: #848e9c !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 8px !important;
 }
 html:root body #publicLiveHoldings > div,
 html:root body #publicLiveTrades > div,
@@ -892,7 +902,7 @@ html:root body #publicLiveLedgerView table td {
     line-height: 1.35 !important;
   }
 
-  /* Public ledger mobile view: calm footnote, compact trade log intro, 38px actions, 20px help icon, non-truncating KPI, clean detail table & closed-record cards */
+  /* Public ledger mobile view: calm footnote, 38px actions, 20px help icon, non-truncating KPI, clean detail table & closed-record cards */
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard p,
   html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] .card-sub {
     font-size: 11.5px !important;
@@ -936,14 +946,8 @@ html:root body #publicLiveLedgerView table td {
     border-radius: 50% !important;
   }
   html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .scope-note {
-    margin: 4px 0 10px !important;
-    padding: 8px 10px !important;
     font-size: 11px !important;
-    line-height: 1.45 !important;
-    color: #848e9c !important;
-    background: rgba(255, 255, 255, 0.02) !important;
-    border: 1px solid rgba(255, 255, 255, 0.06) !important;
-    border-radius: 8px !important;
+    padding: 8px 10px !important;
   }
   html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .closed-record {
     padding: 10px !important;
@@ -1063,7 +1067,7 @@ html:root body #publicLiveLedgerView table td {
     white-space: nowrap !important;
   }
 
-  /* Mobile Rebalance single-line header (#dyApp4TradeHead), Account compact badges & list dividers */
+  /* Mobile Rebalance single-line header (#dyApp4TradeHead), Account compact badges, PWA 32px pill & list dividers */
   html:root.dy-app4-root body.dy-app4-on #dyApp4TradeHead {
     gap: 8px !important;
     align-items: center !important;
@@ -1087,6 +1091,16 @@ html:root body #publicLiveLedgerView table td {
     min-height: 32px !important;
     padding: 0 10px !important;
     font-size: 12px !important;
+    flex-shrink: 0 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #tab-account #pwaInstallCardR58 > button {
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+    line-height: 30px !important;
+    border-radius: 8px !important;
     flex-shrink: 0 !important;
   }
   html:root.dy-app4-root body.dy-app4-on #tab-account .card-head > .pill,
