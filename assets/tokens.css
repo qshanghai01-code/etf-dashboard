@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.45
+   Release: 2026-12-23.46
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -275,20 +275,122 @@ html:root body .back-to-top:hover {
   color: #f5c84c !important;
 }
 
-/* Floating toast notification (Institutional Obsidian & Champagne Gold) */
+/* Floating toast notification (Institutional Obsidian & Champagne Gold, semantic states) */
 html:root body #appToast,
 html:root body .app-toast {
-  background: rgba(18, 23, 34, 0.96) !important;
-  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  width: max-content !important;
+  max-width: min(440px, calc(100vw - 32px)) !important;
+  background: rgba(16, 20, 29, 0.96) !important;
+  border: 1px solid rgba(212, 175, 55, 0.36) !important;
   color: #eef2f7 !important;
   border-radius: 10px !important;
-  padding: 10px 14px !important;
+  padding: 9px 15px !important;
   font-size: 12.5px !important;
-  line-height: 1.48 !important;
+  line-height: 1.46 !important;
   letter-spacing: -0.005em !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  backdrop-filter: blur(12px) !important;
+  text-align: center !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+}
+html:root body #appToast.is-success,
+html:root body .app-toast.is-success,
+html:root body .app-toast.ok {
+  border-color: rgba(52, 211, 153, 0.48) !important;
+  color: #d1fae5 !important;
+}
+html:root body #appToast.is-error,
+html:root body .app-toast.is-error,
+html:root body .app-toast.err {
+  border-color: rgba(248, 113, 113, 0.50) !important;
+  color: #fee2e2 !important;
+}
+html:root body #appToast.is-warn,
+html:root body .app-toast.is-warn,
+html:root body .app-toast.warn {
+  border-color: rgba(245, 200, 76, 0.50) !important;
+  color: #fef3c7 !important;
+}
+
+/* Metric ? help trigger & Obsidian popover (replaces legacy icy-blue popover) */
+html:root body .plain-help-btn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #9aa4b2 !important;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease !important;
+}
+html:root body .plain-help-btn:hover,
+html:root body .plain-help-btn:focus-visible,
+html:root body .plain-help-btn[aria-expanded="true"] {
+  background: rgba(212, 175, 55, 0.14) !important;
+  border-color: rgba(212, 175, 55, 0.55) !important;
+  color: #f5c84c !important;
+  outline: none !important;
+}
+html:root body #plainHelpPopover,
+html:root body .plain-help-popover {
+  background: rgba(16, 20, 29, 0.96) !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  color: #d8dee9 !important;
+  max-width: min(320px, calc(100vw - 24px)) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+}
+html:root body #plainHelpPopover .php-head,
+html:root body .plain-help-popover .php-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin-bottom: 6px !important;
+}
+html:root body #plainHelpPopover .php-head strong,
+html:root body .plain-help-popover .php-head strong {
+  color: #f8fafc !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+html:root body #plainHelpPopover .php-head i,
+html:root body .plain-help-popover .php-head i {
+  color: #f5c84c !important;
+}
+html:root body #plainHelpPopover .php-close,
+html:root body .plain-help-popover .php-close {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #9aa4b2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+}
+html:root body #plainHelpPopover .php-close:hover,
+html:root body .plain-help-popover .php-close:hover {
+  background: rgba(212, 175, 55, 0.14) !important;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+  color: #f5c84c !important;
+}
+html:root body #plainHelpPopover p,
+html:root body .plain-help-popover p {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.58 !important;
+  color: #cbd5e1 !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -1113,6 +1215,13 @@ html:root body #publicLiveLedgerView table td {
     line-height: 18px !important;
     border-radius: 50% !important;
   }
+  html:root body #plainHelpPopover,
+  html:root body .plain-help-popover {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(320px, calc(100vw - 24px)) !important;
+  }
   html:root.dy-app4-root body.dy-app4-on #publicLiveLedgerView .scope-note {
     font-size: 11px !important;
     padding: 8px 10px !important;
@@ -1311,5 +1420,19 @@ html:root body #publicLiveLedgerView table td {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
     -webkit-backdrop-filter: blur(10px) !important;
     backdrop-filter: blur(10px) !important;
+  }
+}
+
+@media (max-width: 350px) {
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-performance .dy-a4-summary-note {
+    white-space: normal !important;
+    line-height: 1.42 !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #dyApp4TradeHead {
+    gap: 10px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on #dyApp4TradeHead > div > p {
+    white-space: normal !important;
+    line-height: 1.4 !important;
   }
 }
