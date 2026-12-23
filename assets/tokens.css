@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Amber Gold Design Tokens (SSOT)
-   Release: 2026-12-23.10
+   Release: 2026-12-23.11
    ========================================================================== */
 
 :root {
@@ -121,7 +121,7 @@
 }
 
 /* ==========================================================================
-   Release 2026-12-23.1 ~ 2026-12-23.10: Dual-End Visual Audit & TradingView Terminal Polish
+   Release 2026-12-23.1 ~ 2026-12-23.11: Dual-End Visual Audit & TradingView Terminal Polish
    ========================================================================== */
 
 @keyframes dySkelPulse {
@@ -414,5 +414,152 @@ html:root body #dyLotCalcCardR61 .chip-btn {
   html:root body #tab-news .intel-heat-strip.is-zone-7 > .intel-heat-chip:last-child {
     flex-direction: column !important;
     white-space: nowrap !important;
+  }
+}
+
+/* ============================================================================
+ * Release 2026-12-23.11 (Round 10 — TradingView Pro Terminal Aesthetic Pass)
+ * 配色层级 · 留白节奏 · 字体层级 · 卡片质感 · 图表精致度 · 动效克制
+ * ============================================================================ */
+
+/* TV-A1. 克制机构级动效（仅过渡颜色/边框/极微按压，尊重系统减弱动效） */
+html:root body button,
+html:root body .tab-btn,
+html:root body .dy-tv-btn,
+html:root body .dy-tv-chip,
+html:root body .dy-a4-tile,
+html:root body input {
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+              border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+              color 150ms cubic-bezier(0.2, 0, 0, 1),
+              box-shadow 150ms cubic-bezier(0.2, 0, 0, 1),
+              transform 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root body *,
+  html:root body *::before,
+  html:root body *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* TV-A2. 三层黑曜石表面层级（#0b0e14 画布 -> #131722 主卡片 -> #171c28 抬升控件）与金边克制 */
+html:root body .card {
+  background: linear-gradient(180deg, rgba(21, 26, 37, 0.94) 0%, rgba(15, 19, 28, 0.97) 100%) !important;
+  border-color: rgba(46, 52, 66, 0.85) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 24px rgba(0, 0, 0, 0.24) !important;
+}
+html:root body .overview-next.card {
+  background: linear-gradient(180deg, rgba(26, 29, 40, 0.96) 0%, rgba(16, 20, 29, 0.98) 100%) !important;
+  border-color: rgba(212, 175, 55, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(245, 200, 76, 0.10), 0 12px 32px rgba(0, 0, 0, 0.30) !important;
+}
+html:root body #overviewDailyCheckupCard.card {
+  border-color: rgba(52, 59, 75, 0.88) !important;
+}
+
+/* TV-A3. 顶栏「快捷跳转」命令触发器改用 TradingView 暗色内凹搜索胶囊，消除浅灰突兀色块 */
+html:root body #dyCmdkTriggerR65 {
+  background: #161b26 !important;
+  border: 1px solid #2c3344 !important;
+  color: #d1d4dc !important;
+  font-weight: 500 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html:root body #dyCmdkTriggerR65:hover {
+  background: #1e2536 !important;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+  color: #f3f5f8 !important;
+}
+
+/* TV-A4. 桌面端盘面情报滚动条：TradingView 暗色快讯带质感 */
+html:root body .obs-ticker-bar,
+html:root body .intel-ticker-bar {
+  background: rgba(18, 22, 32, 0.92) !important;
+  border-color: rgba(46, 52, 66, 0.85) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+}
+
+/* TV-A5. 实盘调仓手数计算器：TradingView 下单面板（内凹输入框 + 抬升结果瓦片） */
+html:root body #dyLotCalcCardR61 {
+  border-color: rgba(46, 52, 66, 0.90) !important;
+}
+html:root body #dyLotCalcCardR61 input[type="number"],
+html:root body #dyLotCalcCardR61 input[type="text"] {
+  background: #0b0f17 !important;
+  border: 1px solid #2a3040 !important;
+  border-radius: 8px !important;
+  color: #eef2f7 !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+}
+html:root body #dyLotCalcCardR61 input[type="number"]:focus,
+html:root body #dyLotCalcCardR61 input[type="text"]:focus {
+  border-color: rgba(224, 184, 76, 0.72) !important;
+  box-shadow: 0 0 0 2px rgba(224, 184, 76, 0.14) !important;
+}
+html:root body #dyLotCalcCardR61 .lot-out-item,
+html:root body #dyLotCalcCardR61 .kpi,
+html:root body #dyLotCalcCardR61 [class*="result"] > div {
+  background: #161b26 !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+/* TV-A6. TradingView 图表内凹画框与工具栏精修 */
+html:root body .dy-tv-wrap {
+  background: #0c1018 !important;
+  border: 1px solid #252b3b !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+html:root body .dy-tv-bar {
+  border-bottom: 1px solid rgba(42, 47, 61, 0.78) !important;
+}
+html:root body .dy-tv-bar .dy-tv-btn {
+  color: #9ba3b4 !important;
+  font-weight: 500 !important;
+}
+html:root body .dy-tv-bar .dy-tv-btn:hover {
+  color: #f3f5f8 !important;
+}
+html:root body .dy-tv-bar .dy-tv-btn.is-active {
+  color: #f5c84c !important;
+  font-weight: 600 !important;
+}
+
+/* TV-A7. 移动端专业终端质感：4宫格微光阶梯 + 公开账本脚注降噪与按钮精修 */
+@media (max-width: 768px) {
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-tile {
+    background: linear-gradient(180deg, #161c28 0%, #111622 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.22) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on .dy-a4-tile:active {
+    transform: scale(0.985) !important;
+    border-color: rgba(212, 175, 55, 0.36) !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard p {
+    font-size: 11.5px !important;
+    line-height: 1.52 !important;
+    color: #848e9c !important;
+    margin-bottom: 10px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard .btn,
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard button:not(.plain-help-btn):not(.dy-tv-btn):not(.dy-tv-chip) {
+    height: 38px !important;
+    min-height: 38px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    border-radius: 9px !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLedgerCard button svg {
+    stroke: currentColor !important;
+  }
+  html:root.dy-app4-root body.dy-app4-on[data-app4-view="sub-public"] #publicLiveKpis > .kpi {
+    background: #141925 !important;
+    border-color: rgba(255, 255, 255, 0.075) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
   }
 }
