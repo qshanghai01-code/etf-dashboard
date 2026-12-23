@@ -1,6 +1,6 @@
 /* ==========================================================================
    鼎盈决策系统 · Institutional Obsidian & Champagne Gold Design System (SSOT)
-   Release: 2026-12-23.28
+   Release: 2026-12-23.29
    Architecture: Consolidated Single-Source Stylesheet (Zero Stacked Patches)
    1. Design Tokens  2. Global Layout Invariants  3. Surface & Motion System
    4. Charts, Order Panel & Forms  5. Desktop Terminal  6. Mobile TV App Frame
@@ -187,7 +187,7 @@ html:root body #publicLedgerCard .public-ledger-disclosure {
   display: none !important;
 }
 
-/* Command palette trigger: recessed dark TradingView pill */
+/* Command palette trigger & borderless Spotlight input */
 html:root body #dyCmdkTriggerR65 {
   background: var(--dy-bg-elevated) !important;
   border: 1px solid #2c3344 !important;
@@ -199,6 +199,14 @@ html:root body #dyCmdkTriggerR65:hover {
   background: #1e2536 !important;
   border-color: rgba(212, 175, 55, 0.45) !important;
   color: var(--dy-text-primary) !important;
+}
+html:root body .dy-cmdk-head-r87 input.dy-cmdk-input-r87 {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 2px 0 !important;
 }
 
 /* News ticker ribbon */
@@ -623,7 +631,13 @@ html:root body #publicLiveLedgerView table td {
     text-overflow: ellipsis !important;
   }
 
-  /* Compact 28px TradingView chart toolbar controls */
+  /* Compact 44px TradingView chart toolbar & 28px controls */
+  html:root body .dy-tv-wrap > .dy-tv-bar {
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 12px !important;
+    align-items: center !important;
+  }
   html:root body .dy-tv-bar .dy-tv-btn,
   html:root body .dy-tv-bar .dy-tv-chip {
     height: 28px !important;
