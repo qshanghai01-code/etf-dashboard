@@ -980,10 +980,8 @@ try {
   window.__DY_API_FAILOVER_INSTALLED__ = true;
 
   var PRIMARY = String((window.DINGYING_CONFIG && window.DINGYING_CONFIG.apiBase) || 'https://api.dingying.cc.cd').replace(/\/+$/, '');
-  var FALLBACKS = [
-    'https://etf-membership-api.dingying.workers.dev',
-    'https://api.dywin.cc.cd'
-  ];
+  // Only retain CSP-whitelisted live API origins; retired workers.dev / secondary hosts cause CSP errors.
+  var FALLBACKS = [];
   if (window.DINGYING_CONFIG) {
     window.DINGYING_CONFIG.apiFallbacks = FALLBACKS.slice();
   }
@@ -991,7 +989,11 @@ try {
   var pinnedBase = null;
   try {
     var saved = sessionStorage.getItem('dy_active_api_base_v1');
-    if (saved && (saved === PRIMARY || FALLBACKS.indexOf(saved) !== -1)) pinnedBase = saved;
+    if (saved && (saved === PRIMARY || FALLBACKS.indexOf(saved) !== -1)) {
+      pinnedBase = saved;
+    } else if (saved) {
+      sessionStorage.removeItem('dy_active_api_base_v1');
+    }
   } catch (_) {}
 
   var baseFetch = window.fetch.bind(window);

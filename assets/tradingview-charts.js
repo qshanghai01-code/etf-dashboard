@@ -216,7 +216,7 @@
 '@media(max-width:768px){.dy-tv-term-head{padding:8px 10px!important;gap:6px!important;align-items:flex-start!important;}.dy-tv-term-title{gap:4px 8px!important;flex:1!important;min-width:0!important;}.dy-tv-term-sig{flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;}.dy-tv-term-sig::-webkit-scrollbar{display:none!important;}.dy-tv-close-btn{padding:5px 9px!important;font-size:11.5px!important;}}',
 '.dy-tv-bar.is-intraday-mode [data-krange],.dy-tv-bar.is-intraday-mode #dyTvBtnSignals,.dy-tv-bar.is-intraday-mode #dyTvBtnMa30,.dy-tv-bar.is-intraday-mode #dyTvBtnMa10,.dy-tv-bar.is-intraday-mode [data-ksub],.dy-tv-bar.is-intraday-mode #dyTvBtnMeasure{display:none!important;}',
       '.dy-fri-card{max-height:90dvh;overflow-y:auto;}',
-      '@media(max-width:768px){.dy-guest-bt-card{padding:14px 12px 12px;}.dy-guest-bt-card .dy-tv-stage{height:260px!important;min-height:260px;}.dy-guest-bt-foot{flex-direction:column;align-items:stretch;}.dy-guest-bt-cta{width:100%;text-align:center;}}',
+      '@media(max-width:768px){.dy-guest-bt-card{padding:14px 12px 12px;}.dy-guest-bt-card .dy-tv-stage{height:310px!important;min-height:310px;}.dy-guest-bt-foot{flex-direction:column;align-items:stretch;}.dy-guest-bt-cta{width:100%;text-align:center;}}',
       '.dy-tv-close-btn{border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#f3f4f6;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s;}',
       '.dy-tv-close-btn:hover{background:rgba(248,113,113,0.16);border-color:rgba(248,113,113,0.42);color:#fff;}',
       '@media(max-width:768px){.dy-tv-stage{height:300px;}.dy-tv-stage.is-live{height:255px;}.dy-tv-bar{padding:6px 8px;gap:5px;}.dy-tv-btn,.dy-tv-chip{padding:4px 7px;font-size:11px;}.dy-tv-hud{top:6px;left:8px;font-size:10.5px;max-width:calc(100% - 68px);}.dy-tv-modal-bg{padding:0;}.dy-tv-terminal{height:100dvh;max-height:100dvh;border-radius:0;border:none;}.dy-tv-term-body{grid-template-columns:1fr;grid-template-rows:auto 1fr;}.dy-tv-wl-head{display:none;}.dy-tv-watchlist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 8px;gap:4px;}.dy-tv-wl-grp{display:none;}.dy-tv-wl-item{width:auto;min-width:112px;flex:0 0 auto;padding:5px 8px;border-left:none;border-bottom:2px solid transparent;border-radius:8px;}.dy-tv-wl-item.is-active{border-bottom-color:#f59e0b;}.dy-tv-sub-wrap{height:114px;}.dy-tv-launch-btn{padding:6px 11px;min-height:34px;border-radius:12px;font-size:12px;}}'
@@ -522,7 +522,7 @@
       try {
         var total = allDates.length;
         chart.timeScale().setVisibleLogicalRange({
-          from: -Math.max(4, total * 0.03),
+          from: -Math.max(8, Math.round(total * 0.035)),
           to: total - 1 + 6
         });
       } catch (_) {
@@ -536,7 +536,7 @@
     try {
       var span = Math.max(10, (allDates.length - 1) - fromIdx);
       chart.timeScale().setVisibleLogicalRange({
-        from: fromIdx - Math.max(2, span * 0.02),
+        from: fromIdx - Math.max(8, Math.round(span * 0.055)),
         to: allDates.length - 1 + 6
       });
     }
@@ -545,6 +545,28 @@
       catch (__) { fitContentWithLeftMargin(chart); }
     }
     syncSubToMain(chart, subChart);
+  }
+
+  function buildRebasedNavPoints(dates, arr, startIdx) {
+    var pts = [];
+    if (!Array.isArray(dates) || !Array.isArray(arr) || dates.length !== arr.length || !dates.length) return pts;
+    var anchorIdx = Math.max(0, Math.min(dates.length - 1, Number(startIdx) || 0));
+    var base = Number(arr[anchorIdx]);
+    if (!(base > 0) || !Number.isFinite(base)) {
+      for (var k = anchorIdx; k < arr.length; k++) {
+        var cand = Number(arr[k]);
+        if (cand > 0 && Number.isFinite(cand)) { base = cand; break; }
+      }
+    }
+    if (!(base > 0) || !Number.isFinite(base)) base = 1;
+    for (var j = 0; j < dates.length; j++) {
+      var raw = Number(arr[j]);
+      if (!Number.isFinite(raw) || raw <= 0) continue;
+      // Strictly positive compound NAV index (100 = +0.0% at range start) so both Linear and Logarithmic scales remain mathematically valid and finite.
+      var idxVal = Math.max(0.01, (raw / base) * 100);
+      pts.push({ time: dates[j], value: Number(idxVal.toFixed(4)) });
+    }
+    return pts;
   }
 
   function fitContentWithLeftMargin(chart) {
@@ -581,6 +603,7 @@ function createBaseChart(stageEl, opts) {
     var h = Math.max(stageEl.clientHeight || (opts && opts.defaultHeight) || (opts && opts.isLive ? 300 : 360), 90);
     var isPrice = Boolean(opts && opts.isPrice);
     var isSub = Boolean(opts && opts.isSub);
+    var isIndexedNav = Boolean(opts && opts.isIndexedNav);
     return LWC.createChart(stageEl, {
       width: w,
       height: h,
@@ -615,7 +638,13 @@ function createBaseChart(stageEl, opts) {
           ? function (p) { return Number(p).toFixed(2); }
           : (isPrice
             ? function (p) { return Number(p).toFixed(3); }
-            : function (p) { return (p >= 0 ? '+' : '') + Number(p).toFixed(1) + '%'; })
+            : (isIndexedNav
+              ? function (p) {
+                  var pct = Number(p) - 100;
+                  if (!Number.isFinite(pct)) return '—';
+                  return (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+                }
+              : function (p) { return (p >= 0 ? '+' : '') + Number(p).toFixed(1) + '%'; }))
       },
       handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
       handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }
@@ -701,28 +730,36 @@ function createBaseChart(stageEl, opts) {
 
     var stageEl = host.querySelector('.dy-tv-stage');
     var hudEl = host.querySelector('.dy-tv-hud');
-    var chart = createBaseChart(stageEl, { isLive: false });
+    var chart = createBaseChart(stageEl, { isLive: false, isIndexedNav: true });
+    var refTopMargin = (typeof window !== 'undefined' && window.innerWidth <= 768) ? 0.38 : 0.22;
+    chart.priceScale('right').applyOptions({ scaleMargins: { top: refTopMargin, bottom: 0.10 } });
     var LWC = window.LightweightCharts;
     var valueByDate = new Map();
     for (var i = 0; i < n; i++) valueByDate.set(dates[i], {});
+    var refSeriesHandles = [];
     shownSeries.forEach(function (meta, idx) {
       var arr = refData[meta.key];
       var base = Number(arr[0]) || 1;
-      var pts = [];
       for (var j = 0; j < n; j++) {
         var pct = (Number(arr[j]) / base - 1) * 100;
         if (!Number.isFinite(pct)) continue;
-        pts.push({ time: dates[j], value: Number(pct.toFixed(2)) });
         var row = valueByDate.get(dates[j]);
         if (row) row[meta.key] = pct;
       }
       var s = (idx === 0 && !meta.dashed)
         ? chart.addAreaSeries({ lineColor: meta.color, topColor: 'rgba(251, 191, 36, 0.22)', bottomColor: 'rgba(251, 191, 36, 0.00)', lineWidth: 2, priceLineVisible: false, lastValueVisible: false })
         : chart.addLineSeries({ color: meta.color, lineWidth: meta.dashed ? 1.3 : 1.8, lineStyle: meta.dashed ? LWC.LineStyle.Dashed : LWC.LineStyle.Solid, priceLineVisible: false, lastValueVisible: false });
-      s.setData(pts);
+      refSeriesHandles.push({ meta: meta, series: s });
     });
+    function rebindRefRange(rk) {
+      var startIdx = rangeStartIndex(dates, rk);
+      refSeriesHandles.forEach(function (h) {
+        h.series.setData(buildRebasedNavPoints(dates, refData[h.meta.key], startIdx));
+      });
+    }
     var DEFAULT_REF_RANGE = 'ALL';
     var activeRange = DEFAULT_REF_RANGE;
+    rebindRefRange(activeRange);
     function renderHud(dateStr) {
       var d = dateStr || dates[n - 1];
       var row = valueByDate.get(d) || valueByDate.get(dates[n - 1]) || {};
@@ -745,35 +782,50 @@ function createBaseChart(stageEl, opts) {
       if (typeof param.time === 'string') renderHud(param.time);
     });
     function syncRangeBtns(rk) {
-      host.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-range') === rk); });
+      host.querySelectorAll('[data-range]').forEach(function (b) {
+        var on = b.getAttribute('data-range') === rk;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
     }
-    stageEl.addEventListener('dblclick', function () {
-      activeRange = DEFAULT_REF_RANGE;
+    function syncScaleBtns(mode) {
+      host.querySelectorAll('[data-scale]').forEach(function (b) {
+        var on = b.getAttribute('data-scale') === mode;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    function setRefRange(rk) {
+      activeRange = rk || DEFAULT_REF_RANGE;
+      var reg = chartRegistry.get('refSvgChart');
+      if (reg) reg.activeRange = activeRange;
       syncRangeBtns(activeRange);
+      rebindRefRange(activeRange);
       applyRange(chart, dates, activeRange);
       renderHud(dates[n - 1]);
+    }
+    syncRangeBtns(activeRange);
+    syncScaleBtns('normal');
+    stageEl.addEventListener('dblclick', function () {
+      setRefRange(DEFAULT_REF_RANGE);
     });
     host.querySelectorAll('[data-range]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        activeRange = btn.getAttribute('data-range') || DEFAULT_REF_RANGE;
-        syncRangeBtns(activeRange);
-        applyRange(chart, dates, activeRange);
-        renderHud(dates[n - 1]);
+        setRefRange(btn.getAttribute('data-range') || DEFAULT_REF_RANGE);
       });
     });
     host.querySelectorAll('[data-scale]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var mode = btn.getAttribute('data-scale');
-        host.querySelectorAll('[data-scale]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        var mode = btn.getAttribute('data-scale') === 'log' ? 'log' : 'normal';
+        syncScaleBtns(mode);
         chart.priceScale('right').applyOptions({ mode: mode === 'log' ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal });
       });
     });
     var resetBtn = host.querySelector('[data-reset]');
     if (resetBtn) resetBtn.addEventListener('click', function () {
-      activeRange = DEFAULT_REF_RANGE;
-      syncRangeBtns(activeRange);
-      applyRange(chart, dates, activeRange);
-      renderHud(dates[n - 1]);
+      syncScaleBtns('normal');
+      chart.priceScale('right').applyOptions({ mode: LWC.PriceScaleMode.Normal });
+      setRefRange(DEFAULT_REF_RANGE);
     });
     var kBtn = host.querySelector('[data-open-kline]');
     if (kBtn) kBtn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
@@ -2135,10 +2187,10 @@ try {
     var hudEl = card.querySelector('#dyGuestBtHud');
     var LWC = window.LightweightCharts;
     destroyChartFor('guestBacktestChart');
-    var chart = createBaseChart(stageEl, { isLive: false });
+    var chart = createBaseChart(stageEl, { isLive: false, isIndexedNav: true });
     dismissStaleOfflineBannerR114();
-    var guestTopMargin = (typeof window !== 'undefined' && window.innerWidth <= 768) ? 0.31 : 0.18;
-    chart.priceScale('right').applyOptions({ scaleMargins: { top: guestTopMargin, bottom: 0.08 } });
+    var guestTopMargin = (typeof window !== 'undefined' && window.innerWidth <= 768) ? 0.38 : 0.22;
+    chart.priceScale('right').applyOptions({ scaleMargins: { top: guestTopMargin, bottom: 0.10 } });
 
     var catalog = window.DingyingCatalog || {};
     var flagshipKey = catalog.FLAGSHIP_VARIANT_KEY || (catalog.FLAGSHIP_ENGINE && catalog.FLAGSHIP_ENGINE.key) || 'v4a';
@@ -2153,25 +2205,32 @@ try {
 
     var valByDate = new Map();
     for (var i = 0; i < n; i++) valByDate.set(dates[i], {});
+    var guestSeriesHandles = [];
     defs.forEach(function (d) {
       var arr = ref[d.key];
       var base = Number(arr[0]) || 1;
-      var pts = [];
       for (var j = 0; j < n; j++) {
         var pct = (Number(arr[j]) / base - 1) * 100;
         if (!Number.isFinite(pct)) continue;
-        pts.push({ time: dates[j], value: Number(pct.toFixed(2)) });
         var row = valByDate.get(dates[j]);
         if (row) row[d.key] = pct;
       }
       var s = d.area
         ? chart.addAreaSeries({ lineColor: d.color, topColor: 'rgba(251, 191, 36, 0.22)', bottomColor: 'rgba(251, 191, 36, 0.00)', lineWidth: 2, priceLineVisible: false, lastValueVisible: false })
         : chart.addLineSeries({ color: d.color, lineWidth: d.dashed ? 1.3 : 1.7, lineStyle: d.dashed ? LWC.LineStyle.Dashed : LWC.LineStyle.Solid, priceLineVisible: false, lastValueVisible: false });
-      s.setData(pts);
+      guestSeriesHandles.push({ def: d, series: s });
     });
+
+    function rebindGuestRange(rk) {
+      var startIdx = rangeStartIndex(dates, rk);
+      guestSeriesHandles.forEach(function (h) {
+        h.series.setData(buildRebasedNavPoints(dates, ref[h.def.key], startIdx));
+      });
+    }
 
     var DEFAULT_GUEST_RANGE = 'ALL';
     var guestRec = { chart: chart, ro: null, dates: dates, activeRange: DEFAULT_GUEST_RANGE };
+    rebindGuestRange(DEFAULT_GUEST_RANGE);
     function renderGuestHud(dateStr) {
       var dt = dateStr || dates[n - 1];
       var row = valByDate.get(dt) || valByDate.get(dates[n - 1]) || {};
@@ -2193,35 +2252,48 @@ try {
       if (typeof param.time === 'string') renderGuestHud(param.time);
     });
     function syncGuestRangeBtns(rk) {
-      card.querySelectorAll('[data-grange]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-grange') === rk); });
+      card.querySelectorAll('[data-grange]').forEach(function (b) {
+        var on = b.getAttribute('data-grange') === rk;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
     }
-    stageEl.addEventListener('dblclick', function () {
-      guestRec.activeRange = DEFAULT_GUEST_RANGE;
-      syncGuestRangeBtns(DEFAULT_GUEST_RANGE);
-      applyRange(chart, dates, DEFAULT_GUEST_RANGE);
+    function syncGuestScaleBtns(mode) {
+      card.querySelectorAll('[data-gscale]').forEach(function (b) {
+        var on = b.getAttribute('data-gscale') === mode;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    function setGuestRange(rk) {
+      var nextRk = rk || DEFAULT_GUEST_RANGE;
+      guestRec.activeRange = nextRk;
+      syncGuestRangeBtns(nextRk);
+      rebindGuestRange(nextRk);
+      applyRange(chart, dates, nextRk);
       renderGuestHud(dates[n - 1]);
+    }
+    syncGuestRangeBtns(DEFAULT_GUEST_RANGE);
+    syncGuestScaleBtns('normal');
+    stageEl.addEventListener('dblclick', function () {
+      setGuestRange(DEFAULT_GUEST_RANGE);
     });
     card.querySelectorAll('[data-grange]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var rk = btn.getAttribute('data-grange') || DEFAULT_GUEST_RANGE;
-        guestRec.activeRange = rk;
-        syncGuestRangeBtns(rk);
-        applyRange(chart, dates, rk);
-        renderGuestHud(dates[n - 1]);
+        setGuestRange(btn.getAttribute('data-grange') || DEFAULT_GUEST_RANGE);
       });
     });
     card.querySelectorAll('[data-gscale]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        card.querySelectorAll('[data-gscale]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-        var mode = btn.getAttribute('data-gscale') === 'log' ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal;
-        chart.priceScale('right').applyOptions({ mode: mode });
+        var mode = btn.getAttribute('data-gscale') === 'log' ? 'log' : 'normal';
+        syncGuestScaleBtns(mode);
+        chart.priceScale('right').applyOptions({ mode: mode === 'log' ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal });
       });
     });
     card.querySelector('#dyGuestBtReset').addEventListener('click', function () {
-      guestRec.activeRange = DEFAULT_GUEST_RANGE;
-      syncGuestRangeBtns(DEFAULT_GUEST_RANGE);
-      applyRange(chart, dates, DEFAULT_GUEST_RANGE);
-      renderGuestHud(dates[n - 1]);
+      syncGuestScaleBtns('normal');
+      chart.priceScale('right').applyOptions({ mode: LWC.PriceScaleMode.Normal });
+      setGuestRange(DEFAULT_GUEST_RANGE);
     });
     applyRange(chart, dates, DEFAULT_GUEST_RANGE);
     guestRec.ro = attachResize(chart, stageEl);
@@ -2970,6 +3042,7 @@ var isWeekly = terminalState.timeframe === '1W';
     fetchEtfIntraday: fetchEtfIntraday,
     _math: {
       aggregateWeeklyBars: aggregateWeeklyBars,
+      buildRebasedNavPoints: buildRebasedNavPoints,
       calcMacd: calcMacd,
       calcRsi: calcRsi,
       computeDyAlphaTradeMarkers: computeDyAlphaTradeMarkers,
