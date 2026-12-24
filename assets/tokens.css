@@ -2977,6 +2977,37 @@ html:root body #dyNetToastR86 {
 }
 
 /* --- 7.11 Cross-Viewport Audit Fixes (Tab/Button Instant Repaint, Marquee Fade, Mobile Overflow & Touch Targets) --- */
+/* 0. Shield Lightweight Charts internal 3-column layout table from #vipTdxContent .tdx-card table td:first-child (112px fixed width bug that collapsed right Y-axis on desktop & starved mobile X-axis) */
+html:root body .tv-lightweight-charts table,
+html:root body #vipTdxContent .tdx-card .tv-lightweight-charts table,
+html:root body #publicLedgerCard .tv-lightweight-charts table,
+html:root body #myPersonalLedger .tv-lightweight-charts table,
+html:root body #tab-calc .tv-lightweight-charts table {
+  table-layout: auto;
+  width: auto;
+  border-collapse: separate;
+}
+html:root body .tv-lightweight-charts table th,
+html:root body .tv-lightweight-charts table td,
+html:root body #vipTdxContent .tdx-card .tv-lightweight-charts table th,
+html:root body #vipTdxContent .tdx-card .tv-lightweight-charts table td,
+html:root body #vipTdxContent .tdx-card .tv-lightweight-charts table th:first-child,
+html:root body #vipTdxContent .tdx-card .tv-lightweight-charts table td:first-child,
+html:root body #vipTdxContent .tdx-card .tv-lightweight-charts table th:not(:first-child),
+html:root body #vipTdxContent .tdx-card .tv-lightweight-charts table td:not(:first-child),
+html:root body #publicLedgerCard .tv-lightweight-charts table td:first-child,
+html:root body #myPersonalLedger .tv-lightweight-charts table td:first-child,
+html:root body #tab-calc .tv-lightweight-charts table td:first-child {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  text-align: initial;
+  background: transparent !important;
+}
+
 /* 1. Eliminate sticky GPU compositor lag on .tabs-wrap and instant active highlight for .tab-btn & .dy-tv-btn */
 html:root body .tabs-wrap {
   transform: none !important;

@@ -43,21 +43,35 @@
     if (!el || typeof ResizeObserver !== 'function') return null;
     var timer = 0;
     var raf = 0;
+    var disconnected = false;
     var ro = new ResizeObserver(function (entries) {
-      if (!isChartHostVisible(el)) return;
+      if (disconnected || !isChartHostVisible(el)) return;
       clearTimeout(timer);
       if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
       timer = setTimeout(function () {
-        if (!isChartHostVisible(el)) return;
+        if (disconnected || !isChartHostVisible(el)) return;
         var run = function () {
           raf = 0;
-          handler(entries);
+          if (disconnected || !isChartHostVisible(el)) return;
+          try { handler(entries); } catch (_) {}
         };
         raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(run) : (run(), 0);
       }, delay || 120);
     });
+    var origDisconnect = ro.disconnect.bind(ro);
+    ro.disconnect = function () {
+      disconnected = true;
+      clearTimeout(timer);
+      if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
+      raf = 0;
+      origDisconnect();
+    };
     ro.observe(el);
     return ro;
+  }
+
+  function isChartAlive(chart) {
+    return Boolean(chart && !chart.__dyDisposed);
   }
 
   function injectTvStyles() {
@@ -433,7 +447,7 @@
   }
 
   function syncSubToMain(mainChart, subChart) {
-    if (!mainChart || !subChart) return;
+    if (!isChartAlive(mainChart) || !isChartAlive(subChart)) return;
     try {
       var lr = mainChart.timeScale().getVisibleLogicalRange();
       if (lr) subChart.timeScale().setVisibleLogicalRange(lr);
@@ -517,7 +531,7 @@
   }
 
   function applyRange(chart, allDates, rangeKey, subChart) {
-    if (!chart || !allDates || allDates.length < 2) return;
+    if (!isChartAlive(chart) || !allDates || allDates.length < 2) return;
     if (rangeKey === 'ALL' || rangeKey === '2Y') {
       try {
         var total = allDates.length;
@@ -570,7 +584,7 @@
   }
 
   function fitContentWithLeftMargin(chart) {
-    if (!chart) return;
+    if (!isChartAlive(chart)) return;
     try {
       var ts = chart.timeScale();
       ts.fitContent();
@@ -578,9 +592,10 @@
   }
 
   function attachResize(chart, stageEl) {
-    if (!chart || !stageEl || typeof ResizeObserver !== 'function') return null;
+    if (!isChartAlive(chart) || !stageEl || typeof ResizeObserver !== 'function') return null;
     try {
       var ro = observeDebouncedResize(stageEl, function (entries) {
+        if (!isChartAlive(chart)) return;
         for (var k = 0; k < entries.length; k++) {
           var rect = entries[k].contentRect;
           var cw = Math.floor(rect.width);
@@ -657,8 +672,18 @@ function createBaseChart(stageEl, opts) {
     if (!rec) return;
     try { if (rec.ro) rec.ro.disconnect(); } catch (_) {}
     try { if (rec.subRo) rec.subRo.disconnect(); } catch (_) {}
-    try { if (rec.subChart) rec.subChart.remove(); } catch (_) {}
-    try { if (rec.chart) rec.chart.remove(); } catch (_) {}
+    try {
+      if (rec.subChart) {
+        rec.subChart.__dyDisposed = true;
+        rec.subChart.remove();
+      }
+    } catch (_) {}
+    try {
+      if (rec.chart) {
+        rec.chart.__dyDisposed = true;
+        rec.chart.remove();
+      }
+    } catch (_) {}
     chartRegistry.delete(key);
   }
 
@@ -696,6 +721,9 @@ function createBaseChart(stageEl, opts) {
     });
     if (!shownSeries.length) shownSeries = visibleMeta.slice(0, 1);
 
+    var prevRefRec = chartRegistry.get('refSvgChart');
+    var preservedRange = prevRefRec && prevRefRec.activeRange ? prevRefRec.activeRange : 'ALL';
+    var preservedScale = prevRefRec && prevRefRec.activeScale === 'log' ? 'log' : 'normal';
     destroyChartFor('refSvgChart');
     var host = wrap.querySelector('.dy-tv-wrap[data-tv-id="refSvgChart"]');
     if (!host) {
@@ -758,8 +786,12 @@ function createBaseChart(stageEl, opts) {
       });
     }
     var DEFAULT_REF_RANGE = 'ALL';
-    var activeRange = DEFAULT_REF_RANGE;
+    var activeRange = preservedRange || DEFAULT_REF_RANGE;
+    var activeScale = preservedScale || 'normal';
     rebindRefRange(activeRange);
+    if (activeScale === 'log') {
+      try { chart.priceScale('right').applyOptions({ mode: LWC.PriceScaleMode.Logarithmic }); } catch (_) {}
+    }
     function renderHud(dateStr) {
       var d = dateStr || dates[n - 1];
       var row = valueByDate.get(d) || valueByDate.get(dates[n - 1]) || {};
@@ -778,6 +810,7 @@ function createBaseChart(stageEl, opts) {
     }
     renderHud(dates[n - 1]);
     chart.subscribeCrosshairMove(function (param) {
+      if (!isChartAlive(chart)) return;
       if (!param || !param.time) { renderHud(dates[n - 1]); return; }
       if (typeof param.time === 'string') renderHud(param.time);
     });
@@ -796,16 +829,19 @@ function createBaseChart(stageEl, opts) {
       });
     }
     function setRefRange(rk) {
+      if (!isChartAlive(chart)) return;
       activeRange = rk || DEFAULT_REF_RANGE;
       var reg = chartRegistry.get('refSvgChart');
       if (reg) reg.activeRange = activeRange;
       syncRangeBtns(activeRange);
-      rebindRefRange(activeRange);
-      applyRange(chart, dates, activeRange);
+      try {
+        rebindRefRange(activeRange);
+        applyRange(chart, dates, activeRange);
+      } catch (_) {}
       renderHud(dates[n - 1]);
     }
     syncRangeBtns(activeRange);
-    syncScaleBtns('normal');
+    syncScaleBtns(activeScale);
     stageEl.addEventListener('dblclick', function () {
       setRefRange(DEFAULT_REF_RANGE);
     });
@@ -816,15 +852,24 @@ function createBaseChart(stageEl, opts) {
     });
     host.querySelectorAll('[data-scale]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var mode = btn.getAttribute('data-scale') === 'log' ? 'log' : 'normal';
-        syncScaleBtns(mode);
-        chart.priceScale('right').applyOptions({ mode: mode === 'log' ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal });
+        if (!isChartAlive(chart)) return;
+        activeScale = btn.getAttribute('data-scale') === 'log' ? 'log' : 'normal';
+        var reg = chartRegistry.get('refSvgChart');
+        if (reg) reg.activeScale = activeScale;
+        syncScaleBtns(activeScale);
+        try {
+          chart.priceScale('right').applyOptions({ mode: activeScale === 'log' ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal });
+        } catch (_) {}
       });
     });
     var resetBtn = host.querySelector('[data-reset]');
     if (resetBtn) resetBtn.addEventListener('click', function () {
+      if (!isChartAlive(chart)) return;
+      activeScale = 'normal';
+      var reg = chartRegistry.get('refSvgChart');
+      if (reg) reg.activeScale = activeScale;
       syncScaleBtns('normal');
-      chart.priceScale('right').applyOptions({ mode: LWC.PriceScaleMode.Normal });
+      try { chart.priceScale('right').applyOptions({ mode: LWC.PriceScaleMode.Normal }); } catch (_) {}
       setRefRange(DEFAULT_REF_RANGE);
     });
     var kBtn = host.querySelector('[data-open-kline]');
@@ -832,16 +877,19 @@ function createBaseChart(stageEl, opts) {
     applyRange(chart, dates, activeRange);
     var lastObservedW = stageEl.clientWidth || 0;
     var ro = typeof ResizeObserver === 'function' ? observeDebouncedResize(stageEl, function (entries) {
+      if (!isChartAlive(chart)) return;
       for (var k = 0; k < entries.length; k++) {
         var cw = Math.floor(entries[k].contentRect.width);
         if (cw > 120) {
-          chart.applyOptions({ width: cw });
-          if (lastObservedW <= 120) applyRange(chart, dates, activeRange);
+          try {
+            chart.applyOptions({ width: cw });
+            if (lastObservedW <= 120) applyRange(chart, dates, activeRange);
+          } catch (_) {}
           lastObservedW = cw;
         }
       }
     }) : null;
-    chartRegistry.set('refSvgChart', { chart: chart, ro: ro, dates: dates, activeRange: activeRange });
+    chartRegistry.set('refSvgChart', { chart: chart, ro: ro, dates: dates, activeRange: activeRange, activeScale: activeScale });
     return true;
   }
 
@@ -947,9 +995,12 @@ function createBaseChart(stageEl, opts) {
     if (kBtn) kBtn.addEventListener('click', function () { openEtfKlineTerminal(terminalState.code); });
     fitContentWithLeftMargin(chart);
     var ro = typeof ResizeObserver === 'function' ? observeDebouncedResize(stageEl, function (entries) {
+      if (!isChartAlive(chart)) return;
       for (var k = 0; k < entries.length; k++) {
         var cw = Math.floor(entries[k].contentRect.width);
-        if (cw > 120) chart.applyOptions({ width: cw });
+        if (cw > 120) {
+          try { chart.applyOptions({ width: cw }); } catch (_) {}
+        }
       }
     }) : null;
     chartRegistry.set(svgId, { chart: chart, ro: ro });
@@ -2073,10 +2124,12 @@ if (subWrap) subWrap.style.display = 'none';
   function resizeGuestBacktestChartIfVisibleR114() {
     var stageEl = document.getElementById('dyGuestBtStage');
     var rec = chartRegistry.get('guestBacktestChart');
-    if (stageEl && rec && rec.chart && stageEl.clientWidth > 120) {
-      rec.chart.applyOptions({ width: stageEl.clientWidth });
-      if (rec.dates && rec.dates.length >= 2) applyRange(rec.chart, rec.dates, rec.activeRange || 'ALL');
-      else fitContentWithLeftMargin(rec.chart);
+    if (stageEl && rec && isChartAlive(rec.chart) && stageEl.clientWidth > 120) {
+      try {
+        rec.chart.applyOptions({ width: stageEl.clientWidth });
+        if (rec.dates && rec.dates.length >= 2) applyRange(rec.chart, rec.dates, rec.activeRange || 'ALL');
+        else fitContentWithLeftMargin(rec.chart);
+      } catch (_) {}
     }
   }
 
@@ -2266,11 +2319,14 @@ try {
       });
     }
     function setGuestRange(rk) {
+      if (!isChartAlive(chart)) return;
       var nextRk = rk || DEFAULT_GUEST_RANGE;
       guestRec.activeRange = nextRk;
       syncGuestRangeBtns(nextRk);
-      rebindGuestRange(nextRk);
-      applyRange(chart, dates, nextRk);
+      try {
+        rebindGuestRange(nextRk);
+        applyRange(chart, dates, nextRk);
+      } catch (_) {}
       renderGuestHud(dates[n - 1]);
     }
     syncGuestRangeBtns(DEFAULT_GUEST_RANGE);
@@ -2285,14 +2341,18 @@ try {
     });
     card.querySelectorAll('[data-gscale]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        if (!isChartAlive(chart)) return;
         var mode = btn.getAttribute('data-gscale') === 'log' ? 'log' : 'normal';
         syncGuestScaleBtns(mode);
-        chart.priceScale('right').applyOptions({ mode: mode === 'log' ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal });
+        try {
+          chart.priceScale('right').applyOptions({ mode: mode === 'log' ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal });
+        } catch (_) {}
       });
     });
     card.querySelector('#dyGuestBtReset').addEventListener('click', function () {
+      if (!isChartAlive(chart)) return;
       syncGuestScaleBtns('normal');
-      chart.priceScale('right').applyOptions({ mode: LWC.PriceScaleMode.Normal });
+      try { chart.priceScale('right').applyOptions({ mode: LWC.PriceScaleMode.Normal }); } catch (_) {}
       setGuestRange(DEFAULT_GUEST_RANGE);
     });
     applyRange(chart, dates, DEFAULT_GUEST_RANGE);
