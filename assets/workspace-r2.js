@@ -45,21 +45,88 @@ function setMarketBusy(busy) {
   if (wasBusy && !busy && !hasActiveDecision) renderPlanSummary(summaryDecision, summaryMessage);
 }
 
+function resolveDecisionRegimeBadge(decision) {
+  const raw = String(
+    decision?.marketRegime?.regime ||
+    decision?.regime ||
+    window.__dyAlpha5LiveState?.regime ||
+    ''
+  ).toUpperCase();
+  if (raw.includes('CRASH') || raw.includes('极端避险') || raw.includes('危机护盾')) {
+    return { cls: 'is-def', icon: 'fa-shield-halved', label: '极端避险 · 危机护盾' };
+  }
+  if (raw.includes('SLOW_BEAR') || raw.includes('BEAR') || raw.includes('慢熊防御') || raw.includes('防御护盾')) {
+    return { cls: 'is-def', icon: 'fa-shield-halved', label: '慢熊防御 · 防御护盾' };
+  }
+  if (raw.includes('CHOP') || raw.includes('FAN') || raw.includes('震荡洗盘')) {
+    return { cls: 'is-mid', icon: 'fa-scale-balanced', label: '震荡洗盘 · 分散趋势' };
+  }
+  if (raw.includes('BULL') || raw.includes('主升趋势') || raw.includes('龙头进攻')) {
+    return { cls: 'is-high', icon: 'fa-fire', label: '主升趋势 · 龙头进攻' };
+  }
+  if (raw.includes('CROSS') || raw.includes('跨市场轮动')) {
+    return { cls: 'is-mid', icon: 'fa-scale-balanced', label: '跨市场轮动 · 活引擎' };
+  }
+  const convMap = {
+    high: { cls: 'is-high', icon: 'fa-signal', label: '高置信度' },
+    moderate: { cls: 'is-mid', icon: 'fa-signal', label: '稳健轮动' },
+    defensive: { cls: 'is-def', icon: 'fa-shield-halved', label: '防守护盾' }
+  };
+  return convMap[decision?.intelligence?.conviction] || convMap.moderate;
+}
+
+function resolveDecisionTargetItems(decision) {
+  if (!decision || typeof decision !== 'object') return [];
+  const items = [];
+  if (Array.isArray(decision.allocations) && decision.allocations.length) {
+    decision.allocations.forEach(a => {
+      const w = Number(a?.weight);
+      if (!Number.isFinite(w) || w <= 0.001) return;
+      const pct = w <= 1.05 ? w * 100 : w;
+      const code = String(a?.item?.code || a?.code || '');
+      const name = String(a?.item?.name || a?.name || (code ? `ETF ${code}` : ''));
+      if (name) items.push({ code, name, pct });
+    });
+  } else if (Array.isArray(decision.buys) && decision.buys.length) {
+    decision.buys.forEach(b => {
+      const w = Number(b?.weight ?? b?.targetWeight);
+      if (!Number.isFinite(w) || w <= 0.001) return;
+      const pct = w <= 1.05 ? w * 100 : w;
+      const code = String(b?.code || '');
+      const name = String(b?.name || (code ? `ETF ${code}` : ''));
+      if (name) items.push({ code, name, pct });
+    });
+  } else if (decision.hold && (decision.hold.code || decision.hold.name)) {
+    items.push({ code: String(decision.hold.code || ''), name: String(decision.hold.name || decision.hold.code), pct: 100 });
+  }
+  items.sort((a, b) => b.pct - a.pct);
+  return items;
+}
+
+function renderRebalTargetListMarkup(items, regimeBadge) {
+  if (!Array.isArray(items) || !items.length) return '';
+  const rowsHtml = items.map(it => {
+    const pctStr = `${it.pct.toFixed(1)}%`;
+    const barW = Math.max(6, Math.min(100, it.pct)).toFixed(1);
+    const codeHtml = it.code ? `<span class="dy-rebal-target-code">${escapeHtml(it.code)}</span>` : '';
+    return `<div class="dy-rebal-target-row"><div class="dy-rebal-target-name"><span>${escapeHtml(it.name)}</span>${codeHtml}</div><div class="dy-rebal-bar-track"><span class="dy-rebal-bar-fill" style="width:${barW}%"></span></div><div class="dy-rebal-target-pct">${pctStr}</div></div>`;
+  }).join('');
+  const regimeTag = regimeBadge && regimeBadge.label && !/^(稳健轮动|高置信度|防守护盾)$/.test(regimeBadge.label)
+    ? `<span style="color:#f3d77d;font-weight:600">${escapeHtml(regimeBadge.label)}</span>`
+    : '';
+  return `<div class="dy-rebal-target-list"><div class="dy-rebal-target-head"><span>本周目标配置（${items.length} 只标的）</span>${regimeTag}</div>${rowsHtml}</div>`;
+}
+
 function renderDecisionIntelStrip(decision) {
   const intel = decision?.intelligence;
   const regime = decision?.marketRegime;
   if (!intel) return '';
-  const convMap = {
-    high: { cls: 'is-high', label: '高置信度' },
-    moderate: { cls: 'is-mid', label: '稳健轮动' },
-    defensive: { cls: 'is-def', label: '防守护盾' }
-  };
-  const conv = convMap[intel.conviction] || convMap.moderate;
+  const conv = resolveDecisionRegimeBadge(decision);
   const runway = Number.isFinite(Number(intel.runwayPct)) ? Number(intel.runwayPct) : 13;
   const runwayFill = Math.max(8, Math.min(100, Math.round((runway / 13) * 100)));
   const breadthTxt = regime ? `${regime.eligibleCount}/${regime.totalCount}` : '—';
   return `<div class="intel-micro-strip" aria-label="AI 信号体检">
-    <span class="intel-chip ${conv.cls}"><i class="fa-solid fa-signal" aria-hidden="true"></i>${conv.label}</span>
+    <span class="intel-chip ${conv.cls}"><i class="fa-solid ${conv.icon}" aria-hidden="true"></i>${escapeHtml(conv.label)}</span>
     <span class="intel-chip"><i class="fa-solid fa-compass" aria-hidden="true"></i>广度 <b>${escapeHtml(breadthTxt)}</b></span>
     <span class="intel-chip intel-runway" title="距 13% MA30 防追高红线的安全余量"><span>安全余量</span><span class="intel-bar"><i style="width:${runwayFill}%"></i></span><b>+${runway.toFixed(1)}%</b></span>
     <span class="intel-chip ${intel.shieldReady ? 'is-def' : ''}"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>${intel.shieldReady ? '护盾就绪' : '护盾待命'}</span>
@@ -72,30 +139,31 @@ function renderDecisionIntelStrip(decision) {
 function planSummaryMarkup(decision, message) {
   const preset = window.DingyingCatalog.resolvePreset(byId('stratMode').value, byId('poolType').value);
   const summary = decision?.summary, ready = !!(summary && summary.expiresAt > Date.now());
-  // 行情已就绪但参考未生成（如被参数复核拦截）时，仍要展示真实行情时间与对应状态。
   const marketReady = Object.keys(latestMarketBars || {}).length > 0 && !!liveSpotStamp;
   const priceTime = ready ? formatBjTime(decision.context.marketAsOf) : marketReady ? liveSpotStamp : '尚未同步';
+  const targetItems = ready ? resolveDecisionTargetItems(decision) : [];
+  const regimeBadge = ready ? resolveDecisionRegimeBadge(decision) : null;
   const headline = marketFetchInFlight
     ? '正在为您同步最新盘面价格…'
     : ready
-      ? decision.headline
+      ? (targetItems.length ? '本周目标配置' : decision.headline)
       : preferencesNeedReview && marketReady
         ? '盘面价格已就绪，请先核对计划参数'
         : marketReady
           ? '盘面价格已就绪，正在生成本周参考'
-          : '先同步最新价格，再查看本周买卖股数';
+          : '先同步最新价格，再查看本周买卖份数';
   const isConfirmedClose = ready && decision?.context?.signalKind === 'weekly-close-confirmed';
   const state = marketFetchInFlight ? '自动同步中' : ready ? (isConfirmedClose ? '本周收盘已定型' : '盘中实时参考') : preferencesNeedReview ? '参数待确认' : marketReady ? '待生成' : '待同步';
   const explanation = ready
-    ? (isConfirmedClose ? '本周收盘趋势已定型，可结合券商实际可用资金核对下单。' : '盘中价格仍在波动，建议周五 14:45–14:56 尾盘定型后再核对下单。')
-    : message || '同步最新价格后，输入您的证券账户金额与当前持仓，即可自动算好买卖股数。';
+    ? (isConfirmedClose ? '本周收盘趋势已定型，可结合券商实际可用资金核对下单。' : '盘中价格仍在波动，建议每周五 14:45–14:56 尾盘换仓后再核对下单。')
+    : message || '同步最新价格后，输入您的证券账户金额与当前持仓，即可自动算好买卖份数。';
   const details = getActiveLedgerPositionDetails();
   const inputCapital = ready ? Number(decision.capital) : Number(byId('capital').value);
   const select = byId('curHold');
   const currentHold = details
     ? (details.positions.length ? `账本组合(${details.positions.map(p => p.code).join('+')})` : '账本空仓现金')
     : (select.options[select.selectedIndex]?.textContent || '待核对');
-  return `<div class="summary-heading"><div><span class="summary-kicker">跟单算股摘要 · ${escapeHtml(preset.label)}${details ? ' · 已联动自动账本' : ''}</span><h2>${escapeHtml(headline)}</h2><p>${escapeHtml(explanation)}</p></div><span class="pill ${ready ? 'pill-top' : 'pill-warn'}">${state}</span></div>${ready ? renderDecisionIntelStrip(decision) : ''}<div class="summary-facts"><div><span>价格更新时间</span><strong>${escapeHtml(priceTime)}</strong></div><div><span>核算总资产</span><strong>${moneyText(inputCapital)}</strong></div><div><span>当前持仓</span><strong>${escapeHtml(currentHold)}</strong></div></div><div class="summary-actions"><button class="btn btn-primary" data-market-refresh data-summary-refresh="true" onclick="fetchLiveMarketData(false)" ${marketFetchInFlight ? 'disabled' : ''}>${marketFetchInFlight ? '正在更新…' : '刷新价格'}</button><button class="btn btn-ghost" data-copy-plan onclick="copyOrderMemo()" ${ready && summary.copyable ? '' : 'disabled'}>复制下单清单</button><button class="btn btn-ghost" type="button" onclick="window.__downloadFridayReminderIcsR53 && window.__downloadFridayReminderIcsR53()" title="导出每周五 14:45（北京时间）系统日历提醒，支持手机与电脑"><i class="fa-regular fa-bell" aria-hidden="true" style="margin-right:4px;"></i>周五 14:45 提醒</button><button class="btn summary-link" onclick="jumpToCalcStep(event,3)">查看详细买卖股数 ↓</button></div>${typeof window.__buildIntraWeekRiskAlertR53 === 'function' ? window.__buildIntraWeekRiskAlertR53(decision) : ''}<div class="summary-footnote">${ready ? `盘中自动更新已开启 · 本轮有效至 ${escapeHtml(formatBjTime(summary.expiresAt))}；调整金额或持仓后自动重算。` : '价格就绪前不生成旧清单，避免误下单。'}</div>`;
+  return `<div class="summary-heading"><div><span class="summary-kicker">跟单算份摘要 · ${escapeHtml(preset.label)}${details ? ' · 已联动自动账本' : ''}</span><h2>${escapeHtml(headline)}</h2><p>${escapeHtml(explanation)}</p></div><span class="pill ${ready ? 'pill-top' : 'pill-warn'}">${state}</span></div>${ready ? renderRebalTargetListMarkup(targetItems, regimeBadge) : ''}${ready ? renderDecisionIntelStrip(decision) : ''}<div class="summary-facts"><div><span>价格更新时间</span><strong>${escapeHtml(priceTime)}</strong></div><div><span>核算总资产</span><strong>${moneyText(inputCapital)}</strong></div><div><span>当前持仓</span><strong>${escapeHtml(currentHold)}</strong></div></div><div class="summary-actions"><button class="btn btn-primary" data-market-refresh data-summary-refresh="true" onclick="fetchLiveMarketData(false)" ${marketFetchInFlight ? 'disabled' : ''}>${marketFetchInFlight ? '正在更新…' : '刷新价格'}</button><button class="btn btn-ghost" data-copy-plan onclick="copyOrderMemo()" ${ready && summary.copyable ? '' : 'disabled'}>复制下单清单</button><button class="btn btn-ghost" type="button" onclick="window.__downloadFridayReminderIcsR53 && window.__downloadFridayReminderIcsR53()" title="导出每周五 14:45（北京时间）系统日历提醒，支持手机与电脑"><i class="fa-regular fa-bell" aria-hidden="true" style="margin-right:4px;"></i>周五 14:45 提醒</button><button class="btn summary-link" onclick="jumpToCalcStep(event,3)">查看详细买卖份数 ↓</button></div>${typeof window.__buildIntraWeekRiskAlertR53 === 'function' ? window.__buildIntraWeekRiskAlertR53(decision) : ''}<div class="summary-footnote">${ready ? `盘中自动更新已开启 · 本轮有效至 ${escapeHtml(formatBjTime(summary.expiresAt))}；调整金额或持仓后自动重算。` : '价格就绪前不生成旧清单，避免误下单。'}</div>`;
 }
 
 function renderPlanSummary(decision = null, message = '') {
@@ -125,9 +193,9 @@ function refreshAccountConsistency() {
   if (!box) return;
   if (ledgerPositionModeActive && getActiveLedgerPositionDetails()) {
     const d = getActiveLedgerPositionDetails();
-    const desc = d.positions.map(p => `${p.code} ${p.shares.toLocaleString()} 股`).join(' + ') || '空仓';
+    const desc = d.positions.map(p => `${p.code} ${p.shares.toLocaleString()} 份`).join(' + ') || '空仓';
     box.hidden = false;
-    box.innerHTML = `<div><strong>已联动「自动账本持仓」精确算差额</strong><p>当前按账本持仓核算：${escapeHtml(desc)}，可用现金 ${moneyText(d.cash)}（支持多只 ETF 组合自动算出先卖后买股数）。</p></div><div class="account-hint-actions"><button class="btn btn-ghost btn-sm" onclick="openPersonalLedger()">查看账本</button><button class="btn btn-ghost btn-sm" onclick="exitLedgerPositionMode()">切回手动输入</button></div>`;
+    box.innerHTML = `<div><strong>已联动「自动账本持仓」精确算差额</strong><p>当前按账本持仓核算：${escapeHtml(desc)}，可用现金 ${moneyText(d.cash)}（支持多只 ETF 组合自动算出先卖后买份数）。</p></div><div class="account-hint-actions"><button class="btn btn-ghost btn-sm" onclick="openPersonalLedger()">查看账本</button><button class="btn btn-ghost btn-sm" onclick="exitLedgerPositionMode()">切回手动输入</button></div>`;
     return;
   }
   const diff = accountDifferenceState();
@@ -202,7 +270,7 @@ function syncAudienceLayout() {
     primary.onclick = vip ? () => switchTab('calc') : () => { switchTab('account'); byId('membershipInfo')?.scrollIntoView({ behavior: 'smooth' }); };
   }
   if (secondary) {
-    secondary.textContent = vip ? '券商跟单算股' : '查看 6 年牛熊成绩单';
+    secondary.textContent = vip ? '券商跟单算份' : '查看 6 年牛熊成绩单';
     secondary.onclick = vip ? () => { switchTab('calc'); if (typeof window.setCalcSubView === 'function') window.setCalcSubView('workbench'); } : () => switchTab('tdx');
   }
 }

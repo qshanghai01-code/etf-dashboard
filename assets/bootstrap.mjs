@@ -4914,7 +4914,7 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
   }
 
   function updateHomeCountdown() {
-    const text = Calendar.fridayCountdownText(), chip = document.querySelector('#dyApp4Home .dy-a4-fri-chip');
+    const text = '每周五 14:45–14:56 尾盘换仓', chip = document.querySelector('#dyApp4Home .dy-a4-fri-chip');
     if (chip && chip.textContent !== text) chip.textContent = text;
     return text;
   }
@@ -4933,8 +4933,14 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
     const calmar = masked ? '***' : (metrics?.calmar || '—');
     const summaryLabel = metrics ? '截至 ' + metrics.endDate : state.summaryStatus === 'error' ? '暂不可用' : '正在加载';
     const personal = s && auth.isVip ? readPersonalLedgerSnapshot() : null;
-    const personalHtml = personal
-      ? `<button type="button" class="dy-a4-personal-chip" data-a4-go="ledger"><span>我的账本</span><b>${masked ? '****' : personal.equity}</b><span>${masked ? '' : personal.ret}</span><i class="fa-solid fa-chevron-right" style="font-size:10px;opacity:.65" aria-hidden="true"></i></button>`
+    const personalSectionHtml = personal
+      ? `<section class="dy-a4-card dy-a4-personal-ledger-card">
+        <div class="dy-a4-pl-head">
+          <span class="dy-a4-pl-kicker">个人模拟账本</span>
+          <span class="dy-a4-pl-tag">独立于历史回测</span>
+        </div>
+        <button type="button" class="dy-a4-personal-chip" data-a4-go="ledger"><span>我的账本</span><b>${masked ? '****' : personal.equity}</b><span>${masked ? '' : personal.ret}</span><i class="fa-solid fa-chevron-right" style="font-size:10px;opacity:.65" aria-hidden="true"></i></button>
+      </section>`
       : '';
 
     const entries = s && s.weights
@@ -4994,12 +5000,13 @@ body.dy-mpro-masked .ledger-kpi strong{filter:blur(7px) !important;user-select:n
         ${auth.isVip && !s ? '<button type="button" class="dy-a4-cta" data-a4-live-retry="1">重新核验 / 同步</button>' : `<button type="button" class="dy-a4-cta" data-a4-go="${s ? 'trade' : 'me'}"><i class="fa-solid ${s ? 'fa-bolt' : 'fa-lock'}" aria-hidden="true"></i> ${s ? '核对本周调仓' : '登录 / 开通 VIP'}</button>`}
       </section>
 
+      ${personalSectionHtml}
+
       <section class="dy-a4-card dy-a4-performance">
         <div class="dy-a4-hero-label">近 6 年历史模拟回测 · ${summaryLabel}</div>
         <div class="dy-a4-hero-val">${totalRet}</div>
         ${state.summaryStatus === 'error' ? '<button type="button" class="dy-app4-top-btn" data-a4-summary-retry="1">重试历史摘要</button>' : ''}
         <div class="dy-a4-summary-note">历史样本内模拟参考，不代表未来收益；市场有风险，投资需谨慎。</div>
-        ${personalHtml}
         <div class="dy-a4-kpis">
           <div class="dy-a4-kpi"><span>年化收益</span><strong class="is-up">${cagr}</strong></div>
           <div class="dy-a4-kpi"><span>最大回撤</span><strong class="is-down">${mdd}</strong></div>

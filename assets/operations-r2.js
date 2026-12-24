@@ -3211,7 +3211,9 @@ window.openIntelFromTicker = openIntelFromTicker;
 function renderMobileAdminAccountShortcut() {
   const existing = byId('mobileAdminJumpCard');
   const box = byId('accountPanelBody');
-  if (typeof isAdminUser !== 'function' || !isAdminUser()) {
+  const isPhone = typeof window !== 'undefined' && (window.DingyingIsPhoneViewport?.() ?? window.innerWidth <= 768);
+  const alreadyHasAdminBtn = Boolean(box && box.querySelector('button[onclick*="switchTab(\'admin\')"]'));
+  if (typeof isAdminUser !== 'function' || !isAdminUser() || !isPhone || alreadyHasAdminBtn) {
     if (existing) existing.remove();
     return;
   }
@@ -3222,7 +3224,7 @@ function renderMobileAdminAccountShortcut() {
   card.innerHTML =
     '<div class="maj-row">' +
       '<div><strong>管理员快捷入口</strong><small>查看每日运行检查、会员管理与一键补同步</small></div>' +
-      '<button type="button" class="btn btn-primary btn-sm" onclick="switchTab(\'admin\')">进入管理后台 →</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm dy-admin-entry-secondary" onclick="switchTab(\'admin\')">进入管理后台 →</button>' +
     '</div>';
   box.insertBefore(card, box.firstChild);
 }

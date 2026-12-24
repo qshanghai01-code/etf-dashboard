@@ -238,61 +238,7 @@
     document.head.appendChild(st);
   }
 
-  /* 大厂视觉统一：收敛刺眼纯白/亮绿主按钮至鼎盈曜石鎏金规范 + 修正账号页表单留白 */
-  function polishHostDesignSystem() {
-    try {
-      var allBtns = document.querySelectorAll('button, a, input[type="submit"], [role="button"]');
-      for (var i = 0; i < allBtns.length; i++) {
-        var b = allBtns[i];
-        if (!b || b.__dyPolished61 || b.closest('#dyTvTerminalModal') || b.classList.contains('dy-tv-btn') || b.classList.contains('dy-tv-chip')) continue;
-        var txt = (b.textContent || b.value || '').replace(/\s+/g, ' ').trim();
-        if (!txt || txt.length > 28) continue;
-        if (/(查看\s*VIP\s*权益|立即登录|创建账号|开通\s*VIP|去开通)/.test(txt)) {
-          b.style.setProperty('background', 'linear-gradient(135deg, #f5d88d 0%, #e0ae48 56%, #ce9730 100%)', 'important');
-          b.style.setProperty('background-color', '#e0ae48', 'important');
-          b.style.setProperty('background-image', 'linear-gradient(135deg, #f5d88d 0%, #e0ae48 56%, #ce9730 100%)', 'important');
-          b.style.setProperty('color', '#090b10', 'important');
-          b.style.setProperty('border', '1px solid rgba(245, 216, 141, 0.55)', 'important');
-          b.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 8px 20px -8px rgba(224, 174, 72, 0.48)', 'important');
-          b.style.setProperty('font-weight', '700', 'important');
-          b.__dyPolished61 = true;
-        } else if (/刷新最新净值/.test(txt)) {
-          b.style.setProperty('background', 'rgba(251, 191, 36, 0.14)', 'important');
-          b.style.setProperty('background-image', 'none', 'important');
-          b.style.setProperty('color', '#f4d78f', 'important');
-          b.style.setProperty('border', '1px solid rgba(229, 190, 103, 0.36)', 'important');
-          b.style.setProperty('font-weight', '600', 'important');
-          b.style.setProperty('box-shadow', 'inset 0 1px 0 rgba(255, 255, 255, 0.08)', 'important');
-          b.__dyPolished61 = true;
-        }
-      }
-      var links = document.querySelectorAll('#tab-account a, #tab-account button, #authModal a, #authModal button');
-      for (var j = 0; j < links.length; j++) {
-        var lk = links[j];
-        if (!lk || lk.__dyPolished61 || lk.children.length > 0) continue;
-        var ltxt = (lk.textContent || '').trim();
-        if (ltxt === '忘记密码？' || ltxt === '忘记密码?') {
-          lk.style.setProperty('display', 'inline-block', 'important');
-          lk.style.setProperty('margin', '10px 0 14px', 'important');
-          lk.style.setProperty('padding', '2px 0', 'important');
-          lk.style.setProperty('text-decoration', 'none', 'important');
-          lk.style.setProperty('text-decoration-line', 'none', 'important');
-          lk.style.setProperty('border-bottom', 'none', 'important');
-          lk.style.setProperty('box-shadow', 'none', 'important');
-          lk.style.setProperty('color', '#e5be67', 'important');
-          lk.style.setProperty('font-size', '12.5px', 'important');
-          lk.style.setProperty('line-height', '1.5', 'important');
-          lk.style.setProperty('opacity', '0.92', 'important');
-          lk.__dyPolished61 = true;
-          if (lk.parentElement && lk.parentElement.children.length <= 2) {
-            lk.parentElement.style.setProperty('margin-bottom', '12px', 'important');
-          }
-        }
-      }
-    } catch (_) {}
-  }
-
-  /* 全站 14 只 ETF 代码点击直达对应 K 线终端（不改动任何静态文案） */
+  /* 全站 14 只 ETF 代码点击直达对应 K 线终端（事件委托，零 DOM 改写） */
   function bindEtfClickJump() {
     if (window.__DY_ETF_JUMP_BOUND__) return;
     window.__DY_ETF_JUMP_BOUND__ = true;
@@ -309,130 +255,6 @@
         openEtfKlineTerminal(m[1]);
       }
     });
-  }
-
-  function highlightJumpableEtfCells() {
-    try {
-      var cells = document.querySelectorAll('td, .code, .etf-code, [data-etf-code]');
-      for (var i = 0; i < cells.length; i++) {
-        var c = cells[i];
-        if (!c || c.__dyJumpMarked || c.closest('#dyTvTerminalModal')) continue;
-        var t = (c.textContent || '').trim();
-        if (t.length <= 28 && ETF_CODE_RE.test(t)) {
-          c.__dyJumpMarked = true;
-          c.classList.add('dy-etf-jumpable');
-          if (!c.title) c.title = '点击查看该 ETF 日/周 K 线、示范账本成交与示范账本成本线';
-        }
-      }
-    } catch (_) {}
-  }
-
-  function fixHostLayoutOverlaps() {
-    try {
-      var offlineBanner = null;
-      var candidates = document.querySelectorAll('#offlineBanner, .offline-banner, [data-offline-banner], [role="alert"], [role="status"], div');
-      for (var i = 0; i < candidates.length; i++) {
-        var el = candidates[i];
-        if (!el || el.children.length > 6) continue;
-        var txt = (el.textContent || '').trim();
-        if (txt.indexOf('当前网络已断开') !== -1 && txt.length < 160) {
-          offlineBanner = el;
-          var cs = window.getComputedStyle(el);
-          if (cs.position === 'fixed' || cs.position === 'sticky') {
-            el.style.setProperty('position', 'sticky', 'important');
-            el.style.setProperty('top', '0px', 'important');
-            el.style.setProperty('left', '0px', 'important');
-            el.style.setProperty('right', '0px', 'important');
-            el.style.setProperty('width', '100%', 'important');
-            el.style.setProperty('z-index', '1150', 'important');
-            if (el.parentNode === document.body && document.body.firstChild !== el) {
-              document.body.insertBefore(el, document.body.firstChild);
-            }
-          }
-          break;
-        }
-      }
-
-      var bannerH = 0;
-      if (offlineBanner) {
-        var bRect = offlineBanner.getBoundingClientRect();
-        var bCs = window.getComputedStyle(offlineBanner);
-        if (bCs.display !== 'none' && bCs.visibility !== 'hidden' && bRect.height > 4) {
-          bannerH = Math.ceil(bRect.height);
-        }
-      }
-      var tabBtns = document.querySelectorAll('button, a, [role="tab"]');
-      var stickyNav = null;
-      for (var t = 0; t < tabBtns.length; t++) {
-        var tb = tabBtns[t];
-        var tTxt = (tb.textContent || '').trim();
-        if (tTxt.indexOf('总览') === 0 && tTxt.length <= 12) {
-          var cur = tb.parentElement;
-          while (cur && cur !== document.body) {
-            var curCs = window.getComputedStyle(cur);
-            if (curCs.position === 'sticky' || curCs.position === 'fixed') {
-              stickyNav = cur;
-              break;
-            }
-            cur = cur.parentElement;
-          }
-          if (!stickyNav && tb.parentElement) stickyNav = tb.parentElement;
-          break;
-        }
-      }
-      if (stickyNav) {
-        stickyNav.style.setProperty('background', '#0b0d11', 'important');
-        stickyNav.style.setProperty('background-color', '#0b0d11', 'important');
-        stickyNav.style.setProperty('opacity', '1', 'important');
-        stickyNav.style.setProperty('z-index', '1050', 'important');
-        var snCs = window.getComputedStyle(stickyNav);
-        if (snCs.position === 'sticky' || snCs.position === 'fixed') {
-          stickyNav.style.setProperty('top', bannerH + 'px', 'important');
-        }
-      }
-
-      var briefingStrip = document.getElementById('overviewBriefingStrip');
-      if (briefingStrip) {
-        var kicker = briefingStrip.querySelector('.obs-kicker');
-        var headline = document.getElementById('overviewBriefingHeadline');
-        if (kicker) {
-          kicker.style.position = 'relative';
-          kicker.style.zIndex = '2';
-          kicker.style.flexShrink = '0';
-        }
-        if (headline && !headline.closest('#dyApp4Home')) {
-          headline.style.marginLeft = '12px';
-          headline.style.overflow = 'hidden';
-          headline.style.flex = '1';
-          headline.style.minWidth = '0';
-        }
-      }
-
-      var btns = document.querySelectorAll('button, a');
-      for (var k = 0; k < btns.length; k++) {
-        var b = btns[k];
-        if (!b || b.__dyTopBtnFixed) continue;
-        var bt = (b.textContent || '').trim();
-        var aria = (b.getAttribute('aria-label') || '') + ' ' + (b.title || '') + ' ' + (b.id || '') + ' ' + (b.className || '');
-        var isTopBtn = bt === '↑' || /返回顶部|回到顶部|back.?to.?top|scroll.?top/i.test(aria);
-        if (isTopBtn) {
-          var bcs = window.getComputedStyle(b);
-          if (bcs.position === 'fixed') {
-            b.__dyTopBtnFixed = true;
-            b.style.bottom = '16px';
-            b.style.right = '14px';
-            b.style.zIndex = '950';
-            b.addEventListener('click', function (ev) {
-              ev.preventDefault();
-              try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
-              try { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (_) {}
-            }, true);
-          }
-        }
-      }
-      polishHostDesignSystem();
-      highlightJumpableEtfCells();
-    } catch (_) {}
   }
 
   function fmtPct(v) {
@@ -3052,12 +2874,11 @@ var isWeekly = terminalState.timeframe === '1W';
         }
       }, { passive: true });
     }
-    if (!window.__DY_HASH_POLISH_R111__) {
-      window.__DY_HASH_POLISH_R111__ = true;
-      window.addEventListener('hashchange', function () { setTimeout(function () { polishHostDesignSystem(); fixHostLayoutOverlaps(); mountGuestBacktestPreview(); }, 120); });
+    if (!window.__DY_HASH_GUEST_BT_R111__) {
+      window.__DY_HASH_GUEST_BT_R111__ = true;
+      window.addEventListener('hashchange', function () { setTimeout(mountGuestBacktestPreview, 120); });
     }
     bindEtfClickJump();
-    fixHostLayoutOverlaps();
     if (typeof window.renderBacktestRefChart === 'function' && !window.renderBacktestRefChart.__dyTvWrapped) {
       var origRef = window.renderBacktestRefChart;
       var wrappedRef = function () {
@@ -3111,52 +2932,10 @@ var isWeekly = terminalState.timeframe === '1W';
   };
 
   installKeyboardShortcuts();
-  window.addEventListener('online', fixHostLayoutOverlaps);
-  window.addEventListener('offline', fixHostLayoutOverlaps);
-  window.addEventListener('resize', fixHostLayoutOverlaps);
-  window.addEventListener('hashchange', function () {
-    setTimeout(fixHostLayoutOverlaps, 80);
-    setTimeout(fixHostLayoutOverlaps, 320);
-  });
-  document.addEventListener('click', function (ev) {
-    if (ev && ev.target && ev.target.closest && ev.target.closest('#dyTvTerminalModal')) return;
-    setTimeout(fixHostLayoutOverlaps, 80);
-    setTimeout(fixHostLayoutOverlaps, 320);
-  }, true);
-  (function installDesignSystemObserver() {
-    if (window.__DY_POLISH_OBSERVER__ || typeof MutationObserver !== 'function') return;
-    var timer = null;
-    var obs = new MutationObserver(function (muts) {
-      for (var i = 0; i < muts.length; i++) {
-        var t = muts[i].target;
-        if (t && t.closest && t.closest('#dyTvTerminalModal')) continue;
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(function () {
-          polishHostDesignSystem();
-          highlightJumpableEtfCells();
-        }, 120);
-        break;
-      }
-    });
-    function startObs() {
-      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-    }
-    if (document.body) startObs();
-    else document.addEventListener('DOMContentLoaded', startObs);
-    window.__DY_POLISH_OBSERVER__ = obs;
-  })();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      installWrappers();
-      setTimeout(installWrappers, 350);
-      setTimeout(fixHostLayoutOverlaps, 1200);
-      setTimeout(fixHostLayoutOverlaps, 3000);
-    });
+    document.addEventListener('DOMContentLoaded', installWrappers, { once: true });
   } else {
     installWrappers();
-    setTimeout(installWrappers, 350);
-    setTimeout(fixHostLayoutOverlaps, 1200);
-    setTimeout(fixHostLayoutOverlaps, 3000);
   }
 
   // No idle prewarm or fixed holding fallback. Revalidate the open VIP terminal only.

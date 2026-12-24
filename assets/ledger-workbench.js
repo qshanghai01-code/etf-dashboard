@@ -1002,7 +1002,7 @@ function initLedgerWorkbenchUi() {}
           <div>
             <div class="dy-inst-footer-brand">
               ${brandLogoSrc ? `<img src="${brandLogoSrc}" alt="鼎盈标志" />` : ''}
-              <strong>鼎盈 · A股交易决策终端</strong>
+              <strong>鼎盈 · DY-Alpha 6.4 智能决策终端</strong>
             </div>
             <p>跨资产 ETF 周频轮动与全自动复利账本系统，覆盖 A 股宽基、跨境指数、黄金、商品与国债避险资产。</p>
           </div>
@@ -1045,89 +1045,19 @@ function initLedgerWorkbenchUi() {}
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(mountInstitutionalFooterR59, 300));
+    document.addEventListener('DOMContentLoaded', mountInstitutionalFooterR59, { once: true });
   } else {
-    setTimeout(mountInstitutionalFooterR59, 300);
+    mountInstitutionalFooterR59();
   }
 })();
 
 
-// RELEASE 2026-12-09.60: High-Tech Enterprise Linear SVG Icons, Institutional Quant Copy & Keyboard Shortcuts
+// Native Panel Mount Coordinator (icons, shortcut badges & institutional copy are native in index.html)
 (function initEnterpriseTechR60() {
   if (typeof window === 'undefined' || window.__dyEnterpriseTechR60Init) return;
   window.__dyEnterpriseTechR60Init = true;
 
-  const LINEAR_ICONS = {
-    overview: '<svg class="dy-nav-svg-r60" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>',
-    calc: '<svg class="dy-nav-svg-r60" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>',
-    news: '<svg class="dy-nav-svg-r60" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>',
-    tdx: '<svg class="dy-nav-svg-r60" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>',
-    account: '<svg class="dy-nav-svg-r60" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 4.8-5.5 8-5.5s6.4 1.7 8 5.5"/></svg>',
-    admin: '<svg class="dy-nav-svg-r60" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><path d="M9.5 12l1.8 1.8 3.7-3.8"/></svg>'
-  };
-
-  function upgradeNavIconsAndShortcutsR60() {
-    try {
-      const kbdOrder = { overview: '1', calc: '2', news: '3', tdx: '4', account: '5' };
-      document.querySelectorAll('#desktopTabs .tab-btn[data-tab]').forEach(btn => {
-        const tab = btn.getAttribute('data-tab');
-        const svg = LINEAR_ICONS[tab];
-        const firstIco = btn.querySelector(':scope > i.fa-solid, :scope > i.fa-regular');
-        if (svg && firstIco && !btn.querySelector('.dy-nav-svg-r60')) {
-          firstIco.outerHTML = svg;
-        }
-        if (kbdOrder[tab] && !btn.querySelector('.dy-kbd-r60')) {
-          const k = document.createElement('kbd');
-          k.className = 'dy-kbd-r60';
-          k.textContent = kbdOrder[tab];
-          k.title = `按数字键 ${kbdOrder[tab]} 快速切换`;
-          btn.appendChild(k);
-        }
-      });
-
-      document.querySelectorAll('#mobileNav .mnav-btn[data-tab]').forEach(btn => {
-        const tab = btn.getAttribute('data-tab');
-        const svg = LINEAR_ICONS[tab];
-        const icoWrap = btn.querySelector('.ico');
-        if (svg && icoWrap && !icoWrap.querySelector('.dy-nav-svg-r60')) {
-          icoWrap.innerHTML = svg;
-        }
-      });
-    } catch (_) {}
-  }
-
-  function refineInstitutionalCopyR60() {
-    try {
-      const sub = document.querySelector('.brand-copy .subtitle');
-      if (sub && sub.textContent.includes('滚雪球')) {
-        sub.textContent = '跨资产 ETF 周频量化轮动引擎 · 实盘分账复利终端';
-      }
-      const brandPills = document.querySelectorAll('.brand-row .brand-pill');
-      if (brandPills.length >= 3) {
-        if (brandPills[1].textContent.includes('躲大跌')) brandPills[1].textContent = '8 大跨市场 ETF 实时监测';
-        if (brandPills[2].textContent.includes('每周仅调仓')) brandPills[2].textContent = '周频低换手自动调仓';
-      }
-      const heroTitle = document.getElementById('overviewNextTitle');
-      if (heroTitle && heroTitle.textContent.includes('钱袋子')) {
-        heroTitle.textContent = '全天候自适应轮动，顺势聚焦主线，弱势自动防御。';
-      }
-      const introH4s = document.querySelectorAll('#tab-overview .rule-box h4');
-      introH4s.forEach(h4 => {
-        const t = h4.textContent || '';
-        if (t.includes('弱势杂毛')) {
-          h4.innerHTML = '01 · 趋势动量聚焦：只配置<span class="dy-nowrap">强势领涨</span>主线，自动剔除弱势标的';
-        } else if (t.includes('安心睡觉')) {
-          h4.innerHTML = '02 · 逆风智能风控：大盘转弱或高溢价（&gt;5%）自动切换黄金与<span class="dy-nowrap">国债防御</span>';
-        } else if (t.includes('滚雪球')) {
-          h4.innerHTML = '03 · 周频低换手复利：每周仅调仓一次，利润自动并入下期本金<span class="dy-nowrap">滚动</span>';
-        }
-      });
-    } catch (_) {}
-  }
-
-  // Primary keyboard navigation is owned by the shared dual-end shortcut controller.
-
-  // Zero-delay MutationObserver: re-mount Admin, Account & Ledger enhancement cards immediately (<1ms) when panels re-render
+  // Re-mount Admin, Account & Ledger enhancement cards immediately (<1ms) when panels re-render
   function installInstantMountObserversR60() {
     if (window.__dyInstantObsR60) return;
     window.__dyInstantObsR60 = true;
@@ -1161,18 +1091,11 @@ function initLedgerWorkbenchUi() {}
     syncAll();
   }
 
-  function applyR60() {
-    upgradeNavIconsAndShortcutsR60();
-    refineInstitutionalCopyR60();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installInstantMountObserversR60, { once: true });
+  } else {
     installInstantMountObserversR60();
   }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyR60);
-  } else {
-    applyR60();
-  }
-  setTimeout(applyR60, 600);
 })();
 
 
